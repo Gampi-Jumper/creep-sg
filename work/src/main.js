@@ -7,7 +7,6 @@ import { createCity } from './city'
 import { abbey } from './abbey'
 import { mist } from './fog'
 import { sky, lunar } from './sky'
-import { makeRunner } from './runner'
 import { roofDetails } from './roofs'
 import { Movement } from './motion'
 import { weather } from './rain'
@@ -66,19 +65,6 @@ async function run() {
   const church = abbey(scene, land.ground, facade, metal, city)
   const roofs = roofDetails(scene, city)
   land.material.userData.contact = roofs.map
-  const runner = makeRunner(scene)
-  const contact = new T.Mesh(
-    new T.PlaneGeometry(1.26, 1.04),
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { alpha: { value: 0.48 } },
-      vertexShader: `varying vec2 point;void main(){point=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 point;uniform float alpha;void main(){gl_FragColor=vec4(.05,.04,.03,alpha*(1.-smoothstep(.0,.5,length(point))));}`,
-    }),
-  )
-  contact.rotation.x = -Math.PI * 0.5
-  scene.add(contact)
   const streetLights = streets(scene, land, city)
   player.trains = streetLights.trains
   const rain = weather(scene, land, streetLights.bulbs)
@@ -100,7 +86,6 @@ async function run() {
     remaining = 0,
     paused = false
   const step = 1 / 120
-  runner.pose(player, 0, 0)
   function render(now) {
     const dt = Math.min(0.085, Math.max(0, (now - last) / 1000))
     last = now
@@ -122,16 +107,7 @@ async function run() {
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
-    const visible = player.frame(camera, dt)
-    runner.root.visible = visible && !player.firstPerson
-    contact.visible = visible && player.grounded && !player.firstPerson
-    if (contact.visible) {
-      contact.position.copy(p)
-      contact.position.y += 0.022
-      contact.quaternion.copy(runner.root.quaternion)
-      contact.rotateX(-Math.PI * 0.5)
-    }
-    runner.pose(player, dt, t)
+    player.frame(camera)
     atmosphere(player, camera, t)
     const indoor = !!player.tunnel && p.y < 17.64
     scene.fog.density = indoor ? 0.018 : 0.044

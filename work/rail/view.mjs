@@ -67,6 +67,7 @@ try {
       await key('m')
       continue
     }
+    await p.click('#destinations summary')
     await p.selectOption('#tramStop', id)
     await p.click('#to' + dir)
     await frames(Number(n))

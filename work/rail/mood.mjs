@@ -76,6 +76,7 @@ try {
       Markt: 3,
     }
     await key('m')
+    await p.click('#destinations summary')
     if (id in stops) {
       await p.selectOption('#tramStop', String(stops[id]))
       await p.click('#to' + (stops[id] === 3 ? 'Appenzell' : 'Trogen'))
@@ -89,15 +90,11 @@ try {
       }
       if (id === 'Dach' || id === 'Turm') {
         await p.mouse.move(640, 400)
-        await p.mouse.down()
         await p.mouse.move(id === 'Turm' ? 352 : 458, 268, { steps: 3 })
-        await p.mouse.up()
       }
       if (id === 'Bus') {
         await p.mouse.move(120, 400)
-        await p.mouse.down()
         await p.mouse.move(834, 426, { steps: 4 })
-        await p.mouse.up()
       }
       await frames(4)
     }

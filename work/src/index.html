@@ -74,7 +74,7 @@
           ><svg>
             <rect x="5.5" y="2" width="13" height="20" rx="6.5" />
             <path d="M12 6v4" /></svg
-          >Ziehen zum Umsehen</span
+          >Maus bewegen · Klick für 360°</span
         >
         <span><kbd>M</kbd> Karte</span>
       </div>
@@ -108,11 +108,11 @@
           <span><kbd>WASD</kbd> Gehen</span><span><kbd>Shift</kbd> Rennen</span>
           <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
           <span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
-          <span><kbd>V</kbd> Perspektive</span><span><kbd>R</kbd> Zurück zum Startort</span>
+          <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
           <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>
         </div>
         <p class="desktop">
-          Zieh die Maus mit gedrückter Taste oder nutze die Pfeiltasten, um dich umzusehen.
+          Bewege die Maus oder nutze die Pfeiltasten zum Umsehen. Ein Klick ins Spiel fängt die Maus für freie Drehungen ein. Esc gibt sie wieder frei.
         </p>
         <p class="mobile">
           Mit dem Kreis links läufst du. Wische rechts, um dich umzusehen. Mit dem Doppelpfeil wechselst
@@ -125,7 +125,6 @@
             <option value="ultra">Ultra</option>
           </select></label
         >
-        <div class="row">Perspektive<button id="changeView">Egoperspektive</button></div>
         <div class="row">Startort<button id="choose">Stadtkarte öffnen</button></div>
         <div class="actions">
           <button id="restart">Zurücksetzen</button
@@ -160,21 +159,32 @@
         </small>
       </section>
       <section id="map" hidden>
-        <div class="row">Ausschnitt<button id="scale">Gesamte Stadt</button></div>
-        <canvas
-          id="mapCanvas"
-          width="1360"
-          height="900"
-          aria-label="Stadtplan und eigener Standort"
-        ></canvas>
-        <div id="arrivals" class="row">
-          <label for="tramStop">Trameinfahrt</label>
-          <select id="tramStop" aria-label="Haltestelle"></select>
-          <button id="toTrogen">→ Trogen</button>
-          <button id="toAppenzell">→ Appenzell</button>
+        <div id="mapFrame">
+          <canvas
+            id="mapCanvas"
+            width="1360"
+            height="900"
+            aria-label="Stadtplan und eigener Standort"
+          ></canvas>
+          <div id="zoomControls">
+            <button id="zoomIn" aria-label="Vergrössern">+</button>
+            <button id="zoomOut" aria-label="Verkleinern">−</button>
+            <button id="fitMap" aria-label="Karte einpassen" title="Karte einpassen">
+              <svg><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </button>
+          </div>
         </div>
-        <p id="mapHint">Wähle einen Startpunkt auf der Karte oder einen der Orte.</p>
-        <div id="places"></div>
+        <p id="mapHint" role="status"></p>
+        <details id="destinations">
+          <summary>Schnellziele &amp; Trameinfahrten</summary>
+          <div id="arrivals" class="row">
+            <label for="tramStop">Trameinfahrt</label>
+            <select id="tramStop" aria-label="Haltestelle"></select>
+            <button id="toTrogen">→ Trogen</button>
+            <button id="toAppenzell">→ Appenzell</button>
+          </div>
+          <div id="places"></div>
+        </details>
       </section>
     </dialog>
     <div id="loading">

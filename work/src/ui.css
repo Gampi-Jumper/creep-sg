@@ -35,11 +35,8 @@ body,
 #view {
   outline: none;
   display: block;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
-}
-#view:active {
-  cursor: grabbing;
 }
 #hud,
 #source {
@@ -286,7 +283,7 @@ dialog {
 }
 dialog.large {
   padding: clamp(16px, 2.6vh, 26px);
-  width: min(760px, 94vw);
+  width: min(1080px, 96vw, 103dvh);
 }
 dialog::backdrop {
   background: #040b1373;
@@ -343,15 +340,48 @@ dialog::backdrop {
 a {
   color: #d8e2e8;
 }
+#mapFrame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
 #mapCanvas {
   display: block;
-  width: min(100%, 63dvh);
+  width: 100%;
   height: auto;
-  margin: auto;
   cursor: crosshair;
-  border-radius: 7px;
-  border: 1px solid var(--line);
+  touch-action: none;
 }
+#mapCanvas.dragging {
+  cursor: grabbing;
+}
+#zoomControls {
+  position: absolute;
+  display: grid;
+  right: 10px;
+  top: 10px;
+  gap: 4px;
+}
+#zoomControls button {
+  background: #0a1521eb;
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 23px;
+}
+#zoomControls button:hover { background: #344553 }
+#zoomControls button:disabled { color: #8893a0; cursor: default }
+#destinations summary {
+  cursor: pointer;
+  color: var(--gold);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#places { margin-top: 10px }
 #arrivals {
   margin-top: 12px;
   border-bottom: 1px solid var(--line);
@@ -486,9 +516,7 @@ a {
   h1 {
     font-size: 29px;
   }
-  #mapCanvas {
-    width: 100%;
-  }
+
   #source {
     font-size: 10px;
     bottom: 10px;

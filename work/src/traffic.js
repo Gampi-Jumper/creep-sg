@@ -1,7 +1,7 @@
 import { entry } from './passenger'
 import { ends, routes, period, services, times, stopNames, platformSide } from './timetable.js'
 import { tango, tangent } from './tango'
-import { clamp, heading } from './utils'
+import { heading } from './utils'
 
 // Approach a stop without placing the observer in the swept path.
 export function arrivalView(stop, side) {
@@ -105,35 +105,10 @@ export function traffic(scene, kit, lamps) {
     }
     if (hit) player.city.collide(p, player.v)
   }
-  function cameraLimit(p, dir, far) {
-    for (const c of bodies) {
-      const x = p.x - c.x,
-        z = p.z - c.z
-      if (Math.abs(p.y - c.y) > 4) continue
-      let lo = 0,
-        hi = far
-      for (const [pos, speed, r] of [
-        [x * c.u + z * c.v, dir.x * c.u + dir.z * c.v, c.half + 0.1],
-        [z * c.u - x * c.v, dir.z * c.u - dir.x * c.v, 1.31],
-      ]) {
-        if (Math.abs(speed) < 0.0001) {
-          if (Math.abs(pos) > r) hi = -1
-          continue
-        }
-        const a = (-r - pos) / speed,
-          b = (r - pos) / speed
-        lo = Math.max(lo, Math.min(a, b))
-        hi = Math.min(hi, Math.max(a, b))
-      }
-      if (hi >= lo) far = clamp(lo - 0.1, 0.04, far)
-    }
-    return far
-  }
   return {
     tick,
     skip,
     visible,
-    cameraLimit,
     get active() {
       return active
     },

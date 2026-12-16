@@ -2,7 +2,7 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
-Die erste Veröffentlichung über Cloudflare Workers ist online. In Safari wurde die Spielansicht am Marktplatz / Bohl mit Steuerung und Karte geladen. Stadt und Trammitfahrt stehen auch offline zur Verfügung. Der Spielcode blieb beim Dokumentationsupdate unverändert.
+Zu Fuss, in den Unterführungen und im Tram spielst du durchgehend in der Egoperspektive. Bewege die Maus zum Umsehen. Für freie Drehungen über den Bildschirmrand hinweg einmal ins Spiel klicken. **Esc** gibt den Mauszeiger frei. Je nach Browser öffnet erst ein zweiter Druck die Pause.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
@@ -10,9 +10,9 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
-Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build. Beim nächsten Push ist noch zu prüfen, ob die automatische Folge-Veröffentlichung funktioniert.
+Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
 
-Geprüft wurden Web- und Offline-Build, `npm test` und der Wrangler-Probelauf mit 25 Dateien. Die Live-Prüfung beschränkte sich auf die geladene Spielansicht. Die Trammitfahrt wurde online noch nicht separat getestet.
+**M** öffnet eine einzige Karte mit dem ganzen Stadtgebiet. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -29,35 +29,41 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht s
 | Springen | Leertaste |
 | Einsteigen oder bei offener Tür aussteigen | E oder Schaltfläche |
 | Ausstieg am nächsten Halt vormerken oder abbrechen | E während der Fahrt |
-| Umsehen | Mit gedrückter Maustaste ziehen oder Pfeiltasten |
+| Umsehen | Maus bewegen oder Pfeiltasten |
 | Taschenlampe | F |
 | Regen, Schritte und Zuggeräusche ein- oder ausschalten | T oder Lautsprechersymbol |
-| Zwischen Egoperspektive und Verfolgerkamera wechseln | V |
+| Unbegrenzte Drehung aktivieren | Einmal ins Spiel klicken |
 | Karte öffnen und Ort auswählen | M |
 | Zum letzten Startort zurückkehren | R |
 | Anzeigen umschalten | H |
 | Pause und Einstellungen | Esc |
 
-Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wischen um. Der Doppelpfeil schaltet Rennen ein und aus. Den Ton aktivierst du über den Lautsprecher. Die Karte bietet zehn Startorte, neun Haltestellen mit je zwei Einfahrten sowie einen Wechsel zwischen Zentrum und Gesamtstadt. Wenn du auf ein Dach tippst, sucht das Spiel einen freien Punkt in der Nähe.
+Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wischen um. Der Doppelpfeil schaltet Rennen ein und aus. Den Ton aktivierst du über den Lautsprecher. Die Karte bietet zehn Startorte, neun Haltestellen mit je zwei Einfahrten und unterstützt Ziehen und Zoomen mit zwei Fingern. Wenn du auf ein Dach tippst, sucht das Spiel einen freien Punkt in der Nähe.
+
+## Kamera und Karte
+
+`src/hud.js` verarbeitet die Mausbewegung auch ohne Pointer Lock. `src/motion.js` berechnet die Augenhöhe, im Wagen übernimmt `src/passenger.js`. In `src/map.js` teilen sich Stadtluftbild, Detailbild, Gleise und Zielauswahl eine Transformation im lokalen LV95-System. Die Karte zeigt die Zugpositionen zum Pausenzeitpunkt. Die Luftbildauflösung ausserhalb des Zentrums ist geringer.
+
+Geprüft am 16. Dezember 2026 mit beiden Builds, `npm test` und Brave offline. Freies Umsehen, Pointer Lock, Kartenöffnung, Zoom, Verschieben, Teleport zum Marktplatz und Trameinfahrt funktionierten. Touch und Safari sind für diese Änderung noch offen.
 
 ## Fahrende Appenzeller Bahnen · S21 und S22
 
 **Stand vom 16. Dezember 2026.** Für den Stadtabschnitt wurden [amtliche Gleislinien und Perrons](https://geodienste.ch/services/av?locale=de) der Gemeinde 3203 und die [Haltestellendaten des Bundes](https://map.geo.admin.ch/) in LV95 abgeglichen. Der Halt am Hauptbahnhof liegt auf den AB-Perrons. Linienziele und Gleise orientieren sich an den [Abfahrtstabellen der Appenzeller Bahnen](https://appenzellerbahnen.ch/files/appenzellerbahnen.ch/01_Reiseinformationen/02_Fahrplan/Abfahrtstabellen%202026/TSA_Abfahrtstabelle%202026.pdf#page=15), die Bahnsteige am [Leistungskatalog der AB](https://appenzellerbahnen.ch/files/appenzellerbahnen.ch/04_Unternehmen/03_Auftrag/Netzzugang/Leistungskatalog.pdf). Das Vorbild für die Linienziele ist das Fahrplanjahr 2026.
 
-**Im Spiel** · **M → Trameinfahrt** versetzt dich an den gewählten Halt. Die Zeit springt bis kurz vor der Ankunft in der gewählten Richtung vor. Auf der Karte zeigen rote Pfeile die Fahrtrichtung und Position beim Pausieren. Die gestrichelte Strecke führt durch den Ruckhaldetunnel.
+**Im Spiel** · **M → Schnellziele & Trameinfahrten** versetzt dich an den gewählten Halt. Die Zeit springt bis kurz vor der Ankunft in der gewählten Richtung vor. Auf der Karte zeigen rote Pfeile die Fahrtrichtung und Position beim Pausieren. Die gestrichelte Strecke führt durch den Ruckhaldetunnel.
 
 - `assets/railway.json` enthält die auf Meterabstände abgetasteten Gleisachsen als Zentimeterdifferenzen, Stationsnamen und Haltepositionen. Die beiden Fahrwege messen 8 389 und 8 381 m. Die Höhen folgen geglätteten Geländeproben mit einem angenäherten Profil für den Tunnel. Die Gleise ausserhalb der Stadt sind nicht Teil der Simulation.
 - `src/railBed.js`, `src/paving.js` und `src/terrain.js` passen das Gelände an die Schienen und Perronkanten an. `src/roadside.js` zeichnet die Meterspur, Schwellen auf Eigentrassee und Fahrleitungen. `src/line.js` ergänzt die Stationseinrichtungen und die zwei Tunnelportale.
 - `src/timetable.js` bildet die Einspurstrecken, Begegnungen und Fahrwege je Richtung ab. Ein Geschwindigkeitsprofil berücksichtigt Kurven, Beschleunigung und Bremsweg. Die Fahrtzeiten sind für das Spiel festgelegt. Alle 420 Sekunden fährt pro Richtung ein Zug. S21 und S22 wechseln sich ab. Am Bahnhof führt Gleis 12 Richtung Trogen, Gleis 11 Richtung Appenzell oder Teufen. Die Schnellwahl Appenzell wartet gezielt auf eine S21.
 - Das eigene Fahrzeugmodell in `src/tango.js` orientiert sich an der [Fahrzeugzeichnung des Tango von Stadler](https://tst-suisse.ch/files/folder.57/informationen-zu-neufahrzeugen-ab.pdf#page=16). Es ist 52,662 m lang und 2,40 m breit. Die sechs Wagenkästen richten sich einzeln zwischen ihren Gelenkpunkten aus. Innenraum, Fensterteilung, Drehgestelle und Türen sind vereinfacht.
-- `src/traffic.js` berechnet alle Fahrten und zeichnet pro Richtung nur den nahen Zug. Dieselben sieben Stützpunkte steuern die Wagen, die Kollisionen für Figur und Kamera, die Kontaktschatten und die Position des Fahrgeräuschs. Die Schiebetüren und Trittstufen bewegen sich nur im Halt zur modellierten Perronseite. Der Fahrgast bleibt über Fahrtrichtung und Fahrtnummer auch bei Begegnungen mit demselben Zug verbunden. Die Fahrt endet spätestens am letzten Halt im Stadtgebiet.
+- `src/traffic.js` berechnet alle Fahrten und zeichnet pro Richtung nur den nahen Zug. Dieselben sieben Stützpunkte steuern die Wagen, die Kollisionen beim Gehen, die Kontaktschatten und die Position des Fahrgeräuschs. Die Schiebetüren und Trittstufen bewegen sich nur im Halt zur modellierten Perronseite. Der Fahrgast bleibt über Fahrtrichtung und Fahrtnummer auch bei Begegnungen mit demselben Zug verbunden. Die Fahrt endet spätestens am letzten Halt im Stadtgebiet.
 - `src/passenger.js` ermittelt die nächstgelegene offene Tür auf der Perronseite. Der Einstieg ist aus bis zu 3,85 m Entfernung möglich. Die Position der Kamera folgt der Transformation des Wagenkastens. Der Gang und der Bereich an der Tür sind begehbar. Beim Ausstieg sucht das Spiel einen freien Punkt neben der Tür und prüft den Abstand zum Gleis. Schnellreise und Zurücksetzen beenden die Fahrt.
 - `src/cabin.js` baut die sechs Wagenteile mit Sitzschalen, Stoffbezügen, Tastern, Griffen, Lichtleisten, Linienplan und dynamischen Haltestellenanzeigen. Die Gestaltung und die Gebrauchsspuren sind eigene Entwürfe. Die Innenbeleuchtung ist vereinfacht. Es gibt weder Sitzplatzwahl noch einen Durchgang zwischen den Wagenteilen.
 - `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Regen gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Von aussen wird der Zug im Tunnel ausgeblendet.
 
 ## Marktplatz und Bahnhof
 
-**Stand vom 16. Dezember 2026.** Über **M** sind Marktplatz, Rondelle, Bahnhof, Perrons und die beiden Unterführungen direkt erreichbar. In den Passagen wechselt die Kamera vorübergehend in die Egoperspektive. Bei der Rückkehr an die Oberfläche gilt wieder die zuvor gewählte Kamera.
+**Stand vom 16. Dezember 2026.** Über **M → Schnellziele & Trameinfahrten** sind Marktplatz, Rondelle, Bahnhof, Perrons und die beiden Unterführungen direkt erreichbar.
 
 - Die Gleismittellinien folgen der amtlichen Vermessung. Die Schienen der Appenzeller Bahnen liegen im Strassenraum am Bohl, die Hauptgleise am Bahnhof sind in Normalspur nachgebildet. Die Form der Wartehalle orientiert sich an der [Projektbeschreibung von Santiago Calatrava](https://prod.calatrava.com/projects/bohl-bus-and-tram-stop-sankt-gallen.html). Die Konstruktion in `src/market.js` hat eine Spannweite von 40 m mit zwei unterschiedlich gekrümmten Bögen und 21 rückwärtigen Stützen. Die Anordnung am Bohl orientiert sich am Luftbild von 2025. Die Verwitterung ist für das Spiel inszeniert.
 - Die Glashalle und die Busunterstände basieren auf den vermessenen Umrissen und der [Architekturdokumentation von Giuliani Hönger](https://www.giulianihoenger.ch/de/alle-projekte/bahnhof-stgallen). Zur Orientierung dienten der [SBB-Bahnhofplan](https://cdnsource.sbb.ch/content/dam/infrastruktur/trafimage/bahnhofplaene/plan-st-gallen-a4.pdf.sbbdownload.pdf) und der [SBB-Lageplan der Haltekanten](https://promo.sbb-immobilien.ch/fr/?factsheet-pdf=61072). Die Haltestellenschilder A bis G sind den Wartebereichen auf dem Bahnhofplatz angenähert. Der Bus und die ortsfesten Fahrgastinformationen sind statische Modelle.
@@ -66,7 +72,7 @@ Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wisch
 
 ## Darstellung bei Nacht
 
-In der Schmiedgasse siehst du die Nebelbänke vor den beleuchteten Erkern. Für den Vergleich mit einer asphaltierten Strasse öffne mit **M** die Karte und wähle **Oberer Graben**. Beim Gehen verändern sich die Schrittgeräusche je nach Boden und die Geschwindigkeit je nach Steigung. Die Kamera gleicht kurze Höhensprünge aus.
+In der Schmiedgasse siehst du die Nebelbänke vor den beleuchteten Erkern. Für den Vergleich mit einer asphaltierten Strasse öffne **M → Schnellziele & Trameinfahrten** und wähle **Oberer Graben**. Beim Gehen verändern sich die Schrittgeräusche je nach Boden und die Geschwindigkeit je nach Steigung. Die Kamera gleicht kurze Höhensprünge aus.
 
 **Stand vom 16. Dezember 2026.** `src/fog.js` berechnet die Lichtstreuung für den Himmel und die Gebäude mit derselben Funktion `airColumn`. Entlang eines Sichtstrahls werden bis zu acht Abschnitte von der Kamera aus bis maximal 96 m ausgewertet. Die Abschnitte haben für jeden Blickwinkel dieselben Entfernungsgrenzen. Trifft der Strahl auf eine Oberfläche, endet die Berechnung dort. So setzt sich die Dunstschicht oberhalb der Dachkanten fort.
 

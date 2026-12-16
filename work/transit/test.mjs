@@ -18,6 +18,7 @@ try{
  await key('h')
  for(const [id,name] of [[3,'Marktplatz'],[5,'Bahnhof'],[6,'Perrons'],[7,'Ost'],[8,'West'],[9,'Rondelle']]){
    await key('m')
+   await p.click('#destinations summary')
    await p.locator('#places button').nth(id).click()
    await p.waitForTimeout(700)
    console.log(name,await p.locator('#area').textContent())

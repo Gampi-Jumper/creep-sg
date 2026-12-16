@@ -47,11 +47,16 @@ export function createHud(player, land, sound) {
     player.clear()
     press('sprint', (sprint = false))
   }
-  function changeView() {
-    if (player.ride) return
-    player.firstPerson = !player.firstPerson
-    $('changeView').textContent = player.firstPerson ? 'Egoperspektive' : 'Hinter der Figur'
+  let resumeLock = false
+  function lockMouse() {
+    // A denied lock still leaves ordinary mouse movement available.
+    try {
+      view.requestPointerLock?.()?.catch(() => {})
+    } catch {}
   }
+  document.addEventListener('pointerlockchange', () => {
+    if (mode && document.pointerLockElement === view) document.exitPointerLock()
+  })
   function light() {
     player.lamp = !player.lamp
     press('torch', player.lamp)
@@ -61,10 +66,16 @@ export function createHud(player, land, sound) {
   }
   function pause(next) {
     release()
+    if (next && !mode) {
+      resumeLock = document.pointerLockElement === view
+      if (resumeLock) document.exitPointerLock()
+    }
     mode = next
     sound.pause(!!mode || document.hidden)
     if (!mode) {
       menu.close()
+      if (resumeLock) lockMouse()
+      resumeLock = false
       view.focus({ preventScroll: true })
       return
     }
@@ -73,12 +84,10 @@ export function createHud(player, land, sound) {
     $('options').hidden = map
     menu.classList.toggle('large', map)
     $('menuTitle').textContent = map ? 'Stadtkarte' : 'Pause'
-    $('changeView').textContent = player.firstPerson ? 'Egoperspektive' : 'Hinter der Figur'
     if (!menu.open) menu.showModal()
     menu.scrollTop = 0
     if (map) {
-      $('mapHint').textContent =
-        'Wähle Halt und Richtung. An der offenen Tür mit E oder per Tippen einsteigen.'
+      $('destinations').open = false
       chart.draw()
     }
   }
@@ -90,7 +99,6 @@ export function createHud(player, land, sound) {
   $('resume').onclick = $('close').onclick = () => pause(null)
   $('restart').onclick = () => travel()
   $('choose').onclick = $('atlas').onclick = () => pause('map')
-  $('changeView').onclick = changeView
   $('torch').onclick = light
   $('audio').onclick = audio
   menu.oncancel = (e) => {
@@ -104,6 +112,7 @@ export function createHud(player, land, sound) {
       pause(null)
   }
   $('mapCanvas').onclick = (e) => {
+    if (chart.dragged) return
     const to = chart.target(e)
     if (to) travel(to)
     else $('mapHint').textContent = 'Wähle einen Punkt innerhalb der Gemeindegrenze.'
@@ -128,7 +137,15 @@ export function createHud(player, land, sound) {
   }
 
   view.oncontextmenu = (e) => e.preventDefault()
+  view.onmousemove = (e) => {
+    if (!mode && !dragging && !e.sourceCapabilities?.firesTouchEvents)
+      player.turn(e.movementX, e.movementY)
+  }
   view.onpointerdown = (e) => {
+    if (e.pointerType === 'mouse') {
+      if (!mode && e.button === 0 && !document.pointerLockElement) lockMouse()
+      return
+    }
     if (mode || dragging || e.button === 1) return
     view.focus({ preventScroll: true })
     dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
@@ -199,7 +216,7 @@ export function createHud(player, land, sound) {
       entry = player.trains.entry
     const run = ride?.run || entry?.run
     $('rideBar').hidden = !run || !!ride?.transition
-    $('leap').hidden = $('sprint').hidden = $('changeView').disabled = !!ride
+    $('leap').hidden = $('sprint').hidden = !!ride
     if ($('rideBar').hidden) return false
     const next = stopNames[run.next]
     let info, verb
@@ -234,7 +251,6 @@ export function createHud(player, land, sound) {
     KeyR: () => travel(),
     KeyF: light,
     KeyT: audio,
-    KeyV: changeView,
     Space: () => player.jump(),
     KeyH: () => {
       $('hud').hidden = !$('hud').hidden

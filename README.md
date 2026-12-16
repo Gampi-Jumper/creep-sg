@@ -2,7 +2,7 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
-Die erste Veröffentlichung über Cloudflare Workers ist online. In Safari wurde die Spielansicht am Marktplatz / Bohl mit Steuerung und Karte geladen. Stadt und Trammitfahrt stehen auch offline zur Verfügung. Der Spielcode blieb beim Dokumentationsupdate unverändert.
+Zu Fuss, in den Unterführungen und im Tram spielst du durchgehend in der Egoperspektive. Bewege die Maus zum Umsehen. Für freie Drehungen über den Bildschirmrand hinweg einmal ins Spiel klicken. **Esc** gibt den Mauszeiger frei. Je nach Browser öffnet erst ein zweiter Druck die Pause.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
@@ -10,9 +10,9 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
-Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build. Beim nächsten Push ist noch zu prüfen, ob die automatische Folge-Veröffentlichung funktioniert.
+Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
 
-Geprüft wurden Web- und Offline-Build, `npm test` und der Wrangler-Probelauf mit 25 Dateien. Die Live-Prüfung beschränkte sich auf die geladene Spielansicht. Die Trammitfahrt wurde online noch nicht separat getestet.
+**M** öffnet eine einzige Karte mit dem ganzen Stadtgebiet. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
 **Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Mitfahrt in S21 und S22
 
@@ -22,9 +22,13 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 ## Neu in dieser Ausgabe
 
+**Freie Sicht und eine durchgängige Stadtkarte** · Der Perspektivwechsel mit V entfällt. Die Karte startet immer mit dem ganzen Stadtgebiet. Beim Zoomen blendet sie das schärfere Luftbild der Innenstadt ein.
+
+[Stadtübersicht](outputs/Stadtkarte.jpg) · [Zoom am Marktplatz](outputs/Marktplatz-Zoom.jpg)
+
 **Mit dem Tram durch St. Gallen**
 
-1. Drücke **M** und wähle **Trameinfahrt → Marktplatz → Trogen**. Du kannst auch zu Fuss zu einem Halt gehen.
+1. Drücke **M** und wähle **Schnellziele & Trameinfahrten → Marktplatz → Trogen**. Du kannst auch zu Fuss zu einem Halt gehen.
 2. Warte neben der Tür auf der Perronseite, bis sie ganz offen ist. Drücke **E** oder tippe auf **Einsteigen**.
 3. Im Wagen kannst du dich mit der Maus oder den Pfeiltasten umsehen und mit **WASD** im Gang bewegen. **T** aktiviert den Ton.
 4. Nach der Abfahrt kannst du mit **E** den Ausstieg am Spisertor vormerken. Sobald die Türen dort offen sind, steigst du automatisch aus. Du kannst auch warten und bei offenen Türen selbst **E** drücken. Ohne Vormerkung fährst du weiter. Am letzten Halt im Spielgebiet steigst du automatisch aus.
@@ -35,7 +39,7 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 Himmel und Gebäude liegen jetzt im selben Nebel. Über den Dächern setzt sich der Dunst bis in die Wolken fort. Je höher du blickst, desto schwächer wird der Lichtschein der Stadt. Der Vollmond und die Laternen bleiben im Regen sichtbar.
 
-Drücke **M → Bahnhof**, schau nach links zum Turm und hebe den Blick über die Fahrleitungen.
+Drücke **M → Schnellziele & Trameinfahrten → Bahnhof**, schau nach links zum Turm und hebe den Blick über die Fahrleitungen.
 
 [Turm am Bahnhofplatz](outputs/Nachtfall-Bahnhof-Turm.jpg) · [Dachlinie und Himmel](outputs/Nachtfall-Dachlinie.jpg)
 
@@ -46,16 +50,22 @@ Die Gassen wirken verlassener. Weniger Fenster sind beleuchtet, der Mond schimme
 **Drei Orte zum Ausprobieren**
 
 - **Schmiedgasse** ist der Startpunkt. Zwischen den Häusern siehst du den Mond, die Laternen und ihre Spiegelungen im Pflaster.
-- **M → Trameinfahrt → Marktplatz → Appenzell** zeigt die Scheinwerfer im Nebel. Wenn der Zug hält, kannst du die Gebrauchsspuren an den Türen und Scheiben aus der Nähe ansehen.
-- **M → Unterführung Ost** führt in die Passage mit ausgefallenen Leuchten, feuchten Bodenplatten und zurückgelassenen Gegenständen. **F** schaltet die Taschenlampe ein.
+- **M → Schnellziele & Trameinfahrten → Marktplatz → Appenzell** zeigt die Scheinwerfer im Nebel. Wenn der Zug hält, kannst du die Gebrauchsspuren an den Türen und Scheiben aus der Nähe ansehen.
+- **M → Schnellziele & Trameinfahrten → Unterführung Ost** führt in die Passage mit ausgefallenen Leuchten, feuchten Bodenplatten und zurückgelassenen Gegenständen. **F** schaltet die Taschenlampe ein.
 
 [Schmiedgasse](outputs/Nachtfall-Gasse.jpg) · [St. Laurenzen](outputs/Nachtfall-St-Laurenzen.jpg) · [Trameinfahrt](outputs/Nachtfall-Marktplatz.jpg) · [Tram aus der Nähe](outputs/Nachtfall-Tram.jpg) · [Bus](outputs/Nachtfall-Bus.jpg) · [Unterführung West](outputs/Nachtfall-Westpassage.jpg)
+
+## Kamera und Karte
+
+`src/hud.js` verarbeitet die Mausbewegung auch ohne Pointer Lock. `src/motion.js` berechnet die Augenhöhe, im Wagen übernimmt `src/passenger.js`. In `src/map.js` teilen sich Stadtluftbild, Detailbild, Gleise und Zielauswahl eine Transformation im lokalen LV95-System. Die Karte zeigt die Zugpositionen zum Pausenzeitpunkt. Die Luftbildauflösung ausserhalb des Zentrums ist geringer.
+
+Geprüft am 16. Dezember 2026 mit beiden Builds, `npm test` und Brave offline. Freies Umsehen, Pointer Lock, Kartenöffnung, Zoom, Verschieben, Teleport zum Marktplatz und Trameinfahrt funktionierten. Touch und Safari sind für diese Änderung noch offen.
 
 ## Fahrende Appenzeller Bahnen
 
 Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabschnitt. Sie bremsen vor Kurven und Haltestellen, öffnen die Türen auf der Perronseite und fahren nach dem Schliessen wieder an. Die Züge verkehren auch während du die Stadt zu Fuss erkundest.
 
-**Direkt zur Einfahrt** · Drücke **M**, wähle unter **Trameinfahrt** die Haltestelle und klicke auf **→ Trogen** oder **→ Appenzell**. Du stehst dann am Perron, kurz bevor der Zug eintrifft. **R** wiederholt den Einstieg am gewählten Ort. **T** schaltet unter anderem Motor, Rollgeräusch und Türwarnton ein.
+**Direkt zur Einfahrt** · Drücke **M**, wähle unter **Schnellziele & Trameinfahrten** die Haltestelle und klicke auf **→ Trogen** oder **→ Appenzell**. Du stehst dann am Perron, kurz bevor der Zug eintrifft. **R** wiederholt den Einstieg am gewählten Ort. **T** schaltet unter anderem Motor, Rollgeräusch und Türwarnton ein.
 
 - **Marktplatz → Appenzell** zeigt die Einfahrt im Regen gegenüber der Calatrava-Halle.
 - **Bahnhof AB → Trogen** führt zum Perron an Gleis 12.
@@ -65,7 +75,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 ## Weitere Startorte
 
-Drücke **M** und wähle **Marktplatz** für die Haltestelle am Bohl oder **Rondelle** für den Platz mit den Marktständen. Beim **Bahnhof** blickst du auf die Glashalle. Geh durch den offenen Eingang und die breite Treppe hinunter. Die Wegweiser führen dich zu den Perrons und in Richtung Rosenberg. **Perrons**, **Unterführung Ost** und **Unterführung West** sind auch direkt über die Karte erreichbar.
+Öffne **M → Schnellziele & Trameinfahrten** und wähle **Marktplatz** für die Haltestelle am Bohl oder **Rondelle** für den Platz mit den Marktständen. Beim **Bahnhof** blickst du auf die Glashalle. Geh durch den offenen Eingang und die breite Treppe hinunter. Die Wegweiser führen dich zu den Perrons und in Richtung Rosenberg. **Perrons**, **Unterführung Ost** und **Unterführung West** sind auch direkt über die Karte erreichbar.
 
 [Bahnhofplatz](outputs/Nachtfall-Bahnhof.jpg) · [Unterführung Ost](outputs/Nachtfall-Unterfuehrung.jpg)
 
@@ -79,14 +89,14 @@ Drücke **M** und wähle **Marktplatz** für die Haltestelle am Bohl oder **Rond
 | Appenzeller Bahnen | Sechsteilige Züge auf vermessenen Gleisachsen, Fahrleitungen, Haltestellen, Zugziele, Licht, Schiebetüren, Trittstufen und bewegliche Kollisionskörper. Die Karte zeigt Strecke und Zugpositionen zum Zeitpunkt der Pause. |
 | Marktplatz und Bohl | Gebogene Gleise mit Fahrleitungen, Calatrava-Wartehalle, Sitzbänke, Haltestellenschilder, Rondelle und geschlossene Marktstände. |
 | Hauptbahnhof | Gläserne Ankunftshalle, Gleishalle, Perrons mit Schildern und Uhren, Unterstände und Buskanten A bis G auf dem Bahnhofplatz. |
-| Unterführungen | Zwei durchgehende Passagen mit 13 Treppen, Perronzugängen, Leitsystem und gedämpftem Regen. In den Passagen schaltet die Kamera vorübergehend auf die Egoperspektive. |
+| Unterführungen | Zwei durchgehende Passagen mit 13 Treppen, Perronzugängen, Leitsystem und gedämpftem Regen. |
 | Wetter und Licht | Ziehende Nebelbänke, Mondlicht im Schatten der Dächer, warme Laternen, gerichtete Scheinwerfer, Regen, Pfützen mit Spiegelungen und Taschenlampe. |
 | Spuren in der Stadt | Gealterte Materialien, Zeitungen, Dosen, offene Kartons, Abfallsäcke und beschädigte Schirme in Gassen, an Haltestellen und in den Passagen. |
-| Erkundung | Freies Gehen, Rennen, Springen, zwei Kameraperspektiven, Karte und Schnellreise. Das Schwingen am Seil ist entfernt. |
+| Erkundung | Freies Gehen, Rennen, Springen, Egoperspektive, zoombare Karte und Schnellreise. Das Schwingen am Seil ist entfernt. |
 
 ## Steuerung
 
-Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Zum Umsehen die Maus ziehen oder die Pfeiltasten verwenden. **M** öffnet die Karte, **R** setzt dich zurück, **F** schaltet die Taschenlampe, **V** wechselt die Kamera, **T** den Ton und **H** die Anzeigen. Mit **Esc** pausierst du und stellst die Bildqualität ein.
+Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Zum Umsehen die Maus bewegen oder die Pfeiltasten verwenden. **M** öffnet die Karte, **R** setzt dich zurück, **F** schaltet die Taschenlampe, **T** den Ton und **H** die Anzeigen. Mit **Esc** pausierst du und stellst die Bildqualität ein.
 
 ## Bekannte Grenzen
 
@@ -101,13 +111,15 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
-Am 16. Dezember 2026 wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spisertor geprüft. Einstieg mit **E**, Blick in den Wagen, Vormerkung und automatischer Ausstieg funktionierten. Auf der Rückfahrt vom Spisertor zum Marktplatz wurde der Einstieg per Schaltfläche und die Vormerkung per Tastatur geprüft. Die Anzeige über dem Gang und die Sicht durch die Türfenster wurden kontrolliert.
+Am 16. Dezember 2026 wurden Web- und Offline-Ausgabe gebaut. In Brave offline geprüft wurden die Mausbewegung ohne Tastendruck, Pointer Lock, Freigabe beim Öffnen der Karte, Mausradzoom, Verschieben ohne Ortswechsel, Klick zum Marktplatz und die Trameinfahrt über das aufklappbare Menü. Keine Browserfehler.
+
+Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spisertor geprüft. Einstieg mit **E**, Blick in den Wagen, Vormerkung und automatischer Ausstieg funktionierten. Auf der Rückfahrt vom Spisertor zum Marktplatz wurde der Einstieg per Schaltfläche und die Vormerkung per Tastatur geprüft. Die Anzeige über dem Gang und die Sicht durch die Türfenster wurden kontrolliert.
 
 `node check.mjs` prüfte die 16 Fahrten zwischen benachbarten Haltestellen, alle neun Halte in beiden Richtungen und die Abstände der sechs Wagenabschnitte über einen vollständigen Takt. Der kleinste gemessene Abstand zwischen den Wagenachsen betrug rund 2,70 m bei 2,40 m Fahrzeugbreite. Auch Gelände, Massstab, Fensterrahmen und die 13 Bahnhofstreppen bestanden die bestehenden Prüfungen.
 
 ## Laufende Arbeiten und offene Punkte
 
-Offline-Datei und Quellcode-Paket enthalten die geprüfte Mitfahrt. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Offline-Datei und Quellcode-Paket enthalten die neue Steuerung und die Karte. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

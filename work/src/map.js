@@ -1,3 +1,4 @@
+import { clamp } from './utils'
 import { routes, sections } from './timetable'
 import { inTown } from './terrain'
 import border from '../assets/edge.json'
@@ -24,11 +25,17 @@ function pin(ctx, x, y, size, rotation = 0) {
 export function mapDisplay(player, land) {
   const chart = document.querySelector('#mapCanvas')
   const context = chart.getContext('2d')
-  const level = document.querySelector('#scale')
-  const width = chart.width,
-    height = chart.height
-  const local = { x: -721, z: -359, k: 1.246 }
-  const city = { x: -6500, z: -3530, k: 0.12 }
+  const hint = document.querySelector('#mapHint')
+  const plus = document.querySelector('#zoomIn')
+  const minus = document.querySelector('#zoomOut')
+  const fit = document.querySelector('#fitMap')
+  const width = chart.width, height = chart.height
+  const xs = border.map(([x]) => x), zs = border.map(([, z]) => z)
+  const left = Math.min(...xs), right = Math.max(...xs)
+  const top = Math.min(...zs), bottom = Math.max(...zs)
+  const minScale = 0.92 * Math.min(width / (right - left), height / (bottom - top))
+  const maxScale = 8
+  const view = { x: 0, z: 0, k: minScale }
   const labels = [
     ['Winkeln', -5270, 1420],
     ['Bruggen', -3540, 1040],
@@ -50,17 +57,14 @@ export function mapDisplay(player, land) {
     ['Oberer Graben', -184, -24],
     ['Schmiedgasse', -52, 18],
   ]
-  let view = local
-  function inside(x, z, m) {
-    return x > m.x && z > m.z && x < m.x + width / m.k && z < m.z + height / m.k
-  }
-  function draw(m) {
-    view = m
-    level.textContent = m === local ? 'Gesamte Stadt' : 'Stadtzentrum'
+  function draw() {
+    const m = view
+    plus.disabled = m.k >= maxScale
+    minus.disabled = m.k <= minScale
     const sx = (x) => (x - m.x) * m.k,
       sz = (z) => (z - m.z) * m.k
     const c = context
-    c.fillStyle = '#101c26'
+    c.fillStyle = '#0c1722'
     c.fillRect(0, 0, width, height)
     c.save()
     c.beginPath()
@@ -70,10 +74,13 @@ export function mapDisplay(player, land) {
     c.lineWidth = 5
     c.stroke()
     c.clip()
-    c.filter = 'saturate(.48) contrast(1.1)'
-    if (m === local) c.drawImage(land.court.image, sx(-1000), sz(-500), 1600 * m.k, 1200 * m.k)
-    else c.drawImage(land.hill, sx(-7200), sz(-4600), 13000 * m.k, 9000 * m.k)
-    c.filter = 'none'
+    c.drawImage(land.hill, sx(-7200), sz(-4600), 13000 * m.k, 9000 * m.k)
+    // Both orthophotos use the same LV95 coordinates. Blend in detail, keeping the outskirts.
+    if (m.k > 0.2) {
+      c.globalAlpha = Math.min(1, (m.k - 0.2) / 0.36)
+      c.drawImage(land.court.image, sx(-1000), sz(-500), 1600 * m.k, 1200 * m.k)
+      c.globalAlpha = 1
+    }
     c.fillStyle = '#10253966'
     c.fillRect(0, 0, width, height)
     const dot = (p, r, fill) => {
@@ -100,7 +107,7 @@ export function mapDisplay(player, land) {
       c.strokeStyle = '#e9b76a'
       c.stroke()
     }
-    for (const d of routes[0].stops) dot(routes[0].at(d), m === local ? 8 : 6, '#ffefd4')
+    for (const d of routes[0].stops) dot(routes[0].at(d), m.k > 0.5 ? 8 : 6, '#ffefd4')
     for (const run of player.trains.active) {
       if (run.s > 591 && run.s < 1313) continue
       dot(run, 11, '#b92924')
@@ -126,27 +133,113 @@ export function mapDisplay(player, land) {
     c.lineWidth = 5
     c.lineJoin = 'round'
     c.strokeStyle = '#0a1929b0'
-    for (const [label, x, z] of m === local ? core : labels) {
-      c.strokeText(label, sx(x), sz(z) + 38)
-      c.fillText(label, sx(x), sz(z) + 38)
+    const occupied = []
+    const names = m.k < 0.38 ? labels : [...core, ...labels.filter(([name]) => !['Bahnhof', 'Stiftsbezirk'].includes(name))]
+    for (const [label, x, z] of names) {
+      const px = sx(x), py = sz(z) + 38
+      const half = c.measureText(label).width / 2 + 9
+      if (px < half || px > width - half || py < 38 || py > height - 20) continue
+      if (occupied.some(([u, v, w]) => Math.abs(px - u) < w + half && Math.abs(py - v) < 46)) continue
+      occupied.push([px, py, half])
+      c.strokeText(label, px, py)
+      c.fillText(label, px, py)
     }
     pin(c, sx(player.p.x), sz(player.p.z), 25, player.yaw)
     c.fillStyle = '#ffdda4'
-    c.fillText('N', 1308, 52)
-    c.fillRect(1306, 61, 4, 49)
-    c.fillStyle = 'white'
-    const bar = m === local ? 100 * m.k : 1000 * m.k
+    c.fillText('N', 48, 52)
+    c.fillRect(46, 61, 4, 49)
+    const metres = [1000, 500, 200, 100, 50, 20, 10].find(d => d * m.k <= 180)
+    const bar = metres * m.k
     c.fillRect(1310 - bar, 854, bar, 6)
-    c.fillText(m === local ? '100 m' : '1 km', 1310 - bar * 0.5, 842)
+    c.fillText(metres === 1000 ? '1 km' : metres + ' m', 1310 - bar * 0.5, 842)
     c.restore()
   }
-  level.onclick = () => draw(view === local ? city : local)
+
+  let pending = false
+  const pointers = new Map()
+  let dragged = false
+  function reset() {
+    pointers.clear()
+    dragged = false
+    chart.classList.remove('dragging')
+    hint.textContent = matchMedia('(pointer: coarse)').matches
+      ? 'Zwei Finger zum Zoomen · Ziehen zum Verschieben · Tippen zum Teleportieren'
+      : 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick zum Teleportieren'
+    view.k = minScale
+    view.x = (left + right - width / view.k) / 2
+    view.z = (top + bottom - height / view.k) / 2
+    draw()
+  }
+  // Keep the world point under the cursor (or between two fingers) fixed during zoom.
+  function transform(from, to, factor) {
+    const k = clamp(view.k * factor, minScale, maxScale)
+    const limit = (pos, a, b, size) => {
+      const center = (a + b - size) / 2
+      const radius = Math.max(0, (b - a - size * 0.84) / 2)
+      return clamp(pos, center - radius, center + radius)
+    }
+    view.x = limit(view.x + from.x / view.k - to.x / k, left, right, width / k)
+    view.z = limit(view.z + from.y / view.k - to.y / k, top, bottom, height / k)
+    view.k = k
+    if (k === minScale) {
+      view.x = (left + right - width / k) / 2
+      view.z = (top + bottom - height / k) / 2
+    }
+    if (!pending) {
+      pending = true
+      requestAnimationFrame(() => {
+        pending = false
+        draw()
+      })
+    }
+  }
+  function point(e) {
+    const r = chart.getBoundingClientRect()
+    return { x: (e.clientX - r.left) * width / r.width, y: (e.clientY - r.top) * height / r.height }
+  }
+  const center = { x: width / 2, y: height / 2 }
+  plus.onclick = () => transform(center, center, 1.7)
+  minus.onclick = () => transform(center, center, 1 / 1.7)
+  fit.onclick = reset
+  chart.addEventListener('wheel', e => {
+    e.preventDefault()
+    const cursor = point(e)
+    const delta = e.deltaY * [1, 16, 400][e.deltaMode]
+    transform(cursor, cursor, Math.exp(-clamp(delta * 0.0025, -0.7, 0.7)))
+  }, { passive: false })
+
+  function gesture() {
+    const [a, b] = pointers.values()
+    if (!b) return { ...a, span: 1 }
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+  }
+  chart.onpointerdown = e => {
+    if (e.button !== 0 || pointers.size >= 2) return
+    dragged = pointers.size > 0
+    pointers.set(e.pointerId, point(e))
+    chart.setPointerCapture(e.pointerId)
+  }
+  chart.onpointermove = e => {
+    if (!pointers.has(e.pointerId)) return
+    const from = gesture(), p = point(e)
+    if (!dragged && Math.hypot(p.x - from.x, p.y - from.y) * chart.clientWidth / width < 5) return
+    dragged = true
+    chart.classList.add('dragging')
+    pointers.set(e.pointerId, p)
+    const to = gesture()
+    transform(from, to, to.span / from.span)
+  }
+  chart.onlostpointercapture = e => {
+    pointers.delete(e.pointerId)
+    if (!pointers.size) chart.classList.remove('dragging')
+  }
   return {
-    draw: () => draw(inside(player.p.x, player.p.z, local) ? local : city),
+    draw: reset,
+    get dragged() { return dragged },
     target(event) {
-      const r = chart.getBoundingClientRect()
-      const x = view.x + (width * (event.clientX - r.left)) / r.width / view.k
-      const z = view.z + (height * (event.clientY - r.top)) / r.height / view.k
+      const p = point(event)
+      const x = view.x + p.x / view.k
+      const z = view.z + p.y / view.k
       if (inTown(x, z)) return { x, z, yaw: player.yaw, pitch: 0.01 }
     },
   }

@@ -24,11 +24,13 @@ try{
  await key('f')
  const name=await p.locator('#area').textContent()
  await key('m')
+ await p.click('#destinations summary')
  await p.locator('#places button').nth(4).click()
  await snap('street')
  console.log(name,await p.locator('#area').textContent(),await p.evaluate(()=>document.querySelector('#view').width),'Errors',errs.size)
  if(final){
    await key('m')
+   await p.click('#destinations summary')
    await p.locator('#places button').nth(2).click()
    await snap('church')
  }

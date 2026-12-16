@@ -28,7 +28,6 @@ export class Movement {
     this.p = vec()
     this.v = vec()
     this.last = vec()
-    this.firstPerson = true
     this.lamp = false
     this.reset(places[0])
   }
@@ -65,7 +64,7 @@ export class Movement {
     this.home = place
     this.city.update(this.p)
     this.land.update(this.p)
-    this.yaw = this.angle = yaw
+    this.yaw = yaw
     this.pitch = pitch
     this.phase = this.stride = 0
     this.grounded = true
@@ -133,7 +132,6 @@ export class Movement {
       }
     }
     if (!was && this.grounded) this.onStep?.(4)
-    if (this.speed > 0.3) this.angle = Math.atan2(v.x, -v.z)
     this.eyeY = mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-19 * dt) : 1)
     this.lean = mix(
       this.lean,
@@ -153,31 +151,13 @@ export class Movement {
   frame(camera) {
     if (this.ride) return this.ride.frame(this, camera)
     const { p, yaw, pitch } = this
-    const focus = p.clone().add(vec(0, 1.56, 0))
     const f = forward(yaw)
     const side = vec(-f.z, 0, f.x)
-    const first = this.firstPerson || !!this.tunnel
-    if (first) {
-      camera.position.copy(p).addScaledVector(side, 0.018 * this.lean * Math.cos(this.phase * Math.PI))
-      camera.position.y = this.eyeY + 1.662 + this.lean * 0.022 * Math.sin(this.phase * 6.283)
-    } else {
-      const offset = f.multiplyScalar(-3.25 * Math.cos(pitch)).addScaledVector(side, 0.62)
-      offset.y = 0.38 - 3.25 * Math.sin(pitch)
-      const distance = offset.length()
-      const hit = this.city.cast(focus, offset.normalize(), distance + 0.16, 0.01)
-      const available = hit ? Math.max(0.04, hit.distance - 0.155) : distance
-      camera.position
-        .copy(focus)
-        .addScaledVector(offset, this.trains?.cameraLimit(focus, offset, available) ?? available)
-      camera.position.y = Math.max(
-        camera.position.y,
-        this.land.ground(camera.position.x, camera.position.z) + 0.24,
-      )
-    }
-    camera.rotation.set(first ? pitch : pitch - 0.114, -yaw, 0, 'YXZ')
-    camera.fov = (first ? 67 : 68) + clamp(1.19 - camera.aspect, 0, 0.9) * 16
+    camera.position.copy(p).addScaledVector(side, 0.018 * this.lean * Math.cos(this.phase * Math.PI))
+    camera.position.y = this.eyeY + 1.662 + this.lean * 0.022 * Math.sin(this.phase * 6.283)
+    camera.rotation.set(pitch, -yaw, 0, 'YXZ')
+    camera.fov = 67 + clamp(1.19 - camera.aspect, 0, 0.9) * 16
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    return !first && camera.position.distanceTo(focus) > 0.78
   }
 }

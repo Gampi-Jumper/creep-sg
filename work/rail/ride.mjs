@@ -59,6 +59,7 @@ try {
 
   const status = () => p.locator('#rideBar').textContent({ timeout: 1000 })
   await key('m')
+  await p.click('#destinations summary')
   const reverse = process.argv.includes('reverse')
   await p.selectOption('#tramStop', reverse ? '4' : '3')
   await p.click(reverse ? '#toAppenzell' : '#toTrogen')
@@ -88,9 +89,7 @@ try {
     await frames(2)
     assert.match(await status(), /Weiterfahren/)
     await p.mouse.move(98, 200)
-    await p.mouse.down()
     await p.mouse.move(489, 205, { steps: 4 })
-    await p.mouse.up()
     await frames(95)
     await snap('Fahrt')
     await p.waitForFunction(() => document.querySelector('#area').textContent !== 'Im Tram', undefined, {
