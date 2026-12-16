@@ -70,7 +70,7 @@ export function bench(kit, g, x, z, a = 0, y = 0) {
 // Distress the artwork in its own atlas cell, so the print stays registered
 // to moving destination boards too. Preserve the contrast of wayfinding text.
 function weatherPrint(c, title, slot) {
-  const poster = title.includes('|')
+  const poster = title.includes('|') && !title.includes(' | ')
   const vehicle = title === 'Appenzeller Bahnen' || title === 'VBSG'
   const electronic = title.startsWith('S2')
   const r = rng(1847 + slot * 611)
@@ -128,9 +128,9 @@ export function transitKit(scene, land, city, bulbs) {
     const p = position(obj, x, 0, z)
     city.obstacle(p.x, p.z, r)
   }
-  function bulb(obj, x, y, z, level = 28, tint = 0xffdfb4) {
+  function bulb(obj, x, y, z, level = 28, tint = 0xffdfb4, fadePhase = null) {
     const p = position(obj, x, y, z)
-    bulbs.push({ position: p, level, axis: vec(), tint, underground: p.x < -390 && p.y < 18.2 })
+    bulbs.push({ position: p, level, axis: vec(), tint, fadePhase, underground: p.x < -390 && p.y < 18.2 })
   }
   function sign(g, x, y, z, w, h, title, angle = 0, bg = '#0a285b', ink = '#f3f7fd') {
     const id = [title, bg, ink, Math.round((w / h) * 10)].join('|')

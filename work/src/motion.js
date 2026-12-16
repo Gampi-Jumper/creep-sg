@@ -1,3 +1,5 @@
+import { sites } from './sites'
+import { walkingHeight } from './districts'
 import { tunnels, world, turn, walkHub } from './hub'
 import { vec, forward, mix, clamp } from './utils'
 import { inTown } from './terrain'
@@ -18,6 +20,7 @@ export const places = [
     tunnel: t,
   })),
   { label: 'Rondelle', x: -56.5, z: -204.2, yaw: 0.56, pitch: 0.002 },
+  ...sites,
 ]
 export class Movement {
   constructor(city, land) {
@@ -42,8 +45,8 @@ export class Movement {
     this.city.update(this.p)
     // A map tap over a roof should put the player in a neighbouring open space.
     const fit = (px, pz) => {
-      if (!inTown(px, pz) || this.city.roof(px, pz) != null) return false
-      const q = vec(px, this.land.ground(px, pz) + 0.018, pz)
+      if (!inTown(px, pz) || this.land.district.blocked(px,pz) || this.city.roof(px, pz) != null) return false
+      const q = vec(px, walkingHeight(px,pz,this.land.ground) + 0.018, pz)
       this.city.collide(q, vec())
       if (Math.hypot(q.x - px, q.z - pz) > 0.02) return false
       this.p.copy(q)
@@ -115,10 +118,22 @@ export class Movement {
     v.z = mix(v.z, walk.z, k)
     const was = this.grounded
     v.y -= dt * 9.81
+    const oldX = p.x, oldZ = p.z
     p.addScaledVector(v, dt)
+    if (this.land.district.blocked(p.x,p.z)) {
+      // No swimming. Slide along the shore instead of walking on the surface.
+      if (this.land.district.blocked(oldX,p.z)) {
+        p.z = oldZ
+        v.z = 0
+      }
+      if (this.land.district.blocked(p.x,p.z)) {
+        p.x = oldX
+        v.x = 0
+      }
+    }
     const floor = walkHub(this)
     this.grounded = this.tunnel ? false : this.city.collide(p, v).landed
-    const h = (floor ?? this.land.ground(p.x, p.z)) + 0.018
+    const h = (floor ?? walkingHeight(p.x,p.z,this.land.ground)) + 0.018
     if (p.y <= h || (was && v.y <= 0 && p.y - h < 0.17)) {
       p.y = h
       v.y = Math.max(v.y, 0)

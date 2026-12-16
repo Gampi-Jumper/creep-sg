@@ -1,3 +1,5 @@
+import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
+import { sites as landmarks } from './src/sites.js'
 import { doorReady, ends, routes, services, times, period, platformSide } from './src/timetable.js'
 import { atFlight, walkHub, tunnels, prepareFlights, local, world } from './src/hub.js'
 import { wallSupport } from './src/wallSupport.js'
@@ -6,6 +8,29 @@ import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 
 const read = (name) => inflateSync(readFileSync(new URL('./assets/' + name + '.bin', import.meta.url)))
+const field = read('districts')
+assert.equal(field.length, 3920 * 2944 * 2)
+assert.equal(read('relief').length, 1470 * 1104 * 2)
+const district = districtField(field)
+for (const site of landmarks) assert.ok(!district.blocked(site.x, site.z), site.label)
+assert.ok(district.blocked(635, 406))
+assert.equal(district.reflection(635, 406), 120.88)
+const localPoint = (origin, u, v) => [
+  origin.x + u * Math.cos(origin.angle) + v * Math.sin(origin.angle),
+  origin.z - u * Math.sin(origin.angle) + v * Math.cos(origin.angle),
+]
+for (let v = 4; v >= -15; v -= .25) {
+  const [x, z] = localPoint(jetty, 0, v)
+  assert.ok(!district.blocked(x, z))
+  assert.equal(walkingHeight(x, z, () => 0), jetty.level)
+}
+assert.ok(district.blocked(...localPoint(jetty, 0, -17)))
+assert.ok(district.blocked(...localPoint(jetty, 4, -9)))
+for (let i = 0; i < hall.count; i++) {
+  const [x, z] = localPoint(hall, hall.left, hall.start + i * hall.run / hall.count)
+  const actual = walkingHeight(x, z, () => 0)
+  assert.ok(Math.abs(actual - (hall.top - i * hall.drop / hall.count)) < .001)
+}
 const houses = read('houses')
 const peaks = []
 let cursor = 4,

@@ -1,3 +1,4 @@
+import { sites } from './sites'
 import { canvas, clamp } from './utils'
 import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
@@ -316,6 +317,13 @@ export function mapDisplay(player, land) {
     }
     c.restore()
     c.save()
+    for (const site of sites) {
+      const x = sx(site.x), y = sz(site.z)
+      if (zoom >= 1.25 && label(site.label,x,y+45)) {
+        c.fillStyle = '#b9ebe5'
+        c.fillRect(x-6,y-6,12,12)
+      }
+    }
     for (const [name,x,z] of districts) {
       if (zoom >= 1.45 && stops.some(stop => stop.name === name) && m.k < 0.85) continue
       label(name, sx(x), sz(z)+38)

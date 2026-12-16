@@ -130,7 +130,7 @@ export function soundEngine() {
     else suspendTimer = setTimeout(() => ctx.suspend(), 610)
     out.gain.setTargetAtTime(audible ? 0.67 : 0, ctx.currentTime, 0.1)
   }
-  function step(speed, finish, distance) {
+  function step(speed, finish, distance, timber) {
     if (!enabled || paused) return
     const t = ctx.currentTime
     const src = ctx.createBufferSource()
@@ -142,13 +142,17 @@ export function soundEngine() {
       v.linearRampToValueAtTime(peak, at + 0.011)
       v.exponentialRampToValueAtTime(0.0001, at + duration)
     }
-    const grass = finish < 34,
+    const grass = !timber && finish < 34,
       stone = finish > 117 && finish < 185
     const k = (0.6 + Math.random() * 0.24 + speed * 0.097) * (grass ? 0.37 : stone ? 1 : 0.79)
     hit(156 + Math.random() * 44, 0.89, t, 1.45 * k, 0.249)
     hit(800 + Math.random() * 246, 0.73, t + 0.018, 0.19 * k, 0.167)
     hit(2910 + Math.random() * 381, 0.54, t + 0.051, 0.074 * k, 0.149)
-    if (stone) {
+    if (timber) {
+      // Two short, resonant knocks from the boards and the hollow frame underneath.
+      hit(272 + Math.random() * 25, 9, t, 1.06 * k, .29)
+      hit(447, 12, t + .054, .54 * k, .24)
+    } else if (stone) {
       hit(528, 0.7, t + 0.091, 0.115 * k, 0.212)
       hit(910, 0.52, t + 0.143, 0.067 * k, 0.231)
     }

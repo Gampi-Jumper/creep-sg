@@ -84,10 +84,11 @@ function branches() {
   parent.updateMatrixWorld()
   return mergeGeometries(parent.children.map((m) => m.geometry.applyMatrix4(m.matrixWorld)))
 }
-export function trees(scene, ground, wood, dense) {
+export function trees(scene, ground, wood, dense, district) {
   const sites = new Map()
   function append(x, z, h, w) {
- if(nearRail(x,z,Math.min(4.4,2.2+w*.31)))return
+    if (nearRail(x,z,Math.min(4.4,2.2+w*.31))) return
+    if (district.paved(x,z) || Math.hypot(x-454,z+386)<6) return
     const k = Math.floor(x / 200) * 1000 + Math.floor(z / 200)
     if (!sites.has(k)) sites.set(k, [])
     sites.get(k).push(x, z, h, w)

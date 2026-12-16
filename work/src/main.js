@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { createHud } from './hud'
+import { deckHeight } from './districts'
 import { soundEngine } from './sound'
 import { photo } from './utils'
 import { createTerrain } from './terrain'
@@ -74,10 +75,13 @@ async function run() {
   const hud = createHud(player, land, sound)
   player.onStep = (speed) => {
     const { x, z } = player.p
+    const inner = x >= -704 && x < 320 && Math.abs(z) < 384
+    const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
     sound.step(
       speed,
-      player.tunnel ? 140 : land.survey.read(x, z, 2),
+      player.tunnel ? 140 : finish,
       player.tunnel ? 255 : land.survey.read(x, z, 3),
+      deckHeight(x,z) != null,
     )
     if (!player.tunnel) puddles.impact(player.p, t)
   }
@@ -111,7 +115,7 @@ async function run() {
     atmosphere(player, camera, t)
     const indoor = !!player.tunnel && p.y < 17.64
     scene.fog.density = indoor ? 0.018 : 0.044
-    streetLights(camera, indoor)
+    streetLights(camera, indoor, t)
     haze(player, camera, t, indoor)
     rain(p, t, indoor || !!player.ride)
     sound.shelter(indoor || !!player.ride)

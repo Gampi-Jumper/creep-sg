@@ -40,7 +40,7 @@ export function waterPass(renderer, scene, land, quality) {
     camera.getWorldDirection(forward)
     const y = land.ground(p.x, p.z),
       there = land.ground(p.x + forward.x * 3.4, p.z + forward.z * 3.4)
-    const target = Math.min(p.y - 0.19, 0.35 * y + 0.65 * there)
+    const target = land.district.reflection(p.x,p.z) ?? Math.min(p.y - 0.19, 0.35 * y + 0.65 * there)
     surface =
       previous.distanceToSquared(p) > 9
         ? target
@@ -135,7 +135,9 @@ export const wetGround = `
   float slope=1.-smoothstep(.067,.24,length((vNormal*mat3(viewMatrix)).xz));
   float solid=mix(max(1.-veg,impervious),pow(1.-piazza.g,4.),mask);
   float stoneMask=clamp(solid,0.,1.)*(1.-smoothstep(32.,108.,dist));
+  stoneMask=max(stoneMask,pond);
   float water=smoothstep(.529,.547,low)*max(slope,.47*channel)*stoneMask*(1.-.92*curb)*(1.-paint*.94);
+  water=max(water,pond);
   float damp=smoothstep(.28,.58,low);
   if(stoneMask>.004){
     vec2 rings=disturbance(world*2.02,rainTime*1.33)+disturbance(world.yx*1.47+.611,rainTime*1.15).yx;
@@ -147,6 +149,8 @@ export const wetGround = `
     rings*=1.-smoothstep(5.,17.,dist);
     vec2 flow=texture2D(stoneN,world*.238+vec2(.013,.011)*rainTime).rg*2.-1.;
     vec2 scatter=(nrm*.116+flow*.025)*(1.-.96*water)+water*(.022*rings+.008*flow);
+    vec2 waves=texture2D(stoneN,world*.086+vec2(.009,-.015)*rainTime).rg*2.-1.;
+    scatter=mix(scatter,waves*.012+flow*.006+rings*.033,pond);
     vec4 ref=mirrorVP*vec4(pos.x,surfaceY,pos.z,1.);
     vec2 uv=ref.xy/max(.0001,ref.w)*.5+.5;
     float visible=1.-smoothstep(.466,.51,max(abs(uv.x-.5),abs(uv.y-.5)));
@@ -180,6 +184,8 @@ export const wetGround = `
     wet+=(1.-water)*vec3(.036,.068,.103)*pow(max(R.y,0.),2.)*(.055+.75*damp);
     wet+=moon*vec3(.16,.28,.42)*water*visible*smoothstep(.025,.27,reflected.b);
     wet+=vec3(.034,.055,.075)*length(rings)*water;
+    wet=mix(wet,vec3(.009,.031,.041)+reflected*(.37+.62*fresnel)
+         +min(spec,vec3(.85))*.52+vec3(.046,.083,.107)*length(rings),pond);
     outgoingLight=mix(outgoingLight,wet,stoneMask);
   }
   // Soft contact beneath each section follows the track's grade and bends.

@@ -2,13 +2,15 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
+**16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
+
 **16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ tippen oder **M** drücken. **H** blendet das gesamte HUD ein und aus.
 
 **16. Dezember 2026 · Maussteuerung** · Ein Klick ins Spiel bindet die Maus für freie 360°-Drehungen. Die Karte und die Pause geben den Zeiger frei. War die Maus zuvor gebunden, wird sie beim Weiterspielen oder nach der Schnellreise wieder eingefangen. L oder Esc gibt sie frei. Der Browser kann beim Einfangen einen kurzen Esc-Hinweis anzeigen. Falls er die erneute Bindung ablehnt, noch einmal ins Spiel klicken.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 54 MB.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 55 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
@@ -20,15 +22,19 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 15 Startorte und beide Fahrtrichtungen.
 
-**Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Mitfahrt in S21 und S22
+**Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Fünf neue Schauplätze und Mitfahrt in S21 und S22
 
 [Spiel öffnen](outputs/Nachtfall-St-Gallen.html) · [Quellcode als ZIP](outputs/Nachtfall-Quellcode.zip) · [Technik und Datenquellen](work/README.md)
 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+[Stadtpark](outputs/Nachtfall-Stadtpark.jpg) · [Mannenweier](outputs/Nachtfall-Mannenweier.jpg) · [Güterhalle](outputs/Nachtfall-Gueterhalle.jpg) · [Linsenbühlkirche](outputs/Nachtfall-Linsenbuehlkirche.jpg) · [HSG](outputs/Nachtfall-HSG.jpg)
+
+Beim Reinzoomen erscheinen die neuen Orte, soweit Platz für die Namen ist. Die kleinen türkisfarbenen Quadrate markieren die Einstiege. Einzelne Leuchten verlieren kurz an Helligkeit. Auf dem Holzsteg klingen die Schritte hohl.
 
 [Mini-Map in der Schmiedgasse](outputs/Mini-Map.jpg)
 
@@ -101,6 +107,11 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
+| Stadtpark | Auf dem Weg zum leeren Musikpavillon stehen Laternen und Bänke. Auf der Bühne sind ein Stuhl und ein Notenständer zurückgeblieben. |
+| Drei Weieren | Ufer mit Wasserreflexionen und Regenringen. Am Mannenweier führen Holzplanken zwischen Seilen zu einem überdachten Stegende mit Blick auf das Floss. |
+| Güterhalle | Am Güterbahnhof liegen Nebengleise vor der Halle. Unter dem Vordach stehen Kisten. Über dem angehobenen Tor 05 glimmt ein rotes Licht. |
+| Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
+| Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
@@ -118,6 +129,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
+- Der Ausbau konzentriert sich auf die fünf Orte und ihre Zugänge. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
 - Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Die Objekte lassen sich nicht aufheben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
@@ -128,6 +140,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+16. Dezember 2026 · `npm run build`, `npm run build:web`, `npm test` und `git diff --check` erfolgreich. Die neuen Prüfungen kontrollieren Rastergrössen, die fünf Startpunkte gegenüber der Wassermaske, die Gehfläche des Stegs, deren Grenzen und das Höhenprofil der HSG-Treppe. In Brave offline bei 1280 × 800 Pixeln wurden alle fünf Orte über die Karte besucht, der Steg bis zum Ende abgelaufen und die Einstiegsansichten geprüft. Keine Browserfehler.
 
 Vorherige Version · In Brave offline drei Zoomstufen geprüft, alle neun Haltestellen gemeinsam sichtbar. Klick ohne Mausbindung, L zum Einfangen, M zur Freigabe und Teleport ohne erneute Bindung bestätigt. Safari und Touch bleiben offen.
 
@@ -141,7 +155,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Offline-Datei und Quellcode-Paket enthalten die Mini-Map. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten die fünf neuen Schauplätze. Offen sind die weitere Ausgestaltung der Verbindungswege und der Abgleich der neuen Fassaden mit Vor-Ort-Fotos. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

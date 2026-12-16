@@ -2,13 +2,15 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
+**16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
+
 **16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ tippen oder **M** drücken. **H** blendet das gesamte HUD ein und aus.
 
 **16. Dezember 2026 · Maussteuerung** · Ein Klick ins Spiel bindet die Maus für freie 360°-Drehungen. Die Karte und die Pause geben den Zeiger frei. War die Maus zuvor gebunden, wird sie beim Weiterspielen oder nach der Schnellreise wieder eingefangen. L oder Esc gibt sie frei. Der Browser kann beim Einfangen einen kurzen Esc-Hinweis anzeigen. Falls er die erneute Bindung ablehnt, noch einmal ins Spiel klicken.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 54 MB.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 55 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
@@ -20,7 +22,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 15 Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -118,6 +120,16 @@ node check.mjs
 ```
 
 Öffne die erzeugte Datei `Nachtfall.html` in einem Browser mit WebGL 2. Die Karte, die Schriftarten und der Spielcode sind darin eingebettet. Das Spiel läuft danach offline.
+
+## Fünf Schauplätze ausserhalb der Altstadt
+
+**16. Dezember 2026** · `src/sites.js` enthält die Startpositionen, Blickrichtungen und Radien. Karte, Ortsanzeige und Schnellreise teilen diese Daten. `src/landmarks.js` baut die fünf Szenen auf den vorhandenen Gebäudehüllen und dem Gelände auf. Wiederkehrende Teile sind als Instanzen zusammengefasst. Einzelne Leuchten ändern ihre Stärke langsam. Die Uhrzeiten, Schilder und zurückgelassenen Gegenstände dienen der Atmosphäre.
+
+- © Amtliche Vermessung, Kanton St.Gallen und Stadt St.Gallen. [geodienste.ch, AV 24.0](https://geodienste.ch/services/av?locale=de), Abruf 16.12.2026. `districts/pack.py` verarbeitet die Bodenbedeckung (LCSF) sowie die Bahngeleise (SOLI) aus lokalen WFS-Auszügen. Die Abfragebereiche und Dateinamen stehen im Skript im Git-Repository. Zum Bauen genügen die fertig aufbereiteten Assets.
+- `assets/districts.bin` enthält Belagsklassen und vorzeichenbehaftete Uferabstände auf 3’920 × 2’944 Rasterzellen à 75 cm. Der Ausschnitt misst 2’940 × 2’208 m. Im Kernbereich haben die bisherigen Beläge mit 25 cm Auflösung Vorrang. `assets/sidings.json` ergänzt 43 Gleisabschnitte um die Güterhalle. In unmittelbarer Nähe zu den bestehenden Fahrgleisen entfallen doppelte Schienen.
+- `assets/relief.bin` erweitert das Gelände im selben Ausschnitt mit 1’470 × 1’104 Werten aus swissALTI3D im 2-m-Raster. Das feinere Geländemodell im Zentrum bleibt erhalten. `src/districts.js` gleicht die Ufer an angenäherte Wasserstände an und bestimmt die Gehflächen für Steg und HSG-Treppe. `src/water.js` verwendet die Spiegelkamera auch für die Weiher.
+- Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
+- Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
 
 ## Stadtmodell
 

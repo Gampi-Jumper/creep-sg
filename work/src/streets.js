@@ -1,3 +1,4 @@
+import { landmarks } from './landmarks'
 import { remnants } from './remnants'
 import { lineDetails } from './line'
 import { traffic } from './traffic'
@@ -445,6 +446,7 @@ export function streets(scene, land, city) {
   const hub = transitKit(scene, land, city, bulbs)
   station(hub)
   const stationModel = hub.finish()
+  const districts = landmarks(scene, hub)
   roadside(scene, land, city, bulbs, instances)
   remnants(facades, land, city, instances)
   const last = vec(1e6, 1e6, 1e6)
@@ -492,10 +494,11 @@ export function streets(scene, land, city) {
   const bell = new T.PointLight(0xffc57f, 225, 32, 2)
   bell.position.set(55, 46, -33)
   scene.add(bell)
-  const update = (camera, indoor) => {
+  const update = (camera, indoor, time) => {
     cull(camera.position)
     const eye = camera.position
     line(eye)
+    districts(eye)
     marketModel.visible = Math.hypot(eye.x + 30, eye.z + 222) < 301
     stationModel.visible = Math.hypot(eye.x + 520, eye.z - 132) < 348
     for (const b of bulbs) {
@@ -507,6 +510,10 @@ export function streets(scene, land, city) {
     for (let j = 0; j < sprites.length; j++) {
       const m = sprites[j],
         b = bulbs[j]
+      // A slow voltage dip on individual worn fixtures, shared by halo and light.
+      const phase = b?.fadePhase
+      const power = phase == null ? 1 : 1 - 0.71 * T.MathUtils.smoothstep(
+        Math.sin(time * .69 + phase) * .7 + Math.sin(time * 1.79 + phase * 2) * .3, .64, .99)
       m.visible = !!b && b.d2 < 16900
       if (m.visible) {
         const d = Math.sqrt(b.d2)
@@ -522,11 +529,11 @@ export function streets(scene, land, city) {
         )
         m.material.color.setHex(b.tint || 0xffd198)
         m.material.opacity =
-          (b.underground ? 0.32 : b.moving ? 1 : 0.89) * (1 - T.MathUtils.smoothstep(d, 23, 83))
+          power * (b.underground ? 0.32 : b.moving ? 1 : 0.89) * (1 - T.MathUtils.smoothstep(d, 23, 83))
       }
       if (j < lights.length) {
         const l = lights[j]
-        l.intensity = m.visible ? b.level * (1 - T.MathUtils.smoothstep(b.d2, limit * 0.65, limit)) : 0
+        l.intensity = m.visible ? power * b.level * (1 - T.MathUtils.smoothstep(b.d2, limit * 0.65, limit)) : 0
         if (l.intensity > 0) {
           l.position.copy(b.position).addScaledVector(b.axis, 0.043)
           l.color.setHex(b.tint || 0xffaf5f)

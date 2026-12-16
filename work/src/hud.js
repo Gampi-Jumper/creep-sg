@@ -1,3 +1,4 @@
+import { sites } from './sites'
 import { interact, serviceName } from './passenger'
 import { doorReady } from './timetable'
 import { arrivalView } from './traffic'
@@ -9,6 +10,7 @@ import { mapDisplay } from './map'
 const $ = (id) => document.getElementById(id)
 
 function district({ x, z }) {
+  for (const site of sites) if (Math.hypot(x-site.x,z-site.z) < site.radius) return site.label
   if (x < -350) {
     const { u, v } = local(x, z)
     if (Math.abs(u) < 132 && v >= -38 && v < 16) return 'Bahnhof · Perrons'

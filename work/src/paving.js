@@ -194,5 +194,23 @@ export const roadGLSL = `
    vec3 stoneApron=mix(slab*.72,vec3(.464,.452,.401),smoothstep(-.41,-.32,dist));
    pavement=mix(pavement,mix(stoneApron,ties,smoothstep(.0,.11,dist)),apron);
   }
+  // Beyond the detailed 25 cm survey: AV paths, garden surfaces and railway ballast.
+  vec2 extUV=(world+vec2(1512.,1344.))/vec2(2940.,2208.);
+  vec2 ext=texture2D(districts,extUV).rg*255.;
+  float region=(1.-zone)*(1.-smoothstep(.485,.499,max(abs(extUV.x-.5),abs(extUV.y-.5))));
+  float pond=smoothstep(125.,131.,ext.g);
+  float hard=smoothstep(34.,60.,ext.r);
+  float trail=smoothstep(112.,145.,ext.r);
+  float road=smoothstep(183.,229.,ext.r);
+  float stoneEdge=1.-smoothstep(2.,16.,abs(ext.r-183.));
+  vec3 yard=mix(slab*.79,vec3(.145,.128,.11)*(.44+1.51*chip),smoothstep(67.,89.,ext.r));
+  vec3 walkway=mix(slab*(.92-.55*tileSeam),blacktop,road)+stoneEdge*.057;
+  vec3 lawnEdge=grassColor*(.67+.53*weathering);
+  pavement=mix(pavement,mix(mix(lawnEdge,yard,hard),walkway,trail),region);
+  pavement=mix(pavement,vec3(.036,.085,.095),pond);
+  veg=mix(veg,1.-hard,region);
+  impervious=mix(impervious,hard,region);
+  asphalt=mix(asphalt,road,region);
+  micro=mix(micro,tarN*.52,region*hard);
   mask*=1.-impervious*(1.-piazza.g);
 `
