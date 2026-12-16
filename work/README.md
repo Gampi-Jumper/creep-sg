@@ -12,7 +12,7 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 
 Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
 
-**M** öffnet eine einzige Karte mit dem ganzen Stadtgebiet. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -41,6 +41,8 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht s
 Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wischen um. Der Doppelpfeil schaltet Rennen ein und aus. Den Ton aktivierst du über den Lautsprecher. Die Karte bietet zehn Startorte, neun Haltestellen mit je zwei Einfahrten und unterstützt Ziehen und Zoomen mit zwei Fingern. Wenn du auf ein Dach tippst, sucht das Spiel einen freien Punkt in der Nähe.
 
 ## Kamera und Karte
+
+Am 16. Dezember 2026 wurde die feste Breitenbegrenzung entfernt. Ein ResizeObserver passt die Zeichenfläche mit einheitlichem Massstab für beide Achsen an. Die Auflösung ist auf 4096 × 3072 Pixel begrenzt. Brave-Sichtprüfung bei 1920 × 1080, 1280 × 800 und 390 × 844 Pixeln sowie Zoom und Klick zum Marktplatz bestanden.
 
 `src/hud.js` verarbeitet die Mausbewegung auch ohne Pointer Lock. `src/motion.js` berechnet die Augenhöhe, im Wagen übernimmt `src/passenger.js`. In `src/map.js` teilen sich Stadtluftbild, Detailbild, Gleise und Zielauswahl eine Transformation im lokalen LV95-System. Die Karte zeigt die Zugpositionen zum Pausenzeitpunkt. Die Luftbildauflösung ausserhalb des Zentrums ist geringer.
 

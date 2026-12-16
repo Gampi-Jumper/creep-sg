@@ -29,13 +29,13 @@ export function mapDisplay(player, land) {
   const plus = document.querySelector('#zoomIn')
   const minus = document.querySelector('#zoomOut')
   const fit = document.querySelector('#fitMap')
-  const width = chart.width, height = chart.height
+  let width, height, minScale
+  const center = { x: 0, y: 0 }
   const xs = border.map(([x]) => x), zs = border.map(([, z]) => z)
   const left = Math.min(...xs), right = Math.max(...xs)
   const top = Math.min(...zs), bottom = Math.max(...zs)
-  const minScale = 0.92 * Math.min(width / (right - left), height / (bottom - top))
   const maxScale = 8
-  const view = { x: 0, z: 0, k: minScale }
+  const view = { x: 0, z: 0, k: 0 }
   const labels = [
     ['Winkeln', -5270, 1420],
     ['Bruggen', -3540, 1040],
@@ -125,7 +125,7 @@ export function mapDisplay(player, land) {
     }
     c.restore()
     c.save()
-    c.font = (innerWidth < 600 ? '700 37px' : '700 29px') + ' barlow,sans-serif'
+    c.font = (innerWidth < 600 ? '700 23px' : '700 30px') + ' barlow,sans-serif'
     c.textAlign = 'center'
     c.shadowColor = '#010512'
     c.shadowBlur = 6
@@ -150,14 +150,38 @@ export function mapDisplay(player, land) {
     c.fillRect(46, 61, 4, 49)
     const metres = [1000, 500, 200, 100, 50, 20, 10].find(d => d * m.k <= 180)
     const bar = metres * m.k
-    c.fillRect(1310 - bar, 854, bar, 6)
-    c.fillText(metres === 1000 ? '1 km' : metres + ' m', 1310 - bar * 0.5, 842)
+    c.fillRect(width - 50 - bar, height - 46, bar, 6)
+    c.fillText(metres === 1000 ? '1 km' : metres + ' m', width - 50 - bar * 0.5, height - 58)
     c.restore()
   }
 
   let pending = false
   const pointers = new Map()
   let dragged = false
+  // Match the canvas to its actual frame, keeping one common scale for both axes.
+  function resize() {
+    const rect = chart.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const density = Math.min(2, 4096 / rect.width, 3072 / rect.height)
+    const w = Math.round(rect.width * density), h = Math.round(rect.height * density)
+    if (width === w && height === h) return
+    const fitted = !view.k || view.k === minScale
+    const previous = { ...center }
+    width = chart.width = w
+    height = chart.height = h
+    center.x = width / 2
+    center.y = height / 2
+    minScale = 0.96 * Math.min(width / (right - left), height / (bottom - top))
+    if (fitted) fitCity()
+    else transform(previous, center, 1)
+  }
+  new ResizeObserver(resize).observe(chart)
+  function fitCity() {
+    view.k = minScale
+    view.x = (left + right - width / view.k) / 2
+    view.z = (top + bottom - height / view.k) / 2
+    draw()
+  }
   function reset() {
     pointers.clear()
     dragged = false
@@ -165,10 +189,8 @@ export function mapDisplay(player, land) {
     hint.textContent = matchMedia('(pointer: coarse)').matches
       ? 'Zwei Finger zum Zoomen · Ziehen zum Verschieben · Tippen zum Teleportieren'
       : 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick zum Teleportieren'
-    view.k = minScale
-    view.x = (left + right - width / view.k) / 2
-    view.z = (top + bottom - height / view.k) / 2
-    draw()
+    resize()
+    fitCity()
   }
   // Keep the world point under the cursor (or between two fingers) fixed during zoom.
   function transform(from, to, factor) {
@@ -197,7 +219,6 @@ export function mapDisplay(player, land) {
     const r = chart.getBoundingClientRect()
     return { x: (e.clientX - r.left) * width / r.width, y: (e.clientY - r.top) * height / r.height }
   }
-  const center = { x: width / 2, y: height / 2 }
   plus.onclick = () => transform(center, center, 1.7)
   minus.onclick = () => transform(center, center, 1 / 1.7)
   fit.onclick = reset

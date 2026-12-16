@@ -12,7 +12,7 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 
 Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
 
-**M** öffnet eine einzige Karte mit dem ganzen Stadtgebiet. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
 **Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Mitfahrt in S21 und S22
 
@@ -56,6 +56,8 @@ Die Gassen wirken verlassener. Weniger Fenster sind beleuchtet, der Mond schimme
 [Schmiedgasse](outputs/Nachtfall-Gasse.jpg) · [St. Laurenzen](outputs/Nachtfall-St-Laurenzen.jpg) · [Trameinfahrt](outputs/Nachtfall-Marktplatz.jpg) · [Tram aus der Nähe](outputs/Nachtfall-Tram.jpg) · [Bus](outputs/Nachtfall-Bus.jpg) · [Unterführung West](outputs/Nachtfall-Westpassage.jpg)
 
 ## Kamera und Karte
+
+Am 16. Dezember 2026 wurde die feste Breitenbegrenzung entfernt. Ein ResizeObserver passt die Zeichenfläche mit einheitlichem Massstab für beide Achsen an. Die Auflösung ist auf 4096 × 3072 Pixel begrenzt. Brave-Sichtprüfung bei 1920 × 1080, 1280 × 800 und 390 × 844 Pixeln sowie Zoom und Klick zum Marktplatz bestanden.
 
 `src/hud.js` verarbeitet die Mausbewegung auch ohne Pointer Lock. `src/motion.js` berechnet die Augenhöhe, im Wagen übernimmt `src/passenger.js`. In `src/map.js` teilen sich Stadtluftbild, Detailbild, Gleise und Zielauswahl eine Transformation im lokalen LV95-System. Die Karte zeigt die Zugpositionen zum Pausenzeitpunkt. Die Luftbildauflösung ausserhalb des Zentrums ist geringer.
 
@@ -110,6 +112,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+16. Dezember 2026 · Die grössere Karte wurde für Web und Offline gebaut. In Brave wurden 1920 × 1080, 1280 × 800 und 390 × 844 Pixel geprüft. Nach dem Fensterwechsel funktionierten Mausradzoom und Teleport zum Marktplatz ohne Browserfehler. Die schmale Ansicht wurde am Desktop simuliert.
 
 Am 16. Dezember 2026 wurden Web- und Offline-Ausgabe gebaut. In Brave offline geprüft wurden die Mausbewegung ohne Tastendruck, Pointer Lock, Freigabe beim Öffnen der Karte, Mausradzoom, Verschieben ohne Ortswechsel, Klick zum Marktplatz und die Trameinfahrt über das aufklappbare Menü. Keine Browserfehler.
 
