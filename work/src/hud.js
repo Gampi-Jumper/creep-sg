@@ -101,7 +101,7 @@ export function createHud(player, land, sound) {
   $('pause').onclick = () => pause('settings')
   $('resume').onclick = $('close').onclick = () => pause(null)
   $('restart').onclick = () => travel()
-  $('choose').onclick = $('atlas').onclick = () => pause('map')
+  $('minimap').onclick = $('choose').onclick = $('atlas').onclick = () => pause('map')
   $('torch').onclick = light
   $('audio').onclick = audio
   menu.oncancel = (e) => {
@@ -298,6 +298,7 @@ export function createHud(player, land, sound) {
     },
     paint(time) {
       t = time
+      if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =
         (player.ride ? 'Im Tram' : null) ||

@@ -1,4 +1,4 @@
-import { clamp } from './utils'
+import { canvas, clamp } from './utils'
 import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
 import border from '../assets/edge.json'
@@ -22,7 +22,127 @@ function pin(ctx, x, y, size, rotation = 0) {
   ctx.restore()
 }
 
+// Both maps use the same metre-based track, including the dashed Ruckhaldetunnel.
+function railway() {
+  const path = new Path2D()
+  for (const [i, track] of sections.entries()) {
+    if ([2, 5, 8, 11].includes(i)) continue
+    for (const [j, p] of track.entries()) {
+      if (!j || (i === 0 && j > 591 && j < 1313 && Math.floor(j / 40) % 2)) path.moveTo(p.x, p.z)
+      else path.lineTo(p.x, p.z)
+    }
+  }
+  return (c, scale) => {
+    c.lineCap = 'round'
+    c.lineWidth = 5 / scale
+    c.strokeStyle = '#231e20'
+    c.stroke(path)
+    c.lineWidth = 3 / scale
+    c.strokeStyle = '#e9b76a'
+    c.stroke(path)
+  }
+}
+
+function miniMap(player, land, stops, drawRails) {
+  const c = document.querySelector('#radar').getContext('2d')
+  const tile = canvas(768)
+  const scale = 1.48
+  let origin, last = -1
+  // Cache a 384 m square. Only the compass, player and nearby trains move between refreshes.
+  function refresh(p) {
+    origin = p.clone()
+    tile.save()
+    tile.fillStyle = '#102330'
+    tile.fillRect(0, 0, 768, 768)
+    tile.translate(384, 384)
+    tile.scale(2, 2)
+    tile.translate(-p.x, -p.z)
+    tile.drawImage(land.hill, -7200, -4600, 13000, 9000)
+    tile.drawImage(land.court.image, -1000, -500, 1600, 1200)
+    tile.fillStyle = '#081e2ab0'
+    tile.fillRect(p.x - 192, p.z - 192, 384, 384)
+    // Project the upward-facing triangles of the nearby building meshes onto the street plan.
+    for (const { x, z, points: a } of player.city.nearby) {
+      tile.save()
+      tile.translate(x, z)
+      tile.scale(1 / 50, 1 / 50)
+      for (let i = 0; i < a.length;) {
+        const n = a[i], kind = a[i + 2]
+        i += 4
+        tile.beginPath()
+        for (let j = 0; j < n; j++, i += 9) {
+          const dx = a[i + 3] - a[i], dz = a[i + 5] - a[i + 2]
+          if (dz * (a[i + 6] - a[i]) <= dx * (a[i + 8] - a[i + 2])) continue
+          tile.moveTo(a[i], a[i + 2])
+          tile.lineTo(a[i + 3], a[i + 5])
+          tile.lineTo(a[i + 6], a[i + 8])
+          tile.closePath()
+        }
+        tile.fillStyle = kind ? '#abaf9f' : '#768d9a'
+        tile.fill()
+      }
+      tile.restore()
+    }
+    drawRails(tile, 1)
+    for (const stop of stops) {
+      tile.beginPath()
+      tile.arc(stop.x, stop.z, 5, 0, 2 * Math.PI)
+      tile.fillStyle = '#ffeed1'
+      tile.fill()
+      tile.strokeStyle = '#122234'
+      tile.lineWidth = 2
+      tile.stroke()
+    }
+    tile.restore()
+  }
+
+  const shade = c.createRadialGradient(200, 200, 82, 200, 200, 200)
+  shade.addColorStop(0, '#04131f00')
+  shade.addColorStop(1, '#04131faa')
+  return time => {
+    const { p, yaw } = player
+    const updateTile = !origin || Math.hypot(p.x - origin.x, p.z - origin.z) > 48
+    if (!updateTile && time - last < 1 / 30) return
+    if (updateTile) refresh(p)
+    last = time
+    c.save()
+    c.translate(200, 200)
+    c.rotate(-yaw)
+    c.scale(scale, scale)
+    c.drawImage(tile.canvas, origin.x - p.x - 192, origin.z - p.z - 192, 384, 384)
+    for (const train of player.trains.active) {
+      if ((train.s > 591 && train.s < 1313) || player.ride?.matches(train)) continue
+      c.beginPath()
+      c.arc(train.x - p.x, train.z - p.z, 6, 0, 2 * Math.PI)
+      c.fillStyle = '#d44239'
+      c.fill()
+      c.strokeStyle = '#ffdfa9'
+      c.lineWidth = 1.5
+      c.stroke()
+    }
+    c.restore()
+    c.fillStyle = shade
+    c.fillRect(0, 0, 400, 400)
+    c.save()
+    c.translate(200, 200)
+    c.rotate(-yaw)
+    c.translate(0, -169)
+    c.rotate(yaw)
+    c.beginPath()
+    c.arc(0, 0, 22, 0, 2 * Math.PI)
+    c.fillStyle = '#091725ee'
+    c.fill()
+    c.font = '700 28px barlow,sans-serif'
+    c.textAlign = 'center'
+    c.fillStyle = '#ffe2ab'
+    c.fillText('N', 0, 10)
+    c.restore()
+    pin(c, 200, 200, 26)
+  }
+}
+
 export function mapDisplay(player, land) {
+  const drawRails = railway()
   const chart = document.querySelector('#mapCanvas')
   const context = chart.getContext('2d')
   const hint = document.querySelector('#mapHint')
@@ -117,21 +237,11 @@ export function mapDisplay(player, land) {
       c.lineWidth = 2
       c.stroke()
     }
-    c.lineCap = 'round'
-    for (const [i, track] of sections.entries()) {
-      if ([2, 5, 8, 11].includes(i)) continue
-      c.beginPath()
-      for (const [j, p] of track.entries()) {
-        if (i === 0 && j > 591 && j < 1313 && Math.floor(j / 40) % 2) c.moveTo(sx(p.x), sz(p.z))
-        else c.lineTo(sx(p.x), sz(p.z))
-      }
-      c.lineWidth = 5
-      c.strokeStyle = '#231e20'
-      c.stroke()
-      c.lineWidth = 3
-      c.strokeStyle = '#e9b76a'
-      c.stroke()
-    }
+    c.save()
+    c.translate(sx(0), sz(0))
+    c.scale(m.k, m.k)
+    drawRails(c, m.k)
+    c.restore()
     for (const stop of stops) dot(stop, m.k > 0.5 ? 8 : 6, '#ffefd4')
     for (const run of player.trains.active) {
       if (run.s > 591 && run.s < 1313) continue
@@ -325,6 +435,7 @@ export function mapDisplay(player, land) {
     if (!pointers.size) chart.classList.remove('dragging')
   }
   return {
+    mini: miniMap(player, land, stops, drawRails),
     draw: reset,
     get dragged() { return dragged },
     target(event) {

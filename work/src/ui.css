@@ -167,6 +167,44 @@ nav {
   font-size: 11px;
   color: #dee6efbb;
 }
+#minimap {
+  position: fixed;
+  left: max(var(--edge), env(safe-area-inset-left));
+  bottom: 64px;
+  width: clamp(128px, 11.5vw, 174px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #e7c78bb3;
+  background: #101f2b;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px #08131db3, 0 4px 20px #0006;
+}
+#minimap:hover {
+  border-color: #fff0c6;
+}
+#radar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 910px) {
+  #minimap {
+    width: 108px;
+    bottom: 112px;
+  }
+}
+@media (pointer: coarse), (max-width: 660px), (max-height: 500px) {
+  #minimap {
+    width: clamp(82px, 20vmin, 108px);
+    bottom: 52px;
+  }
+}
+@media (pointer: coarse) {
+  #minimap {
+    bottom: max(174px, calc(env(safe-area-inset-bottom) + 132px));
+  }
+}
 #location,
 #hint,
 #hint span,

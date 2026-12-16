@@ -2,6 +2,8 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
+**16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ tippen oder **M** drücken. **H** blendet das gesamte HUD ein und aus.
+
 **16. Dezember 2026 · Maussteuerung** · Ein Klick ins Spiel bindet die Maus für freie 360°-Drehungen. Die Karte und die Pause geben den Zeiger frei. War die Maus zuvor gebunden, wird sie beim Weiterspielen oder nach der Schnellreise wieder eingefangen. L oder Esc gibt sie frei. Der Browser kann beim Einfangen einen kurzen Esc-Hinweis anzeigen. Falls er die erneute Bindung ablehnt, noch einmal ins Spiel klicken.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
@@ -14,7 +16,9 @@ Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudf
 
 **16. Dezember 2026 · Orientierung** · Beim Zoomen erscheinen die Namen aller neun Tramhaltestellen in Gold. Weisse Beschriftungen zeigen Quartiere und bei stärkerem Zoom weitere Wohnviertel. Wo der Platz knapp ist, haben Haltestellen Vorrang. Die Namen dienen der Orientierung, ein Klick wählt weiterhin die genaue Kartenposition.
 
-Geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
+Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brave offline zeigte die Karte in der Schmiedgasse, am Marktplatz und im Tram. Drehung, Klick zur Stadtkarte und Ausblenden per H funktionierten. Die schmale Ansicht wurde bei 390 × 844 Pixeln am Desktop geprüft, echte Touch-Geräte bleiben offen.
+
+Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
 **M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
@@ -25,6 +29,8 @@ Geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kamera
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+[Mini-Map in der Schmiedgasse](outputs/Mini-Map.jpg)
 
 **Freie Sicht und eine durchgängige Stadtkarte** · Der Perspektivwechsel mit V entfällt. Die Karte startet immer mit dem ganzen Stadtgebiet. Beim Zoomen blendet sie das schärfere Luftbild der Innenstadt ein.
 
@@ -62,6 +68,8 @@ Die Gassen wirken verlassener. Weniger Fenster sind beleuchtet, der Mond schimme
 [Schmiedgasse](outputs/Nachtfall-Gasse.jpg) · [St. Laurenzen](outputs/Nachtfall-St-Laurenzen.jpg) · [Trameinfahrt](outputs/Nachtfall-Marktplatz.jpg) · [Tram aus der Nähe](outputs/Nachtfall-Tram.jpg) · [Bus](outputs/Nachtfall-Bus.jpg) · [Unterführung West](outputs/Nachtfall-Westpassage.jpg)
 
 ## Kamera und Karte
+
+`src/map.js` zeichnet für die Mini-Map einen Ausschnitt von rund 270 m Durchmesser. Ein Zwischenspeicher enthält die Luftbilder, die projizierten Dachflächen aus dem Stadtmodell sowie die Gleise und Haltestellen. Nach mehr als 48 m oder einer längeren Schnellreise wird er erneuert. Blickrichtung und Trampositionen werden bis zu 30-mal pro Sekunde aktualisiert. Beide Karten verwenden denselben Gleispfad.
 
 Die Quartierbeschriftungen in `src/map.js` orientieren sich an den [Wohnvierteln der Stadt St.Gallen](https://daten.stadt.sg.ch/explore/dataset/wohnviertel/) (Stadt St.Gallen, Abruf 16.12.2026). Die Positionen sind für Lesbarkeit vereinfacht. Die Haltepunkte und Namen stammen aus `routes[0].stops` und `stopNames`. Beschriftungen werden ab 1,45-fachem Zoom eingeblendet und bei Überlappungen versetzt oder ausgelassen.
 
@@ -133,7 +141,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Offline-Datei und Quellcode-Paket enthalten die Quartier- und Haltestellennamen sowie die wiederhergestellte 360°-Steuerung. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Offline-Datei und Quellcode-Paket enthalten die Mini-Map. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 
