@@ -1,6 +1,8 @@
 # creep-sg · St. Gallen
 
-**16. Dezember 2026 · Cloudflare Workers** — Stadt und Trammitfahrt laufen lokal im Web-Build und sind auch als Offline-Ausgabe verfügbar. Beide Ausgaben haben denselben Quellstand. Die lokalen Nachtfall-Dateinamen bleiben für bestehende Links erhalten.
+**16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
+
+Die erste Veröffentlichung über Cloudflare Workers ist online. In Safari wurde die Spielansicht am Marktplatz / Bohl mit Steuerung und Karte geladen. Stadt und Trammitfahrt stehen auch offline zur Verfügung. Der Spielcode blieb beim Dokumentationsupdate unverändert.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
@@ -8,7 +10,9 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
-GitHub ist verbunden. Der lokale Web-Build und der Probelauf mit `npx wrangler deploy --dry-run` (Wrangler 4.92.0, 25 Dateien) waren erfolgreich. Offline-Build und `npm test` wurden ebenfalls geprüft. Der Spielcode blieb unverändert. Offen sind die Einrichtung in Cloudflare und der erste Live-Test.
+Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build. Beim nächsten Push ist noch zu prüfen, ob die automatische Folge-Veröffentlichung funktioniert.
+
+Geprüft wurden Web- und Offline-Build, `npm test` und der Wrangler-Probelauf mit 25 Dateien. Die Live-Prüfung beschränkte sich auf die geladene Spielansicht. Die Trammitfahrt wurde online noch nicht separat getestet.
 
 **Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Mitfahrt in S21 und S22
 
