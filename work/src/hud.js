@@ -47,7 +47,6 @@ export function createHud(player, land, sound) {
     player.clear()
     press('sprint', (sprint = false))
   }
-  let resumeLock = false
   function lockMouse() {
     // A denied lock still leaves ordinary mouse movement available.
     try {
@@ -66,16 +65,11 @@ export function createHud(player, land, sound) {
   }
   function pause(next) {
     release()
-    if (next && !mode) {
-      resumeLock = document.pointerLockElement === view
-      if (resumeLock) document.exitPointerLock()
-    }
+    if (next && document.pointerLockElement === view) document.exitPointerLock()
     mode = next
     sound.pause(!!mode || document.hidden)
     if (!mode) {
       menu.close()
-      if (resumeLock) lockMouse()
-      resumeLock = false
       view.focus({ preventScroll: true })
       return
     }
@@ -142,10 +136,7 @@ export function createHud(player, land, sound) {
       player.turn(e.movementX, e.movementY)
   }
   view.onpointerdown = (e) => {
-    if (e.pointerType === 'mouse') {
-      if (!mode && e.button === 0 && !document.pointerLockElement) lockMouse()
-      return
-    }
+    if (e.pointerType === 'mouse') return
     if (mode || dragging || e.button === 1) return
     view.focus({ preventScroll: true })
     dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
@@ -247,6 +238,10 @@ export function createHud(player, land, sound) {
     return true
   }
   const action = {
+    KeyL: () => {
+      if (document.pointerLockElement === view) document.exitPointerLock()
+      else lockMouse()
+    },
     KeyE: rideAction,
     KeyR: () => travel(),
     KeyF: light,

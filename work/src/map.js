@@ -1,5 +1,5 @@
 import { clamp } from './utils'
-import { routes, sections } from './timetable'
+import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
 import border from '../assets/edge.json'
 function pin(ctx, x, y, size, rotation = 0) {
@@ -36,21 +36,46 @@ export function mapDisplay(player, land) {
   const top = Math.min(...zs), bottom = Math.max(...zs)
   const maxScale = 8
   const view = { x: 0, z: 0, k: 0 }
-  const labels = [
-    ['Winkeln', -5270, 1420],
-    ['Bruggen', -3540, 1040],
-    ['Lachen', -2500, 55],
-    ['Stiftsbezirk', 72, 94],
-    ['St. Fiden', 1650, -1290],
-    ['Heiligkreuz', 1600, -2120],
-    ['Rotmonten', 230, -2090],
-    ['St. Georgen', 410, 1100],
-    ['Bahnhof', -556, 185],
+  // Stadt St.Gallen, Wohnviertel. Local LV95 label anchors, adjusted for legibility.
+  const districts = [
+    ['Altstadt', 2, -82],
+    ['Winkeln', -5610, 2220],
+    ['Bruggen', -3528, 1638],
+    ['Lachen', -1773, 78],
+    ['Rosenberg', -848, -1020],
+    ['Rotmonten', 83, -2146],
+    ['St. Georgen', 91, 1029],
+    ['St. Fiden', 1541, -889],
+    ['Neudorf', 2950, -2130],
+    ['Heiligkreuz', 1168, -1855],
+    ['St. Jakob', 237, -750],
+    ['Riethüsli', -813, 1539],
+    ['Linsenbühl-Dreilinden', 670, 4],
+    ['Notkersegg', 1896, 13],
   ]
+  const neighbourhoods = [
+    ['St. Leonhard', -424, 261],
+    ['Stiftsbezirk', 72, 94],
+    ['Hafnersberg', -5604, 973],
+    ['Gübsensee', -4675, 2780],
+    ['Chräzeren', -4674, 2231],
+    ['Altenwegen', -4576, 1497],
+    ['Sittertobel', -3426, 832],
+    ['Boppartshof-Hinterberg', -3286, 2381],
+    ['Haggen-Oberstrasse-Langweid', -2097, 1874],
+    ['Moos-Waldacker-Lerchenfeld', -2505, 1083],
+    ['Stuelegg-Rüti', 1862, 1736],
+    ['Kurzegg-Rank', 3444, 586],
+    ['Hub-Schaugentobel', 3415, -828],
+    ['Achslen-Wilen', 3206, -1984],
+    ['Stephanshorn-Zil-Kesselhalden', 2321, -2432],
+  ]
+  const stops = routes[0].stops.map((distance, i) => ({
+    ...routes[0].at(distance),
+    name: i === 2 ? 'St. Gallen Bahnhof AB' : stopNames[i],
+  }))
   const core = [
-    ['Marktplatz / Bohl', -17, -244],
-    ['Bahnhof', -470, 106],
-    ['West', -586, 194],
+    ['Westpassage', -586, 194],
     ['Klosterplatz', 114, 76],
     ['St. Laurenzen', 69, -53],
     ['Kathedrale', 17, 119],
@@ -107,7 +132,7 @@ export function mapDisplay(player, land) {
       c.strokeStyle = '#e9b76a'
       c.stroke()
     }
-    for (const d of routes[0].stops) dot(routes[0].at(d), m.k > 0.5 ? 8 : 6, '#ffefd4')
+    for (const stop of stops) dot(stop, m.k > 0.5 ? 8 : 6, '#ffefd4')
     for (const run of player.trains.active) {
       if (run.s > 591 && run.s < 1313) continue
       dot(run, 11, '#b92924')
@@ -133,17 +158,62 @@ export function mapDisplay(player, land) {
     c.lineWidth = 5
     c.lineJoin = 'round'
     c.strokeStyle = '#0a1929b0'
-    const occupied = []
-    const names = m.k < 0.38 ? labels : [...core, ...labels.filter(([name]) => !['Bahnhof', 'Stiftsbezirk'].includes(name))]
-    for (const [label, x, z] of names) {
-      const px = sx(x), py = sz(z) + 38
-      const half = c.measureText(label).width / 2 + 9
-      if (px < half || px > width - half || py < 38 || py > height - 20) continue
-      if (occupied.some(([u, v, w]) => Math.abs(px - u) < w + half && Math.abs(py - v) < 46)) continue
-      occupied.push([px, py, half])
-      c.strokeText(label, px, py)
-      c.fillText(label, px, py)
+    const occupied = [
+      [sx(player.p.x), sz(player.p.z), 26, 26],
+      [48, 58, 38, 60], [width - 50, 130, 54, 135], [width - 140, height - 60, 130, 44],
+      ...stops.map(p => [sx(p.x), sz(p.z), 11, 11]),
+      ...player.trains.active.map(p => [sx(p.x), sz(p.z), 14, 14]),
+    ]
+    function label(text, x, y, station = false) {
+      const half = c.measureText(text).width / 2 + 12
+      if (x < half || x > width - half || y < 24 || y > height - 24) return false
+      if (occupied.some(([u,v,w,h]) => Math.abs(x-u) < w+half && Math.abs(y-v) < h+23)) return false
+      occupied.push([x, y, half, 23])
+      if (station) {
+        c.fillStyle = '#0a1625ec'
+        c.beginPath()
+        c.roundRect(x-half, y-20, 2*half, 40, 9)
+        c.fill()
+        c.fillStyle = '#ffda91'
+      } else {
+        c.fillStyle = '#f9f6ed'
+        c.strokeText(text, x, y+9)
+      }
+      c.fillText(text, x, y+9)
+      return true
     }
+    const zoom = m.k / minScale
+    c.save()
+    if (zoom >= 1.45) {
+      c.font = '700 26px barlow,sans-serif'
+      for (const [i, stop] of stops.entries()) {
+        const x = sx(stop.x), y = sz(stop.z)
+        if (x < 0 || y < 0 || x > width || y > height) continue
+        const side = i % 2 ? -1 : 1
+        const half = c.measureText(stop.name).width / 2 + 14
+        const tx = clamp(x, half, width-half)
+        for (const dy of [side*52, -side*52, side*102, -side*102]) {
+          if (!label(stop.name, tx, y+dy, true)) continue
+          c.strokeStyle = '#ffda91'
+          c.lineWidth = 2
+          c.beginPath()
+          c.moveTo(x, y + Math.sign(dy)*10)
+          c.lineTo(tx, y+dy-Math.sign(dy)*20)
+          c.stroke()
+          break
+        }
+      }
+    }
+    c.restore()
+    c.save()
+    for (const [name,x,z] of districts) {
+      if (zoom >= 1.45 && stops.some(stop => stop.name === name) && m.k < 0.85) continue
+      label(name, sx(x), sz(z)+38)
+    }
+    c.font = '600 26px barlow,sans-serif'
+    if (m.k >= 1.1) for (const [name,x,z] of core) label(name, sx(x), sz(z)+38)
+    if (zoom >= 1.8) for (const [name,x,z] of neighbourhoods) label(name, sx(x), sz(z)+38)
+    c.restore()
     pin(c, sx(player.p.x), sz(player.p.z), 25, player.yaw)
     c.fillStyle = '#ffdda4'
     c.fillText('N', 48, 52)

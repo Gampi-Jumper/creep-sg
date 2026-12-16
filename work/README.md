@@ -2,7 +2,7 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
-Zu Fuss, in den Unterführungen und im Tram spielst du durchgehend in der Egoperspektive. Bewege die Maus zum Umsehen. Für freie Drehungen über den Bildschirmrand hinweg einmal ins Spiel klicken. **Esc** gibt den Mauszeiger frei. Je nach Browser öffnet erst ein zweiter Druck die Pause.
+Die Maus bewegt den Blick in der Egoperspektive. Ein Klick oder die Rückkehr von der Karte lässt den Mauszeiger frei. Für unbegrenzte Drehungen mit **L** die Maus einfangen. Nur dann kann der Browser seinen Esc-Hinweis einblenden. **L** oder **Esc** gibt die Maus frei.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
@@ -11,6 +11,8 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
 Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
+
+**16. Dezember 2026 · Orientierung** · Beim Zoomen erscheinen die Namen aller neun Tramhaltestellen in Gold. Weisse Beschriftungen zeigen Quartiere und bei stärkerem Zoom weitere Wohnviertel. Wo der Platz knapp ist, haben Haltestellen Vorrang. Die Namen dienen der Orientierung, ein Klick wählt weiterhin die genaue Kartenposition.
 
 **M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
@@ -32,7 +34,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht s
 | Umsehen | Maus bewegen oder Pfeiltasten |
 | Taschenlampe | F |
 | Regen, Schritte und Zuggeräusche ein- oder ausschalten | T oder Lautsprechersymbol |
-| Unbegrenzte Drehung aktivieren | Einmal ins Spiel klicken |
+| Unbegrenzte Drehung umschalten | L |
 | Karte öffnen und Ort auswählen | M |
 | Zum letzten Startort zurückkehren | R |
 | Anzeigen umschalten | H |
@@ -41,6 +43,8 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht s
 Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wischen um. Der Doppelpfeil schaltet Rennen ein und aus. Den Ton aktivierst du über den Lautsprecher. Die Karte bietet zehn Startorte, neun Haltestellen mit je zwei Einfahrten und unterstützt Ziehen und Zoomen mit zwei Fingern. Wenn du auf ein Dach tippst, sucht das Spiel einen freien Punkt in der Nähe.
 
 ## Kamera und Karte
+
+Die Quartierbeschriftungen in `src/map.js` orientieren sich an den [Wohnvierteln der Stadt St.Gallen](https://daten.stadt.sg.ch/explore/dataset/wohnviertel/) (Stadt St.Gallen, Abruf 16.12.2026). Die Positionen sind für Lesbarkeit vereinfacht. Die Haltepunkte und Namen stammen aus `routes[0].stops` und `stopNames`. Beschriftungen werden ab 1,45-fachem Zoom eingeblendet und bei Überlappungen versetzt oder ausgelassen.
 
 Am 16. Dezember 2026 wurde die feste Breitenbegrenzung entfernt. Ein ResizeObserver passt die Zeichenfläche mit einheitlichem Massstab für beide Achsen an. Die Auflösung ist auf 4096 × 3072 Pixel begrenzt. Brave-Sichtprüfung bei 1920 × 1080, 1280 × 800 und 390 × 844 Pixeln sowie Zoom und Klick zum Marktplatz bestanden.
 

@@ -2,7 +2,7 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
-Zu Fuss, in den Unterführungen und im Tram spielst du durchgehend in der Egoperspektive. Bewege die Maus zum Umsehen. Für freie Drehungen über den Bildschirmrand hinweg einmal ins Spiel klicken. **Esc** gibt den Mauszeiger frei. Je nach Browser öffnet erst ein zweiter Druck die Pause.
+Die Maus bewegt den Blick in der Egoperspektive. Ein Klick oder die Rückkehr von der Karte lässt den Mauszeiger frei. Für unbegrenzte Drehungen mit **L** die Maus einfangen. Nur dann kann der Browser seinen Esc-Hinweis einblenden. **L** oder **Esc** gibt die Maus frei.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
@@ -11,6 +11,8 @@ Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/con
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
 Das [GitHub-Repository](https://github.com/Gampi-Jumper/creep-sg) ist mit Cloudflare Workers verbunden. Nach jeder abgeschlossenen Änderung folgt ein Push auf `main`. Cloudflare baut und veröffentlicht den Stand nach erfolgreichem Build.
+
+**16. Dezember 2026 · Orientierung** · Beim Zoomen erscheinen die Namen aller neun Tramhaltestellen in Gold. Weisse Beschriftungen zeigen Quartiere und bei stärkerem Zoom weitere Wohnviertel. Wo der Platz knapp ist, haben Haltestellen Vorrang. Die Namen dienen der Orientierung, ein Klick wählt weiterhin die genaue Kartenposition.
 
 **M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du die bisherigen Startorte und beide Fahrtrichtungen.
 
@@ -25,6 +27,8 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 **Freie Sicht und eine durchgängige Stadtkarte** · Der Perspektivwechsel mit V entfällt. Die Karte startet immer mit dem ganzen Stadtgebiet. Beim Zoomen blendet sie das schärfere Luftbild der Innenstadt ein.
 
 [Stadtübersicht](outputs/Stadtkarte.jpg) · [Zoom am Marktplatz](outputs/Marktplatz-Zoom.jpg)
+
+[Karte mit allen neun Haltestellen](outputs/Haltestellen.jpg)
 
 **Mit dem Tram durch St. Gallen**
 
@@ -56,6 +60,8 @@ Die Gassen wirken verlassener. Weniger Fenster sind beleuchtet, der Mond schimme
 [Schmiedgasse](outputs/Nachtfall-Gasse.jpg) · [St. Laurenzen](outputs/Nachtfall-St-Laurenzen.jpg) · [Trameinfahrt](outputs/Nachtfall-Marktplatz.jpg) · [Tram aus der Nähe](outputs/Nachtfall-Tram.jpg) · [Bus](outputs/Nachtfall-Bus.jpg) · [Unterführung West](outputs/Nachtfall-Westpassage.jpg)
 
 ## Kamera und Karte
+
+Die Quartierbeschriftungen in `src/map.js` orientieren sich an den [Wohnvierteln der Stadt St.Gallen](https://daten.stadt.sg.ch/explore/dataset/wohnviertel/) (Stadt St.Gallen, Abruf 16.12.2026). Die Positionen sind für Lesbarkeit vereinfacht. Die Haltepunkte und Namen stammen aus `routes[0].stops` und `stopNames`. Beschriftungen werden ab 1,45-fachem Zoom eingeblendet und bei Überlappungen versetzt oder ausgelassen.
 
 Am 16. Dezember 2026 wurde die feste Breitenbegrenzung entfernt. Ein ResizeObserver passt die Zeichenfläche mit einheitlichem Massstab für beide Achsen an. Die Auflösung ist auf 4096 × 3072 Pixel begrenzt. Brave-Sichtprüfung bei 1920 × 1080, 1280 × 800 und 390 × 844 Pixeln sowie Zoom und Klick zum Marktplatz bestanden.
 
@@ -113,6 +119,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
+16. Dezember 2026 · Web- und Offline-Build sowie npm test bestanden. In Brave offline drei Zoomstufen geprüft, alle neun Haltestellen gemeinsam sichtbar. Klick ohne Mausbindung, L zum Einfangen, M zur Freigabe und Teleport ohne erneute Bindung bestätigt. Safari und Touch bleiben offen.
+
 16. Dezember 2026 · Die grössere Karte wurde für Web und Offline gebaut. In Brave wurden 1920 × 1080, 1280 × 800 und 390 × 844 Pixel geprüft. Nach dem Fensterwechsel funktionierten Mausradzoom und Teleport zum Marktplatz ohne Browserfehler. Die schmale Ansicht wurde am Desktop simuliert.
 
 Am 16. Dezember 2026 wurden Web- und Offline-Ausgabe gebaut. In Brave offline geprüft wurden die Mausbewegung ohne Tastendruck, Pointer Lock, Freigabe beim Öffnen der Karte, Mausradzoom, Verschieben ohne Ortswechsel, Klick zum Marktplatz und die Trameinfahrt über das aufklappbare Menü. Keine Browserfehler.
@@ -123,7 +131,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Offline-Datei und Quellcode-Paket enthalten die neue Steuerung und die Karte. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Offline-Datei und Quellcode-Paket enthalten die Quartier- und Haltestellennamen sowie die optionale Mausbindung. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 
