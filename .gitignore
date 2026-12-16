@@ -20,3 +20,4 @@ geoenv/
 /work/lanes/*.jpg
 /outputs/*
 !/outputs/*.jpg
+.wrangler/

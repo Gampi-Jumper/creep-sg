@@ -1,14 +1,14 @@
 # creep-sg · St. Gallen
 
-**16. Dezember 2026 · Cloudflare Pages** — Stadt und Trammitfahrt laufen lokal im Web-Build und sind auch als Offline-Ausgabe verfügbar. Beide Ausgaben haben denselben Quellstand. Die lokalen Nachtfall-Dateinamen bleiben für bestehende Links erhalten.
+**16. Dezember 2026 · Cloudflare Workers** — Stadt und Trammitfahrt laufen lokal im Web-Build und sind auch als Offline-Ausgabe verfügbar. Beide Ausgaben haben denselben Quellstand. Die lokalen Nachtfall-Dateinamen bleiben für bestehende Links erhalten.
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/git-integration/) das GitHub-Repository creep-sg verbinden. Produktionsbranch `main`, Stammverzeichnis `work`, Framework None, Build `npm run build:web`, Ausgabe `dist`. Die Offline-HTML überschreitet das Limit von 25 MiB pro Datei. Der Web-Build lädt weiterhin rund 54 MB vor dem ersten Spielstart.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 54 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
-Im neuen Projekt wurden die Abhängigkeiten mit `npm ci --offline` installiert. Beide Builds stimmen bytegenau mit dem bisherigen Stand überein. Auch der Build aus den für Git ausgewählten Dateien mit installierten Abhängigkeiten sowie `npm test` waren erfolgreich. Bereits zuvor geprüft wurden beide Builds, node check.mjs und der Web-Start in Brave mit Sichtprüfung der Schmiedgasse. Nach der Favicon-Korrektur keine Ladefehler. Offen sind die GitHub-Verbindung und der erste Live-Test. Nach dem Einrichten der Git-Integration veröffentlicht Cloudflare erfolgreiche Builds von `main` automatisch.
+GitHub ist verbunden. Der lokale Web-Build und der Probelauf mit `npx wrangler deploy --dry-run` (Wrangler 4.92.0, 25 Dateien) waren erfolgreich. Offline-Build und `npm test` wurden ebenfalls geprüft. Der Spielcode blieb unverändert. Offen sind die Einrichtung in Cloudflare und der erste Live-Test.
 
 **Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Mitfahrt in S21 und S22
 
