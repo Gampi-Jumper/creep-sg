@@ -66,13 +66,18 @@ function miniMap(player, land, stops, drawRails) {
     land.network.drawRoads(tile,p.x-192,p.z-192,384,384,2)
     land.spans.draw(tile)
     // Project the upward-facing triangles of the nearby building meshes onto the street plan.
-    for (const { x, z, points: a } of player.city.nearby) {
+    for (const { x, z, points: a, structure } of player.city.nearby) {
       tile.save()
       tile.translate(x, z)
       tile.scale(1 / 50, 1 / 50)
       for (let i = 0; i < a.length;) {
         const n = a[i], kind = a[i + 2]
+        const id = a[i + 3]
         i += 4
+        if (structure.omitted.has(id)) {
+          i += n * 9
+          continue
+        }
         tile.beginPath()
         for (let j = 0; j < n; j++, i += 9) {
           const dx = a[i + 3] - a[i], dz = a[i + 5] - a[i + 2]

@@ -4,7 +4,7 @@ import * as T from 'three'
 const rows = 7168 * 3,
   cols = 11264 * 3,
   size = 1024
-const palette = [0, 0x00550000, 0x00550000, 0x00aa0000, 0x00ff0000, 0x0055bb00, 0x0055ff00, 0x005500ff]
+const palette = [0, 0x00550000, 0x55550000, 0x00aa0000, 0x00ff0000, 0x0055bb00, 0x0055ff00, 0x005500ff]
 export function networkField(data, verges) {
   const rowsAt = new Uint32Array(data, 0, rows + 1)
   const ends = new Uint16Array(data, rowsAt.byteLength, rowsAt[rows])

@@ -4,6 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 import numpy as np
 import shapely as sh
+from shapely.ops import split
 
 def existing():
     data = zlib.decompress(Path('assets/houses.bin').read_bytes())
@@ -33,15 +34,38 @@ def solid(poly,seed):
     # Estimate levels where only the plan is available. Set the roof above uphill entrances.
     levels=1 if p.area<66 else 2 if p.area<138 else 3 if p.area<370 else 4
     top=float(y.max())+levels*3.08+.45
+    # Keep sheds and complex buildings flat. Split both end walls at the same
+    # ridge intersections as the roof so the gable has no cracks or overhang.
+    box=p.minimum_rotated_rectangle
+    corners=sh.get_coordinates(box)
+    edges=np.diff(corners,axis=0)
+    direction=edges[np.argmax(np.linalg.norm(edges,axis=1))]
+    direction/=np.linalg.norm(direction)
+    normal=direction[::-1]*[1,-1]
+    width=np.ptp(coords@normal)
+    center=sh.get_coordinates(box.centroid)[0]
+    parts=[p]
+    if (25<p.area<330 and p.area>box.area*.84 and 3.4<width<16
+            and not p.interiors and seed%5):
+        line=sh.LineString([center-direction*150,center+direction*150])
+        halves=list(split(p,line).geoms)
+        if len(halves)==2 and min(t.area for t in halves)>p.area*.27:
+            parts=halves
+    def height(q):
+        return top if len(parts)==1 else top+max(0,width*.5-abs((q-center)@normal))*.51
     faces=[]
-    for ring in sh.get_rings(p):
-        pts=sh.get_coordinates(ring)
-        for (x,z),(u,v) in zip(pts,pts[1:]):
-            a,b,c,d=(x,base,z),(u,base,v),(u,top,v),(x,top,z)
-            faces.extend([[a,d,c],[a,c,b]])
-    for triangle in sh.get_parts(sh.constrained_delaunay_triangles(p)):
-        pts=sh.get_coordinates(sh.orient_polygons(triangle,exterior_cw=True))[:3]
-        faces.append([(x,top,z) for x,z in pts])
+    for part in parts:
+        for ring in sh.get_rings(sh.orient_polygons(part)):
+            pts=sh.get_coordinates(ring)
+            for v1,v2 in zip(pts,pts[1:]):
+                if len(parts)>1 and max(abs((v1-center)@normal),abs((v2-center)@normal))<1e-5: continue
+                x,z=v1
+                u,v=v2
+                a,b,c,d=(x,base,z),(u,base,v),(u,height(v2),v),(x,height(v1),z)
+                faces.extend([[a,d,c],[a,c,b]])
+        for triangle in sh.get_parts(sh.constrained_delaunay_triangles(part)):
+            pts=sh.get_coordinates(sh.orient_polygons(triangle,exterior_cw=True))[:3]
+            faces.append([(v[0],height(v),v[1]) for v in pts])
     x,z=np.round(np.mean(np.array(p.bounds).reshape(2,2),axis=0)/200).astype(int)*200
     pts=np.round((np.asarray(faces)-[x,0,z])*50)
     assert abs(pts).max()<32768

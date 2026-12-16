@@ -59,6 +59,9 @@ export function bridges(scene, ground, plans, asphalt = null) {
       }
     const up = vec(0, 1, 0)
     const thickness = Math.min(1.4, radius * 0.024)
+    // The soffit follows the same triangulation as the deck, including bends.
+    for (let i = 0; i < vertices.length; i += 3)
+      sides.push(vertices[i], vertices[i + 1] - thickness, vertices[i + 2])
     let next = 2
     for (let i = 0; i < points.length; i++) {
       const a = points[i],
@@ -68,7 +71,18 @@ export function bridges(scene, ground, plans, asphalt = null) {
       for (const v of [a, b, db, a, db, da]) sides.push(v.x, v.y, v.z)
       const diff = b.clone().sub(a),
         len = diff.length()
-      if (len < 0.01 || Math.abs(diff.dot(axis)) < 0.55 * len) continue
+      if (len < 0.01) continue
+      if (Math.abs(diff.dot(axis)) < 0.55 * len) {
+        // Close small gaps at the bank, leaving high clearances open.
+        const ha = ground(a.x, a.z),
+          hb = ground(b.x, b.z)
+        if (Math.max(da.y - ha, db.y - hb) < 2.5 && (da.y > ha || db.y > hb)) {
+          const lowA = vec(a.x, Math.min(da.y, ha - 0.55), a.z),
+            lowB = vec(b.x, Math.min(db.y, hb - 0.55), b.z)
+          for (const v of [da, db, lowB, da, lowB, lowA]) sides.push(v.x, v.y, v.z)
+        }
+        continue
+      }
       for (const h of [0.09, 0.61, 1.12])
         beam(
           a.clone().addScaledVector(up, h),

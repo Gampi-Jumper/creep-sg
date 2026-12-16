@@ -190,23 +190,24 @@ function crossing() {
 }
 function post() {
   const g = new T.Group()
-  tube(g, graphite, vec(0, -0.04, 0), vec(0, 0.896, 0), 0.091, 0.078, 12)
+  tube(g, graphite, vec(0, -0.24, 0), vec(0, 0.896, 0), 0.091, 0.078, 12)
   for (const y of [0.25, 0.566, 0.805]) tube(g, ochre, vec(0, y, 0), vec(0, y + 0.09, 0), 0.092, 0.091, 12)
   mesh(g, new T.CylinderGeometry(0.076, 0.092, 0.069, 12), pale, 0, 0.92, 0)
   return g
 }
 function standard() {
   const g = new T.Group()
-  tube(g, graphite, vec(0, -0.08, 0), vec(0, 6.24, 0), 0.095, 0.051, 10)
+  tube(g, graphite, vec(0, -0.31, 0), vec(0, 6.24, 0), 0.095, 0.051, 10)
   tube(g, zinc, vec(0, 6.17, 0), vec(0, 6.7, 1.2), 0.052, 0.038)
-  tube(g, graphite, vec(0, -0.06, 0), vec(0, 0.64, 0), 0.148, 0.129, 10)
+  tube(g, graphite, vec(0, -0.28, 0), vec(0, 0.64, 0), 0.148, 0.129, 10)
+  for (const h of [0.075, 0.61]) tube(g, zinc, vec(0, h, 0), vec(0, h + 0.052, 0), 0.161, 0.157, 12)
   box(g, zinc, 0, 6.68, 1.52, 0.362, 0.144, 0.91)
   box(g, new T.MeshBasicMaterial({ color: 0xffeac8 }), 0, 6.598, 1.54, 0.334, 0.051, 0.826)
   return g
 }
 function cityBin() {
   const g = new T.Group()
-  tube(g, graphite, vec(0, -0.025, 0), vec(0, 0.078, 0), 0.257, 0.246, 16)
+  tube(g, graphite, vec(0, -0.21, 0), vec(0, 0.078, 0), 0.257, 0.246, 16)
   tube(g, zinc, vec(0, 0.07, 0), vec(0, 0.737, 0), 0.222, 0.233, 16)
   for (let i = 0; i < 16; i++) {
     const x = 0.235 * Math.sin((i * Math.PI) / 8),
@@ -357,7 +358,14 @@ export function roadside(scene, land, city, bulbs, instances) {
     const t = new T.Matrix4().makeRotationFromQuaternion(
       new T.Quaternion().setFromUnitVectors(vec(0, 1, 0), q),
     )
-    m.premultiply(t).setPosition(x, ground(x, z) + 0.013, z)
+    // Reject a lid that would span a kerb or hang over a slope break.
+    const y = ground(x, z)
+    for (let j = 0; j < 8; j++) {
+      const dx = 0.33 * Math.cos((j * Math.PI) / 4),
+        dz = 0.33 * Math.sin((j * Math.PI) / 4)
+      if (Math.abs(ground(x + dx, z + dz) - y + (q.x * dx + q.z * dz) / q.y) > 0.045) return
+    }
+    m.premultiply(t).setPosition(x, y + 0.013, z)
     covers.push(m)
   }
   lid(-35.35, 12.72, 0.79)
@@ -469,7 +477,16 @@ export function roadside(scene, land, city, bulbs, instances) {
     if (surface === 6 && i % 12 === 0) {
       const u = x + axis.z * 1.7,
         v = z - axis.x * 1.7
-      if (sample(u, v) === 6 && !nearRail(u, v, 2)) {
+      if (
+        sample(u, v) === 6 &&
+        !nearRail(u, v, 2) &&
+        [
+          [0.29, 0],
+          [-0.29, 0],
+          [0, 0.29],
+          [0, -0.29],
+        ].every(([dx, dz]) => Math.abs(ground(u + dx, v + dz) - ground(u, v)) < 0.11)
+      ) {
         if (i % 24) bins.push(at(u, v, a))
         else posts.push(at(u, v, a))
         city.obstacle(u, v, i % 24 ? 0.245 : 0.082)

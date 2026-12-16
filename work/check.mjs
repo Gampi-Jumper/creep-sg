@@ -1,3 +1,5 @@
+import { seatBuildings } from './src/foundations.js'
+import { joinery } from './src/joinery.js'
 import { networkField } from './src/network.js'
 import { bridges } from './src/bridges.js'
 import { Scene } from 'three'
@@ -134,6 +136,25 @@ console.log('Zentrum in m', 3200 * 0.5, 2400 * 0.5, 'Kronen', sites)
 
 // Regression: trim must bridge internal triangle seams but not gaps in a gable.
 const panel = (a, b, h, z = 0) => [a, 0, z, b, 0, z, b, h, z, a, 0, z, b, h, z, a, h, z]
+// A dip between two grounded corners must be closed without lowering the roof.
+const dip = {x:0,z:0,points:new Int16Array([2,0,0,1,...panel(0,400,500)])}
+const terrain = {ground:x=>Math.abs(x-4)-2,network:{sample:()=>0}}
+assert.deepEqual(seatBuildings(dip,terrain,assert.fail).settled,[1])
+assert(dip.points[1] < -100 && dip.points[5] === dip.points[1])
+assert.equal(dip.points[11],500)
+// Suspended roofs need solid supports. Never plant one in a lane.
+const canopy = () => ({x:0,z:0,points:new Int16Array([1,250,0,2,0,250,0,600,250,0,0,250,600])})
+const safe = {ground:()=>0,network:{sample:x=>x>6?7:1}}
+const cell=canopy()
+const frame=seatBuildings(cell,safe,(x)=>assert(x<=6))
+assert(frame.elevated.has(2) && frame.posts.length===6)
+assert.equal(seatBuildings(cell,safe,assert.fail),frame)
+assert(seatBuildings(canopy(),{...safe,network:{sample:()=>7}},assert.fail).omitted.has(2))
+const front={cx:500,cz:0,angle:0,level:0,span:3,H:3,levels:3,columns:3,width:9,door:1,seed:6,swatch:1}
+assert.equal(joinery([{...front,supports:()=>false}],safe.ground).length,0)
+const trim=joinery([{...front,supports:()=>true}],safe.ground)
+assert(trim.length>20 && trim.every(([,,z,,,d])=>z-d/2<=-.03 && z+d/2>0))
+
 const wall = wallSupport({
   pts: [
     ...panel(-4, -0.3, 7),

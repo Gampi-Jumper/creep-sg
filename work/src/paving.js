@@ -215,7 +215,18 @@ export const roadGLSL = `
     float kerb=edgeLine*smoothstep(.11,.24,av.g);
     float seam=1.-smoothstep(.018,.05,abs(av.r-.73));
     float stripes=smoothstep(.43,.66,net.a)*road*fade;
-    vec3 tarRoad=blacktop*(.78+chip*.32-.4*seam-.22*edgeLine);
+    // Repaired asphalt, water along the gutter, chipped granite and mortar.
+    // Keep all patterns anchored in LV95 when the local texture recentres.
+    vec2 repairUV=mat2(.917,.399,-.399,.917)*world*vec2(.32,.53);
+    float patchID=hash21(floor(repairUV));
+    vec2 repairEdge=abs(fract(repairUV)-.5);
+    float cutEdge=max(repairEdge.x,repairEdge.y)+.035*(weathering-.5);
+    float repair=step(.875,patchID)*(1.-smoothstep(.422,.45,cutEdge));
+    float tarSeal=repair*smoothstep(.392,.418,cutEdge);
+    float drainage=smoothstep(.54,.72,av.r)*(1.-smoothstep(.86,.99,av.r))*smoothstep(.035,.15,av.g);
+    vec3 tarRoad=blacktop*(.84+chip*.35-.44*seam-.21*edgeLine-.13*repair-.3*tarSeal*fade);
+    stripes*=.71+.29*smoothstep(.01,.16,chip+.07*weathering);
+    tarRoad*=1.-.2*drainage;
     tarRoad=mix(tarRoad,vec3(.71,.683,.592)*(.6+.65*chip),stripes);
     vec3 walkStone=slab*(1.06-.49*tileSeam)*(.77+.4*weathering);
     vec3 hardstand=mix(stoneColor*.61,slab,.49);
@@ -223,7 +234,14 @@ export const roadGLSL = `
     vec3 outerSurface=mix(grassColor*(.66+.54*weathering),hardstand,hard);
     outerSurface=mix(outerSurface,walkStone,walk);
     outerSurface=mix(outerSurface,tarRoad,road);
-    outerSurface=mix(outerSurface,slab*1.34,kerb);
+    vec2 jointUV=abs(fract(world*.91)-.5);
+    float stoneCut=smoothstep(.471,.496,max(jointUV.x,jointUV.y))*fade;
+    outerSurface=mix(outerSurface,slab*(1.39-.71*stoneCut)*(.89+chip*.61),kerb);
+    // Alpha 1/3 marks building footprints, higher values on roads are paint.
+    vec2 reach=vec2(2.7/1024.,0.);
+    float shade=texture2D(networkMap,cityUV+reach).a+texture2D(networkMap,cityUV-reach).a
+               +texture2D(networkMap,cityUV+reach.yx).a+texture2D(networkMap,cityUV-reach.yx).a;
+    outerSurface*=1.-(1.-road)*clamp(.66*net.a+.24*shade,0.,.46);
     outerSurface=mix(outerSurface,vec3(.034,.074,.084),stream);
     pavement=mix(pavement,outerSurface,region);
     veg=mix(veg,1.-hard,region);

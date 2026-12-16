@@ -2,6 +2,8 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
+**16. Dezember 2026 · Mehr Details und besserer Bodenkontakt** · An der Rorschacher Strasse und in den anderen Quartieren siehst du beim Näherkommen Fensterrahmen, Läden, Einfassungen und Fallrohre. Die neuen Teile folgen der tatsächlichen Wandfläche. Auf den Strassen sind Ausbesserungen, Randsteine und feuchte Rinnen sichtbar. Über **M** kannst du direkt in ein Quartier springen.
+
 **16. Dezember 2026 · Strassen und Gebäude im ganzen Stadtgebiet** · Öffne **M** und zoome zum Beispiel in Winkeln, Bruggen oder St. Fiden hinein. Beim Vergrössern erscheinen Strassenflächen, Gebäudegrundrisse und Strassennamen. Klicke zum Reisen auf eine Strasse. Die Mini-Map zeigt auch in den Aussenquartieren die Strassen in deiner Umgebung.
 
 **16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
@@ -36,7 +38,7 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 [Quartierkarte](outputs/Nachtfall-Quartierkarte.jpg) · [Winkeln](outputs/Nachtfall-Winkeln.jpg) · [Rorschacher Strasse](outputs/Nachtfall-Rorschacher-Strasse.jpg) · [Sitterbrücke](outputs/Nachtfall-Sitterbruecke.jpg)
 
-Die mittlere Detailstufe erstreckt sich über das ganze Stadtgebiet. Beim Spaziergang siehst du asphaltierte Wege, Trottoirs, Verkehrsinseln, Markierungen, Strassenschilder und Laternen. Die Gebäude haben auf die Wandbreite abgestimmte Fenster, Eingänge und Fensterbänke. Die Altstadt und einzelne Schauplätze behalten ihre zusätzlichen Details.
+Die Stadt hat eine zusätzliche Detailstufe für die Nahansicht. Die aufwendigeren Bauteile werden rund um den Spieler geladen. Beim Spaziergang siehst du asphaltierte Wege, Trottoirs, Verkehrsinseln, Markierungen, Strassenschilder und Laternen. Die Gebäude haben auf die Wandbreite abgestimmte Fenster, Eingänge und Fensterbänke. Die Altstadt und einzelne Schauplätze behalten ihre zusätzlichen Details.
 
 [Stadtpark](outputs/Nachtfall-Stadtpark.jpg) · [Mannenweier](outputs/Nachtfall-Mannenweier.jpg) · [Güterhalle](outputs/Nachtfall-Gueterhalle.jpg) · [Linsenbühlkirche](outputs/Nachtfall-Linsenbuehlkirche.jpg) · [HSG](outputs/Nachtfall-HSG.jpg)
 
@@ -114,7 +116,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Bereich | Umsetzung |
 | --- | --- |
 | Strassennetz | Amtliche Belagsflächen im ganzen Gemeindegebiet. 45 längere Übergänge mit separater Brückenfläche und Geländern. |
-| Gebäude | 14’316 Grundrisse der Vermessung mit dem bestehenden 3D-Modell abgeglichen. 1’545 vereinfachte Baukörper ergänzen Lücken. |
+| Gebäude | 14’316 Grundrisse der Vermessung mit dem bestehenden 3D-Modell abgeglichen. 1’545 vereinfachte Baukörper ergänzen Lücken, davon 158 mit geschätztem Satteldach. |
+| Bodenkontakt | 22 Sockel ins Gelände verlängert, 58 Stützen unter erhöhten Bauteilen ergänzt und vier unplausible Fragmente ausgeblendet. Auch entfernte Bäume haben Stämme. Brücken haben geschlossene Unterseiten. |
 | Stadtpark | Auf dem Weg zum leeren Musikpavillon stehen Laternen und Bänke. Auf der Bühne sind ein Stuhl und ein Notenständer zurückgeblieben. |
 | Drei Weieren | Ufer mit Wasserreflexionen und Regenringen. Am Mannenweier führen Holzplanken zwischen Seilen zu einem überdachten Stegende mit Blick auf das Floss. |
 | Güterhalle | Am Güterbahnhof liegen Nebengleise vor der Halle. Unter dem Vordach stehen Kisten. Über dem angehobenen Tor 05 glimmt ein rotes Licht. |
@@ -137,7 +140,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
-- Nicht jedes Haus entspricht seinem heutigen Aussehen. Bei den ergänzten Gebäuden sind die Geschosszahl und die Flachdächer geschätzt. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
+- Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen und Zufahrten sind angenähert. Kleine Stege, Tunnel und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
 - Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Die Objekte lassen sich nicht aufheben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
@@ -150,6 +153,10 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+16. Dezember 2026 · Fassaden und Gelände. Beide Builds, `npm test` und `git diff --check` erfolgreich. Separate Höhenprüfung aller 15’624 Baukörper einschliesslich Randbereich und Ergänzungen. Bei den regulär gerenderten Häusern blieb an den geprüften Basispunkten keine Lücke über 10 cm. Die ursprüngliche Bahnhofshülle ist durch das eigene Bahnhofsmodell ersetzt. Bewusst erhöhte Bauwerke wurden separat behandelt.
+
+Brave offline zeigte nach dem Kartenwechsel die Schmiedgasse, die Zürcher und Rorschacher Strasse, die Spitalzufahrt, die Sitterbrücke, den Wiesenweg und ein weiteres Quartier im Osten ohne Browserfehler. Das waren Stichproben. Es wurde nicht jede Gasse begangen.
 
 16. Dezember 2026 · Stadtweiter Ausbau. Web- und Offline-Build, `npm test` und `git diff --check` erfolgreich. Geprüft wurden die Strassenmaske und der zugehörige Texturausschnitt an sieben über die Stadt verteilten Punkten, die Zusatzgebäude, das Höhenraster und zwei getrennte Ebenen an der Sitterbrücke. In Brave offline bei 1280 × 800 Pixeln kontrolliert wurden die Schmiedgasse, zwei Stellen der Zürcher Strasse, die Rorschacher Strasse, die Langgasse, die Sitterbrücke und der Kartenzoom. Nach Zusammenlegen der Wasser- und Strassendaten gab es keine Shader- oder Browserfehler.
 
@@ -167,7 +174,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den stadtweiten Ausbau. Offen bleiben Kontrollen an steilen Trottoirs und Brückenanschlüssen, ein Abgleich der zusätzlichen Dachformen mit Fotos und ein Leistungstest auf Mobilgeräten. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten die neuen Fassaden und Geländekorrekturen vom 16. Dezember. Als Nächstes sind weitere Durchfahrten und Gebäude am Hang einzeln zu kontrollieren. Offen bleiben Kontrollen an steilen Trottoirs und Brückenanschlüssen, ein Abgleich der zusätzlichen Dachformen mit Fotos und ein Leistungstest auf Mobilgeräten. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

@@ -145,7 +145,7 @@ export async function cityMaterial() {
             surf=mix(surf,rough*vec3(1.00,.986,.96),plinth);
             float entryKind=mod(vTrim.z,4.);
             float bay=floor(vTrim.z*.25);
-            float entrance=(vTrim.z>=0. && floor(2.*uv.x)==bay && uv.y>-.5) ? 1.:0.;
+            float entrance=(vTrim.z>=0. && floor(2.*uv.x)==bay && uv.y>-.5 && vTrim.x>-.16) ? 1.:0.;
             vec2 offset=vec2(mod(entryKind,2.),floor(entryKind*.5));
             vec2 coords=vec2(cell.x,clamp(1.+2.*uv.y-.060,.0,1.));
             vec3 joinery=textureGrad(entries,(offset+.009+.982*coords)*.5,gx,gy).rgb;
@@ -185,6 +185,18 @@ export async function cityMaterial() {
             within+=vec3(1.,.64,.24)*bulbs*smoothstep(.25,.61,intensity);
             glow=mix(inside*.81,within*(.09+.51*step(.74,district)),entrance);
             glassWet=mix(frame,bulbs,entrance);
+            // No repeating lit rooms in exposed basement walls on slopes.
+            float reveal=smoothstep(-.14,.03,vTrim.x);
+            glow*=reveal;
+            glassWet*=reveal;
+            vec2 masonry=vec2(uv.x*6.8,vTrim.x*3.7);
+            masonry.x+=.5*mod(floor(masonry.y),2.);
+            vec2 bond=abs(fract(masonry)-.5);
+            float mortar=smoothstep(.45,.5,max(bond.x,bond.y));
+            float blocks=hashWindow(floor(masonry));
+            surf*=1.-plinth*(1.-entrance)*(.12+.17*blocks+.37*mortar);
+            float recess=paneMask(win,vec2(type==0.||type==6.?.224:.192,.301),.012);
+            surf*=1.-.37*max(0.,recess-frame)*(1.-entrance)*(1.-plinth);
             float opening=1.-smoothstep(.29,.34,abs(cell.x-.5));
             surf*=1.-.10*opening*smoothstep(.11,.13,cell.y)*(1.-smoothstep(.13,.25,cell.y));
           }

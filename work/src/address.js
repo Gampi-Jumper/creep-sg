@@ -39,6 +39,16 @@ export function streetSigns(scene, lights) {
     uv = []
   const geometry = new T.BufferGeometry()
   const plate = mesh(scene, geometry, material)
+  // The lamp reference point lies 1.52 m out from the mast. Recess
+  // the rear of the enamel plate into the pole, just behind its lettering.
+  const mounts = new T.InstancedMesh(
+    new T.BoxGeometry(1.9, 0.292, 0.085),
+    new T.MeshLambertMaterial({ color: 0x51565a }),
+    32,
+  )
+  const mount = new T.Object3D()
+  scene.add(mounts)
+  mounts.frustumCulled = false
   plate.frustumCulled = false
   plate.castShadow = false
   const seen = new Set()
@@ -52,11 +62,17 @@ export function streetSigns(scene, lights) {
   return (p) => {
     const near = signs.filter((l) => l.position.distanceToSquared(p) < 78 ** 2).slice(0, 32)
     const key = near.map((l) => l.address.x + ',' + l.address.z).join('/')
-    plate.visible = near.length > 0
+    mounts.visible = plate.visible = near.length > 0
     if (!plate.visible || key === previous) return
     previous = key
     positions.length = uv.length = 0
+    mounts.count = near.length
     near.forEach(({ position, axis, address }, i) => {
+      mount.position.copy(position).addScaledVector(axis, -1.446)
+      mount.position.y -= 3.85
+      mount.rotation.y = Math.atan2(axis.x, axis.z)
+      mount.updateMatrix()
+      mounts.setMatrixAt(i, mount.matrix)
       const u = (i % 2) * 512,
         v = Math.floor(i / 2) * 64
       atlas.fillStyle = '#142e4c'
@@ -83,6 +99,7 @@ export function streetSigns(scene, lights) {
         uv.push((u + 256 + a * 255) / 1024, 1 - (v + 32 - b * 31) / 1024)
       }
     })
+    mounts.instanceMatrix.needsUpdate = true
     texture.needsUpdate = true
     geometry.dispose()
     geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))

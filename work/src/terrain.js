@@ -264,8 +264,15 @@ export async function createTerrain(scene) {
       if (p.w === 100) p.step = d < 128 ? 0.5 : d < 201 ? 1 : d < 360 ? 2 : 10
     }
     for (const p of patches) {
-      if (p.obj) p.obj.visible = p.show
-      if (!p.show) continue
+      // Teleports must not retain every high-resolution mesh visited.
+      if (!p.show) {
+        if (p.obj) {
+          scene.remove(p.obj)
+          p.obj.geometry.dispose()
+          p.obj = null
+        }
+        continue
+      }
       const edges = p.neighbours?.map((t) => Math.max(t?.step || 10, p.step)) || []
       const key = p.step + ':' + edges.join(',')
       if (p.obj && p.key === key) continue

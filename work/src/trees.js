@@ -124,13 +124,14 @@ export function trees(scene, ground, wood, dense, district) {
   }
   const bark = matte(0x655144)
   const branchesGeo = branches(),
+    trunk = new T.CylinderGeometry(0.009,0.027,0.74,6).translate(0,0.31,0),
     full = canopyModel(true),
     far = canopyModel(false)
   function plant(f, level) {
     const n = f.loc.length / 4,
       r = rng(f.id + 8117)
     const crowns = new T.InstancedMesh(level === 2 ? full : far, leaves, n)
-    const stems = level === 2 ? new T.InstancedMesh(branchesGeo, bark, n) : null
+    const stems = new T.InstancedMesh(level === 2 ? branchesGeo : trunk, bark, n)
     const tmp = new T.Object3D()
     for (let i = 0; i < n; i++) {
       const k = i * 4,
@@ -143,15 +144,14 @@ export function trees(scene, ground, wood, dense, district) {
       tmp.scale.set(w, h, w * (0.88 + r() * 0.22))
       tmp.updateMatrix()
       crowns.setMatrixAt(i, tmp.matrix)
-      stems?.setMatrixAt(i, tmp.matrix)
+      stems.setMatrixAt(i, tmp.matrix)
       const v = 0.5 + 0.48 * r()
       crowns.setColorAt(
         i,
         new T.Color().setRGB(v * (0.49 + 0.45 * r()), v * (0.65 + 0.16 * r()), v * (0.46 + 0.49 * r())),
       )
     }
-    f.models = [crowns]
-    if (stems) f.models.push(stems)
+    f.models = [crowns,stems]
     for (const m of f.models) {
       m.receiveShadow = true
       m.castShadow = level === 2

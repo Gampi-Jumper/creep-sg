@@ -1,3 +1,5 @@
+import { joinery } from './joinery'
+import { seatBuildings } from './foundations'
 import { openShells } from './hub'
 import { wallSupport, windowLayout } from './wallSupport'
 import * as T from 'three'
@@ -120,10 +122,11 @@ function dataFor(cell, land, tint) {
     const floor = points[i++] / 50
     const kind = points[i++]
     const seed = points[i++]
-    if (openShells.has(seed)) {
+    if (openShells.has(seed) || cell.structure.omitted.has(seed)) {
       i += length * 9
       continue
     }
+    const suspended = cell.structure.elevated.has(seed)
     const rand = rng(seed * 6959)
     const wallType = [0, 1, 2, 3, 6, 7, 0, 2][Math.floor(rand() * 8)]
     let roofType = rand() < 0.2 ? 9 : 8
@@ -144,12 +147,13 @@ function dataFor(cell, land, tint) {
       )
     }
     const sides = facades(points, i, length, x, z, land)
+    if (suspended) for (const side of sides) if (side) side.level = floor
     for (let q = 0; q < length; q++) {
       for (const v of vert) v.set(x + points[i++] / 50, points[i++] / 50, z + points[i++] / 50)
       T.Triangle.getNormal(a, b, c, normal)
       const ny = normal.y
       const isRoof = ny > 0.075
-      if (ny < -0.93 && Math.max(a.y, b.y, c.y) < floor + 0.3) continue
+      if (!suspended && ny < -0.93 && Math.max(a.y, b.y, c.y) < floor + 0.3) continue
       const high = Math.max(a.y, b.y, c.y)
       let swatch = wallType
       if (kind === 4) swatch = 0
@@ -180,9 +184,17 @@ function dataFor(cell, land, tint) {
       const repeatsY = isRoof ? 3.68 : (facadeHeight * 2) / levels
       const shiftU = side ? columns * 0.25 : 0.137
       let entrance = -1
-      if (side && side.w >= 5.2 && kind !== 1 && kind !== 2 && kind !== 3 && facadeHeight >= 4.4) {
+      if (
+        !suspended &&
+        side &&
+        side.w >= 5.2 &&
+        kind !== 1 &&
+        kind !== 2 &&
+        kind !== 3 &&
+        facadeHeight >= 2.65
+      ) {
         const door = Math.floor(columns / 2)
-        entrance = door * 4 + (kind === 4 ? 0 : seed % 4)
+
         if (!side.decorated) {
           side.decorated = true
           const a = Math.atan2(-side.uz, side.ux)
@@ -209,7 +221,18 @@ function dataFor(cell, land, tint) {
               color,
             ])
           }
-          if (Math.hypot(cx, cz) < 300 && (kind !== 4 || Math.abs(cx) > 10)) {
+          const atDoor = (door + 0.5 - columns / 2) * span
+          const accessible =
+            [-0.38, 0, 0.38].every((part) => {
+              const u = atDoor + part * span
+              return (
+                Math.abs(
+                  land.ground(cx + u * side.ux - 0.24 * side.uz, cz + u * side.uz + 0.24 * side.ux) - level,
+                ) < 0.36
+              )
+            }) && supports(atDoor, 0.04, H, span * 0.96)
+          side.entrance = accessible ? door * 4 + (kind === 4 ? 0 : seed % 4) : -1
+          if (kind !== 4 || Math.abs(cx) > 10 || Math.hypot(cx, cz) > 265) {
             fronts.push({
               supports,
               swatch,
@@ -220,7 +243,7 @@ function dataFor(cell, land, tint) {
               levels,
               columns,
               angle: a,
-              door,
+              door: accessible ? door : -1,
               seed,
               kind,
               width: side.w,
@@ -230,13 +253,14 @@ function dataFor(cell, land, tint) {
           const bright = swatch === 2 ? 0x9e9f98 : 0x958779
           // Street level joinery and projecting window sills.
           if (H > 2.25 && H < 4.95 && span > 2.15) {
-            accent(H + 0.18, span * 0.87, 0.115, 0.23, bright, (door + 0.5 - columns * 0.5) * span)
+            if (accessible && levels > 1)
+              accent(H + 0.18, span * 0.87, 0.115, 0.23, bright, (door + 0.5 - columns * 0.5) * span)
             if (kind === 4 || side.w > 12) accent(H + 0.33, side.w - 0.035, 0.094, 0.17, bright)
             for (let j = 0; j < levels; j++) {
               if (j === levels - 1 && kind !== 4) continue
-              if (j > 1 && Math.abs(x) + Math.abs(z) > 800) break
+              if (j > 1 && Math.hypot(cx, cz) > 265) break
               for (let col = 0; col < columns; col++) {
-                if (!j && col === door) continue
+                if (!j && accessible && col === door) continue
                 const pos = (col + 0.5 - columns * 0.5) * span
                 const frame = windowLayout(span, H, swatch, j)
                 if (!supports(pos, frame.bottom, frame.top, frame.width * 1.32)) continue
@@ -253,6 +277,7 @@ function dataFor(cell, land, tint) {
             }
           }
         }
+        entrance = side.entrance
       }
       for (const v of vert) {
         const m = n * 3
@@ -338,14 +363,28 @@ export async function createCity(scene) {
     for (const cell of cells) {
       const d = Math.hypot(cell.x - p.x, cell.z - p.z)
       if (d < 660 && !cell.model) {
+        const structure = seatBuildings(cell, land, obstacle)
         const { g, fronts, accents } = dataFor(cell, land, tint)
+        cell.structureMesh = addAccents(structure.posts)
         cell.accents = addAccents(accents)
         cell.model = mesh(scene, g, material)
         cell.fronts = fronts
       }
       if (!cell.model) continue
+      if (d < 230 && cell.joinery === undefined) {
+        cell.joinery = addAccents(joinery(cell.fronts, land.ground))
+        if (cell.joinery) cell.joinery.castShadow = false
+      }
+      if (d > 290 && cell.joinery !== undefined) {
+        if (cell.joinery) {
+          scene.remove(cell.joinery)
+          cell.joinery.dispose()
+        }
+        cell.joinery = undefined
+      }
       if (cell.accents) cell.accents.visible = d < 350
       cell.model.visible = d < 660
+      if (cell.structureMesh) cell.structureMesh.visible = cell.model.visible
       cell.model.castShadow = d < 360
       if (d < 345) {
         if (!cell.bvh) cell.bvh = new MeshBVH(cell.model.geometry, { maxLeafTris: 10 })
@@ -356,6 +395,11 @@ export async function createCity(scene) {
           scene.remove(cell.accents)
           cell.accents.dispose()
           cell.accents = null
+        }
+        if (cell.structureMesh) {
+          scene.remove(cell.structureMesh)
+          cell.structureMesh.dispose()
+          cell.structureMesh = null
         }
         scene.remove(cell.model)
         cell.model.geometry.dispose()

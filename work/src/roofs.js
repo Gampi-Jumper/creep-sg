@@ -106,7 +106,7 @@ export function roofDetails(scene, city) {
       const kind = buffer[i++]
       const seed = buffer[i++],
         edges = new Map()
-      if (openShells.has(seed)) {
+      if (openShells.has(seed) || cell.structure?.omitted.has(seed) || cell.structure?.elevated.has(seed)) {
         i += count * 9
         continue
       }

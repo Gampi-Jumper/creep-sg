@@ -314,7 +314,7 @@ export function streets(scene, land, city) {
   for (const cell of city.nearby)
     for (const wall of cell.fronts || []) {
       const { cx, cz, angle, H, width, seed } = wall
-      if (Math.hypot(cx, cz) > 265 || H < 2.49 || H > 4.85) continue
+      if (wall.door < 0 || Math.hypot(cx, cz) > 265 || H < 2.49 || H > 4.85) continue
       const along = vec(Math.cos(angle), 0, -Math.sin(angle))
       const out = vec(Math.sin(angle), 0, Math.cos(angle))
       const mid = vec(cx, land.ground(cx, cz), cz)
