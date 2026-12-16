@@ -1,3 +1,4 @@
+import { address, streetSigns } from './address'
 import { nearRail, rails as abRails } from './railBed'
 import { local } from './hub'
 import * as T from 'three'
@@ -59,13 +60,7 @@ function borders(scene, land) {
         quad(a, b, at(v, -0.051, -0.06), at(m, -0.051, -0.06), 0x726c68)
         if (lift > 0.04) {
           quad(a, b, at(v, -0.083, 0.019), at(m, -0.083, 0.019), 0x898683)
-          quad(
-            at(m, -0.08, 0.006),
-            at(v, -0.08, 0.006),
-            at(v, -0.166, 0.008),
-            at(m, -0.166, 0.008),
-            0x3a3835,
-          )
+          quad(at(m, -0.08, 0.006), at(v, -0.08, 0.006), at(v, -0.166, 0.008), at(m, -0.166, 0.008), 0x3a3835)
         }
       }
     }
@@ -196,8 +191,7 @@ function crossing() {
 function post() {
   const g = new T.Group()
   tube(g, graphite, vec(0, -0.04, 0), vec(0, 0.896, 0), 0.091, 0.078, 12)
-  for (const y of [0.25, 0.566, 0.805])
-    tube(g, ochre, vec(0, y, 0), vec(0, y + 0.09, 0), 0.092, 0.091, 12)
+  for (const y of [0.25, 0.566, 0.805]) tube(g, ochre, vec(0, y, 0), vec(0, y + 0.09, 0), 0.092, 0.091, 12)
   mesh(g, new T.CylinderGeometry(0.076, 0.092, 0.069, 12), pale, 0, 0.92, 0)
   return g
 }
@@ -353,7 +347,7 @@ export function roadside(scene, land, city, bulbs, instances) {
   const at = (x, z, a) => geometry(x, ground(x, z), z, a)
   const random = rng(12356)
   function lid(x, z, angle) {
-    if (read(x, z, 0) < 142) return
+    if (read(x, z, 0) < 142 && land.network.sample(x, z) !== 7) return
     const m = at(x, z, angle)
     const q = vec(
       ground(x - 0.33, z) - ground(x + 0.33, z),
@@ -445,8 +439,61 @@ export function roadside(scene, land, city, bulbs, instances) {
       next -= len
     }
   }
+  // Sample the AV verge outside the handcrafted streets. Only nearby lamps
+  // enter the shared light pool, so fog and tram lighting stay local.
+  const networkLights = [],
+    bins = []
+  const { poles, sample } = land.network
+  for (let i = 0; i < poles.length; i += 4) {
+    const x = poles[i] / 4,
+      z = poles[i + 1] / 4,
+      a = poles[i + 2] / 5000
+    const surface = sample(x, z)
+    if (surface === 7 || surface === 2 || surface === 4 || surface === 3 || nearRail(x, z, 2.5)) continue
+    const deck = land.spans.height(x, z)
+    const base = Math.max(ground(x, z), deck)
+    const axis = vec(Math.sin(a), 0, Math.cos(a))
+    const position = vec(x, base + 6.51, z).addScaledVector(axis, 1.52)
+    lamps.push(geometry(x, base, z, a))
+    if (deck === -Infinity) city.obstacle(x, z, 0.095)
+    const name = address(x, z, 28)
+    networkLights.push({
+      position,
+      axis,
+      address: name,
+      level: 91,
+      tint: i % 12 ? 0xffc98d : 0xbbe1ff,
+      verge: true,
+    })
+    if (deck !== -Infinity) continue
+    if (surface === 6 && i % 12 === 0) {
+      const u = x + axis.z * 1.7,
+        v = z - axis.x * 1.7
+      if (sample(u, v) === 6 && !nearRail(u, v, 2)) {
+        if (i % 24) bins.push(at(u, v, a))
+        else posts.push(at(u, v, a))
+        city.obstacle(u, v, i % 24 ? 0.245 : 0.082)
+      }
+    }
+    if (i % 8 === 0) {
+      const u = x + axis.x * 2.14,
+        v = z + axis.z * 2.14
+      if (sample(u, v) === 7 && !nearRail(u, v, 2)) lid(u, v, a)
+    }
+  }
+  instances(cityBin(), bins, 75)
   instances(cover(), covers, 37)
   instances(standard(), lamps, 165)
   instances(crossing(), zebras, 84)
   instances(post(), posts, 60)
+  const updateSigns = streetSigns(scene, networkLights)
+  return (p) => {
+    updateSigns(p)
+    let keep = 0
+    for (const b of bulbs) if (!b.verge) bulbs[keep++] = b
+    bulbs.length = keep
+    for (const light of networkLights) {
+      if (light.position.distanceToSquared(p) < 158 ** 2) bulbs.push(light)
+    }
+  }
 }

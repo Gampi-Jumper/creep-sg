@@ -129,6 +129,7 @@ export const wetGround = `
     covered=max(covered,min(12.6-a.x,3.85-a.y));
   }
   low-=.48*smoothstep(-.45,1.05,covered);
+  low-=region*(.046+.038*asphalt);
   float grit=dot(nrm,nrm);
   low+=.081*(fieldNoise(wetPos*14.)-.5)+.13*grit-.145*(paver.r-.17);
   low+=.25*(1.-smoothstep(.41,1.13,distance(world,vec2(-39.02,13.43))));

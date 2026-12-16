@@ -134,9 +134,7 @@ function dataFor(cell, land, tint) {
     if (tint[sample + 3]) roofType = r > g * 1.105 && r > blue * 1.17 ? 8 : 9
     const wallTint = plaster[Math.floor(rand() * plaster.length)]
     wall.set(kind ? 0xfffcf6 : wallTint).lerp(new T.Color(0xffffff), 0.41)
-    roof.set(
-      kind ? 0xf3d9bd : roofType === 9 ? 0xffffff : roofColor[Math.floor(rand() * roofColor.length)],
-    )
+    roof.set(kind ? 0xf3d9bd : roofType === 9 ? 0xffffff : roofColor[Math.floor(rand() * roofColor.length)])
     if (tint[sample + 3] && kind !== 1 && kind !== 3) {
       const light = clamp((r + g + blue) / 458, 0.52, 1)
       roof.setRGB(
@@ -145,8 +143,7 @@ function dataFor(cell, land, tint) {
         clamp((light * (blue + 24)) / (r + 17), 0.4, 1),
       )
     }
-    const close = Math.abs(x + 200) <= 1000 && Math.abs(z - 100) <= 800
-    const sides = close ? facades(points, i, length, x, z, land) : null
+    const sides = facades(points, i, length, x, z, land)
     for (let q = 0; q < length; q++) {
       for (const v of vert) v.set(x + points[i++] / 50, points[i++] / 50, z + points[i++] / 50)
       T.Triangle.getNormal(a, b, c, normal)
@@ -178,10 +175,7 @@ function dataFor(cell, land, tint) {
       const columns = side
         ? Math.max(1, Math.round(side.w / (swatch === 4 ? 4.35 : kind === 4 ? 3.35 : 2.97)))
         : 0
-      const levels = Math.max(
-        1,
-        Math.round(facadeHeight / (swatch === 4 ? 12 : kind === 4 ? 3.95 : 3.31)),
-      )
+      const levels = Math.max(1, Math.round(facadeHeight / (swatch === 4 ? 12 : kind === 4 ? 3.95 : 3.31)))
       const repeatsX = isRoof ? 3.68 : side ? (side.w * 2) / columns : 6.2
       const repeatsY = isRoof ? 3.68 : (facadeHeight * 2) / levels
       const shiftU = side ? columns * 0.25 : 0.137
@@ -189,7 +183,7 @@ function dataFor(cell, land, tint) {
       if (side && side.w >= 5.2 && kind !== 1 && kind !== 2 && kind !== 3 && facadeHeight >= 4.4) {
         const door = Math.floor(columns / 2)
         entrance = door * 4 + (kind === 4 ? 0 : seed % 4)
-        if (!side.decorated && Math.abs(x) <= 400 && Math.abs(z) <= 400) {
+        if (!side.decorated) {
           side.decorated = true
           const a = Math.atan2(-side.uz, side.ux)
           const span = side.w / columns,
@@ -215,7 +209,7 @@ function dataFor(cell, land, tint) {
               color,
             ])
           }
-          if (kind !== 4 || Math.abs(cx) > 10) {
+          if (Math.hypot(cx, cz) < 300 && (kind !== 4 || Math.abs(cx) > 10)) {
             fronts.push({
               supports,
               swatch,
@@ -240,6 +234,7 @@ function dataFor(cell, land, tint) {
             if (kind === 4 || side.w > 12) accent(H + 0.33, side.w - 0.035, 0.094, 0.17, bright)
             for (let j = 0; j < levels; j++) {
               if (j === levels - 1 && kind !== 4) continue
+              if (j > 1 && Math.abs(x) + Math.abs(z) > 800) break
               for (let col = 0; col < columns; col++) {
                 if (!j && col === door) continue
                 const pos = (col + 0.5 - columns * 0.5) * span
@@ -291,12 +286,13 @@ function dataFor(cell, land, tint) {
   return { g, fronts, accents }
 }
 export async function createCity(scene) {
-  const [data, material, tints] = await Promise.all([
+  const [data, material, tints, infill] = await Promise.all([
     readBinary('houses'),
     cityMaterial(),
     readBinary('tint'),
+    readBinary('infill'),
   ])
-  const cells = parse(data),
+  const cells = [...parse(data), ...parse(infill)],
     tint = new Uint8Array(tints)
   let land
   function setLand(v) {

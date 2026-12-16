@@ -55,13 +55,10 @@ export function walkingHeight(x, z, ground) {
 }
 
 // Signed coast distances, and heights relative to the 650 m game datum.
-export function districtField(data) {
+export function districtField(data, network) {
   const grid = new Uint8Array(data)
   const width = 3920,
     height = 2944
-  const tex = new T.DataTexture(grid, width, height, T.RGFormat)
-  tex.minFilter = tex.magFilter = T.LinearFilter
-  tex.needsUpdate = true
   function sample(x, z, channel) {
     const u = (x + 1512) / 0.75 - 0.5,
       v = (z + 1344) / 0.75 - 0.5
@@ -99,12 +96,21 @@ export function districtField(data) {
     // Level the footprint under the open park pavilion.
     if (Math.abs(x - 454) < 10 && Math.abs(z + 386) < 10)
       y = mix(11.89, y, T.MathUtils.smoothstep(Math.hypot(x - 454, z + 386), 5, 9))
+    if (network && (x < -704 || x >= 320 || Math.abs(z) >= 384)) {
+      const surface = network.sample(x, z)
+      if (surface === 6) y += 0.102
+      else if (surface === 7) y += 0.018
+    }
     return stairs(x, z, y, true)
   }
-  const blocked = (x, z) => x > 154 && sample(x, z, 1) > 126 && !dock(x, z, -0.18)
-  const paved = (x, z) => sample(x, z, 0) > 110 || sample(x, z, 1) > 113 || dock(x, z, 1)
+  const blocked = (x, z) =>
+    ((x > 154 && sample(x, z, 1) > 126) || network?.sample(x, z) === 4) && !dock(x, z, -0.18)
+  const paved = (x, z) =>
+    (network ? network.sample(x, z) >= 2 : sample(x, z, 0) > 110) || sample(x, z, 1) > 113 || dock(x, z, 1)
   const reflection = (x, z) => {
     if (sample(x, z, 1) > 74 || dock(x, z, 1)) return level(x, z)
   }
-  return { tex, grade, blocked, paved, reflection, finish: (x, z) => sample(x, z, 0) }
+  const finishes = [0, 65, 65, 90, 0, 140, 156, 255]
+  const finish = (x, z) => (network ? finishes[network.sample(x, z)] : sample(x, z, 0))
+  return { grade, blocked, paved, reflection, finish }
 }

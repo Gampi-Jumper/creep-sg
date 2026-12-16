@@ -34,6 +34,9 @@ export class Movement {
     this.lamp = false
     this.reset(places[0])
   }
+  water(x, z, from) {
+    return this.land.district.blocked(x, z) && this.land.spans.height(x, z, from) === -Infinity
+  }
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
     this.ride = null
@@ -45,8 +48,12 @@ export class Movement {
     this.city.update(this.p)
     // A map tap over a roof should put the player in a neighbouring open space.
     const fit = (px, pz) => {
-      if (!inTown(px, pz) || this.land.district.blocked(px,pz) || this.city.roof(px, pz) != null) return false
-      const q = vec(px, walkingHeight(px,pz,this.land.ground) + 0.018, pz)
+      if (!inTown(px, pz) || this.water(px, pz, Infinity) || this.city.roof(px, pz) != null) return false
+      const q = vec(
+        px,
+        Math.max(walkingHeight(px, pz, this.land.ground), this.land.spans.height(px, pz)) + 0.018,
+        pz,
+      )
       this.city.collide(q, vec())
       if (Math.hypot(q.x - px, q.z - pz) > 0.02) return false
       this.p.copy(q)
@@ -118,22 +125,34 @@ export class Movement {
     v.z = mix(v.z, walk.z, k)
     const was = this.grounded
     v.y -= dt * 9.81
-    const oldX = p.x, oldZ = p.z
+    const oldX = p.x,
+      oldZ = p.z
     p.addScaledVector(v, dt)
-    if (this.land.district.blocked(p.x,p.z)) {
+    if (this.water(p.x, p.z, p.y)) {
       // No swimming. Slide along the shore instead of walking on the surface.
-      if (this.land.district.blocked(oldX,p.z)) {
+      if (this.water(oldX, p.z, p.y)) {
         p.z = oldZ
         v.z = 0
       }
-      if (this.land.district.blocked(p.x,p.z)) {
+      if (this.water(p.x, p.z, p.y)) {
         p.x = oldX
         v.x = 0
       }
     }
     const floor = walkHub(this)
     this.grounded = this.tunnel ? false : this.city.collide(p, v).landed
-    const h = (floor ?? walkingHeight(p.x,p.z,this.land.ground)) + 0.018
+    let deck = this.land.spans.height(p.x, p.z, p.y)
+    if (
+      deck < p.y - 1.6 &&
+      this.land.spans.height(oldX, oldZ, p.y) >= p.y - 1.6 &&
+      this.land.ground(p.x, p.z) < p.y - 1.6
+    ) {
+      // A railing stops a sideways step off a high viaduct.
+      p.x = oldX
+      p.z = oldZ
+      deck = this.land.spans.height(p.x, p.z, p.y)
+    }
+    const h = (floor ?? Math.max(deck, walkingHeight(p.x, p.z, this.land.ground))) + 0.018
     if (p.y <= h || (was && v.y <= 0 && p.y - h < 0.17)) {
       p.y = h
       v.y = Math.max(v.y, 0)
@@ -148,11 +167,7 @@ export class Movement {
     }
     if (!was && this.grounded) this.onStep?.(4)
     this.eyeY = mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-19 * dt) : 1)
-    this.lean = mix(
-      this.lean,
-      this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0,
-      1 - Math.exp(-dt * 7),
-    )
+    this.lean = mix(this.lean, this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0, 1 - Math.exp(-dt * 7))
     if (this.last.distanceToSquared(p) > 12 * 12) {
       if (!inTown(p.x, p.z)) {
         this.reset()

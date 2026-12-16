@@ -2,6 +2,8 @@
 
 **16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
 
+**16. Dezember 2026 · Strassen und Gebäude im ganzen Stadtgebiet** · Öffne **M** und zoome zum Beispiel in Winkeln, Bruggen oder St. Fiden hinein. Beim Vergrössern erscheinen Strassenflächen, Gebäudegrundrisse und Strassennamen. Klicke zum Reisen auf eine Strasse. Die Mini-Map zeigt auch in den Aussenquartieren die Strassen in deiner Umgebung.
+
 **16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
 
 **16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ tippen oder **M** drücken. **H** blendet das gesamte HUD ein und aus.
@@ -10,7 +12,7 @@
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 55 MB.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 70 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
@@ -130,6 +132,15 @@ node check.mjs
 - `assets/relief.bin` erweitert das Gelände im selben Ausschnitt mit 1’470 × 1’104 Werten aus swissALTI3D im 2-m-Raster. Das feinere Geländemodell im Zentrum bleibt erhalten. `src/districts.js` gleicht die Ufer an angenäherte Wasserstände an und bestimmt die Gehflächen für Steg und HSG-Treppe. `src/water.js` verwendet die Spiegelkamera auch für die Weiher.
 - Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
 - Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
+
+## Stadtweiter Ausbau vom 16. Dezember 2026
+
+- © Amtliche Vermessung, Kanton St.Gallen und Stadt St.Gallen, [AV 24.0 über geodienste.ch](https://geodienste.ch/services/av?locale=de), Abruf 16.12.2026. Der WFS-Filter für BFS-Nr. 3203 liefert 32’449 Flächen der Bodenbedeckung (LCSF), darunter 14’316 Gebäudegrundrisse, 1’343 Strassen- und Wegflächen und 742 Trottoirflächen. SOSF liefert unter anderem Brückenumrisse. LOCPOS enthält 2’016 Textpositionen mit 1’018 unterschiedlichen Namen. Die Schildstandorte und Markierungen sind Näherungen.
+- `src/network.js` liest die komprimierten Zeilen in `network.bin` mit drei Abtastungen pro Meter. Der bewegliche Texturausschnitt mit 1’024 × 1’024 Pixeln deckt rund 341 × 341 Meter ab. Asphalt, Wege, Wasser und Markierungen nutzen denselben Texturplatz. Die bestehenden 25-cm-Daten haben im Stadtkern Vorrang. `grades.bin` erweitert den 2-m-Höhenausschnitt von swissALTI3D, glättet Fahrbahnränder und lässt im Zentrum die bisherigen Geländedaten bestehen.
+- `infill.bin` ergänzt 1’545 Baukörper. Wo weniger als 5 % eines AV-Grundrisses durch vorhandene Projektionen abgedeckt sind, werden die belegten Flächen abgezogen und freie Teile ab 0,5 m² vereinfacht extrudiert. Geschosszahl nach Fläche, Flachdach und Fassaden sind Schätzungen. Die Kollisionsprüfung nutzt dieselben Dreiecke wie die Darstellung. Fensterbänke sind ausserhalb des Zentrums auf die unteren Etagen beschränkt.
+- `src/bridges.js` verwendet 45 längere, erhöhte Brückenflächen mit angenähertem Gefälle zwischen den Zufahrten. Kleinere Übergänge sind vereinfacht. `verges.bin` enthält abgeleitete Standorte für die Ausstattung. Die Beleuchtung verwendet nur Leuchten im Umkreis. `names.json` versorgt Karte, Ortsanzeige und die lokalen Strassenschilder.
+- Für den normalen Build genügen die gespeicherten Assets. Für eine neue Aufbereitung im Git-Repository aus `work/` mit lokalem `world.npy`, `data/city.json`, `assets/houses.bin`, curl, Python, NumPy, SciPy, Shapely 2.2, Affine und Rasterio die Skripte in `districts/` der Reihe nach ausführen. Zuerst `collect.py`, dann `buildings.py`, `bridges.py`, `network.py`, `grades.py` und `furniture.py`. Die alten Weiherdaten aus `pack.py` bestimmen weiterhin die Uferhöhen und den Steg.
+- Prüfstand am 16. Dezember 2026. Beide Builds, `npm test`, `git diff --check` und Sichtprüfung in Brave offline einschliesslich Kartenzoom, westlicher und östlicher Quartiere sowie Sitterbrücke erfolgreich. Offen bleiben mobile Leistung, steile Strassenränder und die Kontrolle weiterer Brückenanschlüsse.
 
 ## Stadtmodell
 

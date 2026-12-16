@@ -1,3 +1,6 @@
+import { networkField } from './src/network.js'
+import { bridges } from './src/bridges.js'
+import { Scene } from 'three'
 import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
 import { sites as landmarks } from './src/sites.js'
 import { doorReady, ends, routes, services, times, period, platformSide } from './src/timetable.js'
@@ -8,6 +11,38 @@ import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 
 const read = (name) => inflateSync(readFileSync(new URL('./assets/' + name + '.bin', import.meta.url)))
+const unpacked = name => {
+  const data = read(name)
+  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)
+}
+const network = networkField(unpacked('network'),unpacked('verges'))
+const streets = [[-5130,1990],[-2717,1145],[1844,-1183],[1586,-2531],[-2779,2313],[-859,1302],[3127,-1885]]
+for(const [x,z] of streets){
+  assert.equal(network.sample(x,z),7)
+  network.update({x,z})
+  assert.equal(network.texture.image.data[(512*1024+512)*4],255)
+}
+assert.equal(network.sample(635,406),4)
+assert.equal(read('grades').length,5632*3584*2)
+const infill=read('infill')
+let extra=0
+for(let i=4;i<infill.length;){
+  const end=i+8+infill.readUInt32LE(i+4)
+  i+=8
+  while(i<end){
+    i+=8+18*infill.readUInt16LE(i)
+    extra++
+  }
+  assert.equal(i,end)
+  assert.ok(i<=infill.length)
+}
+assert.equal(extra,1545)
+const decks=JSON.parse(readFileSync(new URL('./assets/decks.json',import.meta.url)))
+const spans=bridges(new Scene(),()=>-50,decks)
+const over=spans.height(-3990,1935)
+assert.ok(over > -20 && over < -5)
+assert.equal(spans.height(-3990,1935,-40),-Infinity)
+console.log('Stadtweit',streets.length,'Strassenproben,',extra,'Ergänzungen,',decks.length,'Brückendecks')
 const field = read('districts')
 assert.equal(field.length, 3920 * 2944 * 2)
 assert.equal(read('relief').length, 1470 * 1104 * 2)

@@ -1,3 +1,4 @@
+import names from '../assets/names.json'
 import { sites } from './sites'
 import { canvas, clamp } from './utils'
 import { routes, sections, stopNames } from './timetable'
@@ -62,6 +63,8 @@ function miniMap(player, land, stops, drawRails) {
     tile.drawImage(land.court.image, -1000, -500, 1600, 1200)
     tile.fillStyle = '#081e2ab0'
     tile.fillRect(p.x - 192, p.z - 192, 384, 384)
+    land.network.drawRoads(tile,p.x-192,p.z-192,384,384,2)
+    land.spans.draw(tile)
     // Project the upward-facing triangles of the nearby building meshes onto the street plan.
     for (const { x, z, points: a } of player.city.nearby) {
       tile.save()
@@ -241,6 +244,12 @@ export function mapDisplay(player, land) {
     c.save()
     c.translate(sx(0), sz(0))
     c.scale(m.k, m.k)
+    if (m.k > 1.25) {
+      c.globalAlpha = .73
+      land.network.drawRoads(c,m.x,m.z,width/m.k,height/m.k,m.k,true)
+      land.spans.draw(c)
+      c.globalAlpha = 1
+    }
     drawRails(c, m.k)
     c.restore()
     for (const stop of stops) dot(stop, m.k > 0.5 ? 8 : 6, '#ffefd4')
@@ -331,6 +340,12 @@ export function mapDisplay(player, land) {
     c.font = '600 26px barlow,sans-serif'
     if (m.k >= 1.1) for (const [name,x,z] of core) label(name, sx(x), sz(z)+38)
     if (zoom >= 1.8) for (const [name,x,z] of neighbourhoods) label(name, sx(x), sz(z)+38)
+    if (m.k >= 2.6) {
+      c.font = '600 21px barlow,sans-serif'
+      for (const [x,z,,name] of names) {
+        if(sx(x)>0 && sx(x)<width && sz(z)>0 && sz(z)<height) label(name,sx(x),sz(z))
+      }
+    }
     c.restore()
     pin(c, sx(player.p.x), sz(player.p.z), 25, player.yaw)
     c.fillStyle = '#ffdda4'

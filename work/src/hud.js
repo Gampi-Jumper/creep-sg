@@ -1,3 +1,4 @@
+import { address } from './address'
 import { sites } from './sites'
 import { interact, serviceName } from './passenger'
 import { doorReady } from './timetable'
@@ -21,7 +22,7 @@ function district({ x, z }) {
   if (Math.hypot(x - 60, z + 39) < 66) return 'St. Laurenzen'
   if (x > -110 && x < 182 && z > 18 && z < 162) return 'Stiftsbezirk'
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
-  return 'St. Gallen'
+  return address(x,z)?.name || 'St. Gallen'
 }
 export function createHud(player, land, sound) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
@@ -306,6 +307,7 @@ export function createHud(player, land, sound) {
         (player.ride ? 'Im Tram' : null) ||
         player.tunnel?.name ||
         stopLabel(player.p) ||
+        (land.spans.height(player.p.x,player.p.z,player.p.y) > land.ground(player.p.x,player.p.z)+1 ? 'Brücke' : null) ||
         (Math.hypot(player.p.x - 16, player.p.z + 246) < 35 ? 'Marktplatz / Bohl' : null) ||
         land.survey.street(player.p.x, player.p.z) ||
         district(player.p)

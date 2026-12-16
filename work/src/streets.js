@@ -447,12 +447,13 @@ export function streets(scene, land, city) {
   station(hub)
   const stationModel = hub.finish()
   const districts = landmarks(scene, hub)
-  roadside(scene, land, city, bulbs, instances)
+  const vergeLights = roadside(scene, land, city, bulbs, instances)
   remnants(facades, land, city, instances)
   const last = vec(1e6, 1e6, 1e6)
   function cull(p) {
     if (last.distanceToSquared(p) < 20) return
     last.copy(p)
+    vergeLights(p)
     for (const { meshes, sites, range } of chunks) {
       let count = 0
       for (const m of sites) {

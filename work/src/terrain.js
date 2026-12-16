@@ -1,3 +1,6 @@
+import decks from '../assets/decks.json'
+import { bridges } from './bridges'
+import { networkField } from './network'
 import { districtField } from './districts'
 import { stationCut } from './hub'
 import * as T from 'three'
@@ -9,9 +12,11 @@ import boundary from '../assets/edge.json'
 import { paving, turf } from './plaza'
 
 // Heights are orthometric metres (LN02), centred in LV95 pixels.
-function elevation(data, core, relief) {
+function elevation(data, core, relief, grades) {
+  const city = new Int16Array(grades)
+  for (let i = 1; i < city.length; i++) if (i % 5632) city[i] += city[i - 1]
   const extended = new Int16Array(relief)
-  for (let i = 1; i < extended.length; i++) if (i % 1470) extended[i] += extended[i-1]
+  for (let i = 1; i < extended.length; i++) if (i % 1470) extended[i] += extended[i - 1]
   const local = new Int16Array(core)
   for (let k = 0; k < local.length; k++) if (k % 3200) local[k] += local[k - 1]
   const values = new Int16Array(data)
@@ -36,11 +41,22 @@ function elevation(data, core, relief) {
       ? far
       : mix(interp((x + 799) / 2, (z + 799) / 2, 800, 800, nearOffset), far, (radius - 780) / 18)
   }
-  function district(x,z) {
-    const margin = Math.min(1470 - Math.abs(x+42),1104 - Math.abs(z+240))
-    if (margin <= 0 || Math.max(Math.abs(x),Math.abs(z)) <= 780) return background(x,z)
-    const h = interp((x+1511)/2,(z+1343)/2,1470,1104,0,extended)
-    return margin >= 20 ? h : mix(background(x,z), h, margin/20)
+  function district(x, z) {
+    const margin = Math.min(1470 - Math.abs(x + 42), 1104 - Math.abs(z + 240))
+    if (Math.max(Math.abs(x), Math.abs(z)) <= 780) return background(x, z)
+    const u = (x + 6655) / 2,
+      v = (z + 3583) / 2
+    const index = Math.floor(u) + 5632 * Math.floor(v)
+    const valid =
+      u >= 0 &&
+      u < 5631 &&
+      v >= 0 &&
+      v < 3583 &&
+      Math.min(city[index], city[index + 1], city[index + 5632], city[index + 5633]) > -32768
+    const outer = valid ? interp(u, v, 5632, 3584, 0, city, 16) : background(x, z)
+    if (margin <= 0) return outer
+    const h = interp((x + 1511) / 2, (z + 1343) / 2, 1470, 1104, 0, extended)
+    return margin >= 20 ? h : mix(outer, h, margin / 20)
   }
   return function ground(x, z) {
     const edge = Math.min(800 - Math.abs(x + 200), 600 - Math.abs(z - 100))
@@ -68,7 +84,8 @@ function landMaterial(hill, maps) {
     s.fragmentShader =
       wetPrelude +
       `
-      uniform sampler2D districts, court, square, contact, horizon, stone, stoneN, lawn, routes, asphaltTex, asphaltN;
+      uniform vec2 networkOrigin;
+      uniform sampler2D networkMap, court, square, contact, horizon, stone, stoneN, lawn, routes, asphaltTex, asphaltN;
       ` +
       s.fragmentShader
         .replace(
@@ -143,6 +160,9 @@ export async function createTerrain(scene) {
     canopy,
     roadData,
     coverage,
+    streets,
+    poles,
+    grades,
     relief,
     asphaltTex,
     asphaltN,
@@ -159,20 +179,26 @@ export async function createTerrain(scene) {
     readBinary('canopy'),
     readBinary('roads'),
     readBinary('districts'),
+    readBinary('network'),
+    readBinary('verges'),
+    readBinary('grades'),
     readBinary('relief'),
     photo('asphalt', true),
     photo('asphaltN', true, true),
   ])
-  const district = districtField(coverage)
-  const base = elevation(grid, core, relief)
-  const survey = streetField(roadData, (x,z) => district.grade(x,z,base(x,z)))
+  const network = networkField(streets, poles)
+  const district = districtField(coverage, network)
+  const base = elevation(grid, core, relief, grades)
+  const survey = streetField(roadData, (x, z) => district.grade(x, z, base(x, z)))
   const { ground, routes } = survey
+  const spans = bridges(scene, ground, decks, asphaltTex)
   const horizon = new T.DataTexture(new Uint8Array(skyMask), 1600, 1200, T.RedFormat)
   horizon.minFilter = T.LinearMipmapLinearFilter
   horizon.magFilter = T.LinearFilter
   horizon.generateMipmaps = horizon.needsUpdate = true
   const material = landMaterial(hill, {
-    districts: district.tex,
+    networkOrigin: network.origin,
+    networkMap: network.texture,
     court,
     horizon,
     stone,
@@ -188,11 +214,7 @@ export async function createTerrain(scene) {
     coreTiles = new Map()
   for (let x = -7200; x < 6000; x += 400)
     for (let z = -4800; z < 4400; z += 400) {
-      if (
-        (x >= -1600 && x < 1600 && z >= -1600 && z < 1200) ||
-        (x >= -1600 && x < 0 && z >= 400 && z < 2000) ||
-        (x >= 800 && x < 4400 && z >= -400 && z < 800)
-      ) {
+      if (x >= -6800 && x < 4800 && z >= -3600 && z < 3600) {
         for (let i = 0; i < 400; i += 100)
           for (let j = 0; j < 400; j += 100) {
             const p = { x: x + i + 50, z: z + j + 50, w: 100, step: 10 }
@@ -234,6 +256,8 @@ export async function createTerrain(scene) {
     return m
   }
   function update(player) {
+    network.update(player)
+    spans.update(player)
     for (const p of patches) {
       const d = Math.hypot(p.x - player.x, p.z - player.z)
       p.show = d < 756
@@ -255,11 +279,7 @@ export async function createTerrain(scene) {
     updateTrees(player)
     for (const patch of blades)
       patch.visible =
-        Math.hypot(
-          patch.position.x - player.x,
-          patch.position.z - player.z,
-          patch.position.y - player.y,
-        ) < 46
+        Math.hypot(patch.position.x - player.x, patch.position.z - player.z, patch.position.y - player.y) < 46
   }
-  return { survey, district, ground, update, hill: hill.image, material, horizon, court }
+  return { survey, district, network, spans, ground, update, hill: hill.image, material, horizon, court }
 }

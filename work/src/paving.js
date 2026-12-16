@@ -194,23 +194,46 @@ export const roadGLSL = `
    vec3 stoneApron=mix(slab*.72,vec3(.464,.452,.401),smoothstep(-.41,-.32,dist));
    pavement=mix(pavement,mix(stoneApron,ties,smoothstep(.0,.11,dist)),apron);
   }
-  // Beyond the detailed 25 cm survey: AV paths, garden surfaces and railway ballast.
-  vec2 extUV=(world+vec2(1512.,1344.))/vec2(2940.,2208.);
-  vec2 ext=texture2D(districts,extUV).rg*255.;
-  float region=(1.-zone)*(1.-smoothstep(.485,.499,max(abs(extUV.x-.5),abs(extUV.y-.5))));
-  float pond=smoothstep(125.,131.,ext.g);
-  float hard=smoothstep(34.,60.,ext.r);
-  float trail=smoothstep(112.,145.,ext.r);
-  float road=smoothstep(183.,229.,ext.r);
-  float stoneEdge=1.-smoothstep(2.,16.,abs(ext.r-183.));
-  vec3 yard=mix(slab*.79,vec3(.145,.128,.11)*(.44+1.51*chip),smoothstep(67.,89.,ext.r));
-  vec3 walkway=mix(slab*(.92-.55*tileSeam),blacktop,road)+stoneEdge*.057;
-  vec3 lawnEdge=grassColor*(.67+.53*weathering);
-  pavement=mix(pavement,mix(mix(lawnEdge,yard,hard),walkway,trail),region);
+  // Outside the core, sample the moving land-cover window in world space.
+  float pond=0.;
+  vec2 cityUV=(world-networkOrigin)*(3./1024.)+.5;
+  float region=(1.-zone)*(1.-smoothstep(.30,.49,max(abs(cityUV.x-.5),abs(cityUV.y-.5))));
+  if(region>.001){
+    vec2 stepUV=vec2(1.14/1024.,0.);
+    vec4 net=texture2D(networkMap,cityUV);
+    vec3 av=(texture2D(networkMap,cityUV+stepUV).rgb+texture2D(networkMap,cityUV-stepUV).rgb
+            +texture2D(networkMap,cityUV+stepUV.yx).rgb+texture2D(networkMap,cityUV-stepUV.yx).rgb+net.rgb*1.6
+            +.57*(texture2D(networkMap,cityUV+stepUV.xx).rgb+texture2D(networkMap,cityUV-stepUV.xx).rgb
+            +texture2D(networkMap,cityUV+vec2(stepUV.x,-stepUV.x)).rgb
+            +texture2D(networkMap,cityUV+vec2(-stepUV.x,stepUV.x)).rgb))/7.88;
+    float road=smoothstep(.45,.55,av.r);
+    float walk=smoothstep(.39,.61,av.g);
+    float hard=smoothstep(.12,.21,av.b);
+    float ballast=smoothstep(.48,.56,av.b);
+    float stream=smoothstep(.80,.89,av.b);
+    float edgeLine=1.-smoothstep(.048,.136,abs(av.r-.5));
+    float kerb=edgeLine*smoothstep(.11,.24,av.g);
+    float seam=1.-smoothstep(.018,.05,abs(av.r-.73));
+    float stripes=smoothstep(.43,.66,net.a)*road*fade;
+    vec3 tarRoad=blacktop*(.78+chip*.32-.4*seam-.22*edgeLine);
+    tarRoad=mix(tarRoad,vec3(.71,.683,.592)*(.6+.65*chip),stripes);
+    vec3 walkStone=slab*(1.06-.49*tileSeam)*(.77+.4*weathering);
+    vec3 hardstand=mix(stoneColor*.61,slab,.49);
+    hardstand=mix(hardstand,vec3(.123,.108,.1)*(.45+2.05*chip),ballast);
+    vec3 outerSurface=mix(grassColor*(.66+.54*weathering),hardstand,hard);
+    outerSurface=mix(outerSurface,walkStone,walk);
+    outerSurface=mix(outerSurface,tarRoad,road);
+    outerSurface=mix(outerSurface,slab*1.34,kerb);
+    outerSurface=mix(outerSurface,vec3(.034,.074,.084),stream);
+    pavement=mix(pavement,outerSurface,region);
+    veg=mix(veg,1.-hard,region);
+    impervious=mix(impervious,hard,region);
+    asphalt=mix(asphalt,road,region);
+    curb=mix(curb,kerb,region);
+    paint=mix(paint,stripes,region);
+    micro=mix(micro,tarN*.48,region*hard);
+    pond=stream*region;
+  }
   pavement=mix(pavement,vec3(.036,.085,.095),pond);
-  veg=mix(veg,1.-hard,region);
-  impervious=mix(impervious,hard,region);
-  asphalt=mix(asphalt,road,region);
-  micro=mix(micro,tarN*.52,region*hard);
   mask*=1.-impervious*(1.-piazza.g);
 `
