@@ -1,0 +1,249 @@
+import { stationCut } from './hub'
+import * as T from 'three'
+import { streetField, roadGLSL } from './paving'
+import { wetPrelude, wetGround } from './water'
+import { trees } from './trees'
+import { clamp, mix, matte, mesh, readBinary, photo } from './utils'
+import boundary from '../assets/edge.json'
+import { paving, turf } from './plaza'
+
+// Heights are orthometric metres (LN02), centred in LV95 pixels.
+function elevation(data, core) {
+  const local = new Int16Array(core)
+  for (let k = 0; k < local.length; k++) if (k % 3200) local[k] += local[k - 1]
+  const values = new Int16Array(data)
+  const nearOffset = 1625 * 1125
+  for (let j = 0; j < values.length; j++) {
+    const column = j < nearOffset ? j % 1625 : (j - nearOffset) % 800
+    if (column) values[j] += values[j - 1]
+  }
+  function interp(x, z, w, h, offset, grid = values, scale = 25) {
+    x = clamp(x, 0, w - 1.001)
+    z = clamp(z, 0, h - 1.001)
+    const c = Math.floor(x),
+      r = Math.floor(z)
+    const i = offset + w * r + c
+    return mix(mix(grid[i], grid[i + 1], x - c), mix(grid[i + w], grid[i + w + 1], x - c), z - r) / scale
+  }
+  function background(x, z) {
+    let radius = Math.max(Math.abs(x), Math.abs(z))
+    if (radius < 780) return interp((x + 799) / 2, (z + 799) / 2, 800, 800, nearOffset)
+    const far = interp((x + 7195) / 8, (z + 4595) / 8, 1625, 1125, 0)
+    return radius >= 798
+      ? far
+      : mix(interp((x + 799) / 2, (z + 799) / 2, 800, 800, nearOffset), far, (radius - 780) / 18)
+  }
+  return function ground(x, z) {
+    const edge = Math.min(800 - Math.abs(x + 200), 600 - Math.abs(z - 100))
+    if (edge <= 0) return background(x, z)
+    const y = interp((x + 1000) * 2 - 0.5, (z + 500) * 2 - 0.5, 3200, 2400, 0, local, 50)
+    return edge > 16 ? y : mix(background(x, z), y, edge / 16)
+  }
+}
+export function inTown(x, z) {
+  let isIn = false
+  for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) {
+    const [a, b] = boundary[i],
+      [c, d] = boundary[j]
+    if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) isIn = !isIn
+  }
+  return isIn
+}
+function landMaterial(hill, maps) {
+  const mat = matte(0xffffff, { map: hill })
+  const square = paving()
+  mat.onBeforeCompile = (s) => {
+    for (const [key, value] of Object.entries({ ...maps, square, contact: mat.userData.contact }))
+      s.uniforms[key] = { value }
+    Object.assign(s.uniforms, mat.userData.water)
+    s.fragmentShader =
+      wetPrelude +
+      `
+      uniform sampler2D court, square, contact, horizon, stone, stoneN, lawn, routes, asphaltTex, asphaltN;
+      ` +
+      s.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+      vec2 world = vMapUv*vec2(13000.,9000.)-vec2(7200.,4600.);
+      ${stationCut}
+      vec2 local = (world+vec2(1000.,500.))/vec2(1600.,1200.);
+      float edge = max(abs(local.x-.5),abs(local.y-.5));
+      float blend=1.-smoothstep(.48,.5,edge);
+      vec3 c=mix(texture2D(map,vMapUv).rgb,texture2D(court,local).rgb,blend);
+      float grey=dot(c, vec3(.28,.58,.14));
+      float veg=smoothstep(.002,.024,c.g-max(c.r*.99,c.b*1.08));
+      vec3 base=vec3(.122,.132,.141)+.84*c;
+      vec3 field=mix(vec3(.04,.095,.049),vec3(.4,.55,.16),min(1.,grey*2.6));
+      base=mix(base,field,veg*.86);
+      vec2 uvAO=world/1024.+.5;
+      float ao=mix(1.,.56+.44*texture2D(contact,uvAO).r,1.-smoothstep(.45,.5,max(abs(uvAO.x-.5),abs(uvAO.y-.5))));
+      ao*=mix(1.,texture2D(horizon,local).r,blend);
+      float detail=1.-smoothstep(195.,440.,length(vViewPosition));
+      vec2 raw=mat2(.952,.305,-.305,.952)*world;
+      vec2 stones=raw*vec2(.479,.501);
+      vec3 paver=texture2D(stone,stones).rgb;
+      float worn=dot(texture2D(stone,raw*.055).rgb,vec3(.32,.56,.12));
+      vec3 stoneColor=pow(paver,vec3(.982))*vec3(1.68,1.87,2.07)*(.82+1.12*worn);
+      vec3 grassSample=texture2D(lawn,world*.36).rgb;
+      vec3 aerial=texture2D(court,local).rgb;
+      vec3 natural=texture2D(lawn,raw*.042).rgb;
+      float mower=.04*sin(.88*raw.x)+.03*sin(1.05*raw.x+.34);
+      float patchwork=mix(.99,clamp(aerial.g*2.4+.58,.75,1.24),.55);
+      vec3 pigment=mix(vec3(.097,.198,.049),vec3(.221,.266,.076),smoothstep(.11,.39,natural.r));
+      vec3 grassColor=pigment*(.48+1.54*grassSample.r+.51*worn+.62*natural.r+mower)*patchwork;
+      vec2 puv=(world+vec2(40.,41.))/vec2(240.,200.);
+      vec4 piazza=texture2D(square,puv);
+      float mask=piazza.a*step(max(abs(puv.x-.5),abs(puv.y-.5)),.5);
+      vec3 cobbles=mix(stoneColor*1.24+vec3(.022,.020,.017),grassColor,piazza.g);
+      cobbles=mix(cobbles,vec3(.55,.49,.41)*(.8+1.2*worn),piazza.r);
+      cobbles*=1.-.65*piazza.b;
+      float town=1.-smoothstep(265.,470.,length(world-vec2(-70.,-24.)));
+      veg*=smoothstep(.08,.176,c.g-max(c.r,c.b));
+      float rock=town*(1.-veg)*detail;
+      vec3 pavement=mix(base,stoneColor*(.68+min(.25,1.35*grey)),.97*rock);
+      pavement*=mix(1.,.69+1.58*grassSample.r,detail*veg*.8);
+      pavement*=mix(1.,.82+1.06*worn,detail*.8);
+      ${roadGLSL}
+      diffuseColor.rgb*=mix(pavement,cobbles,mask)*ao;
+      `,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+      #include <normal_fragment_maps>
+      vec2 bump=micro*detail*mix(max(1.24*rock,impervious),1.12*(1.-piazza.g),mask);
+      normal=normalize(normal+mat3(viewMatrix)*vec3(bump.x,0.,bump.y));
+      `,
+        )
+        .replace('#include <opaque_fragment>', wetGround + '\n#include <opaque_fragment>')
+  }
+  return mat
+}
+export async function createTerrain(scene) {
+  const [
+    grid,
+    core,
+    hill,
+    court,
+    skyMask,
+    stone,
+    stoneN,
+    lawn,
+    wood,
+    canopy,
+    roadData,
+    asphaltTex,
+    asphaltN,
+  ] = await Promise.all([
+    readBinary('height'),
+    readBinary('center'),
+    photo('hill'),
+    photo('court'),
+    readBinary('horizon'),
+    photo('paving', true),
+    photo('pavingDetail', true, true),
+    photo('lawn', true),
+    readBinary('trees'),
+    readBinary('canopy'),
+    readBinary('roads'),
+    photo('asphalt', true),
+    photo('asphaltN', true, true),
+  ])
+  const survey = streetField(roadData, elevation(grid, core))
+  const { ground, routes } = survey
+  const horizon = new T.DataTexture(new Uint8Array(skyMask), 1600, 1200, T.RedFormat)
+  horizon.minFilter = T.LinearMipmapLinearFilter
+  horizon.magFilter = T.LinearFilter
+  horizon.generateMipmaps = horizon.needsUpdate = true
+  const material = landMaterial(hill, {
+    court,
+    horizon,
+    stone,
+    stoneN,
+    lawn,
+    routes,
+    asphaltTex,
+    asphaltN,
+  })
+  const blades = turf(scene, ground)
+  const updateTrees = trees(scene, ground, wood, canopy)
+  const patches = [],
+    coreTiles = new Map()
+  for (let x = -7200; x < 6000; x += 400)
+    for (let z = -4800; z < 4400; z += 400) {
+      if (
+        (x >= -1200 && x < 800 && z >= -800 && z < 800) ||
+        (x >= -1600 && x < 0 && z >= 400 && z < 2000) ||
+        (x >= 800 && x < 4400 && z >= -400 && z < 800)
+      ) {
+        for (let i = 0; i < 400; i += 100)
+          for (let j = 0; j < 400; j += 100) {
+            const p = { x: x + i + 50, z: z + j + 50, w: 100, step: 10 }
+            patches.push(p)
+            coreTiles.set(p.x * 5000 + p.z, p)
+          }
+      } else patches.push({ x: x + 200, z: z + 200, w: 400, step: 10 })
+    }
+  // Match the fine grid edge to the adjacent coarser triangles.
+  for (const p of coreTiles.values()) {
+    const k = p.x * 5000 + p.z
+    p.neighbours = [-500000, 500000, -100, 100].map((d) => coreTiles.get(k + d))
+  }
+  function patch({ x, z, w, step }, edges) {
+    const n = w / step
+    const g = new T.PlaneGeometry(w, w, n, n).rotateX(-Math.PI / 2).translate(x, 0, z)
+    const { position, uv } = g.attributes
+    for (let j = 0; j <= n; j++)
+      for (let i = 0; i <= n; i++) {
+        const k = j * (n + 1) + i
+        const px = x - w / 2 + i * step,
+          pz = z - w / 2 + j * step
+        let y = ground(px, pz)
+        const sx = i === 0 ? edges[0] : i === n ? edges[1] : 0
+        const sz = j === 0 ? edges[2] : j === n ? edges[3] : 0
+        if (sx > step) {
+          const base = Math.floor(pz / sx) * sx
+          y = mix(ground(px, base), ground(px, base + sx), (pz - base) / sx)
+        } else if (sz > step) {
+          const base = Math.floor(px / sz) * sz
+          y = mix(ground(base, pz), ground(base + sz, pz), (px - base) / sz)
+        }
+        position.setXYZ(k, px, y, pz)
+        uv.setXY(k, (px + 7200) / 13000, (pz + 4600) / 9000)
+      }
+    g.computeVertexNormals()
+    const m = mesh(scene, g, material)
+    m.castShadow = false
+    return m
+  }
+  function update(player) {
+    for (const p of patches) {
+      const d = Math.hypot(p.x - player.x, p.z - player.z)
+      p.show = d < 756
+      if (p.w === 100) p.step = d < 128 ? 0.5 : d < 201 ? 1 : d < 360 ? 2 : 10
+    }
+    for (const p of patches) {
+      if (p.obj) p.obj.visible = p.show
+      if (!p.show) continue
+      const edges = p.neighbours?.map((t) => Math.max(t?.step || 10, p.step)) || []
+      const key = p.step + ':' + edges.join(',')
+      if (p.obj && p.key === key) continue
+      if (p.obj) {
+        scene.remove(p.obj)
+        p.obj.geometry.dispose()
+      }
+      p.key = key
+      p.obj = patch(p, edges)
+    }
+    updateTrees(player)
+    for (const patch of blades)
+      patch.visible =
+        Math.hypot(
+          patch.position.x - player.x,
+          patch.position.z - player.z,
+          patch.position.y - player.y,
+        ) < 46
+  }
+  return { survey, ground, update, hill: hill.image, material, horizon, court }
+}

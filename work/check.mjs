@@ -1,0 +1,218 @@
+import { doorReady, ends, routes, services, times, period, platformSide } from './src/timetable.js'
+import { atFlight, walkHub, tunnels, prepareFlights, local, world } from './src/hub.js'
+import { wallSupport } from './src/wallSupport.js'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { inflateSync } from 'node:zlib'
+
+const read = (name) => inflateSync(readFileSync(new URL('./assets/' + name + '.bin', import.meta.url)))
+const houses = read('houses')
+const peaks = []
+let cursor = 4,
+  total = 0
+for (let i = 0; i < houses.readUInt32LE(0); i++) {
+  const x = houses.readInt16LE(cursor),
+    z = houses.readInt16LE(cursor + 2)
+  const stop = cursor + 8 + houses.readUInt32LE(cursor + 4)
+  cursor += 8
+  while (cursor < stop) {
+    const n = houses.readUInt16LE(cursor),
+      kind = houses.readUInt16LE(cursor + 4)
+    cursor += 8
+    if (kind === 1) {
+      let max = -Infinity,
+        top
+      for (let j = 0; j < n * 3; j++) {
+        const at = cursor + 6 * j
+        const y = houses.readInt16LE(at + 2) / 50
+        if (y > max) {
+          max = y
+          top = [x + houses.readInt16LE(at) / 50, y, z + houses.readInt16LE(at + 4) / 50]
+        }
+      }
+      peaks.push(top)
+    }
+    cursor += 18 * n
+    total++
+  }
+  assert.equal(cursor, stop)
+}
+assert.equal(cursor, houses.byteLength)
+assert.equal(peaks.length, 2)
+peaks.sort((a, b) => a[0] - b[0])
+const survey = [
+  [70.809, 86.645, 84.462],
+  [77.428, 86.6449, 105.125],
+]
+function horizontal([a, b]) {
+  return Math.hypot(a[0] - b[0], a[2] - b[2])
+}
+survey.forEach((p, k) => p.forEach((v, j) => assert.ok(Math.abs(v - peaks[k][j]) <= 0.0101)))
+assert.ok(Math.abs(horizontal(peaks) - horizontal(survey)) < 0.01)
+const raw = read('center')
+assert.equal(raw.length, 3200 * 2400 * 2)
+const sample = (col, row) => {
+  let y = 0
+  for (let i = 0; i <= col; i++) y += raw.readInt16LE((3200 * row + i) * 2)
+  return y / 50 + 650
+}
+for (const [col, row, height] of [
+  [2150, 1190, 674.6036],
+  [2140, 1250, 674.71924],
+  [1950, 990, 672.6588],
+])
+  assert.ok(Math.abs(sample(col, row) - height) < 0.0101)
+const sites = read('canopy').length / 8
+assert.equal(sites, 2672)
+console.log('Gebäudekörper mit Randbereich', total)
+console.log(
+  'Turmabstand in m, Quelle und Spiel',
+  horizontal(survey).toFixed(4),
+  horizontal(peaks).toFixed(4),
+)
+console.log('Zentrum in m', 3200 * 0.5, 2400 * 0.5, 'Kronen', sites)
+
+// Regression: trim must bridge internal triangle seams but not gaps in a gable.
+const panel = (a, b, h, z = 0) => [a, 0, z, b, 0, z, b, h, z, a, 0, z, b, h, z, a, h, z]
+const wall = wallSupport({
+  pts: [
+    ...panel(-4, -0.3, 7),
+    ...panel(0.3, 4, 7),
+    ...panel(-0.3, 0.3, 7, -0.45),
+    -4,
+    7,
+    0,
+    -0.3,
+    7,
+    0,
+    -0.3,
+    10,
+    0,
+  ],
+  cx: 0,
+  cz: 0,
+  ux: 1,
+  uz: 0,
+  center: 0,
+  level: 0,
+})
+assert(wall(-2, 1, 6, 2.2))
+assert(wall(-1, 7, 8, 0.8))
+assert(!wall(-2, 7, 9, 3))
+assert(!wall(0, 2, 2.1, 6))
+assert(!wall(3.8, 2, 4, 1))
+
+// Check the stair mouths in both directions, including lateral connections.
+prepareFlights({ ground: () => 20 })
+let flights = 0
+for (const t of tunnels) {
+  const above = { p: world(t.u, 1) }
+  assert.equal(walkHub(above), null)
+  for (const f of t.flights) {
+    const offset = f.tracks ? 0 : 1
+    const length = f.d + (f.lead || 0) + 0.4
+    const player = {}
+    for (const ascending of [false, true]) {
+      let prev = ascending ? t.y : 20.035
+      const n = Math.ceil(length / 0.045)
+      for (let j = 0; j <= n; j++) {
+        const d = f.d + 0.055 - length * (ascending ? 1 - j / n : j / n)
+        player.p = atFlight(f, offset, d)
+        const y = walkHub(player)
+        if (d > f.d) assert.equal(y, null)
+        else {
+          assert.equal(player.tunnel, t)
+          assert(Math.abs(y - prev) < 0.052)
+          prev = y
+          if (d < 0) assert.equal(y, t.y)
+        }
+      }
+    }
+    const q = local(player.p.x, player.p.z)
+    assert(Math.abs(q.u - f.u - f.dv * offset - f.du * (f.d + 0.055)) < 0.001)
+    assert(!player.tunnel)
+    flights++
+  }
+}
+console.log('Treppen in beiden Richtungen', flights)
+
+for (const [side, r] of routes.entries()) {
+  assert.equal(r.stops.length, 9)
+  for (const [i, s] of r.stops.entries()) {
+    const [a, b] = times[i]
+    const at = (t) => r.sample(t * r.dir)
+    assert.equal(at((a + b) / 2).s, s)
+    assert.equal(at((a + b) / 2).speed, 0)
+    assert.equal(at((a + b) / 2).doors, 1)
+    assert.equal(at(a).doors + at(b).doors, 0)
+    assert(at(a - 1).s < s && at(b + 1).s > s)
+    const run = services(((a + b) / 2) * r.dir).find((t) => t.side === side && t.stop === i)
+    assert.equal(run.platform, platformSide(i, side))
+  }
+}
+// Compare all car bodies at crossings, including the ends on approach to a turnout.
+function clearance(points, train) {
+  let d = Infinity
+  for (const p of points)
+    for (let i = 1; i < train.length; i++) {
+      const a = train[i - 1],
+        b = train[i],
+        dx = b.x - a.x,
+        dz = b.z - a.z
+      const u = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)))
+      d = Math.min(d, Math.hypot(p.x - a.x - u * dx, p.z - a.z - u * dz))
+    }
+  return d
+}
+let nearest = Infinity,
+  peakSpeed = 0
+for (let t = 0; t < period; t += 0.25) {
+  const trains = services(t)
+  for (const [i, a] of trains.entries()) {
+    peakSpeed = Math.max(peakSpeed, a.speed)
+    if (a.speed > 0) assert.equal(a.doors, 0)
+    for (const b of trains.slice(i + 1)) {
+      if (Math.hypot(a.x - b.x, a.z - b.z) > 58) continue
+      const bodies = (run) => ends.map((x) => routes[run.side].at(run.s + x))
+      const A = bodies(a),
+        B = bodies(b)
+      nearest = Math.min(nearest, clearance(A, B), clearance(B, A))
+    }
+  }
+}
+console.log(
+  'AB · 2 × 9 Halte · minimaler Achsabstand',
+  nearest.toFixed(2),
+  'm · Spitze',
+  Math.round(peakSpeed * 3.6),
+  'km/h',
+)
+assert(nearest > 2.4 && Number.isFinite(nearest))
+assert(peakSpeed > 0 && peakSpeed < 20)
+
+// Follow the same physical service to the next open door on every city leg.
+let rides = 0
+for (const [side, r] of routes.entries()) {
+  for (const [i, [a, b]] of times.entries()) {
+    const trip = (t) => services(t * r.dir).find((run) => run.side === side && run.service === 0)
+    const boarding = trip((a + b) / 2)
+    assert(doorReady(boarding))
+    assert(!doorReady(trip(side ? a : b)))
+    const j = i + r.dir
+    if (!times[j]) {
+      assert.equal(boarding.next, -1)
+      continue
+    }
+    const [c, d] = times[j]
+    assert.equal(boarding.next, j)
+    const moving = trip((side ? a + d : b + c) / 2)
+    assert.equal(moving.next, j)
+    assert(!doorReady(moving))
+    const arrival = trip((c + d) / 2)
+    assert.equal(arrival.stop, j)
+    assert(doorReady(arrival))
+    rides++
+  }
+}
+assert.equal(rides, 16)
+console.log('Durchgehende Tramfahrten zwischen zwei Halten', rides)

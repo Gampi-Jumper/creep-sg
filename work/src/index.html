@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#10161f" />
+    <link rel="icon" href="data:,">
+    <title>creep-sg · St. Gallen</title>
+    <!--STYLE-->
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="St. Gallen zu Fuss erkunden"></canvas>
+    <div id="hud" hidden>
+      <div id="brand">
+        <svg viewBox="0 0 52 52" fill="none" stroke="currentColor">
+          <circle cx="26" cy="26" r="20" />
+          <path d="M26 0V9M26 43v9M0 26h9m34 0h9" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="m26 9 3.1 13.9L43 26l-13.9 3.1L26 43l-3.1-13.9L9 26l13.9-3.1Z"
+          />
+          <path
+            fill="#15202d"
+            stroke="none"
+            d="m26 18 1.5 6.5L34 26l-6.5 1.5L26 34l-1.5-6.5L18 26l6.5-1.5Z"
+          />
+        </svg>
+        <div>creep-sg<small>St. Gallen</small></div>
+      </div>
+      <nav>
+        <button class="round" id="atlas" title="Stadtkarte (M)" aria-label="Stadtkarte">
+          <svg><path d="m2.5 5 6-2.2 7 2.2 6-2.2V19l-6 2.2-7-2.2-6 2.2zM8.5 3v16m7-14v16" /></svg>
+        </button>
+        <button
+          class="round"
+          id="torch"
+          title="Taschenlampe (F)"
+          aria-label="Taschenlampe"
+          aria-pressed="false"
+        >
+          <svg>
+            <g transform="rotate(38 12 12)">
+              <path d="M6.5 3h11v5l-3 3v10h-5V11l-3-3zM7 6h10M12 14v1" />
+            </g>
+          </svg>
+        </button>
+        <button class="round" id="audio" title="Ton (T)" aria-label="Ton" aria-pressed="false">
+          <svg>
+            <path d="M3 9v6h4l5 4V5L7 9z" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+            <path class="on" d="M16 8q3 4 0 8m3-11q6 7 0 14" />
+          </svg>
+        </button>
+        <button
+          class="round"
+          id="pause"
+          title="Pause und Einstellungen (Esc)"
+          aria-label="Pause und Einstellungen"
+        >
+          <svg><path d="M8.5 5.5v13m7-13v13" stroke-width="3" /></svg>
+        </button>
+      </nav>
+      <div id="location">
+        <svg>
+          <path d="M19 10q0 5-7 12-7-7-7-12a7 7 0 1 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.35" /></svg
+        ><span id="area">Altstadt</span>
+      </div>
+      <div id="hint">
+        <span><kbd>WASD</kbd> Gehen</span>
+        <span><kbd>⇧</kbd> Rennen</span>
+        <span
+          ><svg>
+            <rect x="5.5" y="2" width="13" height="20" rx="6.5" />
+            <path d="M12 6v4" /></svg
+          >Ziehen zum Umsehen</span
+        >
+        <span><kbd>M</kbd> Karte</span>
+      </div>
+      <div id="rideBar" hidden>
+        <div><strong id="rideLine"></strong><span id="rideInfo" aria-live="polite"></span></div>
+        <button id="rideAction"><kbd>E</kbd> <span id="rideVerb"></span></button>
+      </div>
+      <div id="touch">
+        <div id="pad"><div></div></div>
+        <button id="sprint" class="round" aria-label="Rennen" aria-pressed="false">
+          <svg><path d="m4 12 8-8 8 8M4 20l8-8 8 8" /></svg>
+        </button>
+        <button id="leap" class="round" aria-label="Springen">
+          <svg><path d="M12 17V3m-7 7 7-7 7 7M5 21h14" /></svg>
+        </button>
+      </div>
+    </div>
+    <small id="source">© swisstopo · © Amtliche Vermessung</small>
+    <dialog id="menu" aria-labelledby="menuTitle">
+      <div class="head">
+        <div>
+          <small>St. Gallen</small>
+          <h1 id="menuTitle">Pause</h1>
+        </div>
+        <button class="round" id="close" title="Zurück (Esc)" aria-label="Schliessen">
+          <svg><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <section id="options">
+        <div id="controls">
+          <span><kbd>WASD</kbd> Gehen</span><span><kbd>Shift</kbd> Rennen</span>
+          <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
+          <span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
+          <span><kbd>V</kbd> Perspektive</span><span><kbd>R</kbd> Zurück zum Startort</span>
+          <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>
+        </div>
+        <p class="desktop">
+          Zieh die Maus mit gedrückter Taste oder nutze die Pfeiltasten, um dich umzusehen.
+        </p>
+        <p class="mobile">
+          Mit dem Kreis links läufst du. Wische rechts, um dich umzusehen. Mit dem Doppelpfeil wechselst
+          du zwischen Gehen und Rennen.
+        </p>
+        <label class="row"
+          >Bildqualität<select id="quality">
+            <option value="fast">Flüssig</option>
+            <option value="high" selected>Hoch</option>
+            <option value="ultra">Ultra</option>
+          </select></label
+        >
+        <div class="row">Perspektive<button id="changeView">Egoperspektive</button></div>
+        <div class="row">Startort<button id="choose">Stadtkarte öffnen</button></div>
+        <div class="actions">
+          <button id="restart">Zurücksetzen</button
+          ><button class="primary" id="resume">Weiterspielen</button>
+        </div>
+        <small id="credit"
+          >Strassen und Trottoirs ©
+          <a href="https://geodienste.ch/services/av?locale=de" rel="noopener noreferrer" target="_blank"
+            >Amtliche Vermessung</a
+          >, Kanton und Stadt St.Gallen · Geodaten © swisstopo · swissBUILDINGS3D, swissALTI3D,
+          swissSURFACE3D, SWISSIMAGE, swissBOUNDARIES3D <br />Vollmond von
+          <a
+            href="https://commons.wikimedia.org/wiki/File:ISS-44_Full_moon_lunar_observation.jpg"
+            target="_blank"
+            rel="noopener noreferrer"
+            >NASA / Scott Kelly</a
+          >
+          · Materialien von Poly Haven (CC0) <br />Ostfassade nach
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Stiftskirche_St.Gallen.jpg"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Stiftskirche St.Gallen</a
+          >
+          von Petar Marjanovic, bearbeitet von Ikiwaner ·
+          <a
+            href="https://creativecommons.org/licenses/by/2.5/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >CC BY 2.5</a
+          >
+        </small>
+      </section>
+      <section id="map" hidden>
+        <div class="row">Ausschnitt<button id="scale">Gesamte Stadt</button></div>
+        <canvas
+          id="mapCanvas"
+          width="1360"
+          height="900"
+          aria-label="Stadtplan und eigener Standort"
+        ></canvas>
+        <div id="arrivals" class="row">
+          <label for="tramStop">Trameinfahrt</label>
+          <select id="tramStop" aria-label="Haltestelle"></select>
+          <button id="toTrogen">→ Trogen</button>
+          <button id="toAppenzell">→ Appenzell</button>
+        </div>
+        <p id="mapHint">Wähle einen Startpunkt auf der Karte oder einen der Orte.</p>
+        <div id="places"></div>
+      </section>
+    </dialog>
+    <div id="loading">
+      <div>
+        <small>St. Gallen</small>
+        <h1>creep-sg</h1>
+        <i></i>
+        <p id="loadText">Die Altstadt wird geladen …</p>
+      </div>
+    </div>
+    <!--DATA-->
+    <!--GAME-->
+  </body>
+</html>

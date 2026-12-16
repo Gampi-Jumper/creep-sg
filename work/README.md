@@ -1,0 +1,145 @@
+# creep-sg · St. Gallen
+
+**16. Dezember 2026 · Cloudflare Pages** — Stadt und Trammitfahrt laufen lokal im Web-Build und sind auch als Offline-Ausgabe verfügbar. Beide Ausgaben haben denselben Quellstand. Die lokalen Nachtfall-Dateinamen bleiben für bestehende Links erhalten.
+
+Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
+
+Für [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/git-integration/) das GitHub-Repository creep-sg verbinden. Produktionsbranch `main`, Stammverzeichnis `work`, Framework None, Build `npm run build:web`, Ausgabe `dist`. Die Offline-HTML überschreitet das Limit von 25 MiB pro Datei. Der Web-Build lädt weiterhin rund 54 MB vor dem ersten Spielstart.
+
+**Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
+
+Im neuen Projekt wurden die Abhängigkeiten mit `npm ci --offline` installiert. Beide Builds stimmen bytegenau mit dem bisherigen Stand überein. Auch der Build aus den für Git ausgewählten Dateien mit installierten Abhängigkeiten sowie `npm test` waren erfolgreich. Bereits zuvor geprüft wurden beide Builds, node check.mjs und der Web-Start in Brave mit Sichtprüfung der Schmiedgasse. Nach der Favicon-Korrektur keine Ladefehler. Offen sind die GitHub-Verbindung und der erste Live-Test. Nach dem Einrichten der Git-Integration veröffentlicht Cloudflare erfolgreiche Builds von `main` automatisch.
+
+Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
+
+## Start
+
+Öffne `Nachtfall-St-Gallen.html` aus der fertigen Version in einem aktuellen Browser mit WebGL 2 und Hardwarebeschleunigung. Die Datei enthält Stadtmodell, Texturen, Schrift und Code. Sie läuft offline. Ein lokaler Server ist nicht nötig. Bei stockendem Bild kannst du unter **Esc → Bildqualität** die Stufe **Flüssig** wählen. **Hoch** ist voreingestellt. **Ultra** erhöht die Auflösung von Bild, Schatten und Spiegelungen.
+
+## Steuerung
+
+| Aktion | Eingabe |
+| --- | --- |
+| Gehen und seitwärts ausweichen | W A S D |
+| Rennen | Umschalttaste gedrückt halten |
+| Springen | Leertaste |
+| Einsteigen oder bei offener Tür aussteigen | E oder Schaltfläche |
+| Ausstieg am nächsten Halt vormerken oder abbrechen | E während der Fahrt |
+| Umsehen | Mit gedrückter Maustaste ziehen oder Pfeiltasten |
+| Taschenlampe | F |
+| Regen, Schritte und Zuggeräusche ein- oder ausschalten | T oder Lautsprechersymbol |
+| Zwischen Egoperspektive und Verfolgerkamera wechseln | V |
+| Karte öffnen und Ort auswählen | M |
+| Zum letzten Startort zurückkehren | R |
+| Anzeigen umschalten | H |
+| Pause und Einstellungen | Esc |
+
+Auf dem Touchscreen steuerst du mit dem Kreis links und schaust dich durch Wischen um. Der Doppelpfeil schaltet Rennen ein und aus. Den Ton aktivierst du über den Lautsprecher. Die Karte bietet zehn Startorte, neun Haltestellen mit je zwei Einfahrten sowie einen Wechsel zwischen Zentrum und Gesamtstadt. Wenn du auf ein Dach tippst, sucht das Spiel einen freien Punkt in der Nähe.
+
+## Fahrende Appenzeller Bahnen · S21 und S22
+
+**Stand vom 16. Dezember 2026.** Für den Stadtabschnitt wurden [amtliche Gleislinien und Perrons](https://geodienste.ch/services/av?locale=de) der Gemeinde 3203 und die [Haltestellendaten des Bundes](https://map.geo.admin.ch/) in LV95 abgeglichen. Der Halt am Hauptbahnhof liegt auf den AB-Perrons. Linienziele und Gleise orientieren sich an den [Abfahrtstabellen der Appenzeller Bahnen](https://appenzellerbahnen.ch/files/appenzellerbahnen.ch/01_Reiseinformationen/02_Fahrplan/Abfahrtstabellen%202026/TSA_Abfahrtstabelle%202026.pdf#page=15), die Bahnsteige am [Leistungskatalog der AB](https://appenzellerbahnen.ch/files/appenzellerbahnen.ch/04_Unternehmen/03_Auftrag/Netzzugang/Leistungskatalog.pdf). Das Vorbild für die Linienziele ist das Fahrplanjahr 2026.
+
+**Im Spiel** · **M → Trameinfahrt** versetzt dich an den gewählten Halt. Die Zeit springt bis kurz vor der Ankunft in der gewählten Richtung vor. Auf der Karte zeigen rote Pfeile die Fahrtrichtung und Position beim Pausieren. Die gestrichelte Strecke führt durch den Ruckhaldetunnel.
+
+- `assets/railway.json` enthält die auf Meterabstände abgetasteten Gleisachsen als Zentimeterdifferenzen, Stationsnamen und Haltepositionen. Die beiden Fahrwege messen 8 389 und 8 381 m. Die Höhen folgen geglätteten Geländeproben mit einem angenäherten Profil für den Tunnel. Die Gleise ausserhalb der Stadt sind nicht Teil der Simulation.
+- `src/railBed.js`, `src/paving.js` und `src/terrain.js` passen das Gelände an die Schienen und Perronkanten an. `src/roadside.js` zeichnet die Meterspur, Schwellen auf Eigentrassee und Fahrleitungen. `src/line.js` ergänzt die Stationseinrichtungen und die zwei Tunnelportale.
+- `src/timetable.js` bildet die Einspurstrecken, Begegnungen und Fahrwege je Richtung ab. Ein Geschwindigkeitsprofil berücksichtigt Kurven, Beschleunigung und Bremsweg. Die Fahrtzeiten sind für das Spiel festgelegt. Alle 420 Sekunden fährt pro Richtung ein Zug. S21 und S22 wechseln sich ab. Am Bahnhof führt Gleis 12 Richtung Trogen, Gleis 11 Richtung Appenzell oder Teufen. Die Schnellwahl Appenzell wartet gezielt auf eine S21.
+- Das eigene Fahrzeugmodell in `src/tango.js` orientiert sich an der [Fahrzeugzeichnung des Tango von Stadler](https://tst-suisse.ch/files/folder.57/informationen-zu-neufahrzeugen-ab.pdf#page=16). Es ist 52,662 m lang und 2,40 m breit. Die sechs Wagenkästen richten sich einzeln zwischen ihren Gelenkpunkten aus. Innenraum, Fensterteilung, Drehgestelle und Türen sind vereinfacht.
+- `src/traffic.js` berechnet alle Fahrten und zeichnet pro Richtung nur den nahen Zug. Dieselben sieben Stützpunkte steuern die Wagen, die Kollisionen für Figur und Kamera, die Kontaktschatten und die Position des Fahrgeräuschs. Die Schiebetüren und Trittstufen bewegen sich nur im Halt zur modellierten Perronseite. Der Fahrgast bleibt über Fahrtrichtung und Fahrtnummer auch bei Begegnungen mit demselben Zug verbunden. Die Fahrt endet spätestens am letzten Halt im Stadtgebiet.
+- `src/passenger.js` ermittelt die nächstgelegene offene Tür auf der Perronseite. Der Einstieg ist aus bis zu 3,85 m Entfernung möglich. Die Position der Kamera folgt der Transformation des Wagenkastens. Der Gang und der Bereich an der Tür sind begehbar. Beim Ausstieg sucht das Spiel einen freien Punkt neben der Tür und prüft den Abstand zum Gleis. Schnellreise und Zurücksetzen beenden die Fahrt.
+- `src/cabin.js` baut die sechs Wagenteile mit Sitzschalen, Stoffbezügen, Tastern, Griffen, Lichtleisten, Linienplan und dynamischen Haltestellenanzeigen. Die Gestaltung und die Gebrauchsspuren sind eigene Entwürfe. Die Innenbeleuchtung ist vereinfacht. Es gibt weder Sitzplatzwahl noch einen Durchgang zwischen den Wagenteilen.
+- `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Regen gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Von aussen wird der Zug im Tunnel ausgeblendet.
+
+## Marktplatz und Bahnhof
+
+**Stand vom 16. Dezember 2026.** Über **M** sind Marktplatz, Rondelle, Bahnhof, Perrons und die beiden Unterführungen direkt erreichbar. In den Passagen wechselt die Kamera vorübergehend in die Egoperspektive. Bei der Rückkehr an die Oberfläche gilt wieder die zuvor gewählte Kamera.
+
+- Die Gleismittellinien folgen der amtlichen Vermessung. Die Schienen der Appenzeller Bahnen liegen im Strassenraum am Bohl, die Hauptgleise am Bahnhof sind in Normalspur nachgebildet. Die Form der Wartehalle orientiert sich an der [Projektbeschreibung von Santiago Calatrava](https://prod.calatrava.com/projects/bohl-bus-and-tram-stop-sankt-gallen.html). Die Konstruktion in `src/market.js` hat eine Spannweite von 40 m mit zwei unterschiedlich gekrümmten Bögen und 21 rückwärtigen Stützen. Die Anordnung am Bohl orientiert sich am Luftbild von 2025. Die Verwitterung ist für das Spiel inszeniert.
+- Die Glashalle und die Busunterstände basieren auf den vermessenen Umrissen und der [Architekturdokumentation von Giuliani Hönger](https://www.giulianihoenger.ch/de/alle-projekte/bahnhof-stgallen). Zur Orientierung dienten der [SBB-Bahnhofplan](https://cdnsource.sbb.ch/content/dam/infrastruktur/trafimage/bahnhofplaene/plan-st-gallen-a4.pdf.sbbdownload.pdf) und der [SBB-Lageplan der Haltekanten](https://promo.sbb-immobilien.ch/fr/?factsheet-pdf=61072). Die Haltestellenschilder A bis G sind den Wartebereichen auf dem Bahnhofplatz angenähert. Der Bus und die ortsfesten Fahrgastinformationen sind statische Modelle.
+- `src/hub.js` definiert das lokale Bahnhofsraster, die Gänge und die 13 Treppen. Die Bodenöffnungen im Terrain, die begehbaren Flächen und die Geometrie in `src/underpasses.js` greifen auf dieselben Abmessungen zu. Einzelne geschlossene Gebäudehüllen wurden durch offene Modelle ersetzt. Die unterirdischen Wege sind vereinfacht. Ganghöhen, Materialien, Ladeneinbauten, Reklame, Beleuchtung und einzelne Treppen sind gestalterische Annahmen. Das Spiel eignet sich nicht zur Orientierung am realen Bahnhof.
+- Die Ostpassage führt vom Bahnhofplatz in Richtung Rosenberg und Fachhochschule. Die Westpassage führt in Richtung Lagerstrasse und Lokremise. Die Namen verweisen auf die jeweilige Richtung. Die genannten Zielgebäude haben keine modellierten Innenräume.
+
+## Darstellung bei Nacht
+
+In der Schmiedgasse siehst du die Nebelbänke vor den beleuchteten Erkern. Für den Vergleich mit einer asphaltierten Strasse öffne mit **M** die Karte und wähle **Oberer Graben**. Beim Gehen verändern sich die Schrittgeräusche je nach Boden und die Geschwindigkeit je nach Steigung. Die Kamera gleicht kurze Höhensprünge aus.
+
+**Stand vom 16. Dezember 2026.** `src/fog.js` berechnet die Lichtstreuung für den Himmel und die Gebäude mit derselben Funktion `airColumn`. Entlang eines Sichtstrahls werden bis zu acht Abschnitte von der Kamera aus bis maximal 96 m ausgewertet. Die Abschnitte haben für jeden Blickwinkel dieselben Entfernungsgrenzen. Trifft der Strahl auf eine Oberfläche, endet die Berechnung dort. So setzt sich die Dunstschicht oberhalb der Dachkanten fort.
+
+Die Dichte variiert mit dem Wind und der Höhe über dem Boden. Im Zentrum dient ein Höhenraster als Bezug, ausserhalb dieses Rasters die lokale Bodenhöhe. `src/sky.js` nutzt dieselbe Schattenkarte für das Mondlicht wie die Fassaden. Der Lichtschein der Stadt nimmt zum Zenit ab. Wolkenpanorama und bewegte Dichtestrukturen formen den bewölkten Nachthimmel. Der Himmel wird nach den undurchsichtigen Gebäudeoberflächen gezeichnet, damit verdeckte Bildbereiche nicht nochmals ausgewertet werden.
+
+Für bis zu acht nahe Lichtquellen berechnet der Shader die Streuung zwischen Kamera und sichtbarer Oberfläche. Für Laternen zeigt der Lichtkegel nach unten, für Trams folgt er der Fahrtrichtung. Die Streuung wird vor der Farbausgabe in linearem Licht berechnet. Die Spiegelkamera übernimmt dasselbe Dichtefeld. In den Unterführungen bleibt nur ein dünner Dunst. Die Lichtkegel sind Näherungen. Insbesondere kleine Hindernisse können das Licht unvollständig abschatten.
+
+### Gebrauchsspuren und zurückgelassene Gegenstände
+
+- `src/wear.js` erzeugt eine wiederholbare 512 × 512 Pixel grosse Textur mit getrennten Kanälen für Flecken, vertikale Laufspuren, Körnung und Kratzer. Für bewegliche Fahrzeugteile bleiben die Koordinaten am jeweiligen Wagen oder Türflügel verankert. Am unteren Wagenkasten ist der Spritzschmutz stärker. Scheiben, rostende Metalle und Beton verwenden jeweils eigene Materialparameter.
+- `src/underpasses.js` ergänzt fleckige Wände, geschlossene Ladenfronten, alte Anschläge, Leitungen und teilweise ausgefallene Leuchtstoffröhren. Feuchte Bodenplatten zeigen eine angenäherte Spiegelung der aktiven Lichtbänder. `src/transitKit.js` erzeugt Gebrauchsspuren direkt auf den Schildern und Plakaten.
+- `src/remnants.js` verteilt eigene 3D-Modelle von Zeitungen, Getränkedosen, Kartons, Abfallsäcken und beschädigten Schirmen. Ein Teil steht an gezielt gewählten Orten, weitere Positionen werden mit einem festen Zufallsstartwert erzeugt. Im Freien werden Gefälle, Gleisabstand und Dachflächen geprüft. Grössere Kartons und Säcke im Freien haben vereinfachte Kollisionskörper. Kleinteile und Gegenstände in den Unterführungen sind dekorativ.
+- Alle neuen Texturen, Plakate und Gegenstände entstehen lokal im Spielcode. Für die Alterung und den Nebel sind keine zusätzlichen externen Dateien oder Dienste nötig. Der verlassene Zustand ist fiktiv.
+
+### Strasse und Regen
+
+Die Strassenbeleuchtung folgt den modellierten Hausfronten und Trottoirkanten. Stadtmöbel, Velos, Laub und Ladenschilder konzentrieren sich auf die Altstadt. Die Beleuchtung der Fenster ist pro Gebäude und Stockwerk festgelegt. Die Regen- und Schrittgeräusche werden mit Web Audio erzeugt.
+
+Eine gespiegelte Kamera zeichnet die Umgebung für das nasse Pflaster. Der Boden kombiniert diese Ansicht mit der Pflasterstruktur, der Blickrichtung und dem Glanz der Laternen. Tropfen und Schritte stören das Spiegelbild. Die Pfützen teilen sich eine örtliche horizontale Spiegelebene. An Steigungen kann sich die Spiegelung leicht verschieben. Die Verteilung des Wassers ist gestalterisch festgelegt. Es gibt keine hydrologische Simulation. Die Wolken und die Nebeldichte sind inszeniert. Der Vollmond erscheint bewusst grösser als am echten Himmel.
+
+## Spiel bauen
+
+Mit Node.js ab 20.19 im Ordner mit `package.json` ausführen.
+
+```sh
+npm ci
+npm run build
+node check.mjs
+```
+
+Öffne die erzeugte Datei `Nachtfall.html` in einem Browser mit WebGL 2. Die Karte, die Schriftarten und der Spielcode sind darin eingebettet. Das Spiel läuft danach offline.
+
+## Stadtmodell
+
+Die Längeneinheit ist ein Meter. Der Ursprung liegt bei E 2’746’200, N 1’254’400 im Schweizer Bezugssystem LV95. Die X-Achse zeigt nach Osten, die Z-Achse nach Süden und die Y-Achse nach oben. Die Höhe im Spiel entspricht der Meereshöhe in LN02 abzüglich 650 Metern. Die Startpunkte und die Bewegung stehen in `src/motion.js`. Die architektonischen Ergänzungen stehen in `src/abbey.js` und `src/cathedral.js`, die zusätzlichen Elemente in den Gassen in `src/streets.js` und `src/details.js`.
+
+Geodaten © Bundesamt für Landestopografie swisstopo. Die vorbereiteten Spieldaten im Ordner `assets` basieren auf den folgenden Datensätzen.
+
+- [swissBUILDINGS3D 3.0 Beta](https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/) liefert die Gebäudehüllen, einschliesslich der Dächer. Die Kacheln stammen aus den Jahren 2019 und 2022. Die Zählung ergibt 13’026 Gebäudekörper mit Mittelpunkt im Stadtgebiet. Die Datei enthält auch Randbebauung.
+- [swissALTI3D](https://www.swisstopo.admin.ch/de/hoehenmodell-swissalti3d) liefert das Gelände. Für das Zentrum sind 3’200 × 2’400 Höhenwerte im 50-cm-Raster eingebettet. Die verwendeten Kacheln von 2026 liegen im Bereich 2745–2746 und 1253–1254. Der Ausschnitt reicht von E 2’745’200 bis 2’746’800 und N 1’253’700 bis 1’254’900. Die Randzone geht über 16 m in die gröberen Geländedaten über. Das Spiel reduziert die Dreieckszahl mit zunehmender Distanz zur Kamera. Die Spielfigur nutzt auch bei grossen Höhen die interpolierten Geländewerte.
+- [swissSURFACE3D Raster](https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d-raster) von 2024 dient als Grundlage für Schattenwurf und die geschätzte Höhe von Bäumen. Der Abgleich mit dem Luftbild ergab 2’672 mutmassliche Baumkronen im Zentrum.
+- [SWISSIMAGE](https://www.swisstopo.admin.ch/de/orthobilder-swissimage-10-cm) liefert den Hintergrund für die Stadtkarte und den Boden. Das Luftbild von 2025 für den zentralen Ausschnitt ist von 10 cm auf rund 26 cm pro Pixel verkleinert. Es liefert auch Farbstichproben für 1’979 Gebäudekörper. Rechteckige Dachfenster, Gauben und Kamine sind zum Teil ergänzte Details.
+- [swissBOUNDARIES3D](https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/) liefert die für das Spiel vereinfachte Gemeindegrenze.
+
+## Strassen, Wege und Häuser
+
+Die Datei `assets/roads.bin` enthält ein für das Spiel abgeleitetes, komprimiertes Raster mit 4096 × 3072 Punkten. Das entspricht 1024 × 768 Metern mit 25 cm Auflösung. Es beginnt bei E 2’745’496 und N 1’254’784. Die Kanäle speichern die signierten Abstände zu Fahrbahnen und Trottoirs, die Oberflächenklasse sowie die Entfernung zu den modellierten Entwässerungslinien. Die Randstein- und Gleislinien in `assets/streetplan.json` sind für das Spiel vereinfacht.
+
+- **© Amtliche Vermessung, Kanton St.Gallen und Stadt St.Gallen.** Bezug über [geodienste.ch](https://geodienste.ch/services/av?locale=de), Version 24.0, Stand des Abrufs 15.12.2026. Verwendet werden Bodenbedeckung (LCSF), Strassenbezeichnungen (LOCPOS) sowie die Linien (SOLI) und Flächen (SOSF) der Einzelobjekte im Bezugssystem LV95. Die abgeleitete Spielkarte dient nur der Darstellung.
+- Die Angaben zur Pflästerung der Schmiedgasse orientieren sich an der Dokumentation [Bijou im Süden](https://www.stadt.sg.ch/home/raum-umwelt/staedtische-projekte/realisierte-projekte/tiefbauamt/_jcr_content/Par/stsg_accordion_list/AccordionListPar/stsg_accordion_1801529103/AccordionPar/downloadlist_8249901/DownloadListPar/download.ocFile/Bijou%20im%20S%C3%BCden%20-%20Geschicht%28n%29%20einer%20Neugestaltung_TBA%20Nr.%205.pdf) des Tiefbauamtes der Stadt St.Gallen. Die Oberfläche ist eine visuelle Annäherung an die Reihenpflästerung mit Guber-Quarzsandstein im Format 11/13.
+- Die Flächenumrisse der Strassen, Trottoirs und Inseln folgen den Vermessungsdaten. Belagswahl, Entwässerung, Strassenachsen für die Ortsanzeige, Fahrbahnmarkierungen, Schilder, Fahrleitungen, Laternen und Stadtmöbel sind anhand des Plans, des Luftbilds und gestalterischer Annahmen ergänzt. Die Ortsanzeige ist insbesondere an Kreuzungen ungefähr.
+- Dachüberstände werden aus den Aussenkanten der Dachflächen abgeleitet. Erker, hölzerne Läden, Gesimse und Fenstereinfassungen sind modellierte Ergänzungen. Für Fensterrahmen, Läden und Gesimse prüft `src/wallSupport.js` die Auflagefläche gegen die tatsächlichen Wanddreiecke. An Giebeln, Rücksprüngen oder Lücken entfallen Bauteile ohne durchgehende Auflage. Die Kollisionshüllen basieren auf den Gebäudedaten.
+
+## Massstab prüfen
+
+`node check.mjs` liest die komprimierten Spielassets und vergleicht ausgewählte Geländehöhen sowie die beiden Turmspitzen der Kathedrale mit den Ausgangswerten. Der horizontale Abstand der Turmspitzen liegt in swissBUILDINGS3D bei 21,697 m und im gespeicherten Gebäudemodell bei 21,695 m. Gebäude und das zentrale Höhenraster sind für den Browser auf 2-cm-Schritte gerundet. Die Abweichung bei der Umwandlung ist von der Genauigkeit der amtlichen Daten zu unterscheiden. Die Rasterweite legt die Abstände der Höhenwerte fest.
+
+Für die Bahnhofszugänge prüft `node check.mjs` zusätzlich alle Treppen in beiden Richtungen mit einer Referenzhöhe und den Übergang vom Gang an die Oberfläche. Die Oberflächenprüfung über den Gängen verhindert, dass man beim Queren der Gleise ungewollt in die Unterführung wechselt.
+
+Für die Appenzeller Bahnen prüft `node check.mjs` Stillstand, Türzeiten und Weiterfahrt an allen 18 Richtungshalten. In einem 420-Sekunden-Zyklus werden die Wagenachsen naher Zugpaare im Viertelsekundentakt verglichen. Am 16. Dezember 2026 lag das Minimum bei 2,70 m und die höchste berechnete Fahrgeschwindigkeit bei rund 51 km/h. Die Stichprobe erfasst die Wagenkästen anhand ihrer Längsachsen. Anbauteile und ortsfeste Objekte sind von diesem Vergleich ausgenommen.
+
+Die Prüfung vom 16. Dezember 2026 verfolgt in `check.mjs` alle 16 Fahrten zwischen zwei aufeinanderfolgenden Halten in beiden Richtungen. Sie prüft die Zuordnung zur Fahrt, die Türfreigabe und die Grenzen des Stadtabschnitts. Im Offline-Browser wurden die Fahrten vom Marktplatz zum Spisertor und zurück inklusive Einstieg, Innenansicht und vorgemerktem Ausstieg geprüft.
+
+Für die vorherige Version wurde die Dachlinie am Bahnhofplatz vor und nach der Überarbeitung des Himmels aus demselben Blickwinkel in Brave offline verglichen. Ergänzend wurden der Turm aus einer zweiten Perspektive, Bahnhofshalle, Bus, Schmiedgasse, St. Laurenzen und Marktplatz mit einfahrendem Tram geprüft. Die abschliessende Prüfung meldete keine Browser- oder Shaderfehler.
+
+Für die vorherige Version mit Gebrauchsspuren wurden nach dem Bauen die Schmiedgasse, St. Laurenzen, der Bahnhofplatz mit Bus, beide Unterführungen und die Einfahrt samt Nahansicht eines Trams am Bohl in einer isolierten Brave-Sitzung ohne Netzwerk geprüft. Bei der abschliessenden Sichtprüfung traten keine Shader- oder Browserfehler auf. Die Vorschauen zeigen die Spielansicht mit ausgeblendeten Bedienelementen. Eine Messung der Bildrate auf Mobilgeräten steht noch aus.
+
+Die frühere Sichtprüfung zum Tramverkehr umfasste die Karte, die Einfahrten am Bahnhof AB, Marktplatz und Spisertor sowie die Zugbegegnung in Notkersegg. Am Marktplatz wurde zusätzlich der Wechsel von der Einfahrt über den offenen Einstieg bis zur Abfahrt geprüft. Die Tonfunktion war aktiviert. Es gab keine Browserfehler.
+
+## Darstellung und Bildnachweise
+
+- [ISS-44 Full moon lunar observation](https://commons.wikimedia.org/wiki/File:ISS-44_Full_moon_lunar_observation.jpg) von NASA / Scott Kelly. Das Bild ist für das Spiel verkleinert. Der Shader wählt den Mond als Ausschnitt und passt Helligkeit und Farbe an.
+
+- Die Ostfront der Stiftskirche nutzt das Foto [Stiftskirche St.Gallen](https://commons.wikimedia.org/wiki/File:Stiftskirche_St.Gallen.jpg) von Petar Marjanovic, Version von Ikiwaner, unter [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/). Die unveränderte Fotodatei liegt in `assets/cathedral.jpg`. Teile des Fotos werden als Textur auf die nachgeformten Fassaden, Türme und Gesimse gelegt und im Spiel beleuchtet. Einzelne Ausschnitte werden mehrfach verwendet, auch für die Seitenflächen.
+- [Poly Haven](https://polyhaven.com/license) stellt die Materialien unter CC0 bereit. Verwendet werden [Worn Asphalt](https://polyhaven.com/a/worn_asphalt), [Roof Tiles](https://polyhaven.com/a/roof_tiles), [Cobblestone Pavement](https://polyhaven.com/a/cobblestone_pavement), [Grey Plaster](https://polyhaven.com/a/grey_plaster), [Leafy Grass](https://polyhaven.com/a/leafy_grass) und die obere Hälfte des für das Spiel tonwertangepassten Himmels [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).
+- Die Fassaden und Eingänge der übrigen Gebäude verwenden für das Spiel generierte Bildtexturen. Die Ladenauslagen sind fiktiv. Bei Schrägdächern und schmalen Wandstücken können einzelne Fenster angeschnitten sein. Vegetation, Stadtmöbel, Platzränder und Turmverzierungen sind vereinfachte Nachbildungen. Die Datenstände sind unterschiedlich.
+- Die Gebäudehüllen und das Gelände steuern die Kollisionen. Für Velos, Töpfe, Bänke, Laternenmasten und den Brunnen gibt es vereinfachte Kollisionskörper. Bäume, Gesimse und Kleinteile dienen der Darstellung. Begehbar sind auch die nachgebildeten Bahnhofspassagen. Die übrigen Gebäude haben in der Regel keine begehbaren Innenräume. An steilen Stellen kann der Laufweg etwas vom sichtbaren Dreiecksnetz abweichen.
+
+Das Spiel verwendet Three.js, three-mesh-bvh und die Schriftfamilie Barlow. Die Lizenztexte dieser Pakete stehen am Ende der erzeugten HTML-Datei.
+

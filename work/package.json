@@ -1,0 +1,17 @@
+{
+  "type": "module",
+  "scripts": {
+    "build:web": "node build.mjs --web",
+    "build": "node build.mjs",
+    "test": "node check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/rajdhani": "5.3.1",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.66.0",
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.9.2"
+  }
+}
