@@ -47,6 +47,8 @@ export function createHud(player, land, sound) {
     player.clear()
     press('sprint', (sprint = false))
   }
+  let resumeLock = false
+  let cursorReleased = false
   function lockMouse() {
     // A denied lock still leaves ordinary mouse movement available.
     try {
@@ -54,7 +56,9 @@ export function createHud(player, land, sound) {
     } catch {}
   }
   document.addEventListener('pointerlockchange', () => {
-    if (mode && document.pointerLockElement === view) document.exitPointerLock()
+    const locked = document.pointerLockElement === view
+    if (mode && locked) document.exitPointerLock()
+    if (!mode) cursorReleased = !locked
   })
   function light() {
     player.lamp = !player.lamp
@@ -65,12 +69,17 @@ export function createHud(player, land, sound) {
   }
   function pause(next) {
     release()
-    if (next && document.pointerLockElement === view) document.exitPointerLock()
+    if (next && !mode) {
+      resumeLock = document.pointerLockElement === view
+      if (resumeLock) document.exitPointerLock()
+    }
     mode = next
     sound.pause(!!mode || document.hidden)
     if (!mode) {
       menu.close()
       view.focus({ preventScroll: true })
+      if (resumeLock) lockMouse()
+      resumeLock = false
       return
     }
     const map = mode === 'map'
@@ -132,11 +141,14 @@ export function createHud(player, land, sound) {
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !dragging && !e.sourceCapabilities?.firesTouchEvents)
+    if (!mode && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
       player.turn(e.movementX, e.movementY)
   }
   view.onpointerdown = (e) => {
-    if (e.pointerType === 'mouse') return
+    if (e.pointerType === 'mouse') {
+      if (!mode && e.button === 0 && !document.pointerLockElement) lockMouse()
+      return
+    }
     if (mode || dragging || e.button === 1) return
     view.focus({ preventScroll: true })
     dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
