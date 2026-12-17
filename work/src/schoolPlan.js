@@ -1,123 +1,119 @@
-import { gbs, viewpoint } from './venuePlan.js'
+import { gbs, viewpoint, schoolOrigin, schoolDoors, schoolXY } from './venuePlan.js'
 
-const c = Math.cos(gbs.angle),
-  s = Math.sin(gbs.angle)
-export const height = 3.12,
-  run = 3.15,
-  front = -11,
-  back = front - run
-export const buildings = [
-  {
-    name: 'GBS',
-    x: 0,
-    z: 0,
-    y: 104.96,
-    width: 20.5,
-    pitch: height,
-    floors: [
-      ['Aula', 'mampf.', 'Empfang', 'Medienlounge'],
-      ['Bauplanung', 'Architektur', 'Modellbau', 'Bautechnik'],
-      ['Elektrotechnik', 'Elektronik', 'Automation', 'Messtechnik'],
-      ['Informatik', 'Mediamatik', 'Netzwerktechnik', 'ICT'],
-      ['Allgemeinbildung', 'Mathematik', 'Sprachen', 'Berufsmaturität'],
-      ['Zeichensaal', 'Projektatelier', 'Sammlung', 'Studienraum'],
-    ],
-  },
-  {
-    name: 'Gestaltung',
-    x: 56,
-    z: -28.82,
-    y: 104.9,
-    width: 15.7,
-    pitch: 2.86,
-    floors: [
-      ['Ausstellung', 'Medienlounge', 'Empfang', 'Grafik'],
-      ['Zeichensaal', 'Typografie', 'Illustration', 'Fotografie'],
-      ['Modellbau', 'Projektatelier', 'Design', 'Studienraum'],
-    ],
-  },
+// Existing plans and sections, pp. 23–24 of the cantonal programme (2021).
+// Coordinates registered on the 42 m long street frontage. Local +X is west.
+export const height = 3.55
+export const levels = [-1, 0, 1, 2, 3, 4, 5]
+export const flights = [
+  { start: 1.65, dir: 1, z: -10.94, top: 5 },
+  { start: -4.55, dir: -1, z: -10.94, top: 5 },
+  { start: 38.55, dir: 1, z: -38.73, top: 2 },
 ]
-export const levelName = (n) => (n ? n + '. OG' : 'EG')
-export function localPoint(p, b) {
-  const x = p.x - gbs.x,
-    z = p.z - gbs.z
-  return { x: x * c - z * s - b.x, z: x * s + z * c - b.z }
-}
+export const run = 7.16,
+  halfWidth = 1.11,
+  tread = 0.29,
+  steps = 9
+export const levelName = (n) => (n === 0 ? 'EG' : n < 0 ? '1. UG' : n + '. OG')
+export const localPoint = (p) => schoolXY(p.x, p.z)
 export function schoolDoor(player) {
   if (player.ride || player.tunnel || player.bore) return
-  if (player.school) {
-    const { building: b, x, z, floor } = player.school
-    if (!floor && z > -2.25 && Math.abs(x) < (b === buildings[0] ? 3.55 : 2.42)) return b
+  const a = player.school
+  if (
+    a
+      ? a.rise !== 0
+      : Math.abs(player.p.y - schoolOrigin) > 1.4 ||
+        Math.abs(player.p.x - gbs.x) > 90 ||
+        Math.abs(player.p.z - gbs.z) > 90
+  )
     return
-  }
-  const p = player.p
-  if (Math.abs(p.x - gbs.x) > 85 || Math.abs(p.z - gbs.z) > 85) return
-  return buildings.find((b) => {
-    const { x, z } = localPoint(p, b)
-    return Math.abs(x) < (b === buildings[0] ? 3.95 : 2.94) && z > 0 && z < 3.95 && Math.abs(p.y - b.y) < 1.5
+  const { x, z } = a || localPoint(player.p)
+  return schoolDoors.find((door) => {
+    const along = door.dx * (x - door.x) + door.dz * (z - door.z)
+    const across = door.dx * (z - door.z) - door.dz * (x - door.x)
+    return (
+      Math.abs(across) < door.width / 2 + 0.27 && (a ? along < 0 && along > -2.3 : along > 0 && along < 3.55)
+    )
   })
 }
-export function useDoor(player, b, levels) {
-  const entering = !player.school
-  const place = viewpoint(gbs, b.x, b.z + (entering ? -2.55 : 2.55), entering ? 0 : Math.PI)
-  player.school = entering ? { building: b, levels, x: 0, z: -2.55, floor: 0, rise: 0 } : null
+export function useDoor(player, door, plans) {
+  const enter = !player.school
+  const distance = enter ? -2.67 : 2.55
+  const x = door.x + distance * door.dx,
+    z = door.z + distance * door.dz
+  const place = viewpoint(gbs, x, z, Math.atan2(-door.dx, door.dz) + (enter ? 0 : Math.PI))
+  player.school = enter ? { levels: plans, x, z, floor: 0, rise: 0 } : null
   player.yaw = place.yaw
   player.pitch = -0.055
-  player.p.set(place.x, b.y + 0.018, place.z)
+  player.p.set(place.x, schoolOrigin + 0.018, place.z)
   player.eyeY = player.p.y
   player.v.setScalar(0)
   player.grounded = true
   player.clear()
 }
-export function schoolLabel({ building: b, x, z, floor }) {
-  const room =
-    Math.abs(x) < 2.25 && z < front
+export function schoolLabel({ x, z, floor, rise, levels }) {
+  const name = levels[floor].rooms.find((r) => x > r.left && x < r.right && z > r.lo && z < r.hi)?.name
+  const label =
+    rise !== floor
       ? 'Treppe'
-      : Math.abs(x) < 4 && z > -7
-        ? floor
-          ? 'Pausenzone'
-          : 'Foyer'
-        : z > -7 || z < front
-          ? b.floors[floor][(z > -7 ? 2 : 0) + (x > 0 ? 1 : 0)]
-          : 'Korridor'
-  return b.name + ' · ' + levelName(floor) + ' · ' + room
+      : name ||
+        (!floor && x > 8 && x < 27 && z < -31
+          ? 'Verbindung'
+          : !floor && z < -14
+            ? 'Eingangshalle'
+            : 'Mittelhalle')
+  return (x > 26 ? 'Gestaltung' : 'GBS') + ' · ' + levelName(floor) + ' · ' + label
 }
-
-// Two half flights share a landing. At the corridor, join the nearest
-// full floor. On the intermediate landing, join the nearest half floor.
-export function walkSchool(state, dx, dz) {
-  const b = state.building,
-    last = b.floors.length - 1
-  const radius = 0.235
-  const blocked = (x, z) => {
-    if (Math.abs(x) > b.width - radius || z > -radius || z < -18 + radius) return true
-    if (Math.abs(x) < 2.24 && z < front) {
-      if (z < -16.52) return true
-      if (z > back && (Math.abs(x) < 0.31 || (x > 0 && state.rise === 0) || (x < 0 && state.rise === last)))
-        return true
-    }
-    return state.levels[state.floor].solids.some(
-      ([a, d, w, h]) => Math.abs(x - a) < w / 2 + radius && Math.abs(z - d) < h / 2 + radius,
-    )
+const r = 0.235
+function flightAt(x, z) {
+  return flights.find(
+    (s) => Math.abs(z - s.z) < halfWidth && (x - s.start) * s.dir > 0 && (x - s.start) * s.dir < run,
+  )
+}
+// A straight stair has a flat centre landing. Enter only at the low or
+// high end. Track the enclosing storey even while walking backwards.
+function advance(a, x, z) {
+  const plan = a.levels[a.floor]
+  const stair = flightAt(x, z)
+  if (stair) {
+    if (Math.abs(z - stair.z) > halfWidth - r) return
+    const t = (x - stair.start) * stair.dir
+    const base = a.stairBase ?? (t < run / 2 ? a.floor : a.floor - 1)
+    if (base < -1 || base >= stair.top) return
+    const span = tread * steps
+    const f = t < span ? t / (2 * span) : t > run - span ? 1 - (run - t) / (2 * span) : 0.5
+    if (Math.abs(base + f - a.rise) > 0.025) return
+    a.stairBase = base
+    a.rise = base + f
+  } else {
+    if (Math.abs(a.rise - a.floor) > 0.025) return
+    if (!plan.areas.some(([l, h, b, t]) => x >= l && x <= h && z >= b && z <= t)) return
+    if (plan.solids.some(([u, v, w, d]) => Math.abs(x - u) < w / 2 + r && Math.abs(z - v) < d / 2 + r)) return
+    a.stairBase = null
+    a.rise = a.floor
   }
-  if (!blocked(state.x + dx, state.z)) state.x += dx
-  if (!blocked(state.x, state.z + dz)) state.z += dz
-  const { x, z } = state
-  if (Math.abs(x) < 2.24 && z < front) {
-    const f = Math.min(1, (front - z) / run) * 0.5
-    const offset = z <= back ? 0.5 : x < 0 ? f : -f
-    state.rise = Math.max(0, Math.min(last, Math.round(state.rise - offset) + offset))
-  } else state.rise = Math.round(state.rise)
-  state.floor = Math.round(state.rise)
+  a.floor = Math.round(a.rise)
+  a.x = x
+  a.z = z
 }
+export function walkSchool(a, dx, dz) {
+  advance(a, a.x + dx, a.z)
+  advance(a, a.x, a.z + dz)
+}
+const c = Math.cos(gbs.angle),
+  s = Math.sin(gbs.angle)
 export function schoolStep(player, dt) {
   const { school: a, p, v } = player
-  const b = a.building
-  walkSchool(a, (c * v.x - s * v.z) * dt, (s * v.x + c * v.z) * dt)
-  const at = viewpoint(gbs, b.x + a.x, b.z + a.z)
-  v.x = (at.x - p.x) / dt
-  v.z = (at.z - p.z) / dt
-  p.set(at.x, b.y + a.rise * b.pitch + 0.018, at.z)
+  const pace = a.stairBase == null ? 1 : 0.82
+  const oldX = a.x,
+    oldZ = a.z
+  walkSchool(a, (c * v.x - s * v.z) * dt * pace, (s * v.x + c * v.z) * dt * pace)
+  const at = viewpoint(gbs, a.x, a.z)
+  // Project the actual displacement back onto the two free axes.
+  const vx = (a.x - oldX) / (dt * pace),
+    vz = (a.z - oldZ) / (dt * pace)
+  v.x = c * vx + s * vz
+  v.z = -s * vx + c * vz
+  p.set(at.x, schoolOrigin + a.rise * height + 0.018, at.z)
   v.y = 0
   player.grounded = true
 }

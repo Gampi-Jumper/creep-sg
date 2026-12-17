@@ -1,4 +1,4 @@
-import {specialWalls} from './venuePlan.js'
+import {specialWalls, recessSchool} from './venuePlan.js'
 import { joinery } from './joinery'
 import { seatBuildings } from './foundations'
 import { openShells } from './hub'
@@ -152,6 +152,7 @@ function dataFor(cell, land, tint) {
     if (suspended) for (const side of sides) if (side) side.level = floor
     for (let q = 0; q < length; q++) {
       for (const v of vert) v.set(x + points[i++] / 50, points[i++] / 50, z + points[i++] / 50)
+      if(seed===13321)recessSchool(vert)
       T.Triangle.getNormal(a, b, c, normal)
       const ny = normal.y
       const isRoof = ny > 0.075

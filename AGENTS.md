@@ -6,6 +6,10 @@ Pflege bei jeder inhaltlichen Projektänderung die README.md im Projektstamm. Ak
 
 Für die Ausgabe nach dem Bauen und Prüfen in work/ den Befehl `python3 release.py` verwenden. Er übernimmt die README.md aus dem Projektstamm und die technische Dokumentation ins ZIP und aktualisiert die Offline-Datei in outputs/.
 
+## Gestaltung
+
+Die Stadt und ihre Innenräume sollen weiterhin gruselig, schmutzig und verlassen wirken. Erhalte die reale Architektur und die Orientierung beim Spielen. Setze dafür Gebrauchsspuren, Feuchtigkeit, liegen gelassene Gegenstände und spärliches Licht ein.
+
 ## GitHub
 
 Nach jeder abgeschlossenen Projektänderung einschliesslich Dokumentation die relevanten Prüfungen durchführen, die eigenen Änderungen committen und direkt ohne erneute Rückfrage auf main von origin (Gampi-Jumper/creep-sg) pushen. Den Abgleich mit origin/main prüfen. Bei fehlender Terminal-Anmeldung GitHub Desktop verwenden. Keine fremden Änderungen überschreiben. Bei einem blockierten Push den offenen Stand melden.

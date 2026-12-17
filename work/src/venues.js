@@ -1,6 +1,6 @@
 import { matte, rng } from './utils'
 import { part, block, rod, bench, steel, dark, stone, slate, wood, rubber, ice, warm } from './transitKit'
-import { gbs, roundhouse, theatre } from './venuePlan'
+import { gbs, roundhouse, theatre, schoolOrigin, schoolDoors } from './venuePlan'
 
 const alu = matte(0x919a99),
   cement = matte(0xa49f92),
@@ -136,33 +136,73 @@ function cycles(kit, g, ring) {
   }
 }
 export function school(kit, root, { foot, clock, board, lamp, ring }) {
-  const front = anchor(root, gbs, 104.96)
-  schoolWing(front, 41.72, 24, 6, 3.12, 572)
-  const gate = part(front, 0, 0, 0.44)
-  doors(kit, gate, 0, 0, 6)
-  shelter(kit, gate, 11.3, 3.54, 3.48)
-  block(gate, enamel, 0, 3.58, 3.71, 11.36, 0.9, 0.165)
-  kit.sign(gate, 0, 3.58, 3.8, 10.95, 0.798, 'GBS    ST.GALLEN', 0, '#8b3223', '#f5ead8')
-  block(gate, frame, -5.5, 1.63, 0.11, 1.38, 3.73, 0.34)
-  kit.sign(gate, -5.5, 2.21, 0.29, 1.22, 0.88, '115', 0, '#223337')
-  kit.sign(gate, -5.5, 1.47, 0.29, 1.29, 0.32, 'Demutstrasse')
-  clock(kit, gate, 5.62, 2, 0.19, 0.63)
+  const front = anchor(root, gbs, schoolOrigin)
+  schoolWing(front, 41.72, 24, 5, 3.55, 572)
+  // Blank west end, deep ribbon windows and projecting floor edges.
+  for (let n = 0; n <= 5; n++) block(front, cement, 0, n * 3.55 + 0.05, 0.48, 42.15, 0.24, 1.02)
+  const flank = part(front, 21, 0, -4, Math.PI / 2)
+  block(flank, cement, 0, 8.81, 0.07, 8.1, 18.22, 0.34)
+  for (let i = -3; i <= 3; i++) block(flank, stone, i * 1.04, 8.81, 0.245, 0.026, 18, 0.02)
+  // Closed concrete gable and the projecting service core at the covered entry.
+  block(front, cement, 14.41, 12.42, -17.95, 0.344, 18.33, 8.55)
+  block(front, cement, 18.004, 12.035, -15.544, 4.751, 25.84, 0.236)
+  block(front, cement, 20.336, 12.035, -14.78, 0.231, 25.84, 1.6)
+  for (const z of [-21, -19.5, -18, -16.5, -15]) block(front, slate, 14.587, 12.42, z, 0.028, 18.33, 0.018)
+  for (let i = -1; i <= 1; i++) block(front, stone, 18.004 + i * 1.34, 12.046, -15.67, 0.031, 25.84, 0.041)
+  const court = part(front, 8.36, 0, -17.95, Math.PI / 2)
+  block(court, cement, 0, 3.37, 3, 8.65, 0.32, 6.28)
+  block(court, slate, 0, 3.16, 3, 8.6, 0.12, 6.2)
+  block(court, cement, 0, 1.51, -0.09, 8.66, 3.56, 0.44)
+  block(court, cement, -4.22, 1.5, 3, 0.32, 3.55, 6.26)
+  for (let t = 0.35; t <= 6; t += 0.42) kit.solid(court, -4.13, t, 0.22)
+  for (let u = -4; u < 4.2; u += 0.43) kit.solid(court, u, 0.02, 0.21)
+  for (const u of [-3, 0, 3]) {
+    block(court, stone, u, 3.04, 3, 0.2, 0.22, 6)
+    block(court, ice, u + 0.49, 3.045, 3, 0.13, 0.073, 3.44)
+    kit.bulb(court, u + 0.49, 2.91, 3, 36, cold, u < 0 ? 2.1 : null)
+  }
+  for (const side of [-1, 1]) {
+    block(court, cement, side * 4.04, 1.42, 5.85, 0.52, 3.73, 0.56)
+    kit.solid(court, side * 4.04, 5.85, 0.28)
+  }
+  const [mainDoor, artDoor] = schoolDoors
+  const gate = part(front, mainDoor.x, 0, mainDoor.z, Math.PI / 2)
+  doors(kit, gate, 0, 0, 6, mainDoor.width / 6)
+  kit.sign(gate, 0, 2.61, 0.252, 4.07, 0.38, 'GBS    ST.GALLEN', 0, '#333937', '#efe8d5')
+  block(court, frame, 0, 3.37, 6.224, 5.64, 0.48, 0.072)
+  kit.sign(court, 0, 3.37, 6.261, 5.52, 0.43, 'GBS    HAUPTEINGANG', 0, '#373831', '#f4e6d1')
+  kit.sign(court, -3.11, 1.48, 0.168, 1.33, 0.86, '115', 0, '#36393c')
+  clock(kit, court, -3.13, 2.44, 0.2, 0.38)
+  // Side of the low link next to the projecting block.
+  block(front, cement, 8.34, 1.7, -25.53, 0.27, 3.96, 6.73)
+  for (let j = 0; j < 5; j++)
+    block(front, panes[j === 1 ? 3 : 0], 8.51, 1.68, -22.92 - j * 1.28, 0.08, 2.43, 1.17)
   for (const s of [-1, 1]) {
     const seat = foot(kit, front, s * 11.1, 2.21)
     bench(kit, seat, 0, 0)
     lamp(kit, front, s * 16, 4.21, cold, 4.54)
   }
-  board(kit, front, -7.45, 4.16, 0.22, 'GBS   Riethüsli', 'Technik    |    Gestaltung   →')
-  // Sheltered cycle parking and the studio wing across the forecourt.
-  const yard = foot(kit, front, 33, -12, -Math.PI / 2)
+  board(kit, front, 25, -5.7, -0.23, 'GBS   Riethüsli', '←   Haupteingang     Gestaltung   →')
+  const yard = foot(kit, front, 53, -10, Math.PI)
   cycles(kit, yard, ring)
-  const studio = part(front, 57, -0.06, -28.82)
-  schoolWing(studio, 32.72, 18, 3, 2.86, 721)
-  const entry = part(studio, -1, 0, 0.44)
-  doors(kit, entry, 0, 0, 4)
-  shelter(kit, entry, 8.6, 3.12, 3.33)
-  block(entry, frame, 0, 3.48, 3.31, 8.6, 0.79, 0.2)
-  kit.sign(entry, 0, 3.48, 3.416, 8.43, 0.683, 'Schule für Gestaltung', 0, '#203234')
+  const studio = part(front, 56.6, 0, -28.82)
+  schoolWing(studio, 35.87, 20, 3, 3.55, 721)
+  const entry = part(front, artDoor.x, 0, artDoor.z)
+  doors(kit, entry, 0, 0, 4, artDoor.width / 4)
+  block(entry, cement, 0, 3.12, 1.47, 6.04, 0.36, 3.28)
+  block(entry, ice, 0, 2.913, 1.45, 4.15, 0.054, 0.143)
+  kit.bulb(entry, 0, 2.82, 1.45, 33, cold)
+  kit.sign(entry, 0, 3.09, 3.12, 5.69, 0.33, 'Schule für Gestaltung', 0, '#203234')
+  // The broad stepped edge between the two windbreaks.
+  for (let i = 0; i < 6; i++) {
+    block(front, cement, 22.38, 0.055 + i * 0.079, -27.42 - i * 0.39, 10.1, 0.21 + i * 0.158, 0.41)
+    block(front, stone, 22.38, 0.165 + i * 0.158, -27.22 - i * 0.39, 10.1, 0.022, 0.032)
+  }
+  block(front, cement, 22.38, 0.375, -30.94, 10.1, 1.15, 2.76)
+  for (const u of [17.48, 27.28])
+    for (let z = -27.77; z >= -32.25; z -= 0.42) kit.solid(front, u, z, 0.23)
+  for (let u = 17.42; u < 27.5; u += 0.42) kit.solid(front, u, -27.36, 0.23)
+  lamp(kit, front, 22.64, -23.56, amber, 4.1)
   for (let k = -1; k <= 1; k++) {
     const u = 6.8 + k * 1.52
     block(studio, frame, u, 1.53, 0.54, 1.35, 2.1, 0.14)

@@ -2,7 +2,7 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**17. Dezember 2026 · Die GBS ist begehbar.** Öffne **M → Schnellziele & Trameinfahrten → GBS · Riethüsli**, geh auf den Haupteingang zu und drücke **E**. Der linke Treppenlauf führt nach oben. Auf dem Zwischenpodest umdrehen und über den zweiten Lauf weitergehen. Die **GBS · Schule für Gestaltung** hat ihren eigenen Eingang am Atelierhof. Am Ausgang im Erdgeschoss bringt dich **E** wieder ins Freie.
+**17. Dezember 2026 · GBS nach Bestandsplänen.** Wähle **M → Schnellziele & Trameinfahrten → GBS · Riethüsli**. Geh unter dem Betonüberhang zur Glastür und drücke **E**. In der Eingangshalle geht es links zu den offenen Treppen und rechts zur Aula. Geh auf dem Zwischenpodest geradeaus weiter. Der Gang bei der Aula verbindet beide Trakte im Erdgeschoss. Mit **E** kommst du an beiden Eingängen wieder ins Freie.
 
 **17. Dezember 2026 · GBS, Lokremise und Theater** · Öffne **M → Schnellziele & Trameinfahrten**. Wähle **GBS · Riethüsli** für den Techniktrakt an der Demutstrasse oder **GBS · Schule für Gestaltung** für den Atelierhof. **Lokremise** bringt dich an den Rand der Drehscheibe und **Theater St. Gallen** zum beleuchteten Foyer am Stadtpark.
 
@@ -42,11 +42,11 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 ## Neu in dieser Ausgabe
 
-[Foyer](outputs/Nachtfall-GBS-Foyer.jpg) · [Aula](outputs/Nachtfall-GBS-Aula.jpg) · [Korridor](outputs/Nachtfall-GBS-Korridor.jpg) · [Mediamatik](outputs/Nachtfall-GBS-Mediamatik.jpg) · [Werkschau](outputs/Nachtfall-GBS-Werkschau.jpg)
+[Foyer](outputs/Nachtfall-GBS-Foyer.jpg) · [Aula](outputs/Nachtfall-GBS-Aula.jpg) · [Offene Treppen](outputs/Nachtfall-GBS-Korridor.jpg) · [Verbindung](outputs/Nachtfall-GBS-Verbindung.jpg) · [Mediamatik](outputs/Nachtfall-GBS-Mediamatik.jpg) · [Gestaltung](outputs/Nachtfall-GBS-Werkschau.jpg)
 
-Im Foyer führen nasse Schuhabdrücke Richtung Treppenhaus. Links liegt die Aula mit blauem Vorhang, Parkett und einer verlassenen Projektion. Wer im Techniktrakt bis ins fünfte Obergeschoss steigt, findet dort den Zeichensaal und das Projektatelier. Im Gestaltungstrakt stehen Modelle auf Sockeln. Auf jeder Etage sind vier Räume offen.
+Der Haupteingang liegt seitlich im Hof. Hinter der Glastür führen nasse Schuhabdrücke durch die Halle. Zwischen den Betonstützen stehen zwei offene, gegenläufig angeordnete Treppen. Von der Mitte aus geht es nach oben. Im ersten Untergeschoss liegt die verlassene Mensa **mampf.** Die Aula erstreckt sich über zwei Geschosshöhen. Hinter den leeren Stuhlreihen und dem blauen Vorhang verliert sich das Licht.
 
-Die Mini-Map wechselt beim Betreten zum aktuellen Stockwerk. Gold markiert die Treppe und im Erdgeschoss die Ausgangstür. Die Ortsanzeige nennt Trakt, Geschoss und Raum. **F** schaltet die Taschenlampe ein. Mit **T** hörst du den gedämpften Regen, das Summen der Lampen, den Nachhall der Schritte und im zweiten Stock einen entfernten Schulgong.
+Im Durchgang zur Schule für Gestaltung liegen Papier und Schmutz auf dem feuchten Boden. An den Wänden zeichnen sich dunkle Feuchtigkeitsspuren ab. **F** schaltet die Taschenlampe ein. Mit **T** hörst du den Regen, das Summen der Lampen und den Nachhall der Schritte. Die Mini-Map zeigt das aktuelle Geschoss, die Treppen und im Erdgeschoss die Ausgänge.
 
 ### Aussenbereiche
 
@@ -139,7 +139,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
-| GBS innen | Techniktrakt mit EG bis 5. OG, Schule für Gestaltung mit EG bis 2. OG. 36 begehbare Räume, 14 Treppenläufe mit Zwischenpodesten. |
+| GBS innen | Technik vom 1. UG bis ins 5. OG, Gestaltung vom 1. UG bis ins 2. OG, 15 Treppenverbindungen, Aula, Mensa und Verbindungsgang im EG zwischen den Trakten. |
 | GBS Riethüsli | Zwei Schnellziele, Fensterbänder, Vordächer, Wegweiser, Velounterstand und gepflasterte Eingangsbereiche. |
 | Lokremise | Begehbarer Innenhof mit Drehscheibe, zweiflügeligen Toren und Wandlampen. |
 | Theater St. Gallen | Zwei versetzte Glasfronten, Vorhänge, Plakate und beleuchtete Vordächer. |
@@ -171,7 +171,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
-- Die GBS ist im Spiel frei nachempfunden. Die [Innenfotos und Raumangaben der GBS](https://www.gbssg.ch/gbs/raumreservation.html) dienten als Vorbild. Etagenbelegung, Treppen, Raumgrössen und Verbindungswege sind für das Spiel entworfen. Die Trakte sind nur über den Aussenbereich miteinander verbunden. Die Fenstersicht ist simuliert. Innen sind Sprünge deaktiviert.
+- Die [Bestandspläne des Kantons, S. 23–24](https://espazium.s3.eu-central-1.amazonaws.com/files/2021-08/B1%20Wettbewerbsprogramm%20GBS%20Stufe%20Praequalifikation%2027.07.2021.pdf#page=24) zeigen das erste Untergeschoss, Erdgeschoss und erste Obergeschoss sowie Schnitte. Darüber ist das Raummuster fortgeführt, im 5. OG nur im rückwärtigen Teil. Türpositionen, Ausstattung und Raumnamen sind angenähert, Nebenräume vereinfacht. Die [Fotos der GBS](https://www.gbssg.ch/gbs/raumreservation.html) dienten als Vorlage für die Aula. Schmutz und Verfall gehören zur Spielwelt. Die Fenstersicht ist simuliert. Innen sind Sprünge deaktiviert.
 - Lokremise und Theater bleiben Aussenansichten. Fenster, Möblierung und Beleuchtung sind Interpretationen der Spielwelt. Die Drehscheibe steht still, der Spielplan ist erfunden. Es gibt dort noch keine Missionen.
 
 - Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
@@ -188,7 +188,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
-17. Dezember 2026 · Beide Builds, `npm test` und `git diff --check` erfolgreich. Der Bewegungstest läuft durch alle 36 Türöffnungen, über die Zwischenpodeste in beide Richtungen und zurück zum Ausgang. In Brave offline beide Gebäude vom jeweiligen Schnellziel aus betreten und den Gestaltungstrakt wieder verlassen. Sichtproben in einer lokalen Prüfkopie unter anderem im Foyer, in der Aula, im Korridor, im Rechnerraum, an der Treppe mit Taschenlampe sowie in beiden obersten Geschossen. Ton eingeschaltet, keine Browserfehler. Die Klangbalance wurde nicht abgehört.
+17. Dezember 2026 · GBS nach Bestandsplan. Beide Builds, `npm test` und `git diff --check` erfolgreich. Der Bewegungstest prüft den Weg vom Haupteingang über die Aula zum zweiten Ausgang, alle 15 Treppenverbindungen in beiden Richtungen, Geländer und Zimmertüren. In einer lokalen Prüfkopie der Offline-Ausgabe in Brave beide Eingänge über die Schnellziele betreten und am Atelierhof wieder hinausgegangen. Sichtproben mit gesetzten Kamerapositionen in Aula, Verbindungsgang, Mittelhalle, Mediamatik, Gestaltung und Mensa. Keine Browserfehler.
 
 ### Aussenbereiche
 
@@ -220,7 +220,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit den begehbaren GBS-Trakten. Offen sind genauere Innenraumreferenzen, ein Hörtest und die Prüfung der Eingangssteuerung auf einem Touchgerät. Ein Abgleich der Eingangsmöbel und Fassadendetails mit aktuellen Aufnahmen vor Ort steht aus. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit der GBS nach Bestandsplänen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

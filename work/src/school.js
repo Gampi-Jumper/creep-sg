@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { canvas, asTexture, rng } from './utils.js'
-import { gbs } from './venuePlan.js'
-import { localPoint, levelName, height } from './schoolPlan.js'
+import { gbs, schoolOrigin } from './venuePlan.js'
+import { localPoint, levels as storeys } from './schoolPlan.js'
 import { schoolLevel } from './schoolRooms.js'
 
 const palette = {
@@ -40,13 +40,13 @@ const finishes = [
   'birch',
 ]
 const vertexShader = `
-uniform float scaleY;
+
 attribute vec2 finish;
 varying vec3 p,N,tint;
 varying vec2 vUV,kind;
 void main(){
   vec4 pos=instanceMatrix*vec4(position,1.);
-  pos.y*=scaleY;
+
   p=pos.xyz;
   N=normalize(mat3(instanceMatrix)*normal);
   vUV=uv;
@@ -58,9 +58,9 @@ void main(){
 // Local light pools follow the ceiling grid. Each floor has independently
 // failing tubes. No outdoor fog, sunlight or rain particles pass through.
 const fragmentShader = `
-uniform float time, torch;
+uniform float time, torch, labelRows;
 uniform sampler2D grain, atlas, contact;
-uniform float storey, scaleY;
+
 varying vec3 p,N,tint;
 varying vec2 vUV,kind;
 float hash(vec2 p){return fract(sin(dot(p,vec2(17.171,43.27)))*1342.675);}
@@ -77,9 +77,11 @@ void main(){
   vec2 u=abs(n.y)>.65?p.xz:vec2(abs(n.x)>.65?p.z:p.x,p.y);
   float grainy=grit(u*.39)-.5;
   float dirt=grit(u*.081)+.5*grit(u*.239)-.75;
-  float y=mod(p.y/scaleY+.09,3.12)-.09;
-  float level=floor((p.y/scaleY+.09)/3.12);
-  bool stairs=abs(p.x)<2.2 && p.z< -11.;
+  float y=mod(p.y+.09,3.55)-.09;
+  float level=floor((p.y+.09)/3.55);
+  bool stairs=(abs(p.z+10.94)<1.29 && abs(abs(p.x+1.45)-6.68)<3.68) ||
+      (abs(p.z+38.73)<1.27 && abs(p.x-42.13)<3.65);
+  bool aula=p.z< -32.&&p.x<5.64&&p.x> -9.66&&p.y>-.1;
   bool floorSide=n.y>.65;
   float gloss=.035;
   vec3 emit=vec3(0.);
@@ -132,22 +134,26 @@ void main(){
   if(m==7) emit=vec3(.13,.34,.45)*(.86+.13*sin(u.y*345.+time*2.));
   if(m==11){
     vec2 coord=vec2(mod(kind.y,4.),floor(kind.y/4.));
-    col=texture2D(atlas,(coord+vec2(vUV.x,vUV.y)*.992+.004)/vec2(4.,6.)).rgb;
+    col=texture2D(atlas,(coord+vec2(vUV.x,vUV.y)*.992+.004)/vec2(4.,labelRows)).rgb;
     emit=col*tint;
   }
   col*=.94+.13*grainy+.116*dirt;
   vec3 viewDir=normalize(cameraPosition-p);
   float dist=length(p-cameraPosition);
-  float row=clamp(floor((p.z+9.)/5.56+.5),-1.,1.);
+  float row=floor(p.z/5.5+.5);
   float k=floor(p.x/5.4+.5);
-  vec3 lamp=vec3(k*5.4,2.74+level*3.12,-9.+row*5.56);
-  if(stairs)lamp=vec3(0.,3.44+storey*3.12,-16.48);
-  lamp.y*=scaleY;
+  vec3 lamp=vec3(k*5.4,3.17+level*3.55,row*5.5);
+  if(p.z> -7.5)lamp.z=-3.7;
+  if(p.x>26.5&&p.z< -36.3&&p.z> -42.6)lamp.z=-39.45;
+  if(p.x>5.6&&p.z< -31.7&&p.z> -36.3)lamp.z=-34.2;
+  if(aula){lamp.y=6.61;lamp.x=-1.98+sign(p.x+1.98)*3.4;}
   vec3 delta=lamp-p;
   float power=hash(vec2(k+13.2*level,row+3.));
   float pulse=smoothstep(.81,.97,sin(time*1.27+level*2.15+k*3.1)*.73+.27*sin(time*3.2+k));
   float lit=(power<.45?.018:.85)*(1.-.91*pulse);
-  if(abs(k)<.5 || stairs)lit=(row>.5?.145:.83)*(1.-.64*pulse);
+  if(abs(k)<.5 || stairs || aula || (k==1.&&row==-3.))lit=.89*(1.-.53*pulse);
+  if(aula)lit=1.02;
+  if(abs(p.z+10.94)<2.7 && abs(abs(p.x+1.45)-6.68)<3.62)lit*=.44;
   vec3 color=stairs?vec3(.99,.53,.25):(power>.71?vec3(1.,.67,.38):vec3(.64,.869,.94));
   if(k==0. && !stairs)color=vec3(.42,.746,.86);
   if(m==6)emit=color*(1.53*lit+.065);
@@ -158,14 +164,24 @@ void main(){
   float reflection=pow(max(0.,dot(reflected,lampDir)),32.);
   vec3 light=color*lit*(.21+diffuse*3.4)/(1.+rough*.678)*max(.0,1.-smoothstep(1.6,2.84,length(delta.xz)));
   vec3 ambient=vec3(.019,.031,.049)*(.82+.18*n.y);
-  float windowLight=exp(-min(abs(p.z),abs(p.z+18.))*.8);
+  float windowLight=exp(-min(abs(p.z),abs(p.z+22.2))*.8);
   ambient+=vec3(.055,.133,.21)*windowLight;
   if(abs(p.x)<4.1 && p.z> -7.)ambient+=vec3(.009,.015,.021);
-  float vend=length((p-vec3(3.76,(1.08+level*3.12)*scaleY,-9.55))*vec3(1.2,.81,.94));
+  float vend=length((p-vec3(7.77,1.28,-18.95))*vec3(1.2,.81,.94));
   ambient+=vec3(.044,.27,.49)*exp(-vend*1.51);
   if(m==1||m==2){
     float streak=grit(vec2(u.x*.089,u.y*.0027));
     col*=1.-.65*smoothstep(.49,.86,streak+dirt*.22)*smoothstep(1.2,2.9,y);
+  }
+  // Diffuse spill from high glazing. The concrete stays readable between tubes.
+  if(!aula) ambient+=vec3(.012,.023,.035);
+  if(stairs)ambient+=vec3(.125,.09,.053);
+  if(aula)ambient+=vec3(.087,.049,.021)+vec3(.063,.11,.157)*smoothstep(42.,52.,-p.z);
+  // Vertical water damage and mould along the foot of the exposed concrete.
+  if((m==1||m==2)&&abs(n.y)<.12){
+    float soak=grit(u*vec2(.012,.005))*.58+grit(u*.082)*.21+.14*grainy;
+    col=mix(col,col*vec3(.36,.32,.19),smoothstep(.08,.39,soak-y*.52));
+    col*=1.-.55*smoothstep(.53,.76,soak);
   }
   vec3 beam=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
   float cone=dot(-viewDir,beam);
@@ -173,27 +189,33 @@ void main(){
   vec3 rgb=col*(ambient+light+vec3(1.,.852,.626)*flash)+emit;
   rgb+=gloss*reflection*lit*color*(.8+.26*grainy)/(1.+rough*.15);
   if(floorSide && abs(y)<.045 && !stairs){
-    float ao=texture2D(contact,vec2(p.x/42.+.5,-p.z/18.)).r;
+    float ao=texture2D(contact,vec2((p.x+30.)/108.,-p.z/54.)).r;
     rgb*=ao;
   }
   if(m==3||m==9){
     // Elongated reflections of the ceiling tubes on worn wax.
-    vec3 ray=p+reflected*(((2.79-y)*scaleY)/max(.045,reflected.y));
-    vec2 glow=vec2((fract(ray.x/5.4+.5)-.5)*5.4,(fract((ray.z+9.)/5.56+.5)-.5)*5.56);
+    vec3 ray=p+reflected*(((3.19-y))/max(.045,reflected.y));
+    vec2 glow=vec2((fract(ray.x/5.4+.5)-.5)*5.4,(fract((ray.z+11.)/5.5+.5)-.5)*5.5);
     rgb+=color*.086*lit*exp(-length(glow*vec2(1.4,2.4)))*(.97+grainy)*gloss;
   }
-  if(m==3 && floorSide && abs(p.x)<4. && p.z> -10. && level==0.){
+  if(m==3 && floorSide && p.x> -9.7 && p.x<8.5 && abs(p.z+19.)<1. && level==0.){
     // Fading wet shoe prints in the entrance hall.
-    float i=floor(-p.z*1.49);
-    vec2 foot=vec2(p.x+.145*mod(i,2.)-.071-.31*sin(i*.47),fract(-p.z*1.49)-.5);
+    float i=floor(-p.x*1.49);
+    vec2 foot=vec2(p.z+19.+.145*mod(i,2.)-.071-.31*sin(i*.47),fract(-p.x*1.49)-.5);
     float sole=1.-smoothstep(.047,.077,length(foot*vec2(1.,.29)));
     rgb*=1.-sole*(.56+.29*grainy)*(.68+.32*cos(foot.y*125.));
+  }
+  if(m==3&&floorSide){
+    float wetPatch=grit(p.xz*.006)*.47+.35*grit(p.xz*.019)+.18*grainy;
+    float damp=smoothstep(.552,.671,wetPatch);
+    rgb*=1.-damp*.61;
+    rgb+=vec3(.069,.104,.132)*damp*pow(1.-max(n.y*viewDir.y,0.),3.);
   }
   float haze=1.-exp(-dist*dist*.0013);
   rgb=mix(rgb,vec3(.019,.035,.048),haze);
   // Fluorescent spill in dusty air. The geometry depth clips each halo.
   for(int i=-1;i<=1;i++){
-    vec3 bulb=vec3(float(i)*5.4,(2.79+level*3.12)*scaleY,-9.);
+    vec3 bulb=vec3(float(i)*5.4,3.19+level*3.55,-16.65);
     vec3 axis=bulb-cameraPosition;
     float depth=dot(axis,-viewDir);
     if(depth>.22 && depth<dist+.25 && abs(cameraPosition.y-bulb.y)<2.85){
@@ -206,10 +228,10 @@ void main(){
   #include <colorspace_fragment>
 }`
 
-function panel(c, sign, j, b, n) {
+function panel(c, sign, j, n) {
   const { text, style } = sign
   c.save()
-  c.translate((j % 4) * 512, (5 - Math.floor(j / 4)) * 144)
+  c.translate((j % 4) * 512, c.canvas.height - (1 + Math.floor(j / 4)) * 144)
   c.beginPath()
   c.rect(0, 0, 512, 144)
   c.clip()
@@ -277,9 +299,6 @@ function panel(c, sign, j, b, n) {
       for (let k = 0; k < 6; k++) c.fillRect(-25, -10 + k * 5, 22 + r() * 29, 2)
       c.restore()
     }
-  } else if (style === 'directory') {
-    for (let i = 0; i < b.floors.length; i++)
-      write(levelName(i) + '     ' + b.floors[i][0] + '    /    ' + b.floors[i][1], 256, 21 + i * 22, 20)
   } else if (style === 'board' || style === 'menu') {
     write(text, 136, 49, 29, '#d4d5c4', 230)
     write(style === 'menu' ? 'Geschlossen' : '17.12.    /    23:47', 134, 80, 17)
@@ -294,11 +313,12 @@ function panel(c, sign, j, b, n) {
   c.restore()
 }
 
-function makeFloor(plan, b, n, grain, time, torch) {
+function makeFloor(plan, n, grain, time, torch) {
   const { boxes, solids, signs } = plan
-  const labels = canvas(2048, 864)
+  const rows = Math.ceil(signs.length / 4)
+  const labels = canvas(2048, 144 * rows)
   signs.forEach((s, j) => {
-    panel(labels, s, j, b, n)
+    panel(labels, s, j, n)
     const intensity = { projection: 0.48, exit: 0.72, ink: 0.18, red: 0.132, clock: 0.14 }[s.style] ?? 0.044
     boxes.push({ ...s, y: s.y, d: 0.012, m: 'label', label: j, intensity })
   })
@@ -307,14 +327,14 @@ function makeFloor(plan, b, n, grain, time, torch) {
   shade.fillStyle = '#fff'
   shade.fillRect(0, 0, 1024, 448)
   shade.shadowColor = '#000c'
-  shade.shadowBlur = 13
+  shade.shadowBlur = 6
   shade.fillStyle = '#666'
   for (const [x, z, w, d] of solids)
     shade.fillRect(
-      512 + ((x - w / 2) * 1024) / 42,
-      448 + ((z - d / 2) * 448) / 18,
-      (w * 1024) / 42,
-      (d * 448) / 18,
+      ((x + 30 - w / 2) * 1024) / 108,
+      448 + ((z - d / 2) * 448) / 54,
+      (w * 1024) / 108,
+      (d * 448) / 54,
     )
   const contact = new T.CanvasTexture(shade.canvas)
   const geom = new T.BoxGeometry()
@@ -326,9 +346,8 @@ function makeFloor(plan, b, n, grain, time, torch) {
       torch,
       grain: { value: grain },
       atlas: { value: map },
+      labelRows: { value: rows },
       contact: { value: contact },
-      storey: { value: n },
-      scaleY: { value: b.pitch / height },
     },
   })
   const mesh = new T.InstancedMesh(geom, mat, boxes.length)
@@ -336,7 +355,7 @@ function makeFloor(plan, b, n, grain, time, torch) {
   const pose = new T.Object3D()
   boxes.forEach(({ m, x, y, z, w, h, d, rot = 0, tilt = 0, label, intensity }, i) => {
     pose.position.set(x, y, z)
-    pose.rotation.set(tilt, rot, 0)
+    pose.rotation.set(tilt, rot, 0, 'YXZ')
     pose.scale.set(w, h, d)
     pose.updateMatrix()
     mesh.setMatrixAt(i, pose.matrix)
@@ -351,18 +370,9 @@ export function schoolInterior() {
     time = { value: 0 },
     torch = { value: 0 }
   scene.background = new T.Color(0x121c20)
-  let current, levels, grain
-  function load(b) {
-    if (current === b) return levels
-    for (const obj of [...scene.children]) {
-      obj.geometry.dispose()
-      obj.material.uniforms.atlas.value.dispose()
-      obj.material.uniforms.contact.value.dispose()
-      obj.material.dispose()
-      obj.dispose()
-      scene.remove(obj)
-    }
-    current = b
+  let levels, grain
+  function load() {
+    if (levels) return levels
     if (!grain) {
       const noise = canvas(512),
         r = rng(4332),
@@ -375,21 +385,22 @@ export function schoolInterior() {
       grain = new T.CanvasTexture(noise.canvas)
       grain.wrapS = grain.wrapT = T.RepeatWrapping
     }
-    levels = b.floors.map((_, n) => schoolLevel(b, n))
+    levels = Object.fromEntries(storeys.map((n) => [n, schoolLevel(n)]))
     return levels
   }
   function render(renderer, camera, player, t) {
     const a = player.school
     time.value = t
     torch.value = player.lamp ? 1 : 0
-    const pos = localPoint(camera.position, current)
-    camera.position.set(pos.x, camera.position.y - current.y, pos.z)
+    const pos = localPoint(camera.position)
+    camera.position.set(pos.x, camera.position.y - schoolOrigin, pos.z)
     camera.rotation.y -= gbs.angle
     camera.updateMatrixWorld()
-    levels.forEach((level, n) => {
+    storeys.forEach((n) => {
+      const level = levels[n]
       const visible = Math.abs(n - a.floor) <= 1
       if (visible && !level.mesh) {
-        level.mesh = makeFloor(level, current, n, grain, time, torch)
+        level.mesh = makeFloor(level, n, grain, time, torch)
         scene.add(level.mesh)
       }
       if (level.mesh) level.mesh.visible = visible

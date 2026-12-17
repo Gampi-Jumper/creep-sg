@@ -1,4 +1,4 @@
-import {buildings, walkSchool, schoolDoor, schoolLabel} from './src/schoolPlan.js'
+import { flights as schoolFlights, levels, run, walkSchool, schoolDoor, schoolLabel } from './src/schoolPlan.js'
 import {schoolLevel} from './src/schoolRooms.js'
 import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
 import { seatBuildings } from './src/foundations.js'
@@ -7,7 +7,7 @@ import { networkField } from './src/network.js'
 import { bridges } from './src/bridges.js'
 import { Scene } from 'three'
 import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
-import { designCourt, specialWalls } from './src/venuePlan.js'
+import { designCourt, schoolDoors, specialWalls } from './src/venuePlan.js'
 import { sites as landmarks } from './src/sites.js'
 import { doorReady, ends, routes, services, times, period, platformSide } from './src/timetable.js'
 import { atFlight, walkHub, tunnels, prepareFlights, local, world } from './src/hub.js'
@@ -340,46 +340,50 @@ for (const [side, r] of routes.entries()) {
 assert.equal(rides, 16)
 console.log('Durchgehende Tramfahrten zwischen zwei Halten', rides)
 
-// Follow both half-flights on foot, including the turn, in both directions.
-for (const building of buildings) {
-  const levels = building.floors.map((_, n) => schoolLevel(building, n))
-  const a = { building, levels, floor: 0, rise: 0, x: 0, z: -2.55 }
-  const reach = (x, z, rise = a.rise) => {
-    const dx = x - a.x, dz = z - a.z
-    const steps = Math.ceil(Math.hypot(dx, dz) / 0.032)
-    for (let i = 0; i < steps; i++) {
-      const before = a.rise
-      walkSchool(a, dx / steps, dz / steps)
-      assert.ok(Math.abs(a.rise - before) < 0.01, 'stair discontinuity')
-    }
-    assert.ok(Math.hypot(x - a.x, z - a.z, rise - a.rise) < 0.001, building.name + ' ' + [x,z,rise])
-  }
-  reach(0,-9)
-  for (let n = 0; n < levels.length; n++) {
-    assert.ok(levels[n].signs.length <= 24)
-    for (const side of [-1,1]) {
-      const x = side * 6.3
-      reach(x,-9)
-      for(const z of [-14.5, -3.5]) {
-        reach(x,z)
-        assert.ok(schoolLabel(a).endsWith(building.floors[n][(side>0?1:0)+(z>-7?2:0)]))
-        reach(x,-9)
-      }
-    }
-    if (n < levels.length - 1) {
-      reach(-1,-9)
-      reach(-1,-15.4,n+.5)
-      reach(1,-15.4)
-      reach(1,-9,n+1)
-    }
-  }
-  for (let n = levels.length - 1; n > 0; n--) {
-    reach(1,-9)
-    reach(1,-15.4,n-.5)
-    reach(-1,-15.4)
-    reach(-1,-9,n-1)
-  }
-  reach(0,-9)
-  reach(0,-1)
-  assert.equal(schoolDoor({school:a}),building)
+// Reference plan (GBS competition programme, p.24): the two doors open
+// onto a continuous ground floor and the stairs span the central gallery.
+const plans=Object.fromEntries(levels.map(n=>[n,schoolLevel(n)]))
+for(const n of levels)assert.ok(Math.ceil(plans[n].signs.length/4)*144 <= 2048)
+const visitor=(x,z,floor=0)=>({x,z,levels:plans,floor,rise:floor})
+function reach(a,x,z,rise=a.floor){
+ const dx=x-a.x,dz=z-a.z
+ const count=Math.ceil(Math.hypot(dx,dz)/.032)
+ for(let i=0;i<count;i++){
+   const before=a.rise
+   walkSchool(a,dx/count,dz/count)
+   assert.ok(Math.abs(a.rise-before)<.01,'GBS stair continuity')
+ }
+ assert.ok(Math.hypot(a.x-x,a.z-z,a.rise-rise)<.001,'GBS blocked '+[a.x,a.z,a.rise]+' -> '+[x,z,rise])
 }
+const guest=visitor(7.8,-18.94)
+assert.equal(schoolDoor({school:guest}),schoolDoors[0])
+reach(guest,1.7,-18.94)
+reach(guest,1.7,-33.2)
+assert.match(schoolLabel(guest),/Aula/)
+reach(guest,1.7,-30.8)
+reach(guest,6.94,-30.8)
+reach(guest,6.94,-34.17)
+reach(guest,31.1,-34.17)
+reach(guest,31.1,-36.7)
+reach(guest,35.6,-36.7)
+reach(guest,35.6,-32.6)
+assert.equal(schoolDoor({school:guest}),schoolDoors[1])
+for(const f of schoolFlights){
+ const start=f.start-f.dir*.65,end=f.start+f.dir*(run+.65)
+ for(let n=-1;n<f.top;n++){
+  const a=visitor(start,f.z,n)
+  reach(a,f.start+f.dir*run*.5,f.z,n+.5)
+  for(let j=0;j<60;j++)walkSchool(a,0,.032)
+  assert.ok(Math.abs(a.z-f.z)<1,'GBS rail')
+  reach(a,a.x,f.z,n+.5)
+  reach(a,end,f.z,n+1)
+  reach(a,start,f.z,n)
+ }
+}
+for(const n of levels)for(const room of plans[n].rooms){
+ if(!room.door)continue
+ const a=visitor(room.door,room.z-room.dir*.76,n)
+ reach(a,room.door,room.z+room.dir*1.81)
+ assert.ok(schoolLabel(a).endsWith(room.name),room.name)
+}
+console.log('GBS · beide Türen, Verbindung, Treppen und Raumzugänge')

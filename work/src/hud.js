@@ -1,6 +1,6 @@
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { address } from './address'
-import { designCourt } from './venuePlan.js'
+import { schoolXY } from './venuePlan.js'
 import { sites } from './sites'
 import { interact, serviceName } from './passenger'
 import { doorReady } from './timetable'
@@ -13,7 +13,8 @@ import { mapDisplay } from './map'
 const $ = (id) => document.getElementById(id)
 
 function district({ x, z }) {
-  if (Math.hypot(x-designCourt.x,z-designCourt.z) < 23) return designCourt.label
+  const court = schoolXY(x, z)
+  if (court.x > 30 && court.x < 80 && court.z > -54 && court.z < -3) return 'GBS · Schule für Gestaltung'
   for (const site of sites) if (Math.hypot(x-site.x,z-site.z) < site.radius) return site.label
   if (x < -350) {
     const { u, v } = local(x, z)
@@ -213,7 +214,7 @@ export function createHud(player, land, sound) {
   function rideAction() {
     if (mode) return
     const door = schoolDoor(player)
-    if (door) useDoor(player, door, player.interior.load(door))
+    if (door) useDoor(player, door, player.interior.load())
     else if (!player.school) interact(player)
     release()
     view.focus({ preventScroll: true })
@@ -231,7 +232,7 @@ export function createHud(player, land, sound) {
     if(door){
       $('rideBar').hidden = $('rideAction').hidden = false
       set('rideLine',door.name)
-      set('rideInfo',player.school ? 'Demutstrasse' : (door.name==='GBS' ? 'Techniktrakt' : 'Ateliers'))
+      set('rideInfo',player.school ? 'Eingangshof' : (door.name==='GBS' ? 'Techniktrakt' : 'Ateliers'))
       set('rideVerb',player.school ? 'Verlassen' : 'Betreten')
       return true
     }
