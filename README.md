@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
+
 **17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.
 
 **17. Dezember 2026 · Berit Sitterstadion.** Das Schnellziel **Berit Sitterstadion** bringt dich direkt zum Durchgang bei Sektor D. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
@@ -47,6 +49,12 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Schienennetz
+
+[Gleisfeld West](outputs/Nachtfall-Gleisfeld.jpg) · [Sitterbrücke](outputs/Nachtfall-Bahnbruecke.jpg) · [St. Fiden](outputs/Nachtfall-St-Fiden.jpg)
+
+Schienenprofile, Schwellen und Schotter folgen den vermessenen Achsen. Die beiden Gleise auf der Sitterbrücke liegen auf dem Brückendeck. In St. Fiden verlaufen die Gleise unter der Strassenbrücke hindurch.
 
 ### Shopping Arena
 
@@ -183,6 +191,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
+| Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
 | Appenzeller Bahnen | Sechsteilige Züge auf vermessenen Gleisachsen, Fahrleitungen, Haltestellen, Zugziele, Licht, Schiebetüren, Trittstufen und bewegliche Kollisionskörper. Die Karte zeigt Strecke und Zugpositionen zum Zeitpunkt der Pause. |
 | Marktplatz und Bohl | Gebogene Gleise mit Fahrleitungen, Calatrava-Wartehalle, Sitzbänke, Haltestellenschilder, Rondelle und geschlossene Marktstände. |
 | Hauptbahnhof | Gläserne Ankunftshalle, Gleishalle, Perrons mit Schildern und Uhren, Unterstände und Buskanten A bis G auf dem Bahnhofplatz. |
@@ -210,6 +219,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
 - Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Die Objekte lassen sich nicht aufheben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
+- Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
 - Der Marktplatz orientiert sich am Luftbild von 2025. Die Innenräume der Unterführungen, ihre Tiefe und einzelne Treppenverläufe sind Annäherungen. Lifte und Rolltreppen sind nicht simuliert.
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
@@ -218,6 +228,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+17. Dezember 2026 · Gleise. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Datenumfang, Tunnelzuordnung und die Anschlüsse beider Gleise an beiden Enden der Sitterbrücke geprüft. In Brave mit gesetzten Positionen in einer Offline-Prüfkopie das Gleisfeld am Hauptbahnhof, die Fortsetzung nach Westen, St. Fiden, die Sitterbrücke und die Stadtkarte kontrolliert. Keine Browserfehler.
 
 17. Dezember 2026 · Shopping Arena. Beide Builds, `npm test` und `git diff --check` bestanden. Der Bewegungstest führt durch alle 63 Ladeneingänge hinein und wieder hinaus, über beide Seiten der Rollbandpaare in beiden Richtungen und von Süd nach West. In Brave in einer lokalen Offline-Prüfkopie über die Karte zum Südeingang gegangen und mit **E** eingetreten. Sichtproben mit gesetzten Kamerapositionen auf allen drei Ebenen, per **E** am Westausgang zurück in die Stadt und anschliessend die GBS betreten. Keine Browserfehler.
 
@@ -257,7 +269,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit drei begehbaren Ebenen der Shopping Arena. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit stadtweitem Gleisnetz und drei begehbaren Ebenen der Shopping Arena. Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

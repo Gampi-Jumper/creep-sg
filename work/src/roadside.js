@@ -1,9 +1,8 @@
 import { here, front, bank } from './arenaPlan'
 import { address, streetSigns } from './address'
 import { nearRail, rails as abRails } from './railBed'
-import { local } from './hub'
 import * as T from 'three'
-import { curbs, rails, paths } from '../assets/streetplan.json'
+import { curbs, paths } from '../assets/streetplan.json'
 import { vec, rng, matte, mesh, tube, box, canvas, asTexture, TAU } from './utils'
 
 const graphite = matte(0x292b2c),
@@ -65,9 +64,8 @@ function borders(scene, land) {
         }
       }
     }
-  // The municipal survey supersedes the former clipped AB lines in streetplan.
-  const other = rails.filter((_, i) => i > 20 && i !== 63 && i !== 64 && (i < 78 || i > 86))
-  for (const [id, line] of [...other, ...abRails].entries())
+  // The running tram uses its own vertically graded track.
+  for (const line of abRails)
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
         [ex, ez] = line[i]
@@ -83,9 +81,8 @@ function borders(scene, land) {
       for (let a = 0; a < len; a += 1.25) {
         const b = Math.min(len, a + 1.25)
         const [px, , pz] = edge(a, 0, 0)
-        const station = id < other.length && px < -332 && local(px, pz).v < 35
-        const spacing = station ? 0.7175 : 0.5
-        const own = id >= other.length && (px < -629 || px > 785 || pz > 366)
+        const spacing = 0.5
+        const own = px < -629 || px > 785 || pz > 366
         if (own) {
           const fill = (st, en, w, y, color) =>
             quad(edge(st, -w, y), edge(en, -w, y), edge(en, w, y), edge(st, w, y), color)

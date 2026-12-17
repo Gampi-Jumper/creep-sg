@@ -1,3 +1,4 @@
+import { trackMap } from './railNetwork.js'
 import {arena} from './arenaPlan.js'
 import {belts,doors as shoppingDoors} from './mallPlan.js'
 import {flights, run, halfWidth} from './schoolPlan.js'
@@ -30,6 +31,7 @@ function pin(ctx, x, y, size, rotation = 0) {
 
 // Both maps use the same metre-based track, including the dashed Ruckhaldetunnel.
 function railway() {
+  const drawNetwork = trackMap()
   const path = new Path2D()
   for (const [i, track] of sections.entries()) {
     if ([2, 5, 8, 11].includes(i)) continue
@@ -39,6 +41,7 @@ function railway() {
     }
   }
   return (c, scale) => {
+    drawNetwork(c, scale)
     c.lineCap = 'round'
     c.lineWidth = 5 / scale
     c.strokeStyle = '#231e20'

@@ -480,3 +480,30 @@ import { walkMall, mallDoor, mallLabel } from './src/mallPlan.js'
   assert.equal(mallDoor({mall}).name,'West')
   console.log('Shopping Arena · Süd, West, beide Rollbandpaare und',count,'Ladenflächen')
 }
+
+import extraTrack from './assets/tracks.json' with { type: 'json' }
+{
+  const ids = new Set(), metres = [0,0,0]
+  const ends = new Map()
+  for (const [id,kind,narrow,...xy] of extraTrack) {
+    assert.ok(xy.length>=4 && xy.length%2===0 && xy.every(Number.isSafeInteger))
+    assert.ok([0,1,2].includes(kind) && [0,1].includes(narrow))
+    ids.add(id)
+    for(let i=2;i<xy.length;i+=2)
+      metres[kind]+=Math.hypot(xy[i]-xy[i-2],xy[i+1]-xy[i-1])/100
+    for(const p of [xy.slice(0,2),xy.slice(-2)]) {
+      const key=[id,...p].join(',')
+      if(!ends.has(key))ends.set(key,new Set())
+      ends.get(key).add(kind)
+    }
+  }
+  assert.equal(ids.size,1090)
+  assert.ok(!ids.has(1041) && !ids.has(1103))
+  assert.ok(metres[0]>53700 && metres[1]>660 && metres[2]>3800)
+  for(const id of [1132,1135]){
+    const joins=[...ends].filter(([key,k])=>key.startsWith(id+',') && k.has(0) && k.has(1))
+    assert.equal(joins.length,2,'Sitterbrücke '+id)
+  }
+  assert.ok(extraTrack.some(([id,k])=>id===791 && k===2))
+  console.log('Bahn · Oberfläche, Brücken, Tunnel in Metern',metres.map(Math.round))
+}

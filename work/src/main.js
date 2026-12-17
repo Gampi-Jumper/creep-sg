@@ -1,3 +1,4 @@
+import { railNetwork } from './railNetwork.js'
 import { stadium } from './arena'
 import { arenaAir } from './arenaPlan.js'
 import { mallInterior } from './mall.js'
@@ -75,6 +76,7 @@ async function run() {
   player.trains = streetLights.trains
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
+  const tracks = railNetwork(scene, land, haze.attach)
   const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
   const puddles = waterPass(renderer, scene, land, quality)
   const sound = soundEngine()
@@ -131,6 +133,7 @@ async function run() {
       requestAnimationFrame(render)
       return
     }
+    tracks(p)
     arena(p)
     const air = arenaAir(p)
     const bore = player.bore || (!!player.ride && inBore(p))

@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
+
 **17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.
 
 **17. Dezember 2026 · Berit Sitterstadion.** Das Schnellziel **Berit Sitterstadion** bringt dich direkt zum Durchgang bei Sektor D. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
@@ -78,6 +80,14 @@ Am 16. Dezember 2026 wurde die feste Breitenbegrenzung entfernt. Ein ResizeObser
 `src/hud.js` verarbeitet die Mausbewegung auch ohne Pointer Lock. `src/motion.js` berechnet die Augenhöhe, im Wagen übernimmt `src/passenger.js`. In `src/map.js` teilen sich Stadtluftbild, Detailbild, Gleise und Zielauswahl eine Transformation im lokalen LV95-System. Die Karte zeigt die Zugpositionen zum Pausenzeitpunkt. Die Luftbildauflösung ausserhalb des Zentrums ist geringer.
 
 Geprüft am 16. Dezember 2026 mit beiden Builds, `npm test` und Brave offline. Freies Umsehen, Pointer Lock, Kartenöffnung, Zoom, Verschieben, Teleport zum Marktplatz und Trameinfahrt funktionierten. Touch und Safari sind für diese Änderung noch offen.
+
+## Schienennetz vom 17. Dezember 2026
+
+- Grundlage ist die [amtliche Vermessung](https://geodienste.ch/services/av?locale=de) von St. Gallen, Gemeinde 3203. `rail/network.py` liest aus dem Arbeitsordner mit Shapely 2 und NumPy die lokale SOLI-Ausgabe `rail/sg.json`, die SOSF-Flächen `data/sg-SOSF.json` und `assets/decks.json`. Die Indizes beziehen sich auf diese Exportreihenfolge. Bei neuen Daten Brücken, Tunnel und Spurweiten neu zuordnen.
+- Von 1’171 Linien sind 79 bereits im Fahrweg enthalten. Zwei weitgehend deckungsgleiche Kopien entfallen. `assets/tracks.json` enthält die restlichen 1’090 Achsen, getrennt nach Gelände, Bahnbrücke und Tunnel, mit Quellindex, Typ, Schmalspurkennzeichen und lokalen Zentimeterkoordinaten. Das fertige Asset genügt zum Bauen.
+- `src/railNetwork.js` erzeugt 80-m-Kacheln mit Schienenprofilen und texturiertem Gleisbett im Umkreis der Kamera. Die alten Ausschnitte aus `streetplan` und `sidings` werden nicht mehr gezeichnet. Die 53,701 km Gelände und 0,668 km Brücken sind Gleislängen einschliesslich paralleler Spuren. 3,818 km Tunnel sind nur als Kartenlinien enthalten. Höhen und Spurweiten sind modelliert. Weichenzungen und zusätzliche Züge fehlen.
+
+17. Dezember 2026 · Gleise. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Datenumfang, Tunnelzuordnung und die Anschlüsse beider Gleise an beiden Enden der Sitterbrücke geprüft. In Brave mit gesetzten Positionen in einer Offline-Prüfkopie das Gleisfeld am Hauptbahnhof, die Fortsetzung nach Westen, St. Fiden, die Sitterbrücke und die Stadtkarte kontrolliert. Keine Browserfehler.
 
 ## Fahrende Appenzeller Bahnen · S21 und S22
 

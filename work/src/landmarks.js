@@ -18,8 +18,6 @@ import {
   rubber,
 } from './transitKit'
 import { jetty, hall as entrance } from './districts'
-import { nearRail } from './railBed'
-import sidings from '../assets/sidings.json'
 import { sites } from './sites'
 import {school, depot, stage} from './venues'
 
@@ -317,30 +315,6 @@ function freight(kit, g) {
           block(f, ash, 0, 0.551, depth, 1.42, 0.112, 0.056).rotation.z = 0.705
         }
         if (j < 2) kit.solid(crate, 0, 0, 0.71)
-      }
-    }
-  }
-  for (const line of sidings) {
-    for (let i = 1; i < line.length; i++) {
-      const [x, z] = line[i - 1],
-        dx = line[i][0] - x,
-        dz = line[i][1] - z
-      const count = Math.ceil(Math.hypot(dx, dz) / 2.4)
-      for (let j = 0; j < count; j++) {
-        const u = x + (dx * (j + 0.5)) / count,
-          v = z + (dz * (j + 0.5)) / count
-        if (nearRail(u, v, 2.2)) continue
-        const beam = part(g, u, 0, v, Math.atan2(-dz, dx))
-        const half = Math.hypot(dx, dz) / count / 2
-        for (const s of [-0.717, 0.717]) {
-          const y0 = kit.ground(beam, -half, s),
-            y1 = kit.ground(beam, half, s)
-          rod(beam, ash, [-half, y0 + 0.05, s], [half, y1 + 0.05, s], 0.076)
-        }
-        for (const t of [-0.66, 0, 0.66]) {
-          const x = t * half
-          rod(beam, soot, [x, kit.ground(beam, x, -1.19), -1.19], [x, kit.ground(beam, x, 1.19), 1.19], 0.114)
-        }
       }
     }
   }
