@@ -1,3 +1,4 @@
+import {designCourt} from './venuePlan.js'
 import { walkBore, portalStarts } from './ruckhalde.js'
 import { sites } from './sites'
 import { walkingHeight } from './districts'
@@ -22,6 +23,7 @@ export const places = [
   })),
   { label: 'Rondelle', x: -56.5, z: -204.2, yaw: 0.56, pitch: 0.002 },
   ...sites,
+  designCourt,
   ...portalStarts,
 ]
 export class Movement {

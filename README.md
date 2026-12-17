@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · GBS, Lokremise und Theater** · Öffne **M → Schnellziele & Trameinfahrten**. Wähle **GBS · Riethüsli** für den Techniktrakt an der Demutstrasse oder **GBS · Schule für Gestaltung** für den Atelierhof. **Lokremise** bringt dich an den Rand der Drehscheibe und **Theater St. Gallen** zum beleuchteten Foyer am Stadtpark.
+
 **17. Dezember 2026 · Ruckhaldetunnel, Brücken und Hänge** · Öffne **M → Schnellziele & Trameinfahrten** und wähle **Ruckhalde · Südportal** oder **Ruckhalde · Nordportal**. Im Spiel kannst du den Tunnel jetzt in beiden Richtungen zu Fuss durchqueren. Der Hügel bleibt darüber begehbar. Unterwegs siehst du die Gleise, die seitlichen Laufstege und die Leuchten. Die Trams fahren weiterhin durch die Röhre. Der Fussweg ist für das Spiel gestaltet.
 
 **16. Dezember 2026 · Mehr Details und besserer Bodenkontakt** · An der Rorschacher Strasse und in den anderen Quartieren siehst du beim Näherkommen Fensterrahmen, Läden, Einfassungen und Fallrohre. Die neuen Teile folgen der tatsächlichen Wandfläche. Auf den Strassen sind Ausbesserungen, Randsteine und feuchte Rinnen sichtbar. Über **M** kannst du direkt in ein Quartier springen.
@@ -28,7 +30,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 17 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
 **Stand vom 17. Dezember 2026** · Spielbarer WebGL-Prototyp mit begehbarem Ruckhaldetunnel, 45 angepassten Brücken und Mitfahrt in S21 und S22
 
@@ -37,6 +39,12 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+[GBS Riethüsli](outputs/Nachtfall-GBS.jpg) · [Schule für Gestaltung](outputs/Nachtfall-Gestaltung.jpg) · [Lokremise](outputs/Nachtfall-Lokremise.jpg) · [Theater](outputs/Nachtfall-Theater.jpg)
+
+An der GBS führt der Weg vom beleuchteten Haupteingang mit Uhr und Hausnummer 115 zum niedrigeren Ateliertrakt. Beim Velounterstand stehen noch Velos. Im Hof der Lokremise kannst du über die Holzbohlen zwischen den Schienen laufen. Am Theater leuchten hinter dem Regen die Plakate. Der letzte Eintrag im Spielplan ist halb abgerissen.
+
+## Zuletzt am Ruckhaldetunnel und an den Brücken
 
 [Südportal](outputs/Nachtfall-Ruckhalde.jpg) · [Tunnelinneres](outputs/Nachtfall-Ruckhaldetunnel.jpg) · [Brückenzufahrt](outputs/Nachtfall-Brueckenzufahrt.jpg)
 
@@ -121,6 +129,9 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
+| GBS Riethüsli | Zwei Schnellziele, Fensterbänder, Vordächer, Wegweiser, Velounterstand und gepflasterte Eingangsbereiche. |
+| Lokremise | Begehbarer Innenhof mit Drehscheibe, zweiflügeligen Toren und Wandlampen. |
+| Theater St. Gallen | Zwei versetzte Glasfronten, Vorhänge, Plakate und beleuchtete Vordächer. |
 | Ruckhaldetunnel | Rund 722 m im Spiel, von beiden Portalen zugänglich. Der Regen setzt drinnen aus. |
 | Strassennetz | Amtliche Belagsflächen im ganzen Gemeindegebiet. 45 längere Übergänge mit separater Brückenfläche und Geländern. |
 | Gebäude | 14’316 Grundrisse der Vermessung mit dem bestehenden 3D-Modell abgeglichen. 1’545 vereinfachte Baukörper ergänzen Lücken, davon 158 mit geschätztem Satteldach. |
@@ -147,6 +158,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
+- Die drei neuen Orte sind von aussen erkundbar. Die Innenräume bleiben geschlossen. Fenster, Möblierung und Beleuchtung sind Interpretationen der Spielwelt. Die Drehscheibe steht still, der Spielplan ist erfunden. Es gibt dort noch keine Missionen.
+
 - Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen und Zufahrten sind angenähert. Kleine Stege, Tunnel und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
@@ -160,6 +173,10 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+17. Dezember 2026 · GBS, Lokremise und Theater. Beide Builds, `npm test` und `git diff --check` erfolgreich. Die Standortprüfung deckt auch die vier neuen Ziele und die zugehörigen Gebäude im Datensatz ab. Alle vier Ziele in der Offline-Ausgabe über die Karte in Brave aufgerufen und Blickrichtung, Beschilderung und Bodenbelag kontrolliert. Keine Browserfehler.
+
+### Vorherige Prüfungen
 
 17. Dezember 2026 · Web- und Offline-Build, `npm test` und `git diff --check` erfolgreich. In einer lokalen Brave-Prüfversion von beiden Schnellzielen durch den ganzen Tunnel bis ins Freie gelaufen. Sichtproben an beiden Portalen, im Tunnel, an der Langgasse, auf der Sitterbrücke und an einer weiteren Brückenzufahrt. Keine Browserfehler.
 
@@ -185,7 +202,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember einschliesslich der begehbaren Tunnelstrecke. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit GBS, Lokremise und Theater. Ein Abgleich der Eingangsmöbel und Fassadendetails mit aktuellen Aufnahmen vor Ort steht aus. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

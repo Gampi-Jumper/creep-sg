@@ -60,7 +60,34 @@ export async function cityMaterial() {
         float glassWet=0.;
         vec3 rough=texture2D(plaster,uv*.87).rgb;
         vec2 relief=vec2(0.);
-        if(type>=8.){
+        if(type>=14.){
+          // Independent material treatments for the measured school, brick
+          // roundhouse and exposed concrete stage tower. No apartment atlas.
+          vec2 wallUV=vec2(uv.x*6.,vCoord.y);
+          vec2 form=fract(wallUV*vec2(.41,.84));
+          float joint=1.-smoothstep(.004,.019,min(form.x,form.y));
+          float patina=texture2D(plaster,wallUV*vec2(.59,.064)).r;
+          surf=vec3(.43,.429,.407)*(.56+rough.r*.83+patina*.48)*(1.-joint*.42);
+          if(type==14.){
+            vec2 pane=fract(vec2(uv.x*4.,(vCoord.y-104.96)/3.12));
+            float band=smoothstep(.19,.21,pane.y)*(1.-smoothstep(.83,.845,pane.y));
+            float metal=1.-smoothstep(.016,.044,abs(pane.x-.5));
+            surf=mix(surf,vec3(.039,.064,.076)*(.68+patina),band);
+            surf=mix(surf,vec3(.13,.15,.16),metal*band);
+            glassWet=band*(1.-metal);
+          }else if(type==15.){
+            vec2 bond=wallUV*vec2(3.55,12.);
+            bond.x+=.5*mod(floor(bond.y),2.);
+            vec2 f=fract(bond);
+            float mortar=1.-smoothstep(.015,.086,min(f.x,f.y));
+            surf=vec3(.40,.162,.085)*(.42+rough.r+.49*hashWindow(floor(bond)));
+            surf=mix(surf,vec3(.254,.217,.186),mortar*.76);
+          }else{
+            float ties=length(abs(form-.5)-vec2(.38,.29));
+            surf*=.67+.33*smoothstep(.006,.019,ties);
+          }
+          surf*=.55+.45*smoothstep(.03,1.9,vTrim.x);
+        }else if(type>=8.){
           vec3 original=texture2D(ortho,local).rgb;
           float tone=clamp(lumin(original)*2.4+.54,.64,1.42);
           if(type==12.){

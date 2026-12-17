@@ -21,6 +21,7 @@ import { jetty, hall as entrance } from './districts'
 import { nearRail } from './railBed'
 import sidings from '../assets/sidings.json'
 import { sites } from './sites'
+import {school, depot, stage} from './venues'
 
 const copper = matte(0x41635d),
   bronze = matte(0x977451),
@@ -540,9 +541,9 @@ function campus(kit, g) {
 }
 
 export function landmarks(scene, kit) {
-  const models = [park, baths, freight, church, campus].map((build, i) => {
+  const models = [park, baths, freight, church, campus, school, depot, stage].map((build, i) => {
     const root = group(scene)
-    build(kit, root)
+    build(kit, root, {foot,lamp,board,clock,ring,cone})
     kit.finish(root)
     return { root, site: sites[i] }
   })

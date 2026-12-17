@@ -1,3 +1,4 @@
+import {specialWalls} from './venuePlan.js'
 import { joinery } from './joinery'
 import { seatBuildings } from './foundations'
 import { openShells } from './hub'
@@ -126,6 +127,7 @@ function dataFor(cell, land, tint) {
       i += length * 9
       continue
     }
+    const venue = specialWalls.get(seed)
     const suspended = cell.structure.elevated.has(seed)
     const rand = rng(seed * 6959)
     const wallType = [0, 1, 2, 3, 6, 7, 0, 2][Math.floor(rand() * 8)]
@@ -169,6 +171,7 @@ function dataFor(cell, land, tint) {
       if (!isRoof && side && (side.w < 1.72 || side.top - side.level < 2.18)) swatch = 5
       if (ny < -0.075) swatch = 5
       if (!isRoof && kind === 3 && side && side.w < 2.48 && high < 60) swatch = 5
+      if(venue && !isRoof && ny>=-.075)swatch=venue
       const t = isRoof ? roof : wall
       const s = Math.sqrt(1 - ny * ny)
       const uX = s > 0.02 ? normal.z / s : 1,
@@ -185,7 +188,7 @@ function dataFor(cell, land, tint) {
       const shiftU = side ? columns * 0.25 : 0.137
       let entrance = -1
       if (
-        !suspended &&
+        !suspended && !venue &&
         side &&
         side.w >= 5.2 &&
         kind !== 1 &&

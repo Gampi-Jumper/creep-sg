@@ -1,3 +1,4 @@
+import { courts } from './venuePlan.js'
 import {portalGrade} from './ruckhalde.js'
 import { bed } from './railBed'
 import { local } from './hub'
@@ -68,6 +69,12 @@ export function streetField(data, base) {
   const ground = (x, z) => portalGrade(x,z,bed(x, z, surface(x, z)))
   return { routes, ground, base, read, street }
 }
+const courtGLSL = courts.map(({ x, z, c, s, halfWidth, halfDepth }) => `{
+    vec2 offset = world - vec2(${x}, ${z});
+    vec2 edge = abs(mat2(${c}, ${s}, ${-s}, ${c}) * offset) - vec2(${halfWidth}, ${halfDepth});
+    forecourt = max(forecourt, 1. - smoothstep(-.025, .025, max(edge.x, edge.y)));
+  }`).join('\n')
+
 export const roadGLSL = `
   vec2 surveyUV=(world+vec2(704.,384.))/vec2(1024.,768.);
   vec4 way=texture2D(routes,surveyUV)*255.;
@@ -260,5 +267,11 @@ export const roadGLSL = `
   impervious=max(impervious,landing);
   pond*=1.-landing;
   veg*=1.-landing;
+  float forecourt=0.;
+  ${courtGLSL}
+  forecourt*=1.-asphalt;
+  pavement=mix(pavement,slab*(.94-.46*tileSeam)*(.71+weathering*.43),forecourt);
+  veg*=1.-forecourt;
+  impervious=max(impervious,forecourt);
   mask*=1.-impervious*(1.-piazza.g);
 `

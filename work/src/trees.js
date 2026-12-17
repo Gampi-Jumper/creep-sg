@@ -1,3 +1,4 @@
+import { inCourt } from './venuePlan.js'
 import {nearRail} from './railBed'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -87,6 +88,7 @@ function branches() {
 export function trees(scene, ground, wood, dense, district) {
   const sites = new Map()
   function append(x, z, h, w) {
+    if (inCourt(x,z)) return
     if (nearRail(x,z,Math.min(4.4,2.2+w*.31))) return
     if (district.paved(x,z) || Math.hypot(x-454,z+386)<6) return
     const k = Math.floor(x / 200) * 1000 + Math.floor(z / 200)

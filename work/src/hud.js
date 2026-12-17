@@ -1,4 +1,5 @@
 import { address } from './address'
+import { designCourt } from './venuePlan.js'
 import { sites } from './sites'
 import { interact, serviceName } from './passenger'
 import { doorReady } from './timetable'
@@ -11,6 +12,7 @@ import { mapDisplay } from './map'
 const $ = (id) => document.getElementById(id)
 
 function district({ x, z }) {
+  if (Math.hypot(x-designCourt.x,z-designCourt.z) < 23) return designCourt.label
   for (const site of sites) if (Math.hypot(x-site.x,z-site.z) < site.radius) return site.label
   if (x < -350) {
     const { u, v } = local(x, z)

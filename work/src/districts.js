@@ -1,3 +1,4 @@
+import {venueGround} from './venuePlan.js'
 import * as T from 'three'
 import { clamp, mix } from './utils.js'
 
@@ -93,6 +94,7 @@ export function districtField(data, network) {
         y = mix(y, jetty.level - 0.035, weight * T.MathUtils.smoothstep(v, 0, 4))
       }
     }
+    y=venueGround(x,z,y)
     // Level the footprint under the open park pavilion.
     if (Math.abs(x - 454) < 10 && Math.abs(z + 386) < 10)
       y = mix(11.89, y, T.MathUtils.smoothstep(Math.hypot(x - 454, z + 386), 5, 9))

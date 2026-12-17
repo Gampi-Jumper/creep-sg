@@ -5,6 +5,7 @@ import { networkField } from './src/network.js'
 import { bridges } from './src/bridges.js'
 import { Scene } from 'three'
 import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
+import { designCourt, specialWalls } from './src/venuePlan.js'
 import { sites as landmarks } from './src/sites.js'
 import { doorReady, ends, routes, services, times, period, platformSide } from './src/timetable.js'
 import { atFlight, walkHub, tunnels, prepareFlights, local, world } from './src/hub.js'
@@ -83,7 +84,9 @@ const field = read('districts')
 assert.equal(field.length, 3920 * 2944 * 2)
 assert.equal(read('relief').length, 1470 * 1104 * 2)
 const district = districtField(field)
-for (const site of landmarks) assert.ok(!district.blocked(site.x, site.z), site.label)
+const destinations = [...landmarks, designCourt]
+assert.equal(new Set(destinations.map(site => site.label)).size, destinations.length)
+for (const site of destinations) assert.ok(!district.blocked(site.x, site.z), site.label)
 assert.ok(district.blocked(635, 406))
 assert.equal(district.reflection(635, 406), 120.88)
 const localPoint = (origin, u, v) => [
@@ -102,6 +105,7 @@ for (let i = 0; i < hall.count; i++) {
   const actual = walkingHeight(x, z, () => 0)
   assert.ok(Math.abs(actual - (hall.top - i * hall.drop / hall.count)) < .001)
 }
+const requiredShells = new Set(specialWalls.keys())
 const houses = read('houses')
 const peaks = []
 let cursor = 4,
@@ -114,6 +118,7 @@ for (let i = 0; i < houses.readUInt32LE(0); i++) {
   while (cursor < stop) {
     const n = houses.readUInt16LE(cursor),
       kind = houses.readUInt16LE(cursor + 4)
+    requiredShells.delete(houses.readUInt16LE(cursor + 6))
     cursor += 8
     if (kind === 1) {
       let max = -Infinity,
@@ -134,6 +139,7 @@ for (let i = 0; i < houses.readUInt32LE(0); i++) {
   assert.equal(cursor, stop)
 }
 assert.equal(cursor, houses.byteLength)
+assert.deepEqual([...requiredShells], [], "Missing venue shells")
 assert.equal(peaks.length, 2)
 peaks.sort((a, b) => a[0] - b[0])
 const survey = [

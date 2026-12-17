@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · GBS, Lokremise und Theater** · Öffne **M → Schnellziele & Trameinfahrten**. Wähle **GBS · Riethüsli** für den Techniktrakt an der Demutstrasse oder **GBS · Schule für Gestaltung** für den Atelierhof. **Lokremise** bringt dich an den Rand der Drehscheibe und **Theater St. Gallen** zum beleuchteten Foyer am Stadtpark.
+
 **17. Dezember 2026 · Ruckhaldetunnel, Brücken und Hänge** · Öffne **M → Schnellziele & Trameinfahrten** und wähle **Ruckhalde · Südportal** oder **Ruckhalde · Nordportal**. Im Spiel kannst du den Tunnel jetzt in beiden Richtungen zu Fuss durchqueren. Der Hügel bleibt darüber begehbar. Unterwegs siehst du die Gleise, die seitlichen Laufstege und die Leuchten. Die Trams fahren weiterhin durch die Röhre. Der Fussweg ist für das Spiel gestaltet.
 
 **16. Dezember 2026 · Mehr Details und besserer Bodenkontakt** · An der Rorschacher Strasse und in den anderen Quartieren siehst du beim Näherkommen Fensterrahmen, Läden, Einfassungen und Fallrohre. Die neuen Teile folgen der tatsächlichen Wandfläche. Auf den Strassen sind Ausbesserungen, Randsteine und feuchte Rinnen sichtbar. Über **M** kannst du direkt in ein Quartier springen.
@@ -28,7 +30,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 17 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -136,6 +138,16 @@ node check.mjs
 - `assets/relief.bin` erweitert das Gelände im selben Ausschnitt mit 1’470 × 1’104 Werten aus swissALTI3D im 2-m-Raster. Das feinere Geländemodell im Zentrum bleibt erhalten. `src/districts.js` gleicht die Ufer an angenäherte Wasserstände an und bestimmt die Gehflächen für Steg und HSG-Treppe. `src/water.js` verwendet die Spiegelkamera auch für die Weiher.
 - Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
 - Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
+
+## GBS, Lokremise und Theater vom 17. Dezember 2026
+
+Die Gebäudehüllen stammen aus dem vorhandenen swissBUILDINGS3D-Modell. Für die Zuordnung wurden Adressen mit der [Ortssuche des Bundes](https://api3.geo.admin.ch/rest/services/api/SearchServer) abgeglichen. `src/venuePlan.js` enthält Fassadenachsen, Zielpunkte und Geländeanpassungen im lokalen LV95-System. `src/venues.js` setzt die sichtbaren Bauteile auf die Hüllen. `city.js` und `surfaces.js` ersetzen dort die Standardfassaden. Die Platzgrenzen steuern sowohl Pflaster in `paving.js` als auch die Aussparungen in `trees.js`.
+
+- **GBS** · Für die Hüllen 13321 und 13323 dienen der [Standort Demutstrasse 115](https://www.gbssg.ch/gbs/standorte/schulhaus-demutstrasse.html) und die [kantonale Bauvorlage zum Riethüsli](https://www.ratsinfo.sg.ch/media/documents/published/ae2788e3-0262-4492-bbef-c52d240a0245.pdf#page=11) als Orientierung für den sechsgeschossigen Techniktrakt und die niedrigere Schule für Gestaltung. Die beiden Eingangsflächen gehen weich ins Höhenmodell über.
+- **Lokremise** · An Hülle 1310 folgen 28 Torachsen dem wechselnden Radius des Innenhofs im Datensatz. Vorbilder für Backstein, Rundbau und Drehscheibe sind die [Lokremise](https://www.lokremise.ch/infos/) und die [Baudokumentation des Kantons](https://www.sg.ch/content/dam/sgch/politik-verwaltung/departemente-und-staatskanzlei/hochbauamt/hochbau/01-unterseiten-hochbau/Baudokumentation%20Umbau%20Kulturzentrum%20Lokremise%20St.Gallen.pdf#page=14). Die Drehscheibe ist statisch.
+- **Theater** · Die versetzten Glasfronten an Hülle 3077 orientieren sich an [Baukultur Schweiz](https://baukulturschweiz.ch/de/case-study/theater-st-gallen/) und den [Angaben zum Zugang](https://www.konzertundtheater.ch/ihr-besuch/zugaenglichkeit/). Das Plakatprogramm gehört zur Spielwelt.
+
+Das Modell zeigt Aussenansichten. Ausgestaltung, Beleuchtung und Beschilderung sind angenähert. Aktuelle Umbauten sind nicht vollständig erfasst. Web- und Offline-Build, `npm test`, `git diff --check` und die vier Schnellziele in Brave offline geprüft. `check.mjs` prüft die Hüllenkennungen, eindeutige Zielnamen und freie Startpunkte im Stadtmodell.
 
 ## Hänge, Brücken und Ruckhaldetunnel vom 17. Dezember 2026
 
