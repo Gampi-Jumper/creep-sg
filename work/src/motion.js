@@ -1,4 +1,5 @@
 import { deckAt, stadiumWalk } from './arenaPlan.js'
+import { mallStep } from './mallPlan.js'
 import { schoolStep } from './schoolPlan.js'
 import { designCourt } from './venuePlan.js'
 import { walkBore, portalStarts } from './ruckhalde.js'
@@ -49,7 +50,7 @@ export class Movement {
   }
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
-    this.school = null
+    this.school = this.mall = null
     this.ride = null
     this.bore = false
     if (this.trains) this.trains.entry = null
@@ -105,7 +106,7 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || this.school || !this.grounded) return
+    if (this.ride || this.school || this.mall || !this.grounded) return
     this.grounded = false
     this.v.y = 3.55
   }
@@ -127,7 +128,7 @@ export class Movement {
       .clampLength(0, 1)
       .multiplyScalar(speed)
     const length = walk.length()
-    if (!this.school && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
+    if (!this.school && !this.mall && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
       const foot = (x, z) => {
         const terrace = deckAt(x,z)
         if (terrace != null) return Number.isFinite(terrace) ? terrace : p.y
@@ -142,8 +143,9 @@ export class Movement {
     const k = 1 - Math.exp(-dt * (this.grounded ? (length > 0.1 ? 10.8 : 14.7) : 2.35))
     v.x = mix(v.x, walk.x, k)
     v.z = mix(v.z, walk.z, k)
-    if (this.school) {
-      schoolStep(this, dt)
+    if (this.school || this.mall) {
+      if (this.mall) mallStep(this, dt)
+      else schoolStep(this, dt)
       this.follow(dt, true)
       return
     }

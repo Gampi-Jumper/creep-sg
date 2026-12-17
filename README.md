@@ -2,7 +2,9 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**17. Dezember 2026 · Berit Sitterstadion und Shopping Arena.** Unter **M → Schnellziele & Trameinfahrten** führt **Shopping Arena** zur Ladenfront. Nimm die beleuchtete Treppe und folge dem Wegweiser zum Sektor D. **Berit Sitterstadion** startet direkt vor dem Durchgang. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
+**17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.
+
+**17. Dezember 2026 · Berit Sitterstadion.** Das Schnellziel **Berit Sitterstadion** bringt dich direkt zum Durchgang bei Sektor D. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
 
 **17. Dezember 2026 · Durchs fahrende Tram gehen.** Mit **WASD** oder dem Touchstick kannst du durch alle sechs Wagenteile laufen. In den beiden kurzen Zwischenwagen flackert das Licht zeitversetzt. Bei aktivierter Systemeinstellung «Bewegung reduzieren» bleibt es gedimmt. **E** merkt den Ausstieg vor oder bringt dich bei geöffneten Türen über den Gang zur nächsten Tür auf der Perronseite.
 
@@ -45,6 +47,14 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Shopping Arena
+
+[Südeingang](outputs/Nachtfall-Shopping-Sued.jpg) · [Ladenstrasse](outputs/Nachtfall-Shopping-Mall.jpg) · [Rollbänder](outputs/Nachtfall-Rollbaender.jpg) · [Fanshop](outputs/Nachtfall-Fanshop.jpg) · [Umkleiden](outputs/Nachtfall-Umkleiden.jpg) · [Supermarkt](outputs/Nachtfall-Supermarkt.jpg)
+
+In der leeren Passage fällt kaltes Licht auf die verschmutzten Fliesen. Hinter halb heruntergelassenen Gittern stehen Schaufensterpuppen. Zwischen liegen gebliebenen Einkaufswagen und Kassenzetteln führen zwei Rollbandpaare bis ins zweite Untergeschoss. Die Mini-Map zeigt die aktuelle Etage mit Rollbändern und Ausgängen. Beim Betreten eines Geschäfts erscheint unten links der Name.
+
+### Berit Sitterstadion
 
 [Shopping Arena](outputs/Nachtfall-Shopping-Arena.jpg) · [Sektor D](outputs/Nachtfall-Sektor-D.jpg) · [Durchgang](outputs/Nachtfall-Stadiongang.jpg) · [Spielfeld](outputs/Nachtfall-Spielfeld.jpg) · [Blick von der Tribüne](outputs/Nachtfall-Sitterstadion.jpg)
 
@@ -155,7 +165,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
-| Berit Sitterstadion | Beide Schnellziele, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
+| Shopping Arena | Süd- und Westzugang, 34 Ladenflächen im EG, 21 im 1. UG und 8 im 2. UG. Darunter Gastronomie, Dienstleistungen und eine kleine IKEA-Ausstellung. |
+| Berit Sitterstadion | Schnellziel bei D, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
 | GBS innen | Technik vom 1. UG bis ins 5. OG, Gestaltung vom 1. UG bis ins 2. OG, 15 Treppenverbindungen, Aula, Mensa und Verbindungsgang im EG zwischen den Trakten. |
 | GBS Riethüsli | Zwei Schnellziele, Fensterbänder, Vordächer, Wegweiser, Velounterstand und gepflasterte Eingangsbereiche. |
 | Lokremise | Begehbarer Innenhof mit Drehscheibe, zweiflügeligen Toren und Wandlampen. |
@@ -182,13 +193,14 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 ## Steuerung
 
-An den GBS-Türen **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Die Treppen lassen sich ohne Sprung begehen.
+An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
 
 Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Zum Umsehen die Maus bewegen oder die Pfeiltasten verwenden. **M** öffnet die Karte, **R** setzt dich zurück, **F** schaltet die Taschenlampe, **T** den Ton und **H** die Anzeigen. Mit **Esc** pausierst du und stellst die Bildqualität ein.
 
 ## Bekannte Grenzen
 
-- Das Sitterstadion folgt der vermessenen Hülle und dem Luftbild. Die Spielwege durch die Tribünen, die Stehplatzverteilung und die Ladenfolge sind angenähert. Die Schaufenster zeigen Ausschnitte geschlossener Geschäfte. Mall, Logen und Betriebsräume sind nicht begehbar.
+- Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
+- Das Sitterstadion folgt der vermessenen Hülle und dem Luftbild. Die Spielwege durch die Tribünen, die Stehplatzverteilung und die Aussenfassaden sind angenähert. Logen und Betriebsräume bleiben geschlossen.
 
 - Die [Bestandspläne des Kantons, S. 23–24](https://espazium.s3.eu-central-1.amazonaws.com/files/2021-08/B1%20Wettbewerbsprogramm%20GBS%20Stufe%20Praequalifikation%2027.07.2021.pdf#page=24) zeigen das erste Untergeschoss, Erdgeschoss und erste Obergeschoss sowie Schnitte. Darüber ist das Raummuster fortgeführt, im 5. OG nur im rückwärtigen Teil. Türpositionen, Ausstattung und Raumnamen sind angenähert, Nebenräume vereinfacht. Die [Fotos der GBS](https://www.gbssg.ch/gbs/raumreservation.html) dienten als Vorlage für die Aula. Schmutz und Verfall gehören zur Spielwelt. Die Fenstersicht ist simuliert. Innen sind Sprünge deaktiviert.
 - Lokremise und Theater bleiben Aussenansichten. Fenster, Möblierung und Beleuchtung sind Interpretationen der Spielwelt. Die Drehscheibe steht still, der Spielplan ist erfunden. Es gibt dort noch keine Missionen.
@@ -206,6 +218,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+17. Dezember 2026 · Shopping Arena. Beide Builds, `npm test` und `git diff --check` bestanden. Der Bewegungstest führt durch alle 63 Ladeneingänge hinein und wieder hinaus, über beide Seiten der Rollbandpaare in beiden Richtungen und von Süd nach West. In Brave in einer lokalen Offline-Prüfkopie über die Karte zum Südeingang gegangen und mit **E** eingetreten. Sichtproben mit gesetzten Kamerapositionen auf allen drei Ebenen, per **E** am Westausgang zurück in die Stadt und anschliessend die GBS betreten. Keine Browserfehler.
 
 17. Dezember 2026 · Stadion. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Der Test prüft die Ladentreppe, vier Durchgänge, acht Aufgänge und die Kollision am Tornetz. In Brave beide Schnellziele in einer lokalen Offline-Prüfkopie aufgerufen. Mit der Bewegungssteuerung von der Strasse über die Einkaufstreppe durch D auf den Platz und auf die Südtribüne gelaufen, anschliessend zurück zur Strasse. Zusätzliche Sichtproben mit festen Kamerapositionen. Keine Browserfehler.
 
@@ -243,7 +257,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit dem Berit Sitterstadion und der Shopping Arena. Offen sind der Abgleich der aktuellen Ladenreihenfolge und der übrigen Stadionzugänge vor Ort sowie die Leistung auf schwächeren Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit drei begehbaren Ebenen der Shopping Arena. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

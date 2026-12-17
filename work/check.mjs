@@ -444,3 +444,39 @@ console.log('GBS · beide Türen, Verbindung, Treppen und Raumzugänge')
   }
   console.log('Sitterstadion · Ladentreppe, vier Sektoren, acht Tribünengänge')
 }
+
+import { mallFloor } from './src/mallRooms.js'
+import { walkMall, mallDoor, mallLabel } from './src/mallPlan.js'
+{
+  const levels = Object.fromEntries([0,-1,-2].map(n => [n,mallFloor(n)]))
+  const visitor = (x,z,floor=0) => ({x,z,floor,rise:floor,levels})
+  function go(a,x,z,floor) {
+    const dx = x-a.x, dz = z-a.z, steps = Math.ceil(Math.hypot(dx,dz)/.034)
+    for(let j=0;j<steps;j++) walkMall(a,dx/steps,dz/steps)
+    assert.ok(Math.hypot(a.x-x,a.z-z)<.06 && Math.abs(a.rise-floor)<.01,
+      mallLabel(a)+' bei '+[a.x,a.z]+' statt '+[x,z,floor])
+  }
+  let count = 0
+  for(const n of [0,-1,-2]) {
+    for(const {name,door:[x,z],dir:[dx,dz]} of levels[n].rooms) {
+      const a = visitor(x-dx*.7,z-dz*.7,n)
+      go(a,x+dx*3.8,z+dz*3.8,n)
+      assert.ok(mallLabel(a).endsWith(name),name)
+      go(a,x-dx*.7,z-dz*.7,n)
+      count++
+    }
+  }
+  const mall = visitor(10,64)
+  assert.equal(mallDoor({mall}).name,'Süd')
+  for(const z of [2.13,-2.13]){
+    go(mall,10,z,0)
+    go(mall,40,z,-1)
+    go(mall,69,z,-2)
+    assert.equal(mallDoor({mall}),undefined)
+    go(mall,40,z,-1)
+    go(mall,10,z,0)
+  }
+  go(mall,-114,-2.13,0)
+  assert.equal(mallDoor({mall}).name,'West')
+  console.log('Shopping Arena · Süd, West, beide Rollbandpaare und',count,'Ladenflächen')
+}

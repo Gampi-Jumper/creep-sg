@@ -1,5 +1,6 @@
 import { stadium } from './arena'
 import { arenaAir } from './arenaPlan.js'
+import { mallInterior } from './mall.js'
 import { schoolInterior } from './school.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
@@ -79,9 +80,10 @@ async function run() {
   const sound = soundEngine()
   const school = schoolInterior()
   player.interior = school
+  player.shopping = mallInterior()
   const hud = createHud(player, land, sound)
   player.onStep = (speed) => {
-    if (player.school) return sound.step(speed, 140, 255, false, true)
+    if (player.school || player.mall) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
     const inner = x >= -704 && x < 320 && Math.abs(z) < 384
     const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
@@ -120,10 +122,11 @@ async function run() {
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
     player.frame(camera)
-    if (player.school) {
+    if (player.school || player.mall) {
       sound.shelter(true, true)
       sound.rail(player)
-      school.render(renderer, camera, player, t)
+      const interior = player.mall ? player.shopping : school
+      interior.render(renderer, camera, player, t)
       hud.paint(t)
       requestAnimationFrame(render)
       return

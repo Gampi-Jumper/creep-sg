@@ -21,7 +21,7 @@ export const arenaPlaces = [
   { label: 'Berit Sitterstadion', ...point(-96, 0, Math.PI / 2, 0.16), radius: 22 },
   {
     label: 'Shopping Arena',
-    ...point(shop.x + g * 18 + f * 8, shop.z + f * 18 - g * 8, -shop.angle + 0.01, 0.13),
+    ...point(10, 81, 0, 0.109),
     radius: 24,
   },
 ]
@@ -38,6 +38,9 @@ export function arenaGround(x, z, y) {
   if (!q) return y
   const { u, v } = q
   const d = front(u, v)
+  // Level the south threshold below the stadium platform.
+  const entrance = Math.max(Math.abs(u-10)-11, Math.abs(v-72)-7)
+  if(entrance < 4) return 2.49 + (y-2.49)*Math.max(0,entrance)/4
   // Keep the entrance clear of the elevation raster of the original solid.
   const t = Math.min(1, Math.max(0, Math.max(bank(u, v) - 2, 0) / 5))
   const h = (Math.abs(d.x) < 68 && d.z > -22) || u < -112 ? 2.48 : Math.min(7.7, y)
@@ -102,7 +105,7 @@ export function arenaAir(p) {
   const { u, v } = q,
     d = front(u, v)
   const r = stadiumRadius(u, v)
-  const cover =
+  const cover = (Math.abs(u-10)<11 && v>66 && v<70) ||
     (r > 6.6 && r < 31.4) ||
     (u < -99 && u > -140 && v > -60 && v < 15) ||
     (d.x > -18 && d.x < 70 && d.z < 3.5 && d.z > -0.4)

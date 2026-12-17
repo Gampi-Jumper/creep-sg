@@ -1,3 +1,5 @@
+import {arena} from './arenaPlan.js'
+import {belts,doors as shoppingDoors} from './mallPlan.js'
 import {flights, run, halfWidth} from './schoolPlan.js'
 import {gbs,schoolDoors} from './venuePlan.js'
 import names from '../assets/names.json'
@@ -112,22 +114,28 @@ function miniMap(player, land, stops, drawRails) {
   shade.addColorStop(1, '#04131faa')
   return time => {
     const { p, yaw } = player
-    if (player.school) {
-      const {x,z,levels,floor}=player.school
+    if (player.school || player.mall) {
+      const {x,z,levels,floor}=player.school || player.mall
       c.fillStyle='#0d1c23'
       c.fillRect(0,0,400,400)
       c.save()
       c.translate(200,200)
-      c.rotate(-yaw-gbs.angle)
-      c.scale(13,13)
+      c.rotate(-yaw-(player.mall?arena:gbs).angle)
+      const scale=player.mall?6:13
+      c.scale(scale,scale)
       c.translate(-x,-z)
       c.fillStyle='#526367'
       for (const [l,r,b,t] of levels[floor].areas) c.fillRect(l,b,r-l,t-b)
       c.fillStyle='#ddba82'
-      for (const stair of flights) if(floor<=stair.top){
+      if(player.mall){
+        for(const belt of belts) if(floor===belt.top || floor===belt.top-1) {
+          for(const side of [-1,1]) c.fillRect(belt.start,side*2.13-1,belt.end-belt.start,2)
+        }
+        if(floor===0) for(const door of shoppingDoors) c.fillRect(door.x-(door.dx?0:2.6),door.z-(door.dz?0:2.6),door.dx?1:5.2,door.dz?1:5.2)
+      } else for (const stair of flights) if(floor<=stair.top){
         for(let i=0;i<18;i++) c.fillRect(stair.start+stair.dir*i*run/18,stair.z-halfWidth,.2*stair.dir,halfWidth*2)
       }
-      if(!floor)for(const door of schoolDoors)c.fillRect(door.x-door.width*door.dz/2,door.z-door.width*door.dx/2,door.dx*.4+door.dz*door.width,door.dz*.4+door.dx*door.width)
+      if(!floor && !player.mall)for(const door of schoolDoors)c.fillRect(door.x-door.width*door.dz/2,door.z-door.width*door.dx/2,door.dx*.4+door.dz*door.width,door.dz*.4+door.dx*door.width)
       c.fillStyle='#17252b'
       for(const [u,v,w,h] of levels[floor].solids)c.fillRect(u-w/2,v-h/2,w,h)
       c.restore()

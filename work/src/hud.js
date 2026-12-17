@@ -1,4 +1,5 @@
 import { here, bank, stadiumRadius } from './arenaPlan.js'
+import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { address } from './address'
 import { schoolXY } from './venuePlan.js'
@@ -216,9 +217,11 @@ export function createHud(player, land, sound) {
   ])
   function rideAction() {
     if (mode) return
-    const door = schoolDoor(player)
-    if (door) useDoor(player, door, player.interior.load())
-    else if (!player.school) interact(player)
+    const shopping = mallDoor(player)
+    const door = player.mall ? null : schoolDoor(player)
+    if (shopping) enterMall(player,shopping,player.shopping)
+    else if (door) useDoor(player, door, player.interior.load())
+    else if (!player.school && !player.mall) interact(player)
     release()
     view.focus({ preventScroll: true })
   }
@@ -229,9 +232,17 @@ export function createHud(player, land, sound) {
   function ridePanel() {
     const ride = player.ride,
       entry = player.trains.entry
-    const door = schoolDoor(player)
-    $('leap').hidden = !!player.school || !!ride
+    const shopping = mallDoor(player)
+    const door = player.mall ? null : schoolDoor(player)
+    $('leap').hidden = !!player.school || !!player.mall || !!ride
     $('sprint').hidden = !!ride
+    if(shopping){
+      $('rideBar').hidden = $('rideAction').hidden = false
+      set('rideLine','Shopping Arena')
+      set('rideInfo',(player.mall ? 'Ausgang ' : 'Eingang ') + shopping.name)
+      set('rideVerb',player.mall ? 'Verlassen' : 'Betreten')
+      return true
+    }
     if(door){
       $('rideBar').hidden = $('rideAction').hidden = false
       set('rideLine',door.name)
@@ -239,7 +250,7 @@ export function createHud(player, land, sound) {
       set('rideVerb',player.school ? 'Verlassen' : 'Betreten')
       return true
     }
-    const run = player.school ? null : ride?.run || entry?.run
+    const run = player.school || player.mall ? null : ride?.run || entry?.run
     $('rideBar').hidden = !run || !!ride?.transition
     if ($('rideBar').hidden) return false
     const next = stopNames[run.next]
@@ -322,6 +333,7 @@ export function createHud(player, land, sound) {
       if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =
+        (player.mall && mallLabel(player.mall)) ||
         (player.school && schoolLabel(player.school)) ||
         (player.ride ? 'Im Tram' : null) ||
         (player.bore ? 'Ruckhaldetunnel' : null) ||

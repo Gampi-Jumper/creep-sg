@@ -1,3 +1,4 @@
+import {doors as shoppingDoors} from './mallPlan.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { rng, matte, canvas, asTexture, mesh } from './utils'
@@ -435,7 +436,39 @@ function corner(g, chairs) {
 function shops(kit, site) {
   const h = deck - shop.level
   const g = part(site, shop.x, -h, shop.z, shop.angle)
-  // A glazed frontage behind the colonnade. The units are closed at night.
+  // The glass entrance bays occupy the street level below the stadium deck.
+  for(const door of shoppingDoors){
+    const port=part(site,door.x,-h,door.z,Math.atan2(door.dx,door.dz))
+    const west=door.dx!==0
+    block(port,concrete,0,5.32,1.88,22,1.91,3.95)
+    block(port,steel,0,6.33,3.8,22,.13,.13)
+    block(port,dark,0,2.26,.05,22,4.54,.14)
+    kit.sign(port,0,5.39,3.89,16,1.55,'SHOPPING ARENA',0,'#44494a','#eff6ff')
+    for(let j=-6;j<=6;j++){
+      const x=j*1.68
+      block(port,glass,x,2.01,.48,1.63,3.96,.055)
+      block(port,metal,x-.838,2.1,.48,.068,4.2,.15)
+      block(port,steel,x,1.17,.526,1.65,.056,.031)
+      if(Math.abs(j)>1){
+        block(port,pane,x,1.57,.28,1.6,3,.08)
+        block(port,steel,x,2.93,.59,1.66,.078,.08)
+      }
+    }
+    for(const x of [-8.4,-3.42,3.42,8.4]){
+      rod(port,concrete,[x,-.4,3.27],[x,4.46,3.27],.241)
+      kit.solid(port,x,3.27,.24)
+      if(Math.abs(x)<4)lamp(kit,port,x,3.94,2.11,35,x>0?1.7:null)
+    }
+    block(port,emerald,0,3.36,.63,5.23,.66,.19)
+    kit.sign(port,0,3.36,.738,5.12,.61,'EINGANG   '+door.name.toUpperCase(),0,pine)
+    block(port,ice,0,4.29,2.11,4.62,.079,.2)
+    for(const s of [-1,1]){
+      block(port,metal,s*1.24,1.53,.53,2.45,3.04,.046)
+      block(port,glass,s*1.24,1.53,.569,2.29,2.88,.025)
+      block(port,steel,s*1.24,1.16,.611,2.3,.067,.024)
+      kit.sign(port,s*6.85,3.56,.62,5.7,.77,west?(s<0?'FCSG   FANSHOP':'SPIGA'):(s<0?'BÄCKEREI  KUHN':'COOP  RESTAURANT'),0,blue)
+    }
+  }
   const names = [
     'OCHSNER SPORT',
     'ORELL FÜSSLI',

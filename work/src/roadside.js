@@ -459,6 +459,7 @@ export function roadside(scene, land, city, bulbs, instances) {
       a = poles[i + 2] / 5000
     const stadium = here(x,z)
     if (stadium) {
+      if(Math.abs(stadium.u-10)<12 && stadium.v>=66 && stadium.v<80) continue
       const shop = front(stadium.u,stadium.v)
       if (bank(stadium.u,stadium.v)<1 || (Math.abs(shop.x)<11 && shop.z<17 && shop.z>0)) continue
     }
