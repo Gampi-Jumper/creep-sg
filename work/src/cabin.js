@@ -342,6 +342,22 @@ export function cabin(i, signs) {
   if (!cabins[i]) cabins[i] = build(i)
   const g = cabins[i].clone(),
     half = (ends[i + 1] - ends[i]) / 2
+  // Independent power circuits. Keep the route displays on emergency power.
+  if (doorAt[i] == null) {
+    g.material = lining.clone()
+    g.material.onBeforeCompile = lining.onBeforeCompile
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const dip = (t, centre, span) => Math.max(0, 1 - Math.abs(t - centre) / span) ** 2
+    g.power = (time) => {
+      const t = time + i * 3.72
+      const period = i === 1 ? 8.7 : 11.4
+      const phase = ((t % period) + period) % period
+      const sag = reduced ? 0 : 0.41 * dip(phase, 1, 0.28) + 0.58 * dip(phase, 1.62, 0.48)
+        + 0.36 * dip(phase, 5.1 + 0.65 * Math.sin(t * 0.11), 0.68)
+      const power = 0.71 - sag
+      g.material.color.setRGB(power * 0.88, power, power * 1.05 + 0.04)
+    }
+  }
   const graphic = (w, h, mat, x, y, z, a) => {
     const sign = new T.Mesh(new T.PlaneGeometry(w, h), mat)
     sign.rotation.y = a

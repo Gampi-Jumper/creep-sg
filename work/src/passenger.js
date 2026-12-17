@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { vec, up, clamp, angleDelta } from './utils.js'
-import { doorAt, doorReady, routes, stopNames, dest } from './timetable.js'
+import { vec, clamp, angleDelta } from './utils.js'
+import { ends, times, doorAt, doorReady, routes, stopNames, dest } from './timetable.js'
 import { nearRail } from './railBed.js'
 
 export const serviceName = (r) => 'S2' + (r.line + 1) + ' · ' + dest(r.side, r.line)
@@ -19,7 +19,7 @@ export function entry(player, draw, visible) {
       if (side < 1.42 || side > 5.05 || Math.abs(p.y) > 0.94) continue
       const distance = Math.hypot(side - 1.27, p.x - x)
       if (distance > 8 || (best && distance >= best.distance)) continue
-      best = { car, i, run, distance }
+      best = { car, cars: draw[run.side].cars, i, run, distance }
     }
   }
   return best
@@ -67,8 +67,13 @@ const ease = (t) => {
   t = clamp(t, 0, 1)
   return t * t * (3 - 2 * t)
 }
+// One continuous aisle coordinate measured from the middle coupling.
+const centres = doorAt.map((_, i) => (ends[i] + ends[i + 1]) / 2)
+const doors = doorAt.flatMap((x, i) => x == null ? [] : [{ i, s: centres[i] + x }])
 export class Passenger {
-  constructor(player, { car, run, i }) {
+  constructor(player, { car, cars, run, i }) {
+    this.cars = cars
+    this.orientation = new T.Quaternion()
     this.car = car
     this.run = run
     this.index = i
@@ -85,11 +90,44 @@ export class Passenger {
     }
     this.clock = 0
   }
+  get distance() {
+    return centres[this.index] + this.local.x
+  }
+  moveTo(player, s, z) {
+    const old = this.car.body.rotation.y
+    this.index = ends.findIndex(x => x > s) - 1
+    this.car = this.cars[this.index]
+    this.local.set(s - centres[this.index], 0.435, z)
+    player.yaw += angleDelta(this.car.body.rotation.y, old)
+  }
+  // Blend both rigid frames over the bellows, including track gradients.
+  locate(player) {
+    const body = this.car.body
+    this.orientation.copy(body.quaternion)
+    player.p.copy(body.localToWorld(this.local.clone()))
+    const sign = Math.sign(this.local.x)
+    const next = this.index + sign
+    const gap = this.car.half - Math.abs(this.local.x)
+    if (gap >= 0.72 || !this.cars[next] || this.transition?.enter) return
+    const other = this.cars[next].body
+    const point = this.local.clone()
+    point.x = this.distance - centres[next]
+    const mix = ease((0.72 - gap) / 1.44)
+    player.p.lerp(other.localToWorld(point), mix)
+    this.orientation.slerp(other.quaternion, mix)
+  }
   exit(player) {
-    const p = landing(player, this.car, this.index, this.run)
+    const s = this.distance
+    const door = doors.reduce((a,b) => Math.abs(a.s - s) <= Math.abs(b.s - s) ? a : b)
+    const p = landing(player, this.cars[door.i], door.i, this.run)
+    const [a,b] = times[this.run.stop]
+    const remaining = (this.run.side ? -a : b) - this.run.time
+    const centre = Math.abs(this.local.z) / 1.5
+    const walk = Math.min(Math.abs(door.s - s) / 2.15, remaining - 1.48 - centre)
     this.transition = {
-      start: this.local.clone(),
-      end: this.car.body.worldToLocal(p.clone()),
+      start: vec(doorAt[door.i], 0.435, 0),
+      aisle: { s, z: this.local.z, centre, walk, target: door.s },
+      end: this.cars[door.i].body.worldToLocal(p.clone()),
       elapsed: 0,
       enter: false,
       yaw: player.yaw + this.car.body.rotation.y,
@@ -102,14 +140,26 @@ export class Passenger {
     return run.side === this.run.side && run.service === this.run.service
   }
   update(player, run, dt) {
-    const body = this.car.body
     this.run = run
     this.clock += dt
     if (!this.transition && doorReady(run) && (this.requested === run.stop || run.next < 0))
       this.exit(player)
     const tr = this.transition
-    if (tr) {
+    if (tr?.aisle) {
+      const { s, z, centre, walk, target } = tr.aisle
       tr.elapsed += dt
+      const done = tr.elapsed >= centre + walk
+      const part = done ? 1 : Math.max(0, tr.elapsed - centre) / (walk || 1)
+      this.moveTo(player, T.MathUtils.lerp(s, target, part), z * (1 - ease(tr.elapsed / (centre || 0.001))))
+      if (done) {
+        tr.elapsed -= centre + walk
+        tr.aisle = null
+      }
+    } else if (tr) tr.elapsed += dt
+    const body = this.car.body
+    if (tr?.aisle) {
+      player.yaw = tr.yaw - body.rotation.y
+    } else if (tr) {
       const t = tr.elapsed / 1.12
       const u = tr.enter ? t : 1 - t
       const outside = tr.enter ? tr.start : tr.end
@@ -154,20 +204,14 @@ export class Passenger {
         f = (dt * 1.26) / Math.max(1, Math.hypot(forward, right))
       const dx = (Math.sin(a) * forward + Math.cos(a) * right) * f
       const dz = (-Math.cos(a) * forward + Math.sin(a) * right) * f
-      const half = this.car.half
-      const old = this.local.x
-      const x = clamp(
-        old + dx,
-        -half + (this.index === 0 ? 1.55 : 0.58),
-        half - (this.index === 5 ? 1.55 : 0.58),
-      )
-      const width = (u) => (Math.abs(u - doorAt[this.index]) < 0.51 ? 0.85 : 0.195)
-      if (Math.abs(this.local.z) <= width(x)) this.local.x = x
-      const w = width(this.local.x)
-      this.local.z = clamp(this.local.z + dz, -w, w)
+      const s = clamp(this.distance + dx, ends[0] + 1.55, ends.at(-1) - 1.55)
+      const offset = Math.abs(s - centres[this.index] - (doorAt[this.index] ?? Infinity))
+      const width = 0.195 + 0.655 * ease((0.55 - offset) / 0.5)
+      // Guide sideways steps back into the aisle as the vestibule narrows.
+      this.moveTo(player, s, clamp(this.local.z + dz, -width, width))
     }
-    this.lastYaw = body.rotation.y
-    player.p.copy(body.localToWorld(this.local.clone()))
+    this.lastYaw = this.car.body.rotation.y
+    this.locate(player)
     if (player.last.distanceToSquared(player.p) > 64) {
       player.city.update(player.p)
       player.land.update(player.p)
@@ -180,9 +224,9 @@ export class Passenger {
     const roll = 0.005 * speed * Math.sin(t * 2.81)
     const a = player.yaw + this.car.body.rotation.y
     const head = vec(0, 1.589 + speed * 0.009 * Math.sin(t * 6.6), 0.019 * speed * Math.sin(t * 2.31))
-    camera.position.copy(player.p).add(head.applyQuaternion(this.car.body.quaternion))
+    camera.position.copy(player.p).add(head.applyQuaternion(this.orientation))
     camera.quaternion
-      .copy(this.car.body.quaternion)
+      .copy(this.orientation)
       .multiply(new T.Quaternion().setFromEuler(new T.Euler(player.pitch, -a, roll, 'YXZ')))
     camera.fov = 73
     camera.updateProjectionMatrix()

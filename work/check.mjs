@@ -5,7 +5,8 @@ import { seatBuildings } from './src/foundations.js'
 import { joinery } from './src/joinery.js'
 import { networkField } from './src/network.js'
 import { bridges } from './src/bridges.js'
-import { Scene } from 'three'
+import { Scene, Object3D, Vector3 } from 'three'
+import { Passenger } from './src/passenger.js'
 import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
 import { designCourt, schoolDoors, specialWalls } from './src/venuePlan.js'
 import { sites as landmarks } from './src/sites.js'
@@ -387,3 +388,34 @@ for(const n of levels)for(const room of plans[n].rooms){
  assert.ok(schoolLabel(a).endsWith(room.name),room.name)
 }
 console.log('GBS · beide Türen, Verbindung, Treppen und Raumzugänge')
+
+// Walk across all five bellows on a bend and back, without jumps at the pivots.
+{
+  const cars = ends.slice(1).map((end, i) => {
+    const body = new Object3D()
+    const mid = (end + ends[i]) / 2
+    body.rotation.y = mid / 32
+    body.position.set(32 * Math.sin(mid / 32), 0, 32 * Math.cos(mid / 32))
+    return { body, half: (end - ends[i]) / 2 }
+  })
+  const rider = {
+    p: new Vector3(), last: new Vector3(), yaw: 0, pitch: 0,
+    city: { update() {} }, land: { update() {} }, axis: { x: 0, z: 0 },
+  }
+  const moving = { stop: -1, speed: 6, platform: 1 }
+  const seat = new Passenger(rider, { car: cars[0], cars, run: moving, i: 0 })
+  seat.update(rider, moving, 1.13)
+  for (const key of ['KeyW', 'KeyS']) {
+    rider.keys = new Set([key])
+    const seen = new Set()
+    for (let j = 0; j < 840; j++) {
+      const before = rider.p.clone(), rotation = seat.orientation.clone()
+      seat.update(rider, moving, 0.05)
+      seen.add(seat.index)
+      assert.ok(before.distanceTo(rider.p) < 0.1 && rotation.angleTo(seat.orientation) < 0.05)
+    }
+    assert.equal(seen.size, 6)
+    assert.equal(seat.index, key === 'KeyW' ? 5 : 0)
+  }
+  console.log('Tram · alle fünf Übergänge in beiden Richtungen')
+}

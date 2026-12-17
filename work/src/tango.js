@@ -240,8 +240,9 @@ function carriage(index, dir, kit, door, signs) {
       rod(g, steel, [axle + d, 0.292, 0.584 * s], [axle + d, 0.292, 0.638 * s], 0.187)
     }
   }
-  body.add(bake(g), cabin(index, signs), ...targets)
-  return { body, doors, targets, half }
+  const interior = cabin(index, signs)
+  body.add(bake(g), interior, ...targets)
+  return { body, doors, targets, half, power: interior.power }
 }
 function destination(dir, k) {
   return (k ? 'S22   ' : 'S21   ') + dest(dir === -1, k)
@@ -307,6 +308,7 @@ export function tango(scene, route, kit, bulbs) {
     const points = state.points
     for (const [i, c] of cars.entries()) {
       pose(c.body, points[i], points[i + 1])
+      c.power?.(state.time)
       for (const leaf of c.doors) {
         const slide = leaf.side === platform ? doors : 0
         if (leaf.s === 1) leaf.step.position.z = 0.29 * Math.min(1, slide * 3)
