@@ -305,6 +305,7 @@ export function createHud(player, land, sound) {
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =
         (player.ride ? 'Im Tram' : null) ||
+        (player.bore ? 'Ruckhaldetunnel' : null) ||
         player.tunnel?.name ||
         stopLabel(player.p) ||
         (land.spans.height(player.p.x,player.p.z,player.p.y) > land.ground(player.p.x,player.p.z)+1 ? 'Brücke' : null) ||

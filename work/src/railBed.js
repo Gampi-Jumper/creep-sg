@@ -1,10 +1,11 @@
+import {south,north} from './ruckhalde.js'
 import { sections, routes, platformSide } from './timetable.js'
 
 // Index the shared physical track only once, including the passing loops.
 // Keep the terrain intact over the Ruckhaldetunnel.
 const grid = new Map()
 const key = (x, z) => Math.floor(x / 6) * 16384 + Math.floor(z / 6)
-export const underground = (section, j) => section === 0 && j > 591 && j < 1313
+export const underground = (section, j) => section === 0 && j > south && j < north
 export const rails = []
 for (const [index, path] of sections.entries()) {
   let strip = []

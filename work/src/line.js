@@ -1,3 +1,4 @@
+import { south, north, mouths } from './ruckhalde.js'
 import { group, matte } from './utils'
 import { part, block, rod, dark, steel, light, stone, white, glass, bench } from './transitKit'
 import { lengths } from './railBed'
@@ -70,7 +71,13 @@ function portal(kit, g, r, d, sign) {
     block(entry, stone, 3.6, 2.431, side * 2.34, 8.6, 7.52, 0.683)
     block(entry, concrete, -0.773, 2.479, side * 2.45, 0.482, 7.532, 0.876)
     block(entry, light, -1.023, 4.72, side * 2.372, 0.023, 0.113, 0.321)
-    for (let j = 0; j < 7; j++) kit.solid(entry, j, side * 2.29, 0.49)
+    // Short retaining walls hold the cut open on the approach.
+    for (let j = 0; j < 6; j++) {
+      const h = 4.6 - j * 0.69
+      block(entry, concrete, -1.7 - j * 1.4, h / 2 - 0.48, side * 2.55, 1.42, h + 0.75, 0.5)
+      block(entry, stone, -1.7 - j * 1.4, h - 0.08, side * 2.55, 1.46, 0.14, 0.59)
+      kit.solid(entry, -1.7 - j * 1.4, side * 2.55, 0.33)
+    }
   }
   block(entry, stone, 3.52, 6.422, 0, 8.716, 1.265, 5.476)
   kit.sign(entry, -0.863, 6.449, 0, 3.475, 0.45, 'Ruckhaldetunnel', -Math.PI / 2)
@@ -80,23 +87,37 @@ export function lineDetails(scene, kit) {
   const groups = []
   // A continuous bore follows the same height samples as the train.
   const r = routes[0]
-  const concreteLiner = matte(0x242827, { emissive: 0x0a1010 })
-  for (let start = 591; start < 1313; start += 80) {
+  const concreteLiner = matte(0x535553, { emissive: 0x0d1417 })
+  for (let start = south; start < north; start += 80) {
     const section = group(scene)
-    for (let d = start; d < Math.min(1313, start + 80); d += 4) {
+    for (let d = start; d < Math.min(north, start + 80); d += 4) {
+      const run = Math.min(4, north - d)
       const p = r.at(d),
-        q = r.at(d + 4),
-        b = part(section, p.x, p.y, p.z, tangent(r, d + 2))
+        q = r.at(d + run),
+        b = part(section, p.x, p.y, p.z, tangent(r, d + run / 2))
       b.rotation.order = 'YXZ'
-      b.rotation.z = Math.atan((q.y - p.y) / 4)
+      b.rotation.z = Math.atan((q.y - p.y) / run)
+      const half = run / 2,
+        span = run + 0.09
       for (const s of [-1, 1]) {
-        block(b, concreteLiner, 2, 2.65, s * 2.42, 4.23, 6.09, 0.48)
-        block(b, dark, 2, 1.14, s * 2.11, 4.23, 0.122, 0.16)
+        block(b, concreteLiner, half, 2.65, s * 2.42, span + 0.12, 6.09, 0.48)
+        block(b, dark, half, 1.14, s * 2.11, span, 0.122, 0.16)
         block(b, dark, 0, 2.67, s * 2.09, 0.14, 5.82, 0.18)
-        if ((d - 591) % 20 === 0) block(b, light, 1, 2.73, s * 2.118, 1.13, 0.064, 0.09)
+        block(b, concrete, half, 0.01, s * 1.72, span, 0.115, 0.86)
+        block(b, steel, half, 0.071, s * 1.36, span, 0.012, 0.047)
+        block(b, steel, half, 0.038, s * 0.5, span, 0.06, 0.071)
+        block(b, dark, half, 4.93, s * 1.93, span, 0.22, 0.56).rotation.x = s * 0.72
+        if ((d - south) % 16 === 0) {
+          block(b, dark, 1, 2.76, s * 2.095, 1.29, 0.22, 0.205)
+          block(b, light, 1, 2.73, s * 1.967, 1.13, 0.077, 0.09)
+          if (s === 1) kit.bulb(b, 1, 2.62, 1.68, 38, 0xc6e3ec).bore = true
+        }
       }
-      block(b, concreteLiner, 2, 5.85, 0, 4.3, 0.31, 4.78)
-      block(b, dark, 2, -0.122, 0, 4.3, 0.216, 4.78)
+      for (let j = 0.25; j < run; j += 0.5) block(b, concrete, j, -0.013, 0, 0.192, 0.045, 1.97)
+      block(b, steel, half, 5.1, 0, span, 0.025, 0.025)
+      if ((d - south) % 12 === 0) block(b, dark, 0, 5.39, 0, 0.094, 0.61, 0.086)
+      block(b, concreteLiner, half, 5.85, 0, span + 0.22, 0.31, 4.78)
+      block(b, dark, half, -0.122, 0, span, 0.216, 4.78)
     }
     groups.push({ p: r.at(start + 40), g: kit.finish(section) })
   }
@@ -107,10 +128,7 @@ export function lineDetails(scene, kit) {
     const p = routes[0].at(routes[0].stops[i])
     groups.push({ p, g: kit.finish(g) })
   }
-  for (const [d, sign] of [
-    [591, 1],
-    [1313, -1],
-  ]) {
+  for (const [d, sign] of mouths) {
     const g = group(scene)
     portal(kit, g, routes[0], d, sign)
     groups.push({ p: routes[0].at(d), g: kit.finish(g) })

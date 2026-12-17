@@ -1,6 +1,8 @@
 # creep-sg · St. Gallen
 
-**16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
+**17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+
+**17. Dezember 2026 · Ruckhaldetunnel, Brücken und Hänge** · Öffne **M → Schnellziele & Trameinfahrten** und wähle **Ruckhalde · Südportal** oder **Ruckhalde · Nordportal**. Im Spiel kannst du den Tunnel jetzt in beiden Richtungen zu Fuss durchqueren. Der Hügel bleibt darüber begehbar. Unterwegs siehst du die Gleise, die seitlichen Laufstege und die Leuchten. Die Trams fahren weiterhin durch die Röhre. Der Fussweg ist für das Spiel gestaltet.
 
 **16. Dezember 2026 · Mehr Details und besserer Bodenkontakt** · An der Rorschacher Strasse und in den anderen Quartieren siehst du beim Näherkommen Fensterrahmen, Läden, Einfassungen und Fallrohre. Die neuen Teile folgen der tatsächlichen Wandfläche. Auf den Strassen sind Ausbesserungen, Randsteine und feuchte Rinnen sichtbar. Über **M** kannst du direkt in ein Quartier springen.
 
@@ -14,7 +16,7 @@
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 70 MB.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen `play` und das statische Verzeichnis `./dist` fest. Die [workers.dev-Adresse](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) setzt sich aus diesem Namen und der Kontosubdomain `creep-sg` zusammen. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 70 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
@@ -26,15 +28,19 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 15 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 17 Startorte und beide Fahrtrichtungen.
 
-**Stand vom 16. Dezember 2026** · Spielbarer WebGL-Prototyp · Stadtweite Strassen und Gebäude, fünf Schauplätze und Mitfahrt in S21 und S22
+**Stand vom 17. Dezember 2026** · Spielbarer WebGL-Prototyp mit begehbarem Ruckhaldetunnel, 45 angepassten Brücken und Mitfahrt in S21 und S22
 
 [Spiel öffnen](outputs/Nachtfall-St-Gallen.html) · [Quellcode als ZIP](outputs/Nachtfall-Quellcode.zip) · [Technik und Datenquellen](work/README.md)
 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+[Südportal](outputs/Nachtfall-Ruckhalde.jpg) · [Tunnelinneres](outputs/Nachtfall-Ruckhaldetunnel.jpg) · [Brückenzufahrt](outputs/Nachtfall-Brueckenzufahrt.jpg)
+
+Die Brücken haben angepasste Zufahrten, Fahrbahnränder und Reflektoren. Läufst du schräg gegen ein Geländer, kannst du daran entlanggehen. An steilen Wegen folgt die Kamera dem Boden ruhiger. Auf Böschungen gehen Gras und Pflaster in Erde und Fels über.
 
 [Quartierkarte](outputs/Nachtfall-Quartierkarte.jpg) · [Winkeln](outputs/Nachtfall-Winkeln.jpg) · [Rorschacher Strasse](outputs/Nachtfall-Rorschacher-Strasse.jpg) · [Sitterbrücke](outputs/Nachtfall-Sitterbruecke.jpg)
 
@@ -115,6 +121,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
+| Ruckhaldetunnel | Rund 722 m im Spiel, von beiden Portalen zugänglich. Der Regen setzt drinnen aus. |
 | Strassennetz | Amtliche Belagsflächen im ganzen Gemeindegebiet. 45 längere Übergänge mit separater Brückenfläche und Geländern. |
 | Gebäude | 14’316 Grundrisse der Vermessung mit dem bestehenden 3D-Modell abgeglichen. 1’545 vereinfachte Baukörper ergänzen Lücken, davon 158 mit geschätztem Satteldach. |
 | Bodenkontakt | 22 Sockel ins Gelände verlängert, 58 Stützen unter erhöhten Bauteilen ergänzt und vier unplausible Fragmente ausgeblendet. Auch entfernte Bäume haben Stämme. Brücken haben geschlossene Unterseiten. |
@@ -148,11 +155,15 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
 - Der Marktplatz orientiert sich am Luftbild von 2025. Die Innenräume der Unterführungen, ihre Tiefe und einzelne Treppenverläufe sind Annäherungen. Lifte und Rolltreppen sind nicht simuliert.
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
-- Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Der Ruckhaldetunnel ist nicht begehbar ausgebaut. Der begehbare Bereich ist auf den Gang und den Einstieg des gewählten Wagenteils begrenzt. Es gibt keine Sitzplatzwahl oder weiteren Fahrgäste.
+- Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram ist der begehbare Bereich auf den Gang und den Einstieg des gewählten Wagenteils begrenzt. Es gibt keine Sitzplatzwahl oder weiteren Fahrgäste.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+17. Dezember 2026 · Web- und Offline-Build, `npm test` und `git diff --check` erfolgreich. In einer lokalen Brave-Prüfversion von beiden Schnellzielen durch den ganzen Tunnel bis ins Freie gelaufen. Sichtproben an beiden Portalen, im Tunnel, an der Langgasse, auf der Sitterbrücke und an einer weiteren Brückenzufahrt. Keine Browserfehler.
+
+Bei 402 Stichproben direkt an den Übergängen aller 45 modellierten Brücken lag der grösste Höhenversatz im Spielmodell bei rund 3,2 cm. Das ist eine Prüfung der Anschlusskanten. Die anschliessenden Wege sind stellenweise weiterhin steil.
 
 16. Dezember 2026 · Fassaden und Gelände. Beide Builds, `npm test` und `git diff --check` erfolgreich. Separate Höhenprüfung aller 15’624 Baukörper einschliesslich Randbereich und Ergänzungen. Bei den regulär gerenderten Häusern blieb an den geprüften Basispunkten keine Lücke über 10 cm. Die ursprüngliche Bahnhofshülle ist durch das eigene Bahnhofsmodell ersetzt. Bewusst erhöhte Bauwerke wurden separat behandelt.
 
@@ -174,7 +185,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten die neuen Fassaden und Geländekorrekturen vom 16. Dezember. Als Nächstes sind weitere Durchfahrten und Gebäude am Hang einzeln zu kontrollieren. Offen bleiben Kontrollen an steilen Trottoirs und Brückenanschlüssen, ein Abgleich der zusätzlichen Dachformen mit Fotos und ein Leistungstest auf Mobilgeräten. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Sichtprüfung weiterer Abschnitte, insbesondere des Tunnelverlaufs. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember einschliesslich der begehbaren Tunnelstrecke. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

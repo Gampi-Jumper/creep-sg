@@ -1,3 +1,4 @@
+import {portalGrade} from './ruckhalde.js'
 import { bed } from './railBed'
 import { local } from './hub'
 import * as T from 'three'
@@ -64,7 +65,7 @@ export function streetField(data, base) {
     }
     return name
   }
-  const ground = (x, z) => bed(x, z, surface(x, z))
+  const ground = (x, z) => portalGrade(x,z,bed(x, z, surface(x, z)))
   return { routes, ground, base, read, street }
 }
 export const roadGLSL = `
@@ -253,5 +254,11 @@ export const roadGLSL = `
     pond=stream*region;
   }
   pavement=mix(pavement,vec3(.036,.085,.095),pond);
+  float landing=smoothstep(.08,.82,vApron);
+  pavement=mix(pavement,blacktop,landing*(1.-asphalt));
+  asphalt=max(asphalt,landing);
+  impervious=max(impervious,landing);
+  pond*=1.-landing;
+  veg*=1.-landing;
   mask*=1.-impervious*(1.-piazza.g);
 `

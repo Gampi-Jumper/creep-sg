@@ -495,7 +495,7 @@ export function streets(scene, land, city) {
   const bell = new T.PointLight(0xffc57f, 225, 32, 2)
   bell.position.set(55, 46, -33)
   scene.add(bell)
-  const update = (camera, indoor, time) => {
+  const update = (camera, indoor, time, bore) => {
     cull(camera.position)
     const eye = camera.position
     line(eye)
@@ -504,7 +504,7 @@ export function streets(scene, land, city) {
     stationModel.visible = Math.hypot(eye.x + 520, eye.z - 132) < 348
     for (const b of bulbs) {
       b.d2 = eye.distanceToSquared(b.position)
-      if (b.underground ? eye.y > 19.2 : indoor && b.position.y > 19.2) b.d2 = Infinity
+      if (b.bore ? !bore : bore ? !b.moving && b.d2>36 : b.underground ? eye.y > 19.2 : indoor && b.position.y > 19.2) b.d2 = Infinity
     }
     bulbs.sort((a, b) => a.d2 - b.d2)
     const limit = Math.min(2209, bulbs[lights.length]?.d2 || 2209)

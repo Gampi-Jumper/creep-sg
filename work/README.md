@@ -1,6 +1,8 @@
 # creep-sg · St. Gallen
 
-**16. Dezember 2026 · [creep-sg online spielen](https://creep-sg.nevio-marcon.workers.dev/)**
+**17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+
+**17. Dezember 2026 · Ruckhaldetunnel, Brücken und Hänge** · Öffne **M → Schnellziele & Trameinfahrten** und wähle **Ruckhalde · Südportal** oder **Ruckhalde · Nordportal**. Im Spiel kannst du den Tunnel jetzt in beiden Richtungen zu Fuss durchqueren. Der Hügel bleibt darüber begehbar. Unterwegs siehst du die Gleise, die seitlichen Laufstege und die Leuchten. Die Trams fahren weiterhin durch die Röhre. Der Fussweg ist für das Spiel gestaltet.
 
 **16. Dezember 2026 · Mehr Details und besserer Bodenkontakt** · An der Rorschacher Strasse und in den anderen Quartieren siehst du beim Näherkommen Fensterrahmen, Läden, Einfassungen und Fallrohre. Die neuen Teile folgen der tatsächlichen Wandfläche. Auf den Strassen sind Ausbesserungen, Randsteine und feuchte Rinnen sichtbar. Über **M** kannst du direkt in ein Quartier springen.
 
@@ -14,7 +16,7 @@
 
 Im Git-Repository liegt das Spiel in `work/`. Dort `npm ci` und `npm run build:web` ausführen. Im entpackten Quellcode-ZIP direkt im Ordner mit `package.json` starten.
 
-Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen creep-sg und das statische Verzeichnis `./dist` fest. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 70 MB.
+Für [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) das Repository Gampi-Jumper/creep-sg verbinden. Branch `main`, Stammverzeichnis `work`, Build `npm run build:web`, Bereitstellung `npx wrangler deploy`. Den Vorschau-Befehl auf Standard belassen. Die Datei `wrangler.jsonc` neben `package.json` legt den Worker-Namen `play` und das statische Verzeichnis `./dist` fest. Die [workers.dev-Adresse](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) setzt sich aus diesem Namen und der Kontosubdomain `creep-sg` zusammen. Die Offline-HTML bleibt lokal. Der erste Web-Start lädt rund 70 MB.
 
 **Lokales Git-Projekt ab 16. Dezember 2026** — Für die weitere Entwicklung den Git-Projektstamm mit `AGENTS.md` und `work/` öffnen. Spielcode und aufbereitete Assets sind versioniert. Die Rohdaten unter `work/data/`, Höhenraster, die grossen Gassendatensätze, installierte Pakete und erzeugte Builds bleiben lokal. Ein Klon enthält alle Daten zum Bauen und Spielen. Zum erneuten Erzeugen der Geodaten werden zusätzliche lokale Quelldaten und Python-Pakete benötigt.
 
@@ -26,7 +28,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 15 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 17 Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -79,7 +81,7 @@ Geprüft am 16. Dezember 2026 mit beiden Builds, `npm test` und Brave offline. F
 - `src/traffic.js` berechnet alle Fahrten und zeichnet pro Richtung nur den nahen Zug. Dieselben sieben Stützpunkte steuern die Wagen, die Kollisionen beim Gehen, die Kontaktschatten und die Position des Fahrgeräuschs. Die Schiebetüren und Trittstufen bewegen sich nur im Halt zur modellierten Perronseite. Der Fahrgast bleibt über Fahrtrichtung und Fahrtnummer auch bei Begegnungen mit demselben Zug verbunden. Die Fahrt endet spätestens am letzten Halt im Stadtgebiet.
 - `src/passenger.js` ermittelt die nächstgelegene offene Tür auf der Perronseite. Der Einstieg ist aus bis zu 3,85 m Entfernung möglich. Die Position der Kamera folgt der Transformation des Wagenkastens. Der Gang und der Bereich an der Tür sind begehbar. Beim Ausstieg sucht das Spiel einen freien Punkt neben der Tür und prüft den Abstand zum Gleis. Schnellreise und Zurücksetzen beenden die Fahrt.
 - `src/cabin.js` baut die sechs Wagenteile mit Sitzschalen, Stoffbezügen, Tastern, Griffen, Lichtleisten, Linienplan und dynamischen Haltestellenanzeigen. Die Gestaltung und die Gebrauchsspuren sind eigene Entwürfe. Die Innenbeleuchtung ist vereinfacht. Es gibt weder Sitzplatzwahl noch einen Durchgang zwischen den Wagenteilen.
-- `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Regen gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Von aussen wird der Zug im Tunnel ausgeblendet.
+- `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Regen gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Beim Gehen in der Röhre werden vorbeifahrende Züge eingeblendet. Von der Hügeloberfläche aus bleiben sie verborgen.
 
 ## Marktplatz und Bahnhof
 
@@ -134,6 +136,13 @@ node check.mjs
 - `assets/relief.bin` erweitert das Gelände im selben Ausschnitt mit 1’470 × 1’104 Werten aus swissALTI3D im 2-m-Raster. Das feinere Geländemodell im Zentrum bleibt erhalten. `src/districts.js` gleicht die Ufer an angenäherte Wasserstände an und bestimmt die Gehflächen für Steg und HSG-Treppe. `src/water.js` verwendet die Spiegelkamera auch für die Weiher.
 - Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
 - Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
+
+## Hänge, Brücken und Ruckhaldetunnel vom 17. Dezember 2026
+
+- `districts/grades.py` erzeugt `grades.bin` neu aus dem vorhandenen Höhenraster und der amtlichen Bodenbedeckung. Die Filterung gewichtet Strassen, Wege und Trottoirs. Sie verteilt lokale Höhensprünge auf benachbarte befestigte Rasterzellen und schont Ufer. Der Vergleich auf dem 2-m-Raster ergab 1’359 statt 5’559 benachbarte befestigte Punktpaare mit mehr als 75 cm Höhenunterschied. Gemessen wurden die beiden Rasterrichtungen bei gültigen Höhen und Belagcodes ab 5 an jeder zweiten Zeile und Spalte der 1-m-Maske. Die Zahl betrifft die Eingabedaten für das Spiel, nicht die Steigung jedes einzelnen Weges.
+- `src/approaches.js` und `src/bridges.js` verwenden die vorhandenen 45 AV-Umrisse. Ein räumlicher Index begrenzt die Höhenkorrektur auf die Brückenumgebung. Die Querabschlüsse folgen der Ebene der Fahrbahn. Gelände und Bewegung verwenden dieselbe Rampe. Die kurzen befestigten Anschlüsse bleiben auch am Gewässerrand frei. Ein Geländer bremst nur die Bewegung quer zu seiner Kante und lässt den Weg darunter offen.
+- `src/ruckhalde.js` projiziert die Spielfigur auf die bestehende Gleisachse zwischen den Streckenmetern 591 und 1’313. Der Einstieg erfolgt nur am Portal auf Gleishöhe. `src/terrain.js` schneidet die beiden Geländeabschlüsse aus. Das Höhenprofil und die Oberflächendaten über dem Tunnel bleiben getrennt. `src/line.js` zeichnet Schwellen, Meterspur, Fahrdraht, Leuchten und seitliche Stege. Die Ausstattung ist eine Spielinterpretation. Keine neuen externen Datenquellen.
+- `npm test` prüft beide Laufrichtungen, den Hügel oberhalb der Gleise, beide Enden einer Testbrücke und die Kollision am Geländer. Zusätzlicher Abgleich mit den echten Spieldaten an 134 Abschlusskanten mit je drei Querpositionen, 2,5 cm vor und nach der Kante. Maximaler Höhenunterschied 3,2 cm. Beide Builds und Sichtprüfung in Brave erfolgreich. Weitere manuelle Prüfungen an steilen Zufahrten und mehrstöckigen Kreuzungen bleiben offen.
 
 ## Stadtweiter Ausbau vom 16. Dezember 2026
 

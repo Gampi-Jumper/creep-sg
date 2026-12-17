@@ -1,3 +1,4 @@
+import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
 import { deckHeight } from './districts'
@@ -79,11 +80,11 @@ async function run() {
     const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
     sound.step(
       speed,
-      player.tunnel ? 140 : finish,
-      player.tunnel ? 255 : land.survey.read(x, z, 3),
-      deckHeight(x,z) != null,
+      player.tunnel || player.bore ? 140 : finish,
+      player.tunnel || player.bore ? 255 : land.survey.read(x, z, 3),
+      deckHeight(x, z) != null,
     )
-    if (!player.tunnel) puddles.impact(player.p, t)
+    if (!player.tunnel && !player.bore) puddles.impact(player.p, t)
   }
   let last = performance.now(),
     t = 0,
@@ -113,9 +114,10 @@ async function run() {
     roofs.details.visible = nearby < 810
     player.frame(camera)
     atmosphere(player, camera, t)
-    const indoor = !!player.tunnel && p.y < 17.64
+    const bore = player.bore || (!!player.ride && inBore(p))
+    const indoor = bore || (!!player.tunnel && p.y < 17.64)
     scene.fog.density = indoor ? 0.018 : 0.044
-    streetLights(camera, indoor, t)
+    streetLights(camera, indoor, t, bore)
     haze(player, camera, t, indoor)
     rain(p, t, indoor || !!player.ride)
     sound.shelter(indoor || !!player.ride)

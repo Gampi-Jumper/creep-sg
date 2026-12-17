@@ -1,3 +1,4 @@
+import { walkBore, portalStarts } from './ruckhalde.js'
 import { sites } from './sites'
 import { walkingHeight } from './districts'
 import { tunnels, world, turn, walkHub } from './hub'
@@ -21,6 +22,7 @@ export const places = [
   })),
   { label: 'Rondelle', x: -56.5, z: -204.2, yaw: 0.56, pitch: 0.002 },
   ...sites,
+  ...portalStarts,
 ]
 export class Movement {
   constructor(city, land) {
@@ -35,11 +37,16 @@ export class Movement {
     this.reset(places[0])
   }
   water(x, z, from) {
-    return this.land.district.blocked(x, z) && this.land.spans.height(x, z, from) === -Infinity
+    return (
+      this.land.district.blocked(x, z) &&
+      this.land.spans.apron(x, z) < 0.5 &&
+      this.land.spans.height(x, z, from) === -Infinity
+    )
   }
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
     this.ride = null
+    this.bore = false
     if (this.trains) this.trains.entry = null
     if (place.arrival) this.trains.skip(place.arrival.stop, place.arrival.side)
     this.clear()
@@ -113,12 +120,14 @@ export class Movement {
       .clampLength(0, 1)
       .multiplyScalar(speed)
     const length = walk.length()
-    if (length > 0.01 && this.grounded && !this.tunnel) {
-      const rise =
-        this.land.ground(p.x + (walk.x * 0.92) / length, p.z + (walk.z * 0.92) / length) -
-        this.land.ground(p.x, p.z)
+    if (length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
+      const foot = (x, z) =>
+        Math.max(this.land.spans.height(x, z, p.y), walkingHeight(x, z, this.land.ground))
+      const rise = foot(p.x + (walk.x * 0.92) / length, p.z + (walk.z * 0.92) / length) - foot(p.x, p.z)
       const forwardness = walk.dot(dir) / length
-      walk.multiplyScalar((1 - clamp(rise * 0.79, -0.036, 0.27)) * (0.85 + 0.15 * forwardness))
+      const incline = clamp(rise / 0.92, -2.4, 2.4)
+      const pace = (1 - clamp(rise * 0.64, -0.035, 0.23)) / Math.hypot(1, incline)
+      walk.multiplyScalar(pace * (0.85 + 0.15 * forwardness))
     }
     const k = 1 - Math.exp(-dt * (this.grounded ? (length > 0.1 ? 10.8 : 14.7) : 2.35))
     v.x = mix(v.x, walk.x, k)
@@ -128,7 +137,9 @@ export class Movement {
     const oldX = p.x,
       oldZ = p.z
     p.addScaledVector(v, dt)
-    if (this.water(p.x, p.z, p.y)) {
+    const track = walkBore(this)
+    if (!this.bore && !this.tunnel) this.land.spans.slide(p, v)
+    if (!this.bore && this.water(p.x, p.z, p.y)) {
       // No swimming. Slide along the shore instead of walking on the surface.
       if (this.water(oldX, p.z, p.y)) {
         p.z = oldZ
@@ -139,10 +150,11 @@ export class Movement {
         v.x = 0
       }
     }
-    const floor = walkHub(this)
-    this.grounded = this.tunnel ? false : this.city.collide(p, v).landed
+    const floor = track ?? walkHub(this)
+    this.grounded = this.tunnel || this.bore ? false : this.city.collide(p, v).landed
     let deck = this.land.spans.height(p.x, p.z, p.y)
     if (
+      !this.bore &&
       deck < p.y - 1.6 &&
       this.land.spans.height(oldX, oldZ, p.y) >= p.y - 1.6 &&
       this.land.ground(p.x, p.z) < p.y - 1.6
@@ -166,7 +178,7 @@ export class Movement {
       }
     }
     if (!was && this.grounded) this.onStep?.(4)
-    this.eyeY = mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-19 * dt) : 1)
+    this.eyeY = clamp(mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-17 * dt) : 1), p.y - 0.14, p.y + 0.14)
     this.lean = mix(this.lean, this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0, 1 - Math.exp(-dt * 7))
     if (this.last.distanceToSquared(p) > 12 * 12) {
       if (!inTown(p.x, p.z)) {

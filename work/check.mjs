@@ -1,3 +1,4 @@
+import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
 import { seatBuildings } from './src/foundations.js'
 import { joinery } from './src/joinery.js'
 import { networkField } from './src/network.js'
@@ -44,6 +45,39 @@ const spans=bridges(new Scene(),()=>-50,decks)
 const over=spans.height(-3990,1935)
 assert.ok(over > -20 && over < -5)
 assert.equal(spans.height(-3990,1935,-40),-Infinity)
+// Check the two levels separately. A player above the alignment must
+// never fall into the bore, and neither exit may act like a vertical step.
+for (const [start, sign] of mouths) {
+  const walker = { bore: false, v: {x:0,z:0} }
+  for(let i=0;i<=north-south+1;i++) {
+    const p=routes[0].at(start+i*sign)
+    walker.p={...p}
+    const h=walkBore(walker)
+    if(i>north-south)assert.equal(h,null)
+    else {
+      assert(walker.bore && Math.abs(h-p.y)<.08)
+      if(!i)assert(Math.abs(portalGrade(p.x,p.z,p.y+7)-p.y)<.05)
+    }
+  }
+  assert(!walker.bore)
+}
+const top = routes[0].at((south+north)/2)
+assert.equal(walkBore({p:{...top,y:top.y+24}}),null)
+assert.equal(portalGrade(top.x,top.z,top.y+24),top.y+24)
+
+// Each measured crossing needs two open ends. At a railing, retain
+// tangential motion while leaving the level beneath the span accessible.
+assert(spans.seams.length>=2*decks.length)
+const example = bridges(new Scene(),()=>0,[[[0,4,0],[40,4,0],[40,4,4],[0,4,4]]])
+assert(Math.abs(example.terrain(-.01,2)-4)<.06)
+assert(Math.abs(example.terrain(40.01,2)-4)<.06)
+assert.equal(example.terrain(20,2),0)
+const onDeck={x:20,y:4,z:.1}, alongRail={x:1,z:-1}
+example.slide(onDeck,alongRail)
+assert(onDeck.z>=.36 && alongRail.x===1 && Math.abs(alongRail.z)<1e-6)
+const below={x:20,y:0,z:.1}
+example.slide(below,{x:1,z:-1})
+assert.equal(below.z,.1)
 console.log('Stadtweit',streets.length,'Strassenproben,',extra,'Ergänzungen,',decks.length,'Brückendecks')
 const field = read('districts')
 assert.equal(field.length, 3920 * 2944 * 2)

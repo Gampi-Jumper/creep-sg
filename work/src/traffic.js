@@ -69,7 +69,9 @@ export function traffic(scene, kit, lamps) {
         ? active.find((b) => ride.matches(b))
         : active.find(
             (b) =>
-              b.side === side && Math.hypot(p.x - b.x, p.z - b.z) < 211 && !(b.s > 629 && b.s < 1276),
+              b.side === side &&
+              Math.hypot(p.x - b.x, p.z - b.z) < 211 &&
+              (player.bore || !(b.s > 629 && b.s < 1276)),
           )
       if (run) run.points = ends.map((offset) => routes[side].at(run.s + offset))
       visible[side] = run
@@ -103,7 +105,7 @@ export function traffic(scene, kit, lamps) {
       }
       hit = true
     }
-    if (hit) player.city.collide(p, player.v)
+    if (hit && !player.bore) player.city.collide(p, player.v)
   }
   return {
     tick,

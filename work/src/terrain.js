@@ -1,3 +1,4 @@
+import { portalCut } from './ruckhalde.js'
 import decks from '../assets/decks.json'
 import { bridges } from './bridges'
 import { networkField } from './network'
@@ -43,7 +44,8 @@ function elevation(data, core, relief, grades) {
   }
   function district(x, z) {
     const margin = Math.min(1470 - Math.abs(x + 42), 1104 - Math.abs(z + 240))
-    if (Math.max(Math.abs(x), Math.abs(z)) <= 780) return background(x, z)
+    const radius = Math.max(Math.abs(x), Math.abs(z))
+    if (radius <= 750) return background(x, z)
     const u = (x + 6655) / 2,
       v = (z + 3583) / 2
     const index = Math.floor(u) + 5632 * Math.floor(v)
@@ -56,7 +58,10 @@ function elevation(data, core, relief, grades) {
     const outer = valid ? interp(u, v, 5632, 3584, 0, city, 16) : background(x, z)
     if (margin <= 0) return outer
     const h = interp((x + 1511) / 2, (z + 1343) / 2, 1470, 1104, 0, extended)
-    return margin >= 20 ? h : mix(outer, h, margin / 20)
+    const districtHeight = margin >= 20 ? h : mix(outer, h, T.MathUtils.smoothstep(margin, 0, 20))
+    return radius >= 780
+      ? districtHeight
+      : mix(background(x, z), districtHeight, T.MathUtils.smoothstep(radius, 750, 780))
   }
   return function ground(x, z) {
     const edge = Math.min(800 - Math.abs(x + 200), 600 - Math.abs(z - 100))
@@ -81,7 +86,11 @@ function landMaterial(hill, maps) {
     for (const [key, value] of Object.entries({ ...maps, square, contact: mat.userData.contact }))
       s.uniforms[key] = { value }
     Object.assign(s.uniforms, mat.userData.water)
+    s.vertexShader =
+      'attribute float apron; varying float vApron;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvApron=apron;')
     s.fragmentShader =
+      'varying float vApron;\n' +
       wetPrelude +
       `
       uniform vec2 networkOrigin;
@@ -93,6 +102,7 @@ function landMaterial(hill, maps) {
           `
       vec2 world = vMapUv*vec2(13000.,9000.)-vec2(7200.,4600.);
       ${stationCut}
+      ${portalCut}
       vec2 local = (world+vec2(1000.,500.))/vec2(1600.,1200.);
       float edge = max(abs(local.x-.5),abs(local.y-.5));
       float blend=1.-smoothstep(.48,.5,edge);
@@ -131,6 +141,18 @@ function landMaterial(hill, maps) {
       pavement*=mix(1.,.69+1.58*grassSample.r,detail*veg*.8);
       pavement*=mix(1.,.82+1.06*worn,detail*.8);
       ${roadGLSL}
+      // Vertical faces get rock and damp soil instead of stretched paving.
+      float incline=1.-abs(dot(normalize(vNormal),viewMatrix[1].xyz));
+      float bank=smoothstep(.095,.42,incline)*(1.-pond);
+      if(bank>.001){
+        float altitude=cameraPosition.y-dot(vViewPosition,viewMatrix[1].xyz);
+        vec2 strata=vec2(dot(world,vec2(.77,.59))*.38,altitude*.66+.18*worn);
+        vec3 grit=texture2D(stone,strata).rgb;
+        vec3 soil=mix(grassColor*.64,grit*vec3(.92,.84,.74),smoothstep(.12,.62,incline+.13*grit.r));
+        pavement=mix(pavement,soil,bank);
+        asphalt*=1.-bank;
+        veg=max(veg,bank*.9);
+      }
       diffuseColor.rgb*=mix(pavement,cobbles,mask)*ao;
       `,
         )
@@ -190,8 +212,9 @@ export async function createTerrain(scene) {
   const district = districtField(coverage, network)
   const base = elevation(grid, core, relief, grades)
   const survey = streetField(roadData, (x, z) => district.grade(x, z, base(x, z)))
-  const { ground, routes } = survey
-  const spans = bridges(scene, ground, decks, asphaltTex)
+  const { routes } = survey
+  const spans = bridges(scene, survey.ground, decks, asphaltTex)
+  const ground = spans.terrain
   const horizon = new T.DataTexture(new Uint8Array(skyMask), 1600, 1200, T.RedFormat)
   horizon.minFilter = T.LinearMipmapLinearFilter
   horizon.magFilter = T.LinearFilter
@@ -232,6 +255,8 @@ export async function createTerrain(scene) {
     const n = w / step
     const g = new T.PlaneGeometry(w, w, n, n).rotateX(-Math.PI / 2).translate(x, 0, z)
     const { position, uv } = g.attributes
+    const apron = new T.BufferAttribute(new Uint8Array(position.count), 1, true)
+    g.setAttribute('apron', apron)
     for (let j = 0; j <= n; j++)
       for (let i = 0; i <= n; i++) {
         const k = j * (n + 1) + i
@@ -247,6 +272,7 @@ export async function createTerrain(scene) {
           const base = Math.floor(px / sz) * sz
           y = mix(ground(base, pz), ground(base + sz, pz), (px - base) / sz)
         }
+        apron.setX(k, spans.apron(px, pz))
         position.setXYZ(k, px, y, pz)
         uv.setXY(k, (px + 7200) / 13000, (pz + 4600) / 9000)
       }
