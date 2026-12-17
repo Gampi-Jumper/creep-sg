@@ -1,3 +1,4 @@
+import { arenaPlaces } from './arenaPlan.js'
 import { venues } from './venuePlan.js'
 // Arrival points in local LV95 metres. Labels and the street HUD share these coordinates.
 export const sites = [
@@ -7,4 +8,5 @@ export const sites = [
   { label: 'Linsenbühlkirche', x: 731, z: -300, yaw: 0.93, pitch: 0.295, radius: 48 },
   { label: 'Rosenberg · HSG', x: -83.65, z: -922.5, yaw: -0.62, pitch: 0.097, radius: 98 },
   ...venues,
+  ...arenaPlaces,
 ]

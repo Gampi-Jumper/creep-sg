@@ -1,3 +1,4 @@
+import { arenaGround } from './arenaPlan.js'
 import { portalCut } from './ruckhalde.js'
 import decks from '../assets/decks.json'
 import { bridges } from './bridges'
@@ -214,7 +215,7 @@ export async function createTerrain(scene) {
   const survey = streetField(roadData, (x, z) => district.grade(x, z, base(x, z)))
   const { routes } = survey
   const spans = bridges(scene, survey.ground, decks, asphaltTex)
-  const ground = spans.terrain
+  const ground = (x,z) => arenaGround(x,z,spans.terrain(x,z))
   const horizon = new T.DataTexture(new Uint8Array(skyMask), 1600, 1200, T.RedFormat)
   horizon.minFilter = T.LinearMipmapLinearFilter
   horizon.magFilter = T.LinearFilter

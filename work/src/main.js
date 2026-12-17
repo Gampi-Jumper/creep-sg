@@ -1,3 +1,5 @@
+import { stadium } from './arena'
+import { arenaAir } from './arenaPlan.js'
 import { schoolInterior } from './school.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
@@ -72,6 +74,7 @@ async function run() {
   player.trains = streetLights.trains
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
+  const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
   const puddles = waterPass(renderer, scene, land, quality)
   const sound = soundEngine()
   const school = schoolInterior()
@@ -125,14 +128,16 @@ async function run() {
       requestAnimationFrame(render)
       return
     }
-    atmosphere(player, camera, t)
+    arena(p)
+    const air = arenaAir(p)
     const bore = player.bore || (!!player.ride && inBore(p))
     const indoor = bore || (!!player.tunnel && p.y < 17.64)
-    scene.fog.density = indoor ? 0.018 : 0.044
+    scene.fog.density = indoor ? 0.018 : (air?.density ?? 0.044)
+    atmosphere(player, camera, t)
     streetLights(camera, indoor, t, bore)
     haze(player, camera, t, indoor)
-    rain(p, t, indoor || !!player.ride)
-    sound.shelter(indoor || !!player.ride)
+    rain(p, t, indoor || !!player.ride || air?.cover)
+    sound.shelter(indoor || !!player.ride || air?.cover)
     sound.rail(player)
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)

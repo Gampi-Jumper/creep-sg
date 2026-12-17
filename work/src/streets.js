@@ -520,7 +520,7 @@ export function streets(scene, land, city) {
         const d = Math.sqrt(b.d2)
         m.position.copy(b.position).lerp(camera.position, Math.min(0.6, 0.27 / d))
         m.scale.setScalar(
-          b.underground
+          b.arena ? 1.15 + 0.024 * d : b.underground
             ? 1.5
             : b.moving
               ? 2.63 + 0.042 * d

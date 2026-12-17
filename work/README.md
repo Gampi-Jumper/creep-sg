@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · Berit Sitterstadion und Shopping Arena.** Unter **M → Schnellziele & Trameinfahrten** führt **Shopping Arena** zur Ladenfront. Nimm die beleuchtete Treppe und folge dem Wegweiser zum Sektor D. **Berit Sitterstadion** startet direkt vor dem Durchgang. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
+
 **17. Dezember 2026 · Durchs fahrende Tram gehen.** Mit **WASD** oder dem Touchstick kannst du durch alle sechs Wagenteile laufen. In den beiden kurzen Zwischenwagen flackert das Licht zeitversetzt. Bei aktivierter Systemeinstellung «Bewegung reduzieren» bleibt es gedimmt. **E** merkt den Ausstieg vor oder bringt dich bei geöffneten Türen über den Gang zur nächsten Tür auf der Perronseite.
 
 **17. Dezember 2026 · GBS nach Bestandsplänen.** Wähle **M → Schnellziele & Trameinfahrten → GBS · Riethüsli**. Geh unter dem Betonüberhang zur Glastür und drücke **E**. In der Eingangshalle geht es links zu den offenen Treppen und rechts zur Aula. Geh auf dem Zwischenpodest geradeaus weiter. Der Gang bei der Aula verbindet beide Trakte im Erdgeschoss. Mit **E** kommst du an beiden Eingängen wieder ins Freie.
@@ -144,6 +146,14 @@ node check.mjs
 - `assets/relief.bin` erweitert das Gelände im selben Ausschnitt mit 1’470 × 1’104 Werten aus swissALTI3D im 2-m-Raster. Das feinere Geländemodell im Zentrum bleibt erhalten. `src/districts.js` gleicht die Ufer an angenäherte Wasserstände an und bestimmt die Gehflächen für Steg und HSG-Treppe. `src/water.js` verwendet die Spiegelkamera auch für die Weiher.
 - Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
 - Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
+
+## Berit Sitterstadion und Shopping Arena vom 17. Dezember 2026
+
+- `src/arenaPlan.js` verwendet die Geometrie von swissBUILDINGS3D-Körper 9385. Mittelpunkt im Spiel bei E 2’740’904 / N 1’252’511, Längsachse rund 24° nördlich von Ost. Das Spielfeld liegt bei rund 658,84 m ü. M. Die geschlossene Hülle ist in `src/hub.js` ausgespart. Die Rotation und die Höhen des Dachs, der Plattform und des Westbaus sind aus der Geometrie abgeleitet. Den Verlauf der Aussenkanten zeigt das [Luftbild SWISSIMAGE](https://map.geo.admin.ch/#/map?lang=de&center=2740904,1252511&z=19&bgLayer=ch.swisstopo.swissimage).
+- `src/arena.js` erzeugt die Szene in der Nähe des Stadions und fasst wiederholte Bauteile und Sitze in Instanzen zusammen. `src/fog.js` versorgt später geladene Materialien mit denselben Nebeldaten. Über dem 105 × 68 m grossen Spielfeld bleibt der Regen aktiv. `src/motion.js` verwendet die Höhe der Plattform und der Treppengänge auch beim Kartenwechsel. Auf der Nordseite endet der Aufstieg unter den Logen.
+- Orientierung an der [Baubeschreibung von HRS](https://a.storyblok.com/f/314427/b8b32e8a56/12010e_kybunpark_4p_web.pdf), der [Sektorenaufteilung der Stadion St.Gallen AG](https://stadion-stgallen.ch/stadion/zahlen-und-fakten.html), den [Besucherinformationen des FC St.Gallen](https://www.fcsg.ch/pages/stadionbesuch) und der [Innenansicht des Vereins](https://www.fcsg.ch/pages/gruppentouren). Für die Fassade dienten die [Eingangsaufnahme von OSTWIND](https://www.ostwind.ch/en/assets/resources/assets/uploads/img-20250625-shopping-arena-bearbeitet-800px.jpg) und die [Westansicht bei Nau](https://c.nau.ch/i/B925Q/1360/680/fussballstadion.jpg) als Referenzen. Die Bilder sind nicht als Texturen eingebunden.
+- Die Ladentreppe, die vier geraden Durchgänge zum Spielfeld, Sitze, Schilder, Ladenfolge und Verfall sind spielerische Annäherungen. Nur die Ladenfronten sind ausgearbeitet. Die Anzeigetafeln sind Kulissen. Keine Missionen.
+- Beide Builds, `npm test` und `git diff --check` geprüft. `check.mjs` deckt Sektoren, Tribünen, Tore und Ladentreppe ab. In einer Brave-Prüfkopie beide Kartenziele, die Ladenfront, den Westzugang, den Weg bis auf die Südtribüne und den Rückweg geprüft.
 
 ## GBS nach Bestandsplänen vom 17. Dezember 2026
 

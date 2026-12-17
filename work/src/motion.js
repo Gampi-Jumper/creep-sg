@@ -1,3 +1,4 @@
+import { deckAt, stadiumWalk } from './arenaPlan.js'
 import { schoolStep } from './schoolPlan.js'
 import { designCourt } from './venuePlan.js'
 import { walkBore, portalStarts } from './ruckhalde.js'
@@ -60,9 +61,11 @@ export class Movement {
     // A map tap over a roof should put the player in a neighbouring open space.
     const fit = (px, pz) => {
       if (!inTown(px, pz) || this.water(px, pz, Infinity) || this.city.roof(px, pz) != null) return false
+      const terrace = deckAt(px,pz)
+      if (terrace === Infinity) return false
       const q = vec(
         px,
-        Math.max(walkingHeight(px, pz, this.land.ground), this.land.spans.height(px, pz)) + 0.018,
+        (terrace ?? Math.max(walkingHeight(px, pz, this.land.ground), this.land.spans.height(px, pz))) + 0.018,
         pz,
       )
       this.city.collide(q, vec())
@@ -125,8 +128,11 @@ export class Movement {
       .multiplyScalar(speed)
     const length = walk.length()
     if (!this.school && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
-      const foot = (x, z) =>
-        Math.max(this.land.spans.height(x, z, p.y), walkingHeight(x, z, this.land.ground))
+      const foot = (x, z) => {
+        const terrace = deckAt(x,z)
+        if (terrace != null) return Number.isFinite(terrace) ? terrace : p.y
+        return Math.max(this.land.spans.height(x, z, p.y), walkingHeight(x, z, this.land.ground))
+      }
       const rise = foot(p.x + (walk.x * 0.92) / length, p.z + (walk.z * 0.92) / length) - foot(p.x, p.z)
       const forwardness = walk.dot(dir) / length
       const incline = clamp(rise / 0.92, -2.4, 2.4)
@@ -159,7 +165,7 @@ export class Movement {
         v.x = 0
       }
     }
-    const floor = track ?? walkHub(this)
+    const floor = track ?? walkHub(this) ?? stadiumWalk(p, oldX, oldZ, this.land.ground)
     this.grounded = this.tunnel || this.bore ? false : this.city.collide(p, v).landed
     let deck = this.land.spans.height(p.x, p.z, p.y)
     if (

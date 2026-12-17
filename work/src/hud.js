@@ -1,3 +1,4 @@
+import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { address } from './address'
 import { schoolXY } from './venuePlan.js'
@@ -13,6 +14,8 @@ import { mapDisplay } from './map'
 const $ = (id) => document.getElementById(id)
 
 function district({ x, z }) {
+  const q = here(x,z)
+  if(q && bank(q.u,q.v)<1) return stadiumRadius(q.u,q.v)<6.7 ? 'Berit Sitterstadion · Rasen' : 'Berit Sitterstadion'
   const court = schoolXY(x, z)
   if (court.x > 30 && court.x < 80 && court.z > -54 && court.z < -3) return 'GBS · Schule für Gestaltung'
   for (const site of sites) if (Math.hypot(x-site.x,z-site.z) < site.radius) return site.label

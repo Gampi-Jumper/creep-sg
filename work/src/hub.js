@@ -7,7 +7,7 @@ const c = Math.cos(turn),
 export const world = (u, v) => ({ x: -540 + c * u + s * v, z: 125 - s * u + c * v })
 export const local = (x, z) => ({ u: (x + 540) * c - (z - 125) * s, v: (x + 540) * s + (z - 125) * c })
 // Replace closed swissBUILDINGS3D shells where there are open public passages.
-export const openShells = new Set([4210, 4212, 1315])
+export const openShells = new Set([4210, 4212, 1315, 9385])
 
 // Each flight starts at the underground landing. The same extents drive the
 // cut in the terrain, the steps, the handrails and the walkable surface.

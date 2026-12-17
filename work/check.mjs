@@ -1,3 +1,4 @@
+import { arena, deckAt, point as arenaPoint, shop, stairLength } from './src/arenaPlan.js'
 import { flights as schoolFlights, levels, run, walkSchool, schoolDoor, schoolLabel } from './src/schoolPlan.js'
 import {schoolLevel} from './src/schoolRooms.js'
 import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
@@ -418,4 +419,28 @@ console.log('GBS · beide Türen, Verbindung, Treppen und Raumzugänge')
     assert.equal(seat.index, key === 'KeyW' ? 5 : 0)
   }
   console.log('Tram · alle fünf Übergänge in beiden Richtungen')
+}
+
+// Test shop stairs, both pitch axes and the stepped aisles independently of rendering.
+{
+  const floor=(u,v)=>{
+    const p=arenaPoint(u,v)
+    return deckAt(p.x,p.z)
+  }
+  for(let j=0;j<=36;j++){
+    const t=j/36
+    const y=floor(shop.x-t*stairLength*Math.sin(shop.angle),shop.z-t*stairLength*Math.cos(shop.angle))
+    assert.ok(Math.abs(y-(shop.level+t*(arena.level-shop.level)))<.01)
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<=65;i+=.25) assert.equal(floor(0,s*i),arena.level)
+    for(let i=0;i<=89;i+=.25) assert.equal(floor(s*i,i>52 && i<56?5:0),arena.level)
+    assert.equal(floor(s*74,10),Infinity)
+    assert.equal(floor(s*53,0),Infinity)
+    for(const dir of [-1,1]){
+      assert.ok(Math.abs(floor(26*dir,50*s)-15.22)<.02)
+      assert.ok(Math.abs(floor(69*s,17*dir)-15.22)<.02)
+    }
+  }
+  console.log('Sitterstadion · Ladentreppe, vier Sektoren, acht Tribünengänge')
 }

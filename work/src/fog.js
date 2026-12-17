@@ -72,7 +72,7 @@ export function mist(scene, land, city, lights, moon) {
   }
   // Attach shared uniforms while preserving the existing surface shader and cache key.
   const seen = new Set()
-  scene.traverse((m) => {
+  const attach = (root) => root.traverse((m) => {
     const mat = m.material
     if (mat?.userData.nightSky) {
       Object.assign(mat.uniforms, uniforms)
@@ -100,13 +100,14 @@ export function mist(scene, land, city, lights, moon) {
         )
     }
   })
+  attach(scene)
   const origin = vec(1e4, 0, 0),
     ray = vec(),
     direction = vec(),
     previous = vec()
   const down = vec(0, -1, 0)
   let moving = false
-  return (player, camera, t, indoor) => {
+  const update = (player, camera, t, indoor) => {
     camera.getWorldDirection(direction)
     uniforms.mistInfo.value.set(
       t,
@@ -149,6 +150,8 @@ export function mist(scene, land, city, lights, moon) {
       for (; count < lamps.length; count++) lamps[count].w = 0
     }
   }
+  update.attach = attach
+  return update
 }
 export const fogParameters = `
 #if defined(LAMBERT) || defined(MIST_SURFACE)

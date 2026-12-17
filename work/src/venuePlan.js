@@ -1,3 +1,4 @@
+import { here, bank } from './arenaPlan.js'
 // Survey anchors in local LV95 metres. The local +Z axis points out of
 // the facade. Use the same frame for the entrance, grade and arrival view.
 export const gbs = { x: -592.38, z: 1312.5, angle: -2.5947 }
@@ -55,6 +56,8 @@ export const courts = [
   halfDepth,
 }))
 export function inCourt(x, z) {
+  const q=here(x,z)
+  if(q && bank(q.u,q.v)<2)return true
   return courts.some((a) => {
     const dx = x - a.x,
       dz = z - a.z

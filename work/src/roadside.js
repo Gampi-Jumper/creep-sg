@@ -1,3 +1,4 @@
+import { here, front, bank } from './arenaPlan'
 import { address, streetSigns } from './address'
 import { nearRail, rails as abRails } from './railBed'
 import { local } from './hub'
@@ -456,6 +457,11 @@ export function roadside(scene, land, city, bulbs, instances) {
     const x = poles[i] / 4,
       z = poles[i + 1] / 4,
       a = poles[i + 2] / 5000
+    const stadium = here(x,z)
+    if (stadium) {
+      const shop = front(stadium.u,stadium.v)
+      if (bank(stadium.u,stadium.v)<1 || (Math.abs(shop.x)<11 && shop.z<17 && shop.z>0)) continue
+    }
     const surface = sample(x, z)
     if (surface === 7 || surface === 2 || surface === 4 || surface === 3 || nearRail(x, z, 2.5)) continue
     const deck = land.spans.height(x, z)
