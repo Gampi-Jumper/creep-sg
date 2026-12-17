@@ -1,3 +1,4 @@
+import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { address } from './address'
 import { designCourt } from './venuePlan.js'
 import { sites } from './sites'
@@ -211,7 +212,9 @@ export function createHud(player, land, sound) {
   ])
   function rideAction() {
     if (mode) return
-    interact(player)
+    const door = schoolDoor(player)
+    if (door) useDoor(player, door, player.interior.load(door))
+    else if (!player.school) interact(player)
     release()
     view.focus({ preventScroll: true })
   }
@@ -222,9 +225,18 @@ export function createHud(player, land, sound) {
   function ridePanel() {
     const ride = player.ride,
       entry = player.trains.entry
-    const run = ride?.run || entry?.run
+    const door = schoolDoor(player)
+    $('leap').hidden = !!player.school || !!ride
+    $('sprint').hidden = !!ride
+    if(door){
+      $('rideBar').hidden = $('rideAction').hidden = false
+      set('rideLine',door.name)
+      set('rideInfo',player.school ? 'Demutstrasse' : (door.name==='GBS' ? 'Techniktrakt' : 'Ateliers'))
+      set('rideVerb',player.school ? 'Verlassen' : 'Betreten')
+      return true
+    }
+    const run = player.school ? null : ride?.run || entry?.run
     $('rideBar').hidden = !run || !!ride?.transition
-    $('leap').hidden = $('sprint').hidden = !!ride
     if ($('rideBar').hidden) return false
     const next = stopNames[run.next]
     let info, verb
@@ -306,6 +318,7 @@ export function createHud(player, land, sound) {
       if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =
+        (player.school && schoolLabel(player.school)) ||
         (player.ride ? 'Im Tram' : null) ||
         (player.bore ? 'Ruckhaldetunnel' : null) ||
         player.tunnel?.name ||

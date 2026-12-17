@@ -5,6 +5,9 @@ export function soundEngine() {
     bed,
     rainVolume,
     indoors = false,
+    school = false,
+    hum,
+    lastLanding = 0,
     out,
     noise,
     enabled = false,
@@ -50,6 +53,11 @@ export function soundEngine() {
     depth.connect(high)
     wind.start()
     bed.start()
+    const ballast = ctx.createOscillator()
+    ballast.frequency.value = 100
+    ballast.type = 'triangle'
+    hum = filtered(ballast, 'lowpass', 440, 0.7, school ? 0.014 : 0)
+    ballast.start()
     trains.push(voice(0), voice(1))
   }
   function voice(offset) {
@@ -107,9 +115,7 @@ export function soundEngine() {
       const onboard = player.ride?.matches(train)
       fade(
         level.gain,
-        onboard
-          ? 0.78
-          : ((indoors ? 0.095 : 1) * Math.max(0, 1 - distance / 111)) / (1 + 0.092 * distance),
+        onboard ? 0.78 : ((indoors ? 0.095 : 1) * Math.max(0, 1 - distance / 111)) / (1 + 0.092 * distance),
       )
       fade(pan.pan, onboard ? 0 : panValue)
       fade(roll.playbackRate, 0.69 + 0.063 * speed)
@@ -130,7 +136,7 @@ export function soundEngine() {
     else suspendTimer = setTimeout(() => ctx.suspend(), 610)
     out.gain.setTargetAtTime(audible ? 0.67 : 0, ctx.currentTime, 0.1)
   }
-  function step(speed, finish, distance, timber) {
+  function step(speed, finish, distance, timber, corridor = false) {
     if (!enabled || paused) return
     const t = ctx.currentTime
     const src = ctx.createBufferSource()
@@ -150,21 +156,55 @@ export function soundEngine() {
     hit(2910 + Math.random() * 381, 0.54, t + 0.051, 0.074 * k, 0.149)
     if (timber) {
       // Two short, resonant knocks from the boards and the hollow frame underneath.
-      hit(272 + Math.random() * 25, 9, t, 1.06 * k, .29)
-      hit(447, 12, t + .054, .54 * k, .24)
+      hit(272 + Math.random() * 25, 9, t, 1.06 * k, 0.29)
+      hit(447, 12, t + 0.054, 0.54 * k, 0.24)
     } else if (stone) {
       hit(528, 0.7, t + 0.091, 0.115 * k, 0.212)
       hit(910, 0.52, t + 0.143, 0.067 * k, 0.231)
     }
     if (distance < 27) hit(4260, 0.85, t + 0.029, 0.146 * k, 0.294)
-    src.start(t, Math.random() * 4, 0.37)
+    if (corridor) {
+      hit(420, 0.88, t + 0.17, 0.155 * k, 0.45)
+      hit(660, 1.4, t + 0.31, 0.085 * k, 0.63)
+      hit(218, 1.93, t + 0.49, 0.072 * k, 0.88)
+    }
+    src.start(t, Math.random() * 4, corridor ? 0.91 : 0.37)
   }
   return {
     step,
     rail(player) {
+      const landing = player.school?.floor ?? 0
+      if (landing !== lastLanding) {
+        lastLanding = landing
+        // A single distant, slightly detuned school chime on the second landing.
+        if (landing === 2 && enabled && !paused) {
+          const t = ctx.currentTime
+          for (const [hz, delay] of [
+            [659, 0],
+            [663, 0.026],
+            [493, 0.86],
+            [497, 0.89],
+          ]) {
+            const src = ctx.createOscillator(),
+              amp = ctx.createGain()
+            src.frequency.value = hz
+            amp.gain.setValueAtTime(0.00001, t + delay)
+            amp.gain.linearRampToValueAtTime(0.015, t + delay + 0.035)
+            amp.gain.exponentialRampToValueAtTime(0.00001, t + delay + 2.94)
+            src.connect(amp)
+            amp.connect(out)
+            src.start(t + delay)
+            src.stop(t + delay + 3)
+          }
+        }
+      }
       if (enabled && !paused) trains.forEach((voice, i) => voice(player.trains.visible[i], player))
     },
-    shelter(value) {
+    shelter(value, inSchool = false) {
+      if (school !== inSchool) {
+        school = inSchool
+        if (ctx) hum.setTargetAtTime(school ? 0.014 : 0, ctx.currentTime, 0.25)
+      }
       if (indoors === value) return
       indoors = value
       if (ctx) rainVolume.gain.setTargetAtTime(value ? 0.089 : 1, ctx.currentTime, 0.28)

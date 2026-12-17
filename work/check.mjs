@@ -1,3 +1,5 @@
+import {buildings, walkSchool, schoolDoor, schoolLabel} from './src/schoolPlan.js'
+import {schoolLevel} from './src/schoolRooms.js'
 import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
 import { seatBuildings } from './src/foundations.js'
 import { joinery } from './src/joinery.js'
@@ -337,3 +339,47 @@ for (const [side, r] of routes.entries()) {
 }
 assert.equal(rides, 16)
 console.log('Durchgehende Tramfahrten zwischen zwei Halten', rides)
+
+// Follow both half-flights on foot, including the turn, in both directions.
+for (const building of buildings) {
+  const levels = building.floors.map((_, n) => schoolLevel(building, n))
+  const a = { building, levels, floor: 0, rise: 0, x: 0, z: -2.55 }
+  const reach = (x, z, rise = a.rise) => {
+    const dx = x - a.x, dz = z - a.z
+    const steps = Math.ceil(Math.hypot(dx, dz) / 0.032)
+    for (let i = 0; i < steps; i++) {
+      const before = a.rise
+      walkSchool(a, dx / steps, dz / steps)
+      assert.ok(Math.abs(a.rise - before) < 0.01, 'stair discontinuity')
+    }
+    assert.ok(Math.hypot(x - a.x, z - a.z, rise - a.rise) < 0.001, building.name + ' ' + [x,z,rise])
+  }
+  reach(0,-9)
+  for (let n = 0; n < levels.length; n++) {
+    assert.ok(levels[n].signs.length <= 24)
+    for (const side of [-1,1]) {
+      const x = side * 6.3
+      reach(x,-9)
+      for(const z of [-14.5, -3.5]) {
+        reach(x,z)
+        assert.ok(schoolLabel(a).endsWith(building.floors[n][(side>0?1:0)+(z>-7?2:0)]))
+        reach(x,-9)
+      }
+    }
+    if (n < levels.length - 1) {
+      reach(-1,-9)
+      reach(-1,-15.4,n+.5)
+      reach(1,-15.4)
+      reach(1,-9,n+1)
+    }
+  }
+  for (let n = levels.length - 1; n > 0; n--) {
+    reach(1,-9)
+    reach(1,-15.4,n-.5)
+    reach(-1,-15.4)
+    reach(-1,-9,n-1)
+  }
+  reach(0,-9)
+  reach(0,-1)
+  assert.equal(schoolDoor({school:a}),building)
+}

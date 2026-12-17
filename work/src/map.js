@@ -1,3 +1,4 @@
+import {gbs} from './venuePlan.js'
 import names from '../assets/names.json'
 import { sites } from './sites'
 import { canvas, clamp } from './utils'
@@ -110,6 +111,28 @@ function miniMap(player, land, stops, drawRails) {
   shade.addColorStop(1, '#04131faa')
   return time => {
     const { p, yaw } = player
+    if (player.school) {
+      const {x,z,building,levels,floor}=player.school
+      c.fillStyle='#0d1c23'
+      c.fillRect(0,0,400,400)
+      c.save()
+      c.translate(200,200)
+      c.rotate(-yaw-gbs.angle)
+      c.scale(13,13)
+      c.translate(-x,-z)
+      c.fillStyle='#526367'
+      c.fillRect(-building.width,-18,2*building.width,18)
+      c.fillStyle='#ddba82'
+      for(let i=0;i<9;i++)c.fillRect(-2,-11.4-i*.36,4,.22)
+      if(!floor)c.fillRect(-3,-.38,6,.38)
+      c.fillStyle='#17252b'
+      for(const [u,v,w,h] of levels[floor].solids)c.fillRect(u-w/2,v-h/2,w,h)
+      c.restore()
+      c.fillStyle=shade
+      c.fillRect(0,0,400,400)
+      pin(c,200,200,26)
+      return
+    }
     const updateTile = !origin || Math.hypot(p.x - origin.x, p.z - origin.z) > 48
     if (!updateTile && time - last < 1 / 30) return
     if (updateTile) refresh(p)

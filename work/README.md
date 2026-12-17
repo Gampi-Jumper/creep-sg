@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · Die GBS ist begehbar.** Öffne **M → Schnellziele & Trameinfahrten → GBS · Riethüsli**, geh auf den Haupteingang zu und drücke **E**. Der linke Treppenlauf führt nach oben. Auf dem Zwischenpodest umdrehen und über den zweiten Lauf weitergehen. Die **GBS · Schule für Gestaltung** hat ihren eigenen Eingang am Atelierhof. Am Ausgang im Erdgeschoss bringt dich **E** wieder ins Freie.
+
 **17. Dezember 2026 · GBS, Lokremise und Theater** · Öffne **M → Schnellziele & Trameinfahrten**. Wähle **GBS · Riethüsli** für den Techniktrakt an der Demutstrasse oder **GBS · Schule für Gestaltung** für den Atelierhof. **Lokremise** bringt dich an den Rand der Drehscheibe und **Theater St. Gallen** zum beleuchteten Foyer am Stadtpark.
 
 **17. Dezember 2026 · Ruckhaldetunnel, Brücken und Hänge** · Öffne **M → Schnellziele & Trameinfahrten** und wähle **Ruckhalde · Südportal** oder **Ruckhalde · Nordportal**. Im Spiel kannst du den Tunnel jetzt in beiden Richtungen zu Fuss durchqueren. Der Hügel bleibt darüber begehbar. Unterwegs siehst du die Gleise, die seitlichen Laufstege und die Leuchten. Die Trams fahren weiterhin durch die Röhre. Der Fussweg ist für das Spiel gestaltet.
@@ -44,7 +46,8 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht s
 | --- | --- |
 | Gehen und seitwärts ausweichen | W A S D |
 | Rennen | Umschalttaste gedrückt halten |
-| Springen | Leertaste |
+| Springen im Freien | Leertaste |
+| GBS betreten oder verlassen | E oder Schaltfläche bei der Aussentür |
 | Einsteigen oder bei offener Tür aussteigen | E oder Schaltfläche |
 | Ausstieg am nächsten Halt vormerken oder abbrechen | E während der Fahrt |
 | Umsehen | Maus bewegen oder Pfeiltasten |
@@ -139,6 +142,14 @@ node check.mjs
 - Die [Beschreibung der Badeanlagen an den Drei Weieren](https://www.badi-info.ch/sg/dreilinden.html) diente zur Orientierung. Die neuen Bauwerke, ihre Beleuchtung und die Ausstattung sind freie Annäherungen. Die Weiher sind vom Ufer und vom Steg aus erlebbar. Innenräume und Schwimmen sind nicht umgesetzt.
 - Geprüft mit beiden Builds, `npm test` und in Brave offline. Die Tests decken unter anderem die Wassergrenze, den Steg und die 18 Stufen am Campus ab. Die fünf Schnellziele, die Ansicht auf Augenhöhe und der Weg über den Steg wurden im Spiel kontrolliert. Weitere Vor-Ort-Vergleiche, die Verbindungswege und mobile Geräte bleiben offen.
 
+## Begehbare GBS vom 17. Dezember 2026
+
+- In `src/schoolPlan.js` liegen beide Eingänge relativ zur Fassadenachse in `venuePlan.js`. Geschosshöhen im Spiel sind 3,12 m im Techniktrakt und 2,86 m im Gestaltungstrakt. Je zwei Läufe mit neun Stufen und einem gemeinsamen Podest verbinden benachbarte Ebenen. Die Laufhöhe folgt einer geglätteten Steigung. Kartenreisen und Neustart beenden den Innenmodus.
+- `src/schoolRooms.js` erzeugt pro Stockwerk die Bauteile, die Beschilderung und die Hindernisse für die Bewegung und die Mini-Map. `src/school.js` rendert eine eigene Szene mit instanzierten Bauteilen, Beschriftungsatlas, Bodenschatten, örtlichen Lichtkegeln und Regenspuren. Nur das aktuelle Stockwerk und seine direkten Nachbarn sind sichtbar. Der Wechsel zwischen beiden Gebäuden gibt die bisherigen Innenraumressourcen frei.
+- `src/hud.js` teilt die Aktion **E** mit dem Tram. `src/sound.js` erzeugt Lampensummen, Nachhall und Schulgong im Browser. Es werden keine externen Medien zur Laufzeit geladen.
+- Vorbilder sind die [GBS-Aufnahmen der Aula und Angaben zu Foyer, Medienlounge und mampf.](https://www.gbssg.ch/gbs/raumreservation.html), die [Beschreibung des Bestands bei Saiten](https://www.saiten.ch/brutalismus-sorgfaeltig-erneuern) und die [kantonale Bauvorlage](https://www.ratsinfo.sg.ch/media/documents/published/ae2788e3-0262-4492-bbef-c52d240a0245.pdf#page=11). Holzverkleidung, Parkett, Vorhang, Bestuhlung und Projektion orientieren sich an den Innenaufnahmen. Sämtliche Texturen und Schilder im Innenraum entstehen im Spiel. Die Raumaufteilung ist eine Annäherung ohne verifizierten Bestandsplan. Die geplante Erweiterung wurde nicht als heutiger Zustand übernommen.
+- Geprüft mit beiden Builds, `npm test` und `git diff --check`. `check.mjs` durchläuft alle Räume und Treppen auf dem Kollisionsmodell und prüft den Platz im Schilderatlas. Sichtproben in Brave einschliesslich Ein- und Ausgang, Geschossanzeige, Mini-Map und Taschenlampe. Der Test nutzte für einzelne Kamerastandorte eine separate Prüfkopie.
+
 ## GBS, Lokremise und Theater vom 17. Dezember 2026
 
 Die Gebäudehüllen stammen aus dem vorhandenen swissBUILDINGS3D-Modell. Für die Zuordnung wurden Adressen mit der [Ortssuche des Bundes](https://api3.geo.admin.ch/rest/services/api/SearchServer) abgeglichen. `src/venuePlan.js` enthält Fassadenachsen, Zielpunkte und Geländeanpassungen im lokalen LV95-System. `src/venues.js` setzt die sichtbaren Bauteile auf die Hüllen. `city.js` und `surfaces.js` ersetzen dort die Standardfassaden. Die Platzgrenzen steuern sowohl Pflaster in `paving.js` als auch die Aussparungen in `trees.js`.
@@ -147,7 +158,7 @@ Die Gebäudehüllen stammen aus dem vorhandenen swissBUILDINGS3D-Modell. Für di
 - **Lokremise** · An Hülle 1310 folgen 28 Torachsen dem wechselnden Radius des Innenhofs im Datensatz. Vorbilder für Backstein, Rundbau und Drehscheibe sind die [Lokremise](https://www.lokremise.ch/infos/) und die [Baudokumentation des Kantons](https://www.sg.ch/content/dam/sgch/politik-verwaltung/departemente-und-staatskanzlei/hochbauamt/hochbau/01-unterseiten-hochbau/Baudokumentation%20Umbau%20Kulturzentrum%20Lokremise%20St.Gallen.pdf#page=14). Die Drehscheibe ist statisch.
 - **Theater** · Die versetzten Glasfronten an Hülle 3077 orientieren sich an [Baukultur Schweiz](https://baukulturschweiz.ch/de/case-study/theater-st-gallen/) und den [Angaben zum Zugang](https://www.konzertundtheater.ch/ihr-besuch/zugaenglichkeit/). Das Plakatprogramm gehört zur Spielwelt.
 
-Das Modell zeigt Aussenansichten. Ausgestaltung, Beleuchtung und Beschilderung sind angenähert. Aktuelle Umbauten sind nicht vollständig erfasst. Web- und Offline-Build, `npm test`, `git diff --check` und die vier Schnellziele in Brave offline geprüft. `check.mjs` prüft die Hüllenkennungen, eindeutige Zielnamen und freie Startpunkte im Stadtmodell.
+Dieser Abschnitt beschreibt die Aussenansichten. Ausgestaltung, Beleuchtung und Beschilderung sind angenähert. Aktuelle Umbauten sind nicht vollständig erfasst. Web- und Offline-Build, `npm test`, `git diff --check` und die vier Schnellziele in Brave offline geprüft. `check.mjs` prüft die Hüllenkennungen, eindeutige Zielnamen und freie Startpunkte im Stadtmodell.
 
 ## Hänge, Brücken und Ruckhaldetunnel vom 17. Dezember 2026
 

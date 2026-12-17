@@ -1,4 +1,5 @@
-import {designCourt} from './venuePlan.js'
+import { schoolStep } from './schoolPlan.js'
+import { designCourt } from './venuePlan.js'
 import { walkBore, portalStarts } from './ruckhalde.js'
 import { sites } from './sites'
 import { walkingHeight } from './districts'
@@ -47,6 +48,7 @@ export class Movement {
   }
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
+    this.school = null
     this.ride = null
     this.bore = false
     if (this.trains) this.trains.entry = null
@@ -100,7 +102,7 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || !this.grounded) return
+    if (this.ride || this.school || !this.grounded) return
     this.grounded = false
     this.v.y = 3.55
   }
@@ -122,7 +124,7 @@ export class Movement {
       .clampLength(0, 1)
       .multiplyScalar(speed)
     const length = walk.length()
-    if (length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
+    if (!this.school && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
       const foot = (x, z) =>
         Math.max(this.land.spans.height(x, z, p.y), walkingHeight(x, z, this.land.ground))
       const rise = foot(p.x + (walk.x * 0.92) / length, p.z + (walk.z * 0.92) / length) - foot(p.x, p.z)
@@ -134,6 +136,11 @@ export class Movement {
     const k = 1 - Math.exp(-dt * (this.grounded ? (length > 0.1 ? 10.8 : 14.7) : 2.35))
     v.x = mix(v.x, walk.x, k)
     v.z = mix(v.z, walk.z, k)
+    if (this.school) {
+      schoolStep(this, dt)
+      this.follow(dt, true)
+      return
+    }
     const was = this.grounded
     v.y -= dt * 9.81
     const oldX = p.x,
@@ -172,6 +179,19 @@ export class Movement {
       v.y = Math.max(v.y, 0)
       this.grounded = true
     }
+    this.follow(dt, was)
+    if (this.last.distanceToSquared(p) > 12 * 12) {
+      if (!inTown(p.x, p.z)) {
+        this.reset()
+        return
+      }
+      this.city.update(p)
+      this.land.update(p)
+      this.last.copy(p)
+    }
+  }
+  follow(dt, was) {
+    const { p } = this
     if (this.grounded && this.speed > 0.12) {
       this.phase += (dt * this.speed) / mix(0.784, 1.349, clamp((this.speed - 1.76) / 3.07, 0, 1))
       if (this.phase - this.stride >= 1) {
@@ -182,15 +202,6 @@ export class Movement {
     if (!was && this.grounded) this.onStep?.(4)
     this.eyeY = clamp(mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-17 * dt) : 1), p.y - 0.14, p.y + 0.14)
     this.lean = mix(this.lean, this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0, 1 - Math.exp(-dt * 7))
-    if (this.last.distanceToSquared(p) > 12 * 12) {
-      if (!inTown(p.x, p.z)) {
-        this.reset()
-        return
-      }
-      this.city.update(p)
-      this.land.update(p)
-      this.last.copy(p)
-    }
   }
   frame(camera) {
     if (this.ride) return this.ride.frame(this, camera)

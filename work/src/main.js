@@ -1,3 +1,4 @@
+import { schoolInterior } from './school.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
@@ -73,8 +74,11 @@ async function run() {
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const puddles = waterPass(renderer, scene, land, quality)
   const sound = soundEngine()
+  const school = schoolInterior()
+  player.interior = school
   const hud = createHud(player, land, sound)
   player.onStep = (speed) => {
+    if (player.school) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
     const inner = x >= -704 && x < 320 && Math.abs(z) < 384
     const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
@@ -113,6 +117,14 @@ async function run() {
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
     player.frame(camera)
+    if (player.school) {
+      sound.shelter(true, true)
+      sound.rail(player)
+      school.render(renderer, camera, player, t)
+      hud.paint(t)
+      requestAnimationFrame(render)
+      return
+    }
     atmosphere(player, camera, t)
     const bore = player.bore || (!!player.ride && inBore(p))
     const indoor = bore || (!!player.tunnel && p.y < 17.64)
