@@ -2,6 +2,8 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
+
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
 **17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.
@@ -229,6 +231,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
+17. Dezember 2026 · Assistentenwechsel. Im isolierten Repository Erstcommit, automatische Aufnahme des Git-Abschnitts beim Folgecommit und Schutz lokaler Notizen geprüft. Ungestagte Änderungen an einer Testdatei blieben ausserhalb des Commits. Keine Spieländerungen.
+
 17. Dezember 2026 · Gleise. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Datenumfang, Tunnelzuordnung und die Anschlüsse beider Gleise an beiden Enden der Sitterbrücke geprüft. In Brave mit gesetzten Positionen in einer Offline-Prüfkopie das Gleisfeld am Hauptbahnhof, die Fortsetzung nach Westen, St. Fiden, die Sitterbrücke und die Stadtkarte kontrolliert. Keine Browserfehler.
 
 17. Dezember 2026 · Shopping Arena. Beide Builds, `npm test` und `git diff --check` bestanden. Der Bewegungstest führt durch alle 63 Ladeneingänge hinein und wieder hinaus, über beide Seiten der Rollbandpaare in beiden Richtungen und von Süd nach West. In Brave in einer lokalen Offline-Prüfkopie über die Karte zum Südeingang gegangen und mit **E** eingetreten. Sichtproben mit gesetzten Kamerapositionen auf allen drei Ebenen, per **E** am Westausgang zurück in die Stadt und anschliessend die GBS betreten. Keine Browserfehler.
@@ -268,6 +272,8 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 `node check.mjs` prüfte die 16 Fahrten zwischen benachbarten Haltestellen, alle neun Halte in beiden Richtungen und die Abstände der sechs Wagenabschnitte über einen vollständigen Takt. Der kleinste gemessene Abstand zwischen den Wagenachsen betrug rund 2,70 m bei 2,40 m Fahrzeugbreite. Auch Gelände, Massstab, Fensterrahmen und die 13 Bahnhofstreppen bestanden die bestehenden Prüfungen.
 
 ## Laufende Arbeiten und offene Punkte
+
+Die gemeinsame Übergabe ist im Git-Checkout eingerichtet. In einem neuen Klon den lokalen Hook aktivieren. Die erste Sitzung mit Claude Code steht noch aus. Bei einem abrupten Abbruch können Notizen hinter dem Arbeitsstand zurückliegen. Vor dem Wechsel den bisherigen Assistenten anhalten und im selben Ordner weiterarbeiten. Spiel und Offline-Datei bleiben auf dem Gleisstand, das Quellcode-Paket enthält die aktualisierte Dokumentation. Die laufende Übergabe gehört zum Git-Checkout.
 
 Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit stadtweitem Gleisnetz und drei begehbaren Ebenen der Shopping Arena. Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 

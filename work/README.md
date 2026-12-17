@@ -2,6 +2,17 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Assistentenwechsel
+
+Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Users/nevio/Documents/creep-sg` öffnen. Im Terminal dort `claude` starten, sofern die CLI installiert ist. Mit `/memory` in Claude Code die geladenen Dateien prüfen. [Claude-Code-Dokumentation zu Dateiimporten](https://code.claude.com/docs/en/memory).
+
+1. Vor dem Wechsel den aktiven Assistenten die Übergabe aktualisieren lassen und anhalten. Im anderen Assistenten „Lies HANDOVER.md und setze die offene Aufgabe fort“ schreiben. Beide teilen die Dateien und den Git-Stand. Chatverläufe bleiben getrennt.
+2. AGENTS.md legt die automatische Pflege der inhaltlichen Notizen als Arbeitsregel fest. CLAUDE.md importiert die Regeln und HANDOVER.md. Beide Assistenten aktualisieren Ziel, Stand, Prüfungen und nächste Schritte vor dem Commit sowie bei einer Pause. Bei einem Absturz zuerst `git status -sb`, `git diff`, `git diff --cached` und `git log -1 --oneline` prüfen.
+3. Der lokale pre-commit-Hook ergänzt bei regulären Commits Zeit, Ausgangscommit und bis zu 20 geänderte Pfade im selben Commit. Dafür braucht er Python 3. Am aktiven Mac ist er eingerichtet. Ungestagte Notizen zuerst prüfen und gezielt mit `git add HANDOVER.md` aufnehmen. Der Hook erzeugt keine fachlichen Zusammenfassungen. Bei umgangenen Hooks oder einem Wechsel vor dem Commit können die technischen Angaben älter sein.
+4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
+
+## Spielstand
+
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
 **17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.

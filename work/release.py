@@ -18,7 +18,7 @@ if any(f.stat().st_mtime > html.stat().st_mtime for f in files if f.name != 'che
 # Resolve links for the separately downloadable archive.
 notes = (root / 'README.md').read_text().replace('work/README.md','TECHNIK.md')
 notes = notes.replace('work/src/', 'src/').replace('work/assets/', 'assets/')
-notes = '\n'.join(line for line in notes.splitlines() if '(outputs/' not in line)
+notes = '\n'.join(line for line in notes.splitlines() if '(outputs/' not in line and '(HANDOVER.md)' not in line)
 notes = notes.replace('## Neu in dieser Ausgabe',
     'Zum Bauen im entpackten Ordner `npm ci` und `npm run build` ausführen. Danach `Nachtfall.html` öffnen. [Technik und Quellen](TECHNIK.md)\n\n## Neu in dieser Ausgabe')
 notes = notes.replace(' Ältere Dateien mit dem Namen Skyhook gehören zu einem früheren Prototyp.', '')

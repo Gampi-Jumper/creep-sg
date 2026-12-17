@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+# Keep the technical footer in the same commit as the staged changes.
+from datetime import datetime
+from pathlib import Path
+import json
+import subprocess
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+note = Path('HANDOVER.md')
+marker = '<!-- git-stand -->'
+if not note.is_file() or note.is_symlink():
+    raise SystemExit('HANDOVER.md fehlt oder ist keine reguläre Datei.')
+if subprocess.call(['git', 'diff', '--quiet', '--', note.name]) != 0:
+    raise SystemExit('HANDOVER.md hat lokale Änderungen. Bitte prüfen und vor dem Commit gezielt stagen.')
+
+staged = git('show', ':' + note.name).decode()
+if staged.count(marker) != 1:
+    raise SystemExit('Die Übergabe braucht genau eine Zeile <!-- git-stand -->.')
+names = git('diff', '--cached', '--name-only', '--no-renames', '-z').split(b'\0')
+files = [n.decode(errors='replace') for n in names if n and n != b'HANDOVER.md']
+if not files and not git('diff', '--cached', '--name-only'):
+    raise SystemExit(0)
+
+parent = subprocess.run(['git', 'rev-parse', '--short', '--verify', '--quiet', 'HEAD'],
+                        stdout=subprocess.PIPE, text=True).stdout.strip() or 'Erstfassung'
+stamp = datetime.now().astimezone().isoformat(timespec='seconds')
+footer = ['## Git-Stand beim Commit', '', f'{stamp} · Ausgangscommit `{parent}`',
+          '', f'Geänderte Pfade ohne HANDOVER.md ({len(files)})', '']
+for name in files[:20]:
+    safe = json.dumps(name, ensure_ascii=False)[1:-1].replace('`', '%60')
+    footer.append(f'- `{safe}`')
+if len(files) > 20:
+    footer.append(f'- Weitere {len(files)-20} Pfade über `git show --stat HEAD`')
+if not files:
+    footer.append('Nur die Übergabe wurde geändert.')
+text = staged.partition(marker)[0] + marker + '\n' + '\n'.join(footer) + '\n'
+note.write_text(text, encoding='utf-8')
+git('add', '--', note.name)
