@@ -507,3 +507,22 @@ import extraTrack from './assets/tracks.json' with { type: 'json' }
   assert.ok(extraTrack.some(([id,k])=>id===791 && k===2))
   console.log('Bahn · Oberfläche, Brücken, Tunnel in Metern',metres.map(Math.round))
 }
+
+import {awakening,pod} from './src/awakening.js'
+{
+  const story=awakening(false)
+  assert.ok(story.locked && story.open() && !story.open())
+  for(let i=0;i<195;i++)story.tick(1/120)
+  assert.equal(story.phase,'exit')
+  const point=(u,v)=>({x:pod.x+u*Math.cos(pod.yaw)-v*Math.sin(pod.yaw),z:pod.z+u*Math.sin(pod.yaw)+v*Math.cos(pod.yaw)})
+  const wall=point(.52,0)
+  story.slide(wall,pod.x,pod.z,0)
+  assert.ok(Math.hypot(wall.x-pod.x,wall.z-pod.z)<1e-6)
+  story.slide(point(0,-1.27),pod.x,pod.z,0)
+  assert.equal(story.phase,'explore')
+  const skip=awakening(true)
+  skip.open()
+  skip.tick(1/120)
+  assert.equal(skip.hatch,1)
+  console.log('Erwachen · Haube, Seitenwand, Ausgang und reduzierte Bewegung')
+}

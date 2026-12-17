@@ -2,7 +2,15 @@
 
 **17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Erwachen am 17. Dezember 2026
+
+`src/awakening.js` regelt den Übergang von der geschlossenen Kapsel über das Öffnen zum Verlassen und Erkunden. Lokal zeigt die negative Z-Achse zur Kathedrale. `src/capsule.js` baut die fiktive Kapsel mit Three.js und Canvas ohne externe Vorlagen. Der Standort liegt bei x 112, z 57 im Stadtraster. `src/motion.js` begrenzt die Bewegung an den Wänden. Die Haube öffnet bei reduzierter Bewegung sofort. Ein Kartenwechsel überspringt den Einstieg. Der Auftrag gilt für die laufende Sitzung.
+
+17. Dezember 2026 · Erwachen. Beide Builds, `npm test` und `git diff --check` erfolgreich. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. Lokale Offline-Ausgabe in Brave mit E geöffnet, mit W hinausgelaufen und die Kapsel von aussen geprüft. Keine Browserfehler.
+
 ## Assistentenwechsel
+
+Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
 Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Users/nevio/Documents/creep-sg` öffnen. Im Terminal dort `claude` starten, sofern die CLI installiert ist. Mit `/memory` in Claude Code die geladenen Dateien prüfen. [Claude-Code-Dokumentation zu Dateiimporten](https://code.claude.com/docs/en/memory).
 
@@ -12,6 +20,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**17. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
@@ -53,7 +63,7 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 
 **M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
-Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Einstiegsansicht siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
+Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
 ## Start
 

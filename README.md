@@ -4,6 +4,8 @@
 
 **17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
 
+**17. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
+
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
 **17. Dezember 2026 · In der Shopping Arena.** Wähle **M → Schnellziele & Trameinfahrten → Shopping Arena**. Geh zur Glastür unter dem Schild **Eingang Süd** und drücke **E**. Am Ende der Südpassage geht es rechts über die stillstehenden Rollbänder in die beiden Untergeschosse. Links führt der Weg am FCSG Fanshop vorbei zum Westausgang. Mit **E** kommst du an beiden Ausgängen im EG wieder ins Freie.
@@ -51,6 +53,8 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+[Erwachen](outputs/Nachtfall-Erwachen.jpg) · [Kapsel](outputs/Nachtfall-Kapsel.jpg)
 
 ### Schienennetz
 
@@ -135,7 +139,7 @@ Die Gassen wirken verlassener. Weniger Fenster sind beleuchtet, der Mond schimme
 
 **Drei Orte zum Ausprobieren**
 
-- **Schmiedgasse** ist der Startpunkt. Zwischen den Häusern siehst du den Mond, die Laternen und ihre Spiegelungen im Pflaster.
+- **Schmiedgasse** ist über die Schnellziele erreichbar. Zwischen den Häusern siehst du den Mond, die Laternen und ihre Spiegelungen im Pflaster.
 - **M → Schnellziele & Trameinfahrten → Marktplatz → Appenzell** zeigt die Scheinwerfer im Nebel. Wenn der Zug hält, kannst du die Gebrauchsspuren an den Türen und Scheiben aus der Nähe ansehen.
 - **M → Schnellziele & Trameinfahrten → Unterführung Ost** führt in die Passage mit ausgefallenen Leuchten, feuchten Bodenplatten und zurückgelassenen Gegenständen. **F** schaltet die Taschenlampe ein.
 
@@ -191,6 +195,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
+| Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
 | Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
@@ -230,6 +235,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
 
 ## Letzte Prüfung
+
+17. Dezember 2026 · Erwachen. Beide Builds, `npm test` und `git diff --check` erfolgreich. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. Lokale Offline-Ausgabe in Brave mit E geöffnet, mit W hinausgelaufen und die Kapsel von aussen geprüft. Keine Browserfehler.
 
 17. Dezember 2026 · Assistentenwechsel. Im isolierten Repository Erstcommit, automatische Aufnahme des Git-Abschnitts beim Folgecommit und Schutz lokaler Notizen geprüft. Ungestagte Änderungen an einer Testdatei blieben ausserhalb des Commits. Keine Spieländerungen.
 
@@ -273,9 +280,18 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Die gemeinsame Übergabe ist im Git-Checkout eingerichtet. In einem neuen Klon den lokalen Hook aktivieren. Die erste Sitzung mit Claude Code steht noch aus. Bei einem abrupten Abbruch können Notizen hinter dem Arbeitsstand zurückliegen. Vor dem Wechsel den bisherigen Assistenten anhalten und im selben Ordner weiterarbeiten. Spiel und Offline-Datei bleiben auf dem Gleisstand, das Quellcode-Paket enthält die aktualisierte Dokumentation. Die laufende Übergabe gehört zum Git-Checkout.
+Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Quellcode, Offline-Datei und Quellcode-Paket enthalten den Stand vom 17. Dezember mit stadtweitem Gleisnetz und drei begehbaren Ebenen der Shopping Arena. Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Spiel, Offline-Datei und Quellcode-Paket enthalten das Erwachen. Neuladen beginnt die Szene erneut. Touchbedienung und Ton sind noch auf einem Gerät zu prüfen. Die Karte bleibt aufgedeckt und die Schnellreise verfügbar.
+
+Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
+
+- Baseballschläger vor der Kapsel, aufhebbare Gegenstände und Inventar.
+- Vereinzelte Infizierte, Kämpfe und erneutes Erwachen nach dem Tod.
+- Anfangs graue Karte, die erkundete Bereiche farbig mit Ortsnamen einblendet.
+- Verborgene Minispiele ohne Kartenmarkierung, die beim Betreten einer leuchtenden Bodenfläche starten.
+
+Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

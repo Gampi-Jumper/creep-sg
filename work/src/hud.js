@@ -1,3 +1,4 @@
+import {objectives,pod} from './awakening.js'
 import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
@@ -35,6 +36,8 @@ function district({ x, z }) {
 export function createHud(player, land, sound) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
+  const story=player.story
+  let lastPhase
   const chart = mapDisplay(player, land)
   const menu = $('menu'),
     view = $('view'),
@@ -217,6 +220,12 @@ export function createHud(player, land, sound) {
   ])
   function rideAction() {
     if (mode) return
+    if(story.locked){
+      if(story.open())sound.hatch()
+      release()
+      view.focus({preventScroll:true})
+      return
+    }
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
     if (shopping) enterMall(player,shopping,player.shopping)
@@ -230,6 +239,14 @@ export function createHud(player, land, sound) {
     if ($(id).textContent !== text) $(id).textContent = text
   }
   function ridePanel() {
+    if(story.locked){
+      $('leap').hidden=true
+      $('rideBar').hidden=$('rideAction').hidden=story.phase==='opening'
+      set('rideLine','SG / 01')
+      set('rideInfo','Klosterplatz')
+      set('rideVerb','Kapsel öffnen')
+      return true
+    }
     const ride = player.ride,
       entry = player.trains.entry
     const shopping = mallDoor(player)
@@ -330,9 +347,18 @@ export function createHud(player, land, sound) {
     },
     paint(time) {
       t = time
+      if(lastPhase!==story.phase){
+        lastPhase=story.phase
+        const [title,task]=objectives[lastPhase]
+        set('question',title)
+        set('goal',task)
+        $('hud').classList.toggle('sealed',story.locked)
+        if(lastPhase==='exit')hintsUntil=t+10
+      }
       if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =
+        (Math.hypot(player.p.x-pod.x,player.p.z-pod.z)<20?'Klosterplatz':null) ||
         (player.mall && mallLabel(player.mall)) ||
         (player.school && schoolLabel(player.school)) ||
         (player.ride ? 'Im Tram' : null) ||

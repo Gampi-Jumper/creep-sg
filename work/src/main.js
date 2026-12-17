@@ -1,3 +1,4 @@
+import { capsule } from './capsule.js'
 import { railNetwork } from './railNetwork.js'
 import { stadium } from './arena'
 import { arenaAir } from './arenaPlan.js'
@@ -74,6 +75,7 @@ async function run() {
   land.material.userData.contact = roofs.map
   const streetLights = streets(scene, land, city)
   player.trains = streetLights.trains
+  const updateCapsule=capsule(scene,player.podBase,player.story)
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
@@ -133,6 +135,7 @@ async function run() {
       requestAnimationFrame(render)
       return
     }
+    updateCapsule(p)
     tracks(p)
     arena(p)
     const air = arenaAir(p)
@@ -143,7 +146,7 @@ async function run() {
     streetLights(camera, indoor, t, bore)
     haze(player, camera, t, indoor)
     rain(p, t, indoor || !!player.ride || air?.cover)
-    sound.shelter(indoor || !!player.ride || air?.cover)
+    sound.shelter(indoor || !!player.ride || air?.cover || player.story.locked,player.story.locked)
     sound.rail(player)
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)

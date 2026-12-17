@@ -1,3 +1,4 @@
+import {pod} from './awakening.js'
 import { hubUV } from './hub'
 import * as T from 'three'
 import { vec, rng, canvas, TAU } from './utils'
@@ -45,6 +46,7 @@ export function weather(scene, land, lights) {
        bright*=1.05+1.16*warm;
        vec2 world=p.xz+cameraPosition.xz;
        float alt=p.y+cameraPosition.y;
+       if(distance(world,vec2(${pod.x}.0,${pod.z}.0))<1.42 && alt<${(land.ground(pod.x,pod.z)+2.86).toFixed(3)})bright=0.;
        vec2 booth=mat2(.9971,.0762,-.0762,.9971)*(world-vec2(18.4,-245.2));
        if(alt<20.59 && abs(booth.x)<16.1 && booth.y> -3.8 && booth.y<3.79-.0128*booth.x*booth.x)bright=0.;
        vec2 hub=${hubUV};

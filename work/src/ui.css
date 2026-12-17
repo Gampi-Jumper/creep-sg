@@ -685,3 +685,41 @@ a {
     display: none;
   }
 }
+
+#mission {
+  position:absolute;
+  top:calc(max(27px, env(safe-area-inset-top)) + 71px);
+  left:max(var(--edge),env(safe-area-inset-left));
+  border-left:2px solid var(--gold);
+  background:linear-gradient(90deg,#071019cb, #07101988 66%,transparent);
+  padding:7px 32px 10px 14px;
+  max-width:min(335px,92vw);
+}
+#mission small {
+  color:var(--gold);
+  display:block;
+  letter-spacing:2.4px;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+#question { display:block; margin:5px 0 3px; font: 19px/1.22 Georgia,serif; }
+#goal { display:block; font-size:15px; color:#e2eced; }
+.sealed #rideBar { bottom:10%;top:auto; }
+.sealed #pad,.sealed #sprint,.sealed #hint {display:none}
+@media (max-width:660px),(max-height:500px) {
+  #mission { top:calc(max(17px, env(safe-area-inset-top)) + 48px);padding:3px 12px;max-width:min(82vw,300px); }
+  #mission small {font-size:9px}
+  #question {font-size:16px;margin:2px 0}
+  #goal {font-size:13px}
+}
+@media (pointer:coarse),(max-width:620px){
+  #hud:not(.sealed) #rideBar {top:auto;bottom:165px}
+}
+@media (max-height:500px) {
+  #hud:not(.sealed) #rideBar {top:auto;bottom:12px;max-width:50vw;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #view {animation:awake 1.7s ease-out;}
+  @keyframes awake {from {filter:brightness(.09) blur(7px)} to {filter:none}}
+}

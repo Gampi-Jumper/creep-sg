@@ -1,3 +1,4 @@
+import { awakening,pod,localPod } from './awakening.js'
 import { deckAt, stadiumWalk } from './arenaPlan.js'
 import { mallStep } from './mallPlan.js'
 import { schoolStep } from './schoolPlan.js'
@@ -39,7 +40,9 @@ export class Movement {
     this.v = vec()
     this.last = vec()
     this.lamp = false
-    this.reset(places[0])
+    this.story=awakening(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    this.podBase=land.ground(pod.x,pod.z)
+    this.reset(pod)
   }
   water(x, z, from) {
     return (
@@ -50,6 +53,7 @@ export class Movement {
   }
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
+    if(place!==pod)this.story.travel()
     this.school = this.mall = null
     this.ride = null
     this.bore = false
@@ -95,6 +99,7 @@ export class Movement {
     this.grounded = true
     this.v.setScalar(0)
     this.lean = 0
+    if(place===pod)this.p.y=this.podBase+.153
     this.eyeY = this.p.y
   }
   clear() {
@@ -106,7 +111,9 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || this.school || this.mall || !this.grounded) return
+    if (this.ride || this.school || this.mall || !this.grounded || this.story.locked) return
+    const {u,v}=localPod(this.p.x,this.p.z)
+    if(Math.abs(u)<1.24 && v> -3.5 && v<1.2)return
     this.grounded = false
     this.v.y = 3.55
   }
@@ -118,7 +125,8 @@ export class Movement {
     const down = (k) => Number(keys.has(k))
     this.yaw += (down('ArrowRight') - down('ArrowLeft')) * dt * 1.62
     this.pitch = clamp(this.pitch + (down('ArrowUp') - down('ArrowDown')) * dt * 1.2, -1.39, 1.44)
-    if (this.ride) return
+    this.story.tick(dt)
+    if (this.ride || this.story.locked) return
     const dir = forward(this.yaw)
     const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('run') ? 4.83 : 1.76
     const walk = dir
@@ -167,7 +175,7 @@ export class Movement {
         v.x = 0
       }
     }
-    const floor = track ?? walkHub(this) ?? stadiumWalk(p, oldX, oldZ, this.land.ground)
+    const floor = this.story.slide(p,oldX,oldZ,this.podBase) ?? track ?? walkHub(this) ?? stadiumWalk(p, oldX, oldZ, this.land.ground)
     this.grounded = this.tunnel || this.bore ? false : this.city.collide(p, v).landed
     let deck = this.land.spans.height(p.x, p.z, p.y)
     if (
@@ -218,7 +226,9 @@ export class Movement {
     const side = vec(-f.z, 0, f.x)
     camera.position.copy(p).addScaledVector(side, 0.018 * this.lean * Math.cos(this.phase * Math.PI))
     camera.position.y = this.eyeY + 1.662 + this.lean * 0.022 * Math.sin(this.phase * 6.283)
-    camera.rotation.set(pitch, -yaw, 0, 'YXZ')
+    const waking=(1-this.story.wake)**2
+    camera.position.y-=.31*waking
+    camera.rotation.set(pitch-.29*waking, -yaw, 0, 'YXZ')
     camera.fov = 67 + clamp(1.19 - camera.aspect, 0, 0.9) * 16
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()

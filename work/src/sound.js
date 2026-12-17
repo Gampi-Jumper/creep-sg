@@ -172,6 +172,25 @@ export function soundEngine() {
   }
   return {
     step,
+    hatch(){
+      if (!enabled || paused)return
+      const t=ctx.currentTime
+      const air=ctx.createBufferSource()
+      air.buffer=noise
+      const amp=filtered(air,'bandpass',1560,.65,.001)
+      amp.linearRampToValueAtTime(.17,t+.07)
+      amp.exponentialRampToValueAtTime(.001,t+1.5)
+      air.start(t,0,1.52)
+      const motor=ctx.createOscillator()
+      motor.frequency.setValueAtTime(78,t)
+      motor.frequency.linearRampToValueAtTime(142,t+.52)
+      motor.frequency.linearRampToValueAtTime(53,t+1.56)
+      const gain=filtered(motor,'lowpass',390,.6,.001)
+      gain.linearRampToValueAtTime(.038,t+.21)
+      gain.linearRampToValueAtTime(0,t+1.56)
+      motor.start(t)
+      motor.stop(t+1.58)
+    },
     rail(player) {
       const landing = player.school?.floor ?? 0
       if (landing !== lastLanding) {
