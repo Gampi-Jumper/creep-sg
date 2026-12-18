@@ -1,3 +1,4 @@
+import { glove, swingPose } from './glove.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup } from './inventory.js'
@@ -155,21 +156,7 @@ export function inventoryModel(scene, land, bag) {
   hand.add(held)
   held.position.y = -0.15
   held.rotation.y = 1.56
-  const sleeve = matte(0x1e303b),
-    cloth = matte(0x333337),
-    leather = matte(0x161c20)
-  const wrist = group(hand, 0.045, -0.07, 0.07)
-  wrist.rotation.x = -0.8
-  mesh(wrist, new T.CylinderGeometry(0.048, 0.073, 0.29, 16), sleeve, 0, -0.105, 0)
-  mesh(wrist, new T.CylinderGeometry(0.049, 0.055, 0.047, 18), leather, 0, 0.034, 0)
-  ball(hand, leather, 0.024, -0.006, 0.02, 0.039, 0.066, 0.044)
-  for (let i = 0; i < 4; i++) {
-    const y = 0.033 - i * 0.024
-    const finger = ball(hand, cloth, -0.002, y, 0.015, 0.035 - i * 0.001, 0.014, 0.022)
-    finger.rotation.z = -0.12
-    ball(hand, leather, -0.021, y + 0.003, -0.002, 0.014, 0.013, 0.023)
-  }
-  ball(hand, cloth, 0.01, 0.023, 0.04, 0.02, 0.046, 0.019).rotation.z = 0.95
+  const fitArm = glove(layer, hand)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
   key.position.set(-2, 3, 1)
   const rim = new T.DirectionalLight(0x8accff, 2.05)
@@ -181,7 +168,7 @@ export function inventoryModel(scene, land, bag) {
     update(player) {
       dropped.visible = !bag.has('bat') && Math.hypot(player.p.x - pickup.x, player.p.z - pickup.z) < 48
     },
-    draw(renderer, camera, player, t, dt) {
+    draw(renderer, camera, player, t, dt, swing) {
       const wanted = bag.equipped === 'bat' ? 1 : 0
       visible = reduced ? wanted : T.MathUtils.damp(visible, wanted, 16, dt)
       if (visible < 0.01) return
@@ -195,6 +182,8 @@ export function inventoryModel(scene, land, bag) {
         : 0.004 * Math.sin(t * 1.7) + player.lean * 0.012 * Math.sin(player.phase * Math.PI)
       hand.position.set(0.175 * narrow, -0.197 + bob - (1 - visible) * 0.95, -0.44 - (1 - narrow) * 0.095)
       hand.rotation.set(-0.8 + bob, -0.09 * narrow, -(0.3 + 0.095 * narrow) * narrow, 'YXZ')
+      swingPose(hand, swing, narrow, reduced)
+      fitArm(narrow)
       const clear = renderer.autoClear
       renderer.autoClear = false
       renderer.clearDepth()

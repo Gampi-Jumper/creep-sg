@@ -32,6 +32,11 @@
         <small>Aktueller Auftrag</small>
         <strong id="question"></strong>
         <span id="goal"></span>
+        <div id="pulse" hidden>
+          <svg viewBox="0 0 30 18"><path d="M1 10h6l3-5 4 11 4-14 3 8h8" /></svg>
+          <div id="beats"></div>
+          <span class="sr">Gesundheit</span><b id="pulseValue">100</b>
+        </div>
         <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span class="desktop">Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span><span class="mobile">Zum Ausrüsten auf den Rucksack tippen.</span></span>
       </section>
       <nav>
@@ -86,7 +91,7 @@
           ><svg>
             <rect x="5.5" y="2" width="13" height="20" rx="6.5" />
             <path d="M12 6v4" /></svg
-          >Klick für 360°</span
+          ><span id="mouseHint">Klick für 360°</span></span
         >
         <span><kbd>M</kbd> Karte</span>
       </div>
@@ -94,7 +99,11 @@
         <div><strong id="rideLine"></strong><span id="rideInfo" aria-live="polite"></span></div>
         <button id="rideAction"><kbd>E</kbd> <span id="rideVerb"></span></button>
       </div>
+      <div id="reticle" hidden></div>
       <div id="touch">
+        <button id="strike" class="round" aria-label="Schlagen" hidden>
+          <svg><path d="M4 17l3 3M6 18l6-7 5-7c2-2 5 1 3 3l-7 5-6 6M2 12l3 1m1-7 2 3m8 10 3 2" /></svg>
+        </button>
         <div id="pad"><div></div></div>
         <button id="sprint" class="round" aria-label="Rennen" aria-pressed="false">
           <svg><path d="m4 12 8-8 8 8M4 20l8-8 8 8" /></svg>
@@ -103,6 +112,12 @@
           <svg><path d="M12 17V3m-7 7 7-7 7 7M5 21h14" /></svg>
         </button>
       </div>
+    </div>
+    <div id="injury"></div>
+    <div id="signal" role="status" hidden>
+      <small>SG / 01</small>
+      <span>Signal verloren</span>
+      <svg viewBox="0 0 172 23"><path d="M1 12h44l4-5 4 13 4-18 5 10h109" /></svg>
     </div>
     <section id="inventoryWheel" role="dialog" aria-modal="true" aria-label="Inventar" tabindex="-1" hidden>
       <svg viewBox="-228 -228 456 456" aria-hidden="true"></svg>
@@ -124,6 +139,7 @@
         <div id="controls">
           <span><kbd>WASD</kbd> Gehen</span><span><kbd>Shift</kbd> Rennen</span>
           <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
+          <span><kbd>Linksklick</kbd> Schlagen</span><span><kbd>Q</kbd> Schlagen per Tastatur</span>
           <span><kbd>E</kbd> Aufheben</span><span><kbd>I</kbd> Inventar</span>
           <span><kbd>E</kbd> GBS betreten / verlassen</span><span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
           <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
@@ -136,7 +152,7 @@
         </p>
         <p class="mobile">
           Mit dem Kreis links läufst du. Wische rechts, um dich umzusehen. Mit dem Doppelpfeil wechselst
-          du zwischen Gehen und Rennen. Tippe auf den Rucksack und dann auf ein Fach zum Ausrüsten.
+          du zwischen Gehen und Rennen. Tippe auf den Rucksack und dann auf ein Fach zum Ausrüsten. Rechts erscheint die Schaltfläche zum Schlagen.
         </p>
         <label class="row"
           >Bildqualität<select id="quality">

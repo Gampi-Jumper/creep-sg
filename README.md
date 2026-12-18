@@ -2,6 +2,8 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Die ersten Infizierten.** Vor der Kapsel kannst du den Schläger aufheben und ausrüsten. Geh über den Klosterplatz Richtung Kathedrale. Wenn du der Gestalt im Nebel zu nahe kommst, verfolgt sie dich. Mit **Linksklick** oder **Q** schlägst du zu. Auf dem Touchscreen erscheint rechts eine eigene Schaltfläche.
+
 **18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
 
 **17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
@@ -55,6 +57,16 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Begegnungen in St. Gallen
+
+[Annäherung](outputs/Nachtfall-Infizierte.jpg) · [Taschenlampe](outputs/Nachtfall-Nachtlicht.jpg) · [Hand und Schlaganimation](outputs/Nachtfall-Schlag.jpg) · [Zweiter Zyklus](outputs/Nachtfall-Zyklus.jpg)
+
+Neun Infizierte gehen einzeln durch die Stadt. Sie erkennen dich bei freier Sicht auf etwa 14 Meter, beim Rennen auf etwa 18 Meter. Um die Kapsel bleibt ein Schutzbereich von gut sechs Metern. Wenn du die Sichtlinie unterbrichst, suchen sie kurz dort, wo sie dich zuletzt gesehen haben.
+
+Ein Angriff hat eine sichtbare Ausholbewegung. Du kannst noch ausweichen. Ein kleines Kreuz in der Bildmitte bestätigt deinen eigenen Treffer. Drei Treffer besiegen eine Figur für diesen Durchlauf. Unter dem Auftrag zeigt die Pulsanzeige deine Lebenspunkte. Ein gegnerischer Treffer kostet 25 von 100 Punkten. Mit **T** hörst du Schritte, Atem und Treffer.
+
+Bei null Lebenspunkten erscheint «Signal verloren». In der geschlossenen Kapsel beginnt der nächste Zyklus mit voller Gesundheit und leeren Händen. Der Schläger liegt wieder draussen und die Infizierten sind zurück. Die Zyklusnummer erscheint an der Schaltfläche zum Öffnen.
 
 ### Der erste Fund
 
@@ -209,6 +221,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
+| Infizierte | Neun einzelne Figuren mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, Angriff und Fallanimation. |
+| Schlagen | Linksklick, Q oder Touch. Ein beweglicher Lederhandschuh und der Ärmel folgen der Schlagbewegung. |
 | Inventar | Sechs Fächer für leere Hände, den Baseballschläger und vier weitere Plätze. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
@@ -225,6 +239,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 ## Steuerung
 
 - **E** oder **Aufheben** nimmt den Schläger ins Inventar.
+- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus.
 - **Mittlere Maustaste** halten, nach rechts zum Schläger oder links zur leeren Hand bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 - Auf einem Touchscreen auf den Rucksack und dann auf das gewünschte Fach tippen. Die Mitte schliesst das Rad.
@@ -235,6 +250,9 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
+- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Unterführungen oder Trams. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
+- Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Die Form im Profil und die Haare sind angenähert. Zwei kleine Vorlagen ergeben aus der Nähe weniger Details.
+
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
 - Das Sitterstadion folgt der vermessenen Hülle und dem Luftbild. Die Spielwege durch die Tribünen, die Stehplatzverteilung und die Aussenfassaden sind angenähert. Logen und Betriebsräume bleiben geschlossen.
 
@@ -244,7 +262,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen und Zufahrten sind angenähert. Kleine Stege, Tunnel und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Bislang kannst du nur den Baseballschläger aufheben und tragen. Das Inventar gilt bis zum Neuladen der Seite. Eine Schlagfunktion gibt es noch nicht. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Der Baseballschläger ist bisher der einzige aufhebbare Gegenstand. Der Tod oder ein Neuladen setzt das Inventar zurück. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
@@ -252,9 +270,11 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl oder weiteren Fahrgäste.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
-- Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen und Gegner sind noch offen.
+- Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+18. Dezember 2026 · Infizierte. Web- und Offline-Build, `git diff --check` und `npm test` bestanden. Die automatisierten Prüfungen decken den Weg um eine Testmauer, verdeckte Ziele, Schlagzeitpunkt, Erholung, Fallen und Neustart ab. In einer lokalen Diagnoseansicht in Brave wurden alle neun Standorte und Porträts kontrolliert. In der Offline-Version bei 1280 × 800 Pixeln wurden Verfolgung, Körperkontakt, Taschenlampe, Schaden bis zum Tod, der zweite Zyklus mit 100 Lebenspunkten, der erneute Fund und drei Treffer mit gebundener Maus geprüft. In der Touchsimulation bei 390 × 844 Pixeln funktionierten Aufheben, Ausrüsten und Schlagen. Die Durchläufe blieben ohne Browserfehler.
 
 18. Dezember 2026 · Inventar. `npm test`, `git diff --check`, Web- und Offline-Build bestanden. Automatisch geprüft wurden Reichweite, einmaliges Aufheben, leere Fächer, Ausrüsten, Verstauen und eine frische Sitzung. In Brave offline bei 1280 × 800 Pixeln den Fund auf dem Boden, die Auswahl im Rad und den Schläger in der Hand kontrolliert. Kurzer Mittelklick, Abbruch, Auswahl mit gebundener Maus, Tastatur und Schnellreise funktionierten. In der Touchsimulation bei 390 × 844 Pixeln wurden Aufheben, Ausrüsten und Verstauen per Tippen geprüft. In beiden Durchläufen gab es keine Browserfehler.
 
@@ -304,11 +324,10 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten das Erwachen und den ersten Fund mit Inventarrad. Neuladen startet die Szene erneut und legt den Schläger wieder vor die Kapsel. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die ersten neun Infizierten, das Inventarrad, Schlagen und das erneute Erwachen. Offen bleiben längere Wege an Engpässen und die Feinabstimmung der Schwierigkeit. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Vereinzelte Infizierte, Kämpfe und erneutes Erwachen nach dem Tod.
 - Anfangs graue Karte, die erkundete Bereiche farbig mit Ortsnamen einblendet.
 - Verborgene Minispiele ohne Kartenmarkierung, die beim Betreten einer leuchtenden Bodenfläche starten.
 

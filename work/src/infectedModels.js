@@ -1,0 +1,555 @@
+import * as T from 'three'
+import { ball, mesh, group, vec, rng, clamp, mix, canvas, asTexture } from './utils.js'
+import { head } from './infectedHead.js'
+import { cloth, textile, form, cord, stitch } from './tailor.js'
+import { gap } from './streetNavigation.js'
+
+function boot(shin, leather, rubber, trim) {
+  const foot = group(shin, 0, -0.419, 0)
+  form(foot, rubber, [
+    [-0.088, 0.001, 0.01, 0.053],
+    [-0.087, 0.061, 0.142, 0.055],
+    [-0.068, 0.064, 0.149, 0.056],
+    [-0.064, 0.062, 0.142, 0.056],
+  ])
+  form(foot, leather, [
+    [-0.067, 0.062, 0.143, 0.054],
+    [-0.038, 0.065, 0.136, 0.05],
+    [-0.024, 0.06, 0.124, 0.039],
+    [0.008, 0.059, 0.084, 0.004],
+    [0.063, 0.059, 0.072, -0.002],
+    [0.073, 0.043, 0.054, 0],
+  ])
+  for (let i = 0; i < 4; i++) {
+    const y = -0.015 + i * 0.009,
+      z = 0.121 - i * 0.013
+    cord(
+      foot,
+      trim,
+      [
+        [-0.038, y, z - 0.015],
+        [0, y + 0.004, z],
+        [0.038, y, z - 0.015],
+      ],
+      0.0024,
+      5,
+    )
+  }
+  stitch(foot)
+  return foot
+}
+function leg(root, m, s) {
+  const thigh = group(root, 0.102 * s, 0, 0)
+  form(
+    thigh,
+    m.pants,
+    [
+      [-0.475, 0.035, 0.041, 0],
+      [-0.443, 0.072, 0.077, 0.007],
+      [-0.41, 0.073, 0.082, 0.011],
+      [-0.39, 0.081, 0.082, -0.001],
+      [-0.374, 0.073, 0.072, 0],
+      [-0.29, 0.085, 0.084, 0.002],
+      [-0.18, 0.098, 0.108, 0.006],
+      [-0.075, 0.11, 0.114, -0.007],
+      [0.034, 0.102, 0.109, -0.016],
+      [0.074, 0.064, 0.081, -0.012],
+    ],
+    0,
+    0,
+    0,
+    0.004,
+  )
+  const shin = group(thigh, 0, -0.442, 0)
+  form(
+    shin,
+    m.pants,
+    [
+      [-0.418, 0.071, 0.083, 0],
+      [-0.389, 0.075, 0.081, 0.001],
+      [-0.365, 0.063, 0.064, 0],
+      [-0.352, 0.074, 0.076, 0],
+      [-0.33, 0.063, 0.067, -0.008],
+      [-0.29, 0.069, 0.067, -0.01],
+      [-0.18, 0.08, 0.081, -0.02],
+      [-0.1, 0.076, 0.08, -0.009],
+      [-0.067, 0.072, 0.064, 0],
+      [-0.049, 0.079, 0.079, 0.006],
+      [0, 0.069, 0.074, 0.01],
+      [0.031, 0.058, 0.061, 0.004],
+    ],
+    0,
+    0,
+    0,
+    0.004,
+  )
+  cord(
+    thigh,
+    m.trim,
+    [
+      [s * 0.104, 0, 0.025],
+      [s * 0.092, -0.15, 0.023],
+      [s * 0.078, -0.28, 0.022],
+      [s * 0.074, -0.401, 0.038],
+    ],
+    0.002,
+  )
+  const foot = boot(shin, m.boot, m.rubber, m.trim)
+  return { s, thigh, shin, foot }
+}
+function arm(chest, m, s) {
+  const shoulder = group(chest, s * 0.201, 0.395, 0)
+  form(
+    shoulder,
+    m.coat,
+    [
+      [-0.345, 0.047, 0.051, 0],
+      [-0.307, 0.071, 0.068, 0.002],
+      [-0.264, 0.072, 0.081, 0],
+      [-0.24, 0.065, 0.074, 0],
+      [-0.224, 0.076, 0.079, 0.005],
+      [-0.16, 0.082, 0.087, 0.002],
+      [-0.062, 0.089, 0.096, -0.003],
+      [0.019, 0.088, 0.099, 0.002],
+      [0.06, 0.068, 0.082, 0],
+      [0.084, 0.042, 0.051, 0],
+      [0.095, 0.003, 0.015],
+    ],
+    0,
+    0,
+    0,
+    0.004,
+  )
+  shoulder.scale.x = 0.89
+  const elbow = group(shoulder, 0, -0.307, 0)
+  form(
+    elbow,
+    m.coat,
+    [
+      [-0.247, 0.048, 0.051, 0.004],
+      [-0.222, 0.061, 0.065],
+      [-0.19, 0.056, 0.057],
+      [-0.167, 0.069, 0.072],
+      [-0.155, 0.058, 0.069],
+      [-0.105, 0.075, 0.078],
+      [-0.032, 0.068, 0.07],
+      [0.01, 0.066, 0.074],
+      [0.038, 0.047, 0.05],
+    ],
+    0,
+    0,
+    0,
+    0.004,
+  )
+  form(
+    elbow,
+    m.cuff,
+    [
+      [-0.269, 0.045, 0.048],
+      [-0.26, 0.049, 0.052],
+      [-0.223, 0.051, 0.058],
+    ],
+    0,
+    0,
+    0,
+    0.002,
+  )
+  const hand = group(elbow, 0, -0.266, 0.001)
+  form(
+    hand,
+    m.skin,
+    [
+      [-0.108, 0.017, 0.042],
+      [-0.083, 0.024, 0.047],
+      [-0.052, 0.025, 0.045],
+      [0.012, 0.031, 0.036],
+      [0.031, 0.026, 0.027],
+    ],
+    0,
+    0,
+    0,
+    0.001,
+  )
+  for (let i = 0; i < 4; i++) {
+    const z = (i - 1.5) * 0.023
+    const end = -0.168 + [0.022, 0.008, 0, 0.011][i]
+    const knuckle = [-s * 0.011, end + 0.024, z * 1.4]
+    ball(hand, m.skin, s * 0.011, -0.084, z, 0.012, 0.014, 0.013)
+    cord(
+      hand,
+      m.skin,
+      [[s * 0.01, -0.082, z], [s * 0.006, -0.122, z * 1.19], knuckle, [-s * 0.028, end, z * 1.57]],
+      0.0095,
+      9,
+    )
+    ball(hand, m.nail, -s * 0.022, end + 0.007, z * 1.57, 0.006, 0.012, 0.007).rotation.z = -0.83 * s
+  }
+  cord(
+    hand,
+    m.skin,
+    [
+      [0, -0.038, 0.025],
+      [-s * 0.018, -0.067, 0.064],
+      [-s * 0.043, -0.091, 0.073],
+    ],
+    0.013,
+  )
+  stitch(hand)
+  return { s, shoulder, elbow, hand }
+}
+function jacket(chest, m, id) {
+  const hem = id % 3 === 0 ? -0.177 : -0.071
+  form(
+    chest,
+    m.coat,
+    [
+      [hem, 0.207, 0.137],
+      [hem + 0.027, 0.213, 0.147],
+      [0.03, 0.206, 0.143],
+      [0.09, 0.203, 0.134],
+      [0.14, 0.19, 0.125],
+      [0.22, 0.191, 0.132],
+      [0.345, 0.222, 0.15, 0.005],
+      [0.427, 0.23, 0.14],
+      [0.478, 0.206, 0.113, -0.015],
+      [0.492, 0.163, 0.099, -0.004],
+      [0.516, 0.078, 0.072, 0.01],
+    ],
+    0,
+    0,
+    0,
+    0.005,
+    32,
+  )
+  form(
+    chest,
+    m.skin,
+    [
+      [0.43, 0.081, 0.074],
+      [0.52, 0.07, 0.069, 0.041],
+      [0.609, 0.061, 0.067, 0.066],
+      [0.649, 0.063, 0.074, 0.08],
+    ],
+    0,
+    0,
+    0,
+    0.002,
+  )
+  const coatFront = [
+    [0, hem, 0.142],
+    [0.004, 0.04, 0.153],
+    [0.01, 0.16, 0.137],
+    [0.004, 0.33, 0.164],
+    [0, 0.41, 0.15],
+  ]
+  cord(chest, m.cuff, coatFront, 0.012)
+  cord(
+    chest,
+    m.trim,
+    coatFront.map(([x, y, z]) => [x, y, z + 0.011]),
+    0.0026,
+  )
+  for (let j = 0; j < 6; j++) {
+    const y = hem + 0.044 + (j * (0.36 - hem)) / 6
+    ball(chest, m.trim, 0.015, y, 0.149 + 0.009 * Math.cos(y * 17), 0.008, 0.008, 0.004)
+  }
+  // Frayed hem, shoulder piping, collar, pockets and a dirty strip on one sleeve.
+  const r = rng(5928 + id)
+  for (let j = 0; j < 17; j++) {
+    const a = r() * Math.PI * 2
+    if (Math.abs(Math.sin(a)) < 0.38) continue
+    const drop = 0.022 + r() ** 3 * 0.056
+    const x = Math.sin(a) * 0.205,
+      z = Math.cos(a) * 0.134
+    cord(
+      chest,
+      m.coat,
+      [
+        [x, hem + 0.015, z],
+        [x - 0.006, hem - 0.014, z],
+        [x + 0.004, hem - drop, z + 0.003],
+      ],
+      0.002 + r() * 0.007,
+      6,
+      4,
+    )
+  }
+  for (const s of [-1, 1]) {
+    cord(
+      chest,
+      m.cuff,
+      [
+        [s * 0.022, 0.382, 0.146],
+        [s * 0.087, 0.468, 0.113],
+        [s * 0.101, 0.523, 0.026],
+        [s * 0.085, 0.544, -0.07],
+        [0, 0.556, -0.111],
+      ],
+      0.024,
+    )
+    cord(
+      chest,
+      m.trim,
+      [
+        [s * 0.038, 0.407, 0.146],
+        [s * 0.089, 0.464, 0.138],
+        [s * 0.109, 0.507, 0.074],
+      ],
+      0.003,
+    )
+    cord(
+      chest,
+      m.cuff,
+      [
+        [s * 0.095, 0.041, 0.133],
+        [s * 0.127, 0.088, 0.11],
+        [s * 0.145, 0.142, 0.093],
+      ],
+      0.012,
+    )
+    cord(
+      chest,
+      m.trim,
+      [
+        [s * 0.095, 0.041, 0.145],
+        [s * 0.127, 0.088, 0.122],
+        [s * 0.145, 0.142, 0.105],
+      ],
+      0.002,
+    )
+    cord(
+      chest,
+      m.cuff,
+      [
+        [s * 0.092, 0.487, -0.06],
+        [s * 0.15, 0.485, -0.04],
+        [s * 0.224, 0.455, 0.035],
+      ],
+      0.007,
+    )
+  }
+  if (id % 3 === 0) ball(chest, m.coat, 0, 0.438, -0.109, 0.175, 0.126, 0.097)
+  else {
+    // Torn work pass and lanyard.
+    cord(
+      chest,
+      m.strap,
+      [
+        [-0.096, 0.479, 0.085],
+        [-0.08, 0.405, 0.156],
+        [0.044, 0.244, 0.151],
+        [0.101, 0.391, 0.142],
+        [0.095, 0.477, 0.081],
+      ],
+      0.006,
+    )
+    const badge = mesh(chest, new T.BoxGeometry(0.079, 0.099, 0.005), m.trim, 0.052, 0.204, 0.146)
+    badge.rotation.set(0.19, 0, 0.18)
+    mesh(chest, new T.BoxGeometry(0.067, 0.017, 0.006), m.strap, 0.048, 0.224, 0.152).rotation.z = 0.18
+  }
+  // Work jackets and rain parkas carry different trims and pocket shapes.
+  if (id === 2 || id === 7) {
+    for (const side of [-1, 1]) {
+      cord(
+        chest,
+        m.trim,
+        [
+          [side * 0.02, 0.29, 0.159],
+          [side * 0.103, 0.294, 0.138],
+          [side * 0.192, 0.301, 0.075],
+          [side * 0.211, 0.299, -0.034],
+        ],
+        0.012,
+      )
+      cord(
+        chest,
+        m.trim,
+        [
+          [side * 0.041, 0.421, 0.145],
+          [side * 0.116, 0.42, 0.123],
+          [side * 0.169, 0.413, 0.093],
+        ],
+        0.004,
+      )
+    }
+  } else if (id === 0 || id === 3 || id === 8) {
+    for (const side of [-1, 1]) {
+      const y = side > 0 ? 0.281 : 0.307
+      const pocket = mesh(chest, new T.BoxGeometry(0.104, 0.102, 0.017), m.coat, side * 0.11, y, 0.13)
+      pocket.rotation.y = side * 0.38
+      const flap = mesh(chest, new T.BoxGeometry(0.106, 0.032, 0.021), m.cuff, side * 0.112, y + 0.034, 0.135)
+      flap.rotation.y = side * 0.38
+      ball(chest, m.trim, side * 0.118, y + 0.029, 0.149, 0.005, 0.006, 0.003)
+    }
+  }
+  stitch(chest)
+}
+
+function character(scene, faces, id, dirt, shadow) {
+  const root = group(scene)
+  const scale = [1.025, 1, 0.98, 1.045, 1, 0.997, 0.942, 0.956, 0.935][id]
+  root.scale.setScalar(scale)
+  const m = {
+    coat: cloth(
+      [0x646b5f, 0x495d74, 0x979992, 0x49474a, 0x527a8c, 0x463d3a, 0x725452, 0x816c4a, 0x464b54][id],
+      dirt,
+      0.085,
+    ),
+    cuff: cloth(0x3d4143, dirt, 0.065),
+    trim: cloth(0xb1a684, dirt, 0.07),
+    strap: cloth(0x733229, dirt, 0.111),
+    pants: cloth(id % 2 ? 0x41454b : 0x434954, dirt, 0.084),
+    boot: cloth(0x453b32, dirt, 0.045),
+    rubber: cloth(0x24292b, dirt),
+    skin: cloth(0xbca89c, dirt, 0.14),
+    nail: cloth(0x51423e, dirt),
+  }
+  const pelvis = group(root, 0, 0.92, 0)
+  ball(pelvis, m.pants, 0, 0.016, -0.013, 0.204, 0.136, 0.119)
+  const chest = group(pelvis)
+  chest.scale.x = [1, 1.04, 1.038, 0.94, 1, 0.97, 0.92, 0.89, 0.88][id]
+  jacket(chest, m, id)
+  const skull = head(chest, id, faces, m.skin, dirt)
+  skull.scale.x = 1 / chest.scale.x
+  const legs = [-1, 1].map((s) => leg(pelvis, m, s))
+  const arms = [-1, 1].map((s) => arm(chest, m, s))
+  const pool = mesh(root, new T.PlaneGeometry(1.43, 1.09), shadow, 0, 0.018, 0)
+  pool.rotation.x = -Math.PI / 2
+  pool.castShadow = false
+  return { root, pelvis, chest, skull, legs, arms, pool, scale }
+}
+
+const smooth = (lo, hi, v) => T.MathUtils.smoothstep(v, lo, hi)
+function pose(model, a, t, ground) {
+  const { root, pelvis, chest, skull, legs, arms, scale, pool } = model
+  const { yaw, p, attack, stride } = a
+  root.position.copy(p)
+  root.rotation.y = yaw
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw)
+  const fall = smooth(0, 0.89, a.fall)
+  const twist = Math.sin(stride)
+  const gait = clamp(a.pace * 1.6, 0, 1) * (1 - fall)
+  const chase = clamp((a.pace - 0.68) / 1.79, 0, 1)
+  const drag = a.id % 2 ? 1 : -1
+  const reel = a.fall ? 0 : Math.sin((a.stagger / 0.49) * Math.PI)
+  const wind = smooth(0, 0.28, attack) - smooth(0.3, 0.49, attack)
+  const lunge = smooth(0.27, 0.56, attack) - smooth(0.57, 1.18, attack)
+  const breath = Math.sin(t * 2.87 + a.id)
+  const tremor = Math.sin(17 * t + a.id) * Math.max(0, Math.sin(2 * t + a.id) - 0.61)
+  const limp = twist * drag
+  const height =
+    0.92 -
+    0.052 * chase -
+    0.041 * gait * Math.cos(stride * 2) -
+    0.018 * limp * gait -
+    0.082 * lunge +
+    0.005 * breath
+  const lower = smooth(0.025, 0.44, a.fall)
+  const collapse = lower * (1 - fall)
+  pelvis.position.set(
+    0.038 * twist * gait,
+    mix(height - 0.265 * collapse, a.fallSide ? 0.144 : 0.31, fall),
+    lunge * 0.131 - 0.104 * reel,
+  )
+  pelvis.rotation.set(-fall * 1.57 * a.fallSide, 0.085 * twist * gait, 0.038 * limp * gait + 0.078 * collapse)
+  pool.scale.y = 1 + fall * 1.21
+  const lean = 0.12 + 0.14 * chase + 0.28 * lunge - 0.22 * wind - 0.44 * reel
+  chest.rotation.set(
+    lean * (1 - fall) + 0.023 * breath + (!a.fallSide ? fall * 1.15 : 0),
+    -0.24 * twist * gait + 0.42 * drag * (wind - lunge) + 0.16 * reel,
+    drag * (0.048 + 0.078 * reel) + 0.056 * twist * gait + 0.21 * fall,
+  )
+  skull.rotation.set(
+    -lean * 1.01 + 0.12 * Math.sin(t * 1.07 + a.id) + 0.19 * tremor + 0.11 * wind - 0.22 * reel + 0.28 * fall,
+    0.06 * twist + 0.06 * tremor + (a.alert ? 0 : 0.32 * Math.sin(t * 0.85)) - 0.32 * reel,
+    drag * (0.13 - 0.12 * lunge + 0.054 * breath + 0.35 * fall) + 0.09 * tremor,
+  )
+
+  // Two-link knees follow the actual travelled distance. The support foot
+  // moves backwards in the local frame; the returning toe lifts over the pavement.
+  const strideLength = mix(0.49, 0.79, chase)
+  for (const { s: side, thigh, shin, foot } of legs) {
+    const phase = (stride + (side > 0 ? Math.PI : 0)) % (2 * Math.PI)
+    const swing = clamp((phase - Math.PI) / Math.PI, 0, 1)
+    const lift = Math.sin(swing * Math.PI) * gait
+    const back = phase < Math.PI ? 0.5 - phase / Math.PI : smooth(0, 1, swing) - 0.5
+    const z = back * strideLength * gait + side * 0.064 * (1 - gait) + lunge * side * drag * 0.145
+    const x = side * 0.104
+    const slope = (ground(p.x + scale * (c * x + s * z), p.z + scale * (c * z - s * x)) - p.y + 0.018) / scale
+    const dy = height - 0.091 - lift * (side === drag ? 0.094 : 0.156) - clamp(slope, -0.13, 0.13)
+    const reach = clamp(Math.hypot(z, dy), 0.34, 0.86)
+    const hip = Math.acos(clamp((0.442 ** 2 + reach ** 2 - 0.419 ** 2) / (0.884 * reach), -1, 1))
+    const knee = Math.PI - Math.acos(clamp((0.442 ** 2 + 0.419 ** 2 - reach ** 2) / (0.884 * 0.419), -1, 1))
+    const sit = a.fallSide ? 0 : 1
+    thigh.rotation.set(
+      mix(-Math.atan2(z, dy) - hip, -0.14 - sit * 1.22, fall) - collapse * 0.75,
+      0,
+      side * (0.036 + 0.182 * fall),
+    )
+    shin.rotation.x = mix(knee, 0.21 + sit * 0.53, fall) + collapse * 1.17
+    foot.rotation.set(
+      -(thigh.rotation.x + shin.rotation.x) * (1 - fall) + 0.32 * lift + 0.13 * fall,
+      0.076 * side,
+      0,
+    )
+  }
+  for (const { s: side, shoulder, elbow, hand } of arms) {
+    const reach = side === drag ? 1 : 0.63
+    const sway = side * 0.42 * Math.cos(stride) * gait
+    const idle = -0.04 - 0.16 * reach + 0.055 * breath
+    const raised = idle - 0.49 * chase + sway - 0.28 * reel + 0.3 * wind
+    shoulder.rotation.set(
+      mix(mix(raised, -2.13, reach * lunge), -0.23, fall),
+      side * (0.13 + reach * 0.15),
+      side * (0.125 + 0.07 * chase + 0.32 * wind + 0.17 * reel - 0.15 * lunge + 0.51 * fall),
+    )
+    elbow.rotation.x =
+      mix(-0.29 - 0.31 * reach - 0.31 * chase + 0.14 * sway - 0.6 * wind, -0.11, lunge) + 0.14 * fall
+    hand.rotation.set(0.3 * reach + 0.05 * breath - 0.26 * lunge, -side * 0.45, 0.12 * side)
+  }
+}
+
+// Limit the incident light, not the printed colours of fabric and skin.
+// This keeps detail under the player's very close, high-intensity torch.
+function expose(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `vec3 incident = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.001));
+     float peak = max(incident.r, max(incident.g, incident.b));
+     outgoingLight -= reflectedLight.directDiffuse * (peak / (peak + 1.17));
+     #include <opaque_fragment>`,
+  )
+}
+
+export function infectedModels(scene, land, faces, attach) {
+  const models = []
+  const dirt = textile(631, true)
+  const c = canvas(128)
+  const shade = c.createRadialGradient(64, 64, 3, 64, 64, 64)
+  shade.addColorStop(0, '#01060be6')
+  shade.addColorStop(1, '#01060b00')
+  c.fillStyle = shade
+  c.fillRect(0, 0, 128, 128)
+  const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
+  return (game, player, t) => {
+    for (let i = 0; i < game.actors.length; i++) {
+      const a = game.actors[i]
+      const show = a && gap(player.p, a.p) < 47 && a.fall < 15 && !player.tunnel && !player.bore
+      let model = models[i]
+      if (!show) {
+        if (model) model.root.visible = false
+        continue
+      }
+      if (!model) {
+        model = models[i] = character(scene, faces, i, dirt, shadow)
+        model.root.traverse((part) => {
+          if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
+        })
+        attach(model.root)
+      }
+      model.root.visible = true
+      pose(model, a, t, land.ground)
+    }
+  }
+}

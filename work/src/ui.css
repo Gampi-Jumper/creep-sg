@@ -778,3 +778,125 @@ a {
   margin:0; max-width:94vw;
   font-size:clamp(13px,2.5vh,16px); text-shadow:0 1px 7px #000;
 }
+
+/* Pulse and damage feedback are separate from the inventory and the mission. */
+#pulse {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 11px;
+  font:
+    700 13px barlow,
+    sans-serif;
+  color: #e9cc94;
+  font-variant-numeric: tabular-nums;
+}
+#pulse svg {
+  width: 27px;
+  height: 18px;
+}
+#pulse.alert svg,
+#pulse.critical {
+  color: #ff8f77;
+}
+#pulse .sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#beats {
+  height: 5px;
+  width: 104px;
+  background: linear-gradient(90deg, currentColor var(--health), #c8ccda40 var(--health));
+  transform: skew(-20deg);
+  mask: repeating-linear-gradient(90deg, #000 0 23px, transparent 23px 26px);
+}
+#injury,
+#signal {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#injury {
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 34%, #81191454 72%, #800e0be0);
+}
+#signal {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  justify-items: center;
+  background: radial-gradient(ellipse at center, #170e11, #05070b 75%);
+}
+#signal small {
+  letter-spacing: 0.42em;
+  color: #c08d80;
+  font:
+    700 12px barlow,
+    sans-serif;
+}
+#signal span {
+  font:
+    clamp(26px, 5vmin, 42px) Georgia,
+    serif;
+  margin: 13px 0 20px;
+  color: #ece7df;
+}
+#signal svg {
+  width: 172px;
+  height: 23px;
+  color: #af4542;
+}
+#reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff6daaf;
+  box-shadow: 0 1px 4px #070e18;
+}
+#reticle.landed {
+  background: #f6dec1;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+#reticle.landed:before,
+#reticle.landed:after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: -10px;
+  height: 2px;
+  width: 23px;
+  background: linear-gradient(90deg, #fce4b6 25%, transparent 25% 75%, #fce4b6 75%);
+}
+#reticle.landed:after {
+  transform: rotate(90deg);
+}
+#strike {
+  position: fixed;
+  right: max(86px, calc(env(safe-area-inset-right) + 66px));
+  bottom: max(64px, calc(env(safe-area-inset-bottom) + 25px));
+  width: 60px;
+  height: 60px;
+  color: var(--gold);
+  border-color: #e7c78b8c;
+}
+#strike svg {
+  width: 27px;
+  height: 27px;
+}
+@media (max-height: 500px) {
+  #pulse {
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #injury {
+    display: none;
+  }
+}

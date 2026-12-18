@@ -158,6 +158,7 @@ export class Movement {
       return
     }
     const was = this.grounded
+    this.avoidContact?.(p, v, dt)
     v.y -= dt * 9.81
     const oldX = p.x,
       oldZ = p.z

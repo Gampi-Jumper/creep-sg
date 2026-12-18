@@ -2,29 +2,39 @@
 
 **Codex · Abgeschlossen · 18. Dezember 2026**
 
-Vor der Kapsel liegt ein Baseballschläger. Nach dem Aussteigen mit E oder per Tippen aufheben. Mittlere Maustaste halten und rechts zum Ausrüsten oder links für leere Hände loslassen. Alternativ kurzer Mittelklick, I oder Rucksack, dann klicken, antippen oder mit ← / → und Enter wählen. Die Wahl bleibt bei Schnellreisen, im Tram und in Gebäuden erhalten. Neuladen beginnt eine neue Sitzung.
+Neun einzelne Infizierte mit eigenen Gesichtern, animiertem Gang, Sichtkontakt, lokaler Wegsuche und Angriff. E für den Schläger vor der Kapsel, mittlere Maustaste halten und rechts wählen. Linksklick, Q oder Touch lösen den Schlag aus. Die Hand ist neu modelliert. Nach vier gegnerischen Treffern folgt der nächste Zyklus in der geschlossenen Kapsel mit vollem Leben und zurückgesetztem Inventar. Die erste Begegnung liegt Richtung Kathedrale.
 
-Geprüft mit npm test, git diff --check, Web- und Offline-Build. In Brave offline Fund, Inventarrad und Handmodell angesehen. Auswahl und Abbruch mit Maus und Tastatur, leere Fächer, Schnellreise sowie simulierte Touchbedienung bei 390 × 844 Pixeln liefen ohne Browserfehler. Beide READMEs, drei Spielansichten und lokale Ausgaben sind aktuell. python3 release.py hat das ZIP geprüft. Offline-HTML und Paketinhalt wurden mit dem Build und den neuen Dateien abgeglichen.
+Die Freigabe für die Veröffentlichung der erkennbaren Gesichtstexturen liegt vor. Die Originalporträts in Zombie-Pics bleiben lokal und ignoriert. Neun Gesichter teilen sich work/assets/infected.jpg. Hinweise zu Auflösung, Kalibrierung und Reproduktion stehen in work/README.md.
 
-Keine offene Implementierung. Beim nächsten Auftrag zuerst Git-Stand und diese Übergabe lesen. Ein Test auf einem echten Touchgerät steht aus. Weitere Gegenstände, Kämpfe und Speichern über Sitzungen hinweg sind nicht Teil dieses Auftrags.
+Geprüft mit npm test, git diff --check, Web- und Offline-Build. Alle neun Standorte in Brave angesehen. Offline bis zum Tod und erneuten Fund gespielt, anschliessend drei Spieler-Treffer und Fall geprüft. Ein Touchangriff bei 390 × 844 Pixeln wurde simuliert. Keine Browserfehler. Beide READMEs und die lokalen Ausgaben sind aktuell. python3 release.py ausgeführt, ZIP-Inhalte und Offline-Datei abgeglichen.
+
+Keine offene Implementierung. Nächste Aktion bei neuem Auftrag ist der Git-Abgleich. Optionale Folgeprüfungen betreffen längere Wege an Engstellen, Abstimmung der Schwierigkeit und echtes Mobilgerät. Die Figuren bleiben im Freien und die Wegsuche ist lokal begrenzt.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-18T13:50:29+01:00 · Ausgangscommit `ff71243`
+2026-12-18T19:35:15+01:00 · Ausgangscommit `14485aa`
 
-Geänderte Pfade ohne HANDOVER.md (13)
+Geänderte Pfade ohne HANDOVER.md (28)
 
+- `.gitignore`
 - `README.md`
-- `outputs/Nachtfall-Baseball.jpg`
-- `outputs/Nachtfall-Fund.jpg`
-- `outputs/Nachtfall-Inventar.jpg`
+- `outputs/Nachtfall-Infizierte.jpg`
+- `outputs/Nachtfall-Nachtlicht.jpg`
+- `outputs/Nachtfall-Schlag.jpg`
+- `outputs/Nachtfall-Zyklus.jpg`
 - `work/README.md`
+- `work/assets/infected.jpg`
 - `work/check.mjs`
+- `work/portraitAtlas.mjs`
+- `work/release.py`
+- `work/src/awakening.js`
+- `work/src/encounters.js`
+- `work/src/glove.js`
 - `work/src/hud.js`
 - `work/src/index.html`
+- `work/src/infectedHead.js`
+- `work/src/infectedModels.js`
 - `work/src/inventory.js`
 - `work/src/inventoryModel.js`
-- `work/src/inventoryWheel.js`
-- `work/src/main.js`
-- `work/src/ui.css`
+- Weitere 8 Pfade über `git show --stat HEAD`

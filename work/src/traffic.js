@@ -111,6 +111,7 @@ export function traffic(scene, kit, lamps) {
     tick,
     skip,
     visible,
+    bodies,
     get active() {
       return active
     },

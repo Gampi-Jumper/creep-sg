@@ -35,7 +35,7 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound, bag) {
+export function createHud(player, land, sound, bag, game) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
@@ -64,7 +64,7 @@ export function createHud(player, land, sound, bag) {
     press('sprint', (sprint = false))
   }
   let noteUntil = 0
-  const wheel = inventoryWheel(bag, () => !mode && !story.locked, (active) => {
+  const wheel = inventoryWheel(bag, () => !mode && !story.locked && !game.dying, (active) => {
     release()
     noteUntil = 0
     sound.pause(active || document.hidden)
@@ -163,13 +163,16 @@ export function createHud(player, land, sound, bag) {
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !wheel.active && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
+    if (!mode && !game.dying && !wheel.active && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
       player.turn(e.movementX, e.movementY)
   }
   view.onpointerdown = (e) => {
-    if (wheel.active) return
+    if (wheel.active || game.dying) return
     if (e.pointerType === 'mouse') {
-      if (!mode && e.button === 0 && !document.pointerLockElement) lockMouse()
+      if (!mode && e.button === 0) {
+        if (!document.pointerLockElement) lockMouse()
+        game.strike()
+      }
       return
     }
     if (mode || dragging || e.button === 1) return
@@ -208,6 +211,9 @@ export function createHud(player, land, sound, bag) {
     if (e.pointerId === moving) centerStick()
   }
   pad.onpointermove = steer
+  $('strike').onclick = () => {
+    if (!mode && !wheel.active) game.strike()
+  }
   $('leap').onclick = () => player.jump()
   $('sprint').onclick = () => {
     sprint = !sprint
@@ -228,7 +234,7 @@ export function createHud(player, land, sound, bag) {
     'ArrowDown',
   ])
   function rideAction() {
-    if (mode || wheel.active) return
+    if (mode || wheel.active || game.dying) return
     if(story.locked){
       if(story.open())sound.hatch()
       release()
@@ -252,7 +258,7 @@ export function createHud(player, land, sound, bag) {
     if(story.locked){
       $('leap').hidden=true
       $('rideBar').hidden=$('rideAction').hidden=story.phase==='opening'
-      set('rideLine','SG / 01')
+      set('rideLine',game.cycle === 1 ? 'SG / 01' : 'SG / 01 · Zyklus ' + game.cycle)
       set('rideInfo','Klosterplatz')
       set('rideVerb','Kapsel öffnen')
       return true
@@ -321,6 +327,7 @@ export function createHud(player, land, sound, bag) {
       else lockMouse()
     },
     KeyE: rideAction,
+    KeyQ: () => game.strike(),
     KeyR: () => travel(),
     KeyF: light,
     KeyT: audio,
@@ -332,7 +339,7 @@ export function createHud(player, land, sound, bag) {
   }
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
-    if (wheel.key(e)) return
+    if (game.dying || wheel.key(e)) return
     const k = e.code
     if (k === 'Escape' || k === 'KeyM') {
       e.preventDefault()
@@ -359,12 +366,48 @@ export function createHud(player, land, sound, bag) {
     release()
     sound.pause(!!mode || document.hidden)
   })
+  let blackout = false, wasReady = false
+  function vitals() {
+    const dead = !!game.dying
+    if (dead !== blackout) {
+      blackout = dead
+      release()
+      noteUntil = 0
+      $('hud').inert = dead
+      if (!dead) {
+        $('hud').hidden = false
+        press('torch', player.lamp)
+        $('backpack').classList.remove('equipped')
+        view.classList.remove('awake')
+        void view.offsetWidth
+        view.classList.add('awake')
+      }
+    }
+    if (game.ready !== wasReady) {
+      wasReady = game.ready
+      set('mouseHint', game.ready ? 'Linksklick zum Schlagen' : 'Klick für 360°')
+      if (game.ready) hintsUntil = Math.max(hintsUntil, t + 4)
+    }
+    const health = game.health
+    $('pulse').hidden = story.locked || !(game.ready || game.threat || health < 100)
+    $('pulse').classList.toggle('critical', health <= 25)
+    $('pulse').classList.toggle('alert', game.threat)
+    $('beats').style.setProperty('--health', health + '%')
+    set('pulseValue', String(health))
+    $('strike').hidden = !game.ready
+    $('reticle').hidden = !game.ready && !game.hit
+    $('reticle').classList.toggle('landed', game.hit > 0)
+    $('injury').style.opacity = String(Math.min(1, game.hurt * 2 + (health <= 25 ? .17 : 0)))
+    $('signal').hidden = !dead
+    if (dead) $('signal').style.opacity = String(Math.min(1, game.dying * 1.8))
+  }
   return {
     get paused() {
       return !!mode || wheel.active || document.hidden
     },
     paint(time) {
       t = time
+      vitals()
       $('findNote').hidden = time >= noteUntil
       if(lastPhase!==story.phase){
         lastPhase=story.phase

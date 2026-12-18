@@ -548,3 +548,94 @@ import { inventory, pickup, slotAt, slots } from './src/inventory.js'
   assert.equal(inventory().has('bat'), false)
   console.log('Inventar · Fund, Entfernung, leere Fächer, Ausrüsten und Verstauen')
 }
+
+import { encounters } from './src/encounters.js'
+import { detour } from './src/streetNavigation.js'
+{
+  // A solid wall blocks the short route. Every edge of the resulting path
+  // must be traversable, including the two outside corners.
+  const stand = (x, z) => (Math.abs(x) < 0.45 && Math.abs(z) < 2 ? null : new Vector3(x, 0, z))
+  const walk = (p, q) =>
+    Array.from({ length: 21 }, (_, k) => p.clone().lerp(q, k / 20)).every((v) => stand(v.x, v.z))
+  const start = stand(-3, 0),
+    goal = stand(3, 0)
+  const search = detour(start, goal, stand, walk)
+  let result = search.next()
+  while (!result.done) result = search.next()
+  const route = [start, ...result.value]
+  assert.ok(route.at(-1).distanceTo(goal) < 0.57)
+  assert.ok(route.some((p) => Math.abs(p.z) > 2))
+  assert.ok(route.slice(1).every((p, i) => walk(route[i], p)))
+}
+{
+  const bag = inventory(),
+    story = awakening(false)
+  story.travel()
+  bag.take({ p: pickup, story })
+  const player = {
+    p: new Vector3(),
+    yaw: 0,
+    pitch: 0,
+    story,
+    speed: 0,
+    clear() {},
+    reset(place) {
+      this.p.set(place.x, 0, place.z)
+    },
+  }
+  let clear = false
+  const nav = {
+    spawn: (p) => new Vector3(p.x, 0, p.z),
+    sight: () => clear,
+    walk: () => true,
+    move(p, x, z) {
+      p.x += x
+      p.z += z
+      return true
+    },
+  }
+  const game = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1.26 }])
+  const advance = (frames) => {
+    for (let i = 0; i < frames; i++) game.step(1 / 30)
+  }
+  game.strike()
+  assert.equal(game.swing, 0)
+  bag.select('bat')
+  game.strike()
+  advance(30)
+  const a = game.actors[0]
+  assert.equal(a.health, 3)
+  assert.ok(!a.alert)
+  clear = true
+  player.yaw = Math.PI
+  game.strike()
+  advance(11)
+  assert.equal(a.health, 3)
+  advance(14)
+  player.yaw = 0
+  game.strike()
+  advance(7)
+  assert.equal(a.health, 3)
+  advance(3)
+  assert.equal(a.health, 2)
+  game.strike()
+  advance(13)
+  assert.equal(a.health, 2)
+  for (let i = 0; i < 2; i++) {
+    game.strike()
+    advance(23)
+  }
+  assert.equal(a.health, 0)
+  assert.ok(a.fall > 0)
+  const second = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1.23 }])
+  for (let i = 0; i < 600 && !second.dying; i++) second.step(1 / 30)
+  assert.equal(second.health, 0)
+  for (let i = 0; i < 82; i++) second.step(1 / 30)
+  assert.equal(second.health, 100)
+  assert.equal(story.phase, 'sealed')
+  assert.equal(story.hatch, 0)
+  assert.equal(player.p.x, pod.x)
+  assert.ok(!bag.has('bat'))
+  assert.equal(bag.equipped, 'hands')
+  console.log('Infizierte · Umweg, Sichtschutz, Schlagfenster, Fall und Wiedererwachen')
+}

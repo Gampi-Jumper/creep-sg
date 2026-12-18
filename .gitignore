@@ -21,3 +21,6 @@ geoenv/
 /outputs/*
 !/outputs/*.jpg
 .wrangler/
+
+# Local portrait sources. Only the game texture is part of the build.
+/Zombie-Pics/

@@ -2,9 +2,25 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Infizierte und Wiedererwachen am 18. Dezember 2026
+
+`src/encounters.js` platziert neun Patrouillen am Klosterplatz, Marktplatz, Bahnhof, im Stadtpark, in der Altstadt, bei der GBS, beim Theater, an der HSG und bei der Güterhalle. Eine Figur wird erst in der Nähe des Spielers angelegt. Sie wechselt zwischen Umhergehen, Verfolgung, kurzer Suche an der letzten Sichtposition, Ausholen, Erholung, Zurücktaumeln und Fall. Die Standarderkennung reicht 14 m, beim Rennen 18 m. Der Schutzbereich misst 6,2 m ab Kapselmitte. Angriffe beginnen unter 1,38 m. Beim Kontakt nach 0,56 s prüft das Spiel Sicht, Winkel und Abstand erneut.
+
+`src/streetNavigation.js` nutzt die Gebäudestruktur aus `city.js`, Höhen und Kollisionen des Fussgängers, Wassergrenzen, Treppenzugänge und Trampositionen. Auf freiem Weg geht die Figur direkt zum Ziel. Bei Hindernissen sucht sie mit A* auf einem lokalen 78-cm-Raster. Pro Teilaktualisierung werden höchstens zehn Knoten bearbeitet, die Suche endet spätestens nach 400 Knoten. Die Figur prüft den nächsten Schritt erneut. Bewegung und Treffer bleiben auf die jeweils verfügbare begehbare Umgebung begrenzt. Die Wegsuche kennt keine Innenräume und kann an komplexen Übergängen scheitern.
+
+`src/glove.js` koppelt die erste Person an eine animierte Hand mit genähtem Lederhandschuh und beweglichem Ärmel. `src/infectedModels.js`, `src/tailor.js`, `src/infectedHead.js` und `src/skull.js` erzeugen den Körper, die Kleidung und den Kopf. Die Beinwinkel richten sich nach der zurückgelegten Strecke und der Bodenhöhe. Der Spieler trifft einmal je Animation nach 0,27 s. Die Spielwerte sind drei Treffer pro Infiziertem und vier Treffer bis zum eigenen Tod. Nach dem Signalverlust setzt das Spiel die bestehende Kapselsteuerung, das Inventar, die Gesundheit und die Patrouillen zurück. Ein Ortswechsel per Karte bleibt davon unabhängig.
+
+### Gesichtstexturen
+
+Quelle sind neun für das Projekt bereitgestellte Porträts mit Freigabe für die Veröffentlichung der erkennbaren Spieltexturen. `assets/infected.jpg` enthält die abgewickelten Oberflächen der neun Köpfe. Die Originalbilder, Dateinamen und Metadaten gehören weder ins Git-Repository noch ins ZIP. Die beiden kleinsten Vorlagen sind etwa 100 Pixel breit. Kopfform und Haarverlauf sind modelliert, die Oberflächen an Augen und Kinn ausgerichtet. Die Verschmutzung wird bei der Texturerzeugung aufgebracht.
+
+Für Spiel und Builds genügt die fertige Textur. Nur zum erneuten Erzeugen mit den lokalen Vorlagen im ignorierten Ordner `../Zombie-Pics` den Befehl `node portraitAtlas.mjs` in `work/` ausführen. Die Reihenfolge 01 bis 09 und die Bildmasse sind für die Kalibrierung relevant. Der lokale Vorgang verwendet Playwright und Brave offline. Ein anderer Chromium-Pfad kann über `CHROME_PATH` gesetzt werden.
+
+18. Dezember 2026 · Infizierte. Web- und Offline-Build, `git diff --check` und `npm test` bestanden. Die automatisierten Prüfungen decken den Weg um eine Testmauer, verdeckte Ziele, Schlagzeitpunkt, Erholung, Fallen und Neustart ab. In einer lokalen Diagnoseansicht in Brave wurden alle neun Standorte und Porträts kontrolliert. In der Offline-Version bei 1280 × 800 Pixeln wurden Verfolgung, Körperkontakt, Taschenlampe, Schaden bis zum Tod, der zweite Zyklus mit 100 Lebenspunkten, der erneute Fund und drei Treffer mit gebundener Maus geprüft. In der Touchsimulation bei 390 × 844 Pixeln funktionierten Aufheben, Ausrüsten und Schlagen. Die Durchläufe blieben ohne Browserfehler.
+
 ## Inventar am 18. Dezember 2026
 
-`src/inventory.js` verwaltet Besitz, Auswahl und Sektoren pro Spielsitzung. Der Fund liegt relativ zum Kapselmittelpunkt 3,5 m nach vorne und 0,32 m nach rechts. Die Aktion ist im Erkundungsmodus bis 2,35 m Entfernung einmal möglich. `Movement.reset` bei einer Schnellreise ändert das Inventar nicht. Neuladen der Seite beginnt eine neue Sitzung.
+`src/inventory.js` verwaltet Besitz, Auswahl und Sektoren pro Spielsitzung. Der Fund liegt relativ zum Kapselmittelpunkt 3,5 m nach vorne und 0,32 m nach rechts. Die Aktion ist im Erkundungsmodus bis 2,35 m Entfernung einmal möglich. `Movement.reset` bei einer Schnellreise ändert das Inventar nicht. Beim Tod beginnt ein neuer Zyklus ohne Ausrüstung. Neuladen der Seite beginnt eine neue Sitzung.
 
 `src/inventoryWheel.js` zeichnet sechs Sektoren mit eigenen SVG-Symbolen. `src/hud.js` hält beim Öffnen Spielzeit und Kamerasteuerung an, ohne eine gebundene Maus freizugeben. Die mittlere Maustaste steuert die Auswahl relativ. Nach einem kurzen Klick oder **I** ist auch direkte Auswahl per Zeiger und Tastatur möglich. Abbruch, Fokusverlust und freie Fächer ändern die Ausrüstung nicht.
 
@@ -30,6 +46,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**18. Dezember 2026 · Die ersten Infizierten.** Vor der Kapsel kannst du den Schläger aufheben und ausrüsten. Geh über den Klosterplatz Richtung Kathedrale. Wenn du der Gestalt im Nebel zu nahe kommst, verfolgt sie dich. Mit **Linksklick** oder **Q** schlägst du zu. Auf dem Touchscreen erscheint rechts eine eigene Schaltfläche.
 
 **18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
 
@@ -86,6 +104,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Aktion | Eingabe |
 | --- | --- |
 | Kapsel öffnen | E oder Schaltfläche **Kapsel öffnen** |
+| Schlag bei ausgerüstetem Schläger | Linksklick, Q oder Schlägersymbol rechts auf dem Touchscreen |
 | Fund vor der Kapsel | E oder **Aufheben** |
 | Ausrüsten und Verstauen | Mittlere Maustaste halten, rechts Schläger oder links leere Hände wählen und loslassen |
 | Inventar per Klick oder Tastatur | I, kurzer Mittelklick oder Rucksack. Fach anklicken, antippen oder mit ← / → und Enter wählen. Esc bricht ab. |

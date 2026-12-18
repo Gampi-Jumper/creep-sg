@@ -24,6 +24,11 @@ export function inventory() {
     Math.hypot(player.p.x - pickup.x, player.p.z - pickup.z) <= 2.35
   return {
     near,
+    reset() {
+      equipped = 'hands'
+      owned.clear()
+      owned.add(equipped)
+    },
     has: (id) => owned.has(id),
     get equipped() {
       return equipped

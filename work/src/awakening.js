@@ -31,6 +31,10 @@ export function awakening(reduced) {
     get hatch() {
       return hatch * hatch * (3 - 2 * hatch)
     },
+    reset() {
+      phase = 'sealed'
+      age = hatch = 0
+    },
     open() {
       if (phase !== 'sealed') return false
       phase = 'opening'

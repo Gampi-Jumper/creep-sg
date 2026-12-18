@@ -170,7 +170,48 @@ export function soundEngine() {
     }
     src.start(t, Math.random() * 4, corridor ? 0.91 : 0.37)
   }
+  // Noise, filtered breath and a pair of rough, descending harmonics.
+  function effect(kind, volume = 1) {
+    if (!enabled || paused || volume <= 0) return
+    const voice = kind === 'notice' || kind === 'lunge'
+    const [hz, level, duration] = {
+      notice: [365, 0.47, 1.08],
+      lunge: [580, 0.55, 0.59],
+      step: [163, 0.63, 0.23],
+      swing: [930, 0.41, 0.235],
+      hurt: [126, 1.46, 0.43],
+      impact: [228, 1.84, 0.25],
+    }[kind]
+    const t = ctx.currentTime,
+      end = t + duration
+    const envelope = (amp, peak, rise) => {
+      amp.setValueAtTime(0.0001, t)
+      amp.linearRampToValueAtTime(peak * volume, t + rise)
+      amp.exponentialRampToValueAtTime(0.0001, end)
+    }
+    const src = ctx.createBufferSource()
+    src.buffer = noise
+    const wind = kind === 'swing'
+    src.playbackRate.setValueAtTime(wind ? 0.49 : 1, t)
+    src.playbackRate.linearRampToValueAtTime(wind ? 1.37 : 0.56, end)
+    envelope(filtered(src, 'bandpass', hz, 0.72, 0), level, wind ? 0.073 : voice ? 0.106 : 0.009)
+    src.start(t, Math.random() * 3)
+    src.stop(end)
+    if (voice || kind === 'hurt') {
+      const pitch = (kind === 'notice' ? 97 : kind === 'hurt' ? 64 : 123) * (1 + Math.random() * 0.12)
+      for (const ratio of [1, 1.034]) {
+        const osc = ctx.createOscillator()
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(pitch * ratio, t)
+        osc.frequency.exponentialRampToValueAtTime(pitch * ratio * 0.54, end)
+        envelope(filtered(osc, 'lowpass', voice ? 470 : 132, 2.7, 0), 0.12, voice ? 0.12 : 0.018)
+        osc.start(t)
+        osc.stop(end)
+      }
+    }
+  }
   return {
+    effect,
     step,
     hatch(){
       if (!enabled || paused)return

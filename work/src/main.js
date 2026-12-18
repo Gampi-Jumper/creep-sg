@@ -1,3 +1,5 @@
+import { encounters } from './encounters.js'
+import { infectedModels } from './infectedModels.js'
 import { inventory } from './inventory.js'
 import { inventoryModel } from './inventoryModel.js'
 import { capsule } from './capsule.js'
@@ -54,13 +56,14 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
     photo('cathedral'),
     photo('render', true),
     photo('moon'),
+    photo('infected'),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -89,7 +92,9 @@ async function run() {
   const school = schoolInterior()
   player.interior = school
   player.shopping = mallInterior()
-  const hud = createHud(player, land, sound, bag)
+  const game = encounters(player, bag, sound)
+  const animateInfected = infectedModels(scene, land, faces, haze.attach)
+  const hud = createHud(player, land, sound, bag, game)
   player.onStep = (speed) => {
     if (player.school || player.mall) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
@@ -121,10 +126,14 @@ async function run() {
     paused = false
     while (remaining >= step) {
       t += step
-      player.step(step)
+      if (!game.dying) player.step(step)
       remaining -= step
     }
     player.trains.tick(elapsed, player)
+    // Physics contact and short animation events survive slow render frames.
+    const steps = Math.ceil(elapsed * 30)
+    for (let i = 0; i < steps; i++) game.step(elapsed / steps)
+    animateInfected(game, player, t)
     const p = player.p
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
@@ -136,7 +145,7 @@ async function run() {
       sound.rail(player)
       const interior = player.mall ? player.shopping : school
       interior.render(renderer, camera, player, t)
-      gear.draw(renderer, camera, player, t, elapsed)
+      gear.draw(renderer, camera, player, t, elapsed, game.swing)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -157,7 +166,7 @@ async function run() {
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
-    gear.draw(renderer, camera, player, t, elapsed)
+    gear.draw(renderer, camera, player, t, elapsed, game.swing)
     hud.paint(t)
     requestAnimationFrame(render)
   }
