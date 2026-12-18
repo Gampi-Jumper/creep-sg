@@ -2,6 +2,8 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Stadtkarte aufdecken.** Beim ersten Öffnen mit **M** ist die Stadt grau. Wo du zu Fuss oder im Tram vorbeikommst, wird sie im Umkreis von 200 m farbig und zeigt ihre Ortsnamen. Teleportieren kannst du nur in entdeckte Gebiete. Schnellziele und Trameinfahrten erscheinen erst, wenn du dort warst. Das gilt auch für die unten genannten Schnellziele. Der Fortschritt bleibt nach dem Tod erhalten.
+
 **18. Dezember 2026 · Tasten über den Symbolen.** Oben rechts steht über jedem Symbol die passende Taste. **I** öffnet das Inventar, **M** die Karte, **F** schaltet die Taschenlampe, **T** den Ton und **Esc** öffnet die Pause.
 
 **18. Dezember 2026 · Launcher und Spielstände.** Beim Aufruf erscheint zuerst das Hauptmenü. Mit **Neues Spiel** beginnst du in der Kapsel. Mit **Weiterspielen** oder **Spiel laden** kehrst du zu einem von drei Spielständen zurück. Das Spiel speichert automatisch in deinem Browser. Über **Esc → Hauptmenü** wechselst du den Spielstand.
@@ -56,7 +58,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren in ein entdecktes Gebiet klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
 **Stand vom 17. Dezember 2026** · Spielbarer WebGL-Prototyp mit begehbarem Ruckhaldetunnel, 45 angepassten Brücken und Mitfahrt in S21 und S22
 
@@ -65,6 +67,12 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Stadtkarte aufdecken
+
+[Karte nach einer Tramfahrt](outputs/Nachtfall-Karte-Aufdecken.jpg)
+
+Jeder Spielstand hat seine eigene Karte. Ein neues Spiel beginnt mit der Umgebung der Kapsel. Spielstände aus der Version davor decken die Stadt ab dem gespeicherten Ort neu auf. Die Mini-Map zeigt die nahe Umgebung weiterhin in Farbe. In Innenräumen und im Ruckhaldetunnel wird nichts aufgedeckt.
 
 ### Launcher und Spielstände
 
@@ -294,6 +302,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
+18. Dezember 2026 · Stadtkarte aufdecken. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Umkreis, Innenräume, getrennte Spielstände, Tod und beschädigte Kartendaten. In Brave offline bei 1280 × 800 Pixeln geprüft wurden die graue Karte zu Beginn, die Sperre unbekannter Gebiete, Schnellreise, Neuladen, ein Spielstand ohne Karte und eine Tramfahrt vom Marktplatz zum Schülerhaus. Keine Browserfehler. Safari ist ungeprüft.
+
 18. Dezember 2026 · Tastenhinweise. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave offline bei 1280 × 800 Pixeln wurden die Anzeige und alle fünf Tasten geprüft. Keine Browserfehler.
 
 18. Dezember 2026 · Launcher, Spielstände und Desktop. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Schreiben, Lesen, Tram, Innenraum, Tod, beschädigte und gesperrte Speicher. In Brave bei 1280 × 800 Pixeln geprüft wurden neues Spiel, Neuladen mit gleichem Ort, Schläger und Taschenlampe, drei Plätze mit Rückfrage, Rückkehr aus Tram und GBS, Schliessen bei «Signal verloren» sowie Ziehen, Zoomen und Klicken auf der Karte. Die Web-Version lief lokal, auch mit verzögertem und fehlgeschlagenem Laden. Keine unerwarteten Browserfehler. Safari ist ungeprüft.
@@ -348,7 +358,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

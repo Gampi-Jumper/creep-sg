@@ -1,8 +1,10 @@
+import { inBore } from './ruckhalde.js'
+
 const round = (x) => Math.round(x * 1000) / 1000
 
 // Connects one save slot to the running game. The resume point is always a place
 // Movement.reset can reach: indoors it stays at the entrance, on the tram at the last stop.
-export function session({ player, bag, game, store, where, stopNames, tunnels, arrivalView }) {
+export function session({ player, bag, game, explored, store, where, stopNames, tunnels, arrivalView }) {
   let slot = -1,
     pose = null,
     place = '',
@@ -11,6 +13,9 @@ export function session({ player, bag, game, store, where, stopNames, tunnels, a
     ok = true
   function track() {
     tracked = 0
+    // Neither rooms nor the Ruckhalde bore show anything of the streets outside.
+    const inside = player.school || player.mall || player.bore || (player.ride && inBore(player.p))
+    if (!inside) explored.visit(player.p.x, player.p.z)
     if (player.story.phase !== 'explore') {
       pose = null
       return
@@ -31,7 +36,7 @@ export function session({ player, bag, game, store, where, stopNames, tunnels, a
   function snapshot() {
     // Closing the page while the signal is lost must not undo the death.
     if (game.dying)
-      return { place: 'Klosterplatz', cycle: game.cycle + 1, health: 100, items: [], equipped: 'hands', fallen: [], lamp: false, pose: null }
+      return { place: 'Klosterplatz', cycle: game.cycle + 1, health: 100, items: [], equipped: 'hands', fallen: [], lamp: false, pose: null, map: explored.save() }
     track()
     return {
       place: pose ? place : 'Klosterplatz',
@@ -42,6 +47,7 @@ export function session({ player, bag, game, store, where, stopNames, tunnels, a
       fallen: [...game.fallen],
       lamp: player.lamp,
       pose,
+      map: explored.save(),
     }
   }
   function save() {
@@ -53,6 +59,7 @@ export function session({ player, bag, game, store, where, stopNames, tunnels, a
     slot = index
     pose = null
     game.begin(state || {})
+    explored.load(state?.map)
     if (state) {
       bag.restore(state.items, state.equipped)
       const at = state.pose

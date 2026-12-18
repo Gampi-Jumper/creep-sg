@@ -693,6 +693,7 @@ import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
 
 import { saves, slotCount } from './src/saves.js'
 import { session } from './src/session.js'
+import { exploration, sight } from './src/exploration.js'
 {
   const data = new Map()
   const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }
@@ -713,8 +714,9 @@ import { session } from './src/session.js'
   }
   const nav = { spawn: (p) => new Vector3(p.x, 0, p.z), sight: () => false, walk: () => true, move: () => true }
   const game = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1 }, { x: 2, z: 0 }])
+  const explored = exploration()
   const journey = session({
-    player, bag, game, store, where: () => 'Schmiedgasse', stopNames: ['Riethüsli', 'Güterbahnhof'],
+    player, bag, game, explored, store, where: () => 'Schmiedgasse', stopNames: ['Riethüsli', 'Güterbahnhof'],
     tunnels: [{ name: 'Unterführung Ost' }],
     arrivalView: (stop, side) => ({ x: 70 + stop, z: side, arrival: { stop, side } }),
   })
@@ -737,11 +739,20 @@ import { session } from './src/session.js'
   assert.deepEqual(saved.pose, { x: 12.346, y: 2, z: -7, yaw: 0, pitch: 0 })
   assert.deepEqual([saved.place, saved.cycle, saved.health, saved.items, saved.fallen], ['Schmiedgasse', 3, 50, ['bat'], [0]])
 
+  // The surroundings are explored, the distance is not.
+  assert.ok(explored.known(12, -7) && !explored.known(400, 400))
+  explored.visit(-3000, 1500)
+  assert.ok(explored.known(-3000, 1500) && explored.known(-3000 + sight - 40, 1500))
+  assert.ok(!explored.known(-3000 + sight + 60, 1500) && explored.known(-3000 + sight + 60, 1500, 100))
+  journey.save()
+  saved.map = store.read(1).map
+
   // Indoors the last point outside is kept.
   player.school = {}
   player.p.set(400, 0, 400)
   journey.save()
   assert.equal(store.read(1).pose.x, 12.346)
+  assert.ok(!explored.known(400, 400))
   player.school = null
   player.ride = { run: { stop: 1, side: 0 } }
   journey.save()
@@ -752,9 +763,11 @@ import { session } from './src/session.js'
 
   // A new game in another slot starts clean, the older one resumes unchanged.
   journey.start(0, null)
+  assert.ok(!explored.known(-3000, 1500))
   assert.deepEqual([game.health, game.cycle, bag.items.length, game.fallen.size], [100, 1, 0, 0])
   journey.start(1, saved)
   assert.deepEqual([game.health, game.cycle, bag.equipped, story.phase], [50, 3, 'bat', 'explore'])
+  assert.ok(explored.known(-3000, 1500))
   assert.deepEqual([player.p.x, player.p.y, player.placed.exact], [12.346, 2, true])
   game.step(1 / 30)
   assert.equal(game.actors[0], null)
@@ -770,6 +783,15 @@ import { session } from './src/session.js'
   journey.save()
   const next = store.read(1)
   assert.deepEqual([next.cycle, next.health, next.items, next.pose], [4, 100, [], null])
+  const atlas = exploration()
+  atlas.load(next.map)
+  assert.ok(atlas.known(-3000, 1500))
+  for (const damaged of [undefined, '', '!', 'AAAA', 7]) {
+    atlas.load(damaged)
+    assert.ok(!atlas.known(-3000, 1500))
+  }
+  atlas.visit(99999, 99999)
+  assert.ok(!atlas.known(99999, 99999))
 
   for (const text of ['{', 'null', '{"v":99}', JSON.stringify({ ...saved, health: 'x' }), JSON.stringify({ ...saved, pose: { x: 1 } })]) {
     data.set('creep-sg.save.3', text)
@@ -779,5 +801,5 @@ import { session } from './src/session.js'
   assert.equal(blocked.available, false)
   assert.equal(blocked.latest(), -1)
   assert.equal(blocked.write(0, saved), false)
-  console.log('Spielstände · Speichern, Laden, Tram, Innenraum, Tod und beschädigte Daten')
+  console.log('Spielstände · Speichern, Laden, Tram, Innenraum, Karte, Tod und beschädigte Daten')
 }

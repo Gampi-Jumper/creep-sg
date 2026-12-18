@@ -18,6 +18,7 @@ import { schoolInterior } from './school.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
+import { exploration } from './exploration.js'
 import { deckHeight } from './districts'
 import { soundEngine } from './sound'
 import { photo } from './utils'
@@ -105,12 +106,13 @@ async function run() {
   player.interior = school
   player.shopping = mallInterior()
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
-  const hud = createHud(player, land, sound, bag, game, () => {
+  const explored = exploration()
+  const hud = createHud(player, land, sound, bag, game, explored, () => {
     journey.stop()
     launcher.show()
   }, () => journey.status)
   const journey = session({
-    player, bag, game, store, stopNames, tunnels, arrivalView,
+    player, bag, game, explored, store, stopNames, tunnels, arrivalView,
     where: () => hud.place,
   })
   launcher.onStart = (slot, state) => {

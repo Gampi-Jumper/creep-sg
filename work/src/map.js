@@ -3,6 +3,7 @@ import {arena} from './arenaPlan.js'
 import {belts,doors as shoppingDoors} from './mallPlan.js'
 import {flights, run, halfWidth} from './schoolPlan.js'
 import {gbs,schoolDoors} from './venuePlan.js'
+import { columns, rows, mapArea } from './exploration.js'
 import names from '../assets/names.json'
 import { sites } from './sites'
 import { canvas, clamp } from './utils'
@@ -27,6 +28,27 @@ function pin(ctx, x, y, size, rotation = 0) {
   ctx.fill()
   ctx.stroke()
   ctx.restore()
+}
+
+// Unexplored cells as an opaque grey mask. Scaling it up softens the edges.
+function veil(explored) {
+  const image = document.createElement('canvas')
+  image.width = columns
+  image.height = rows
+  const c = image.getContext('2d')
+  let revision = -1
+  return () => {
+    if (revision === explored.revision) return image
+    revision = explored.revision
+    const data = c.createImageData(columns, rows)
+    for (let v = 0, i = 0; v < rows; v++)
+      for (let u = 0; u < columns; u++, i += 4) {
+        data.data[i] = data.data[i + 1] = data.data[i + 2] = 30
+        data.data[i + 3] = explored.has(u, v) ? 0 : 255
+      }
+    c.putImageData(data, 0, 0)
+    return image
+  }
 }
 
 // Both maps use the same metre-based track, including the dashed Ruckhaldetunnel.
@@ -187,7 +209,8 @@ function miniMap(player, land, stops, drawRails) {
   }
 }
 
-export function mapDisplay(player, land) {
+export function mapDisplay(player, land, explored) {
+  const unexplored = veil(explored)
   const drawRails = railway()
   const chart = document.querySelector('#mapCanvas')
   const context = chart.getContext('2d')
@@ -295,7 +318,17 @@ export function mapDisplay(player, land) {
     drawRails(c, m.k)
     c.restore()
     for (const stop of stops) dot(stop, m.k > 0.5 ? 8 : 6, '#ffefd4')
-    for (const run of player.trains.active) {
+    // Unvisited districts lose their colour first and then darken.
+    const [ox, oz, w, h] = mapArea
+    c.save()
+    for (const [blend, alpha] of [['saturation', 1], ['source-over', 0.5]]) {
+      c.globalCompositeOperation = blend
+      c.globalAlpha = alpha
+      c.drawImage(unexplored(), sx(ox), sz(oz), w * m.k, h * m.k)
+    }
+    c.restore()
+    const trains = player.trains.active.filter((run) => explored.known(run.x, run.z))
+    for (const run of trains) {
       if (run.s > 591 && run.s < 1313) continue
       dot(run, 11, '#b92924')
       const next = routes[run.side].at(run.s + run.side * -8 + 4)
@@ -324,7 +357,7 @@ export function mapDisplay(player, land) {
       [sx(player.p.x), sz(player.p.z), 26, 26],
       [48, 58, 38, 60], [width - 50, 130, 54, 135], [width - 140, height - 60, 130, 44],
       ...stops.map(p => [sx(p.x), sz(p.z), 11, 11]),
-      ...player.trains.active.map(p => [sx(p.x), sz(p.z), 14, 14]),
+      ...trains.map(p => [sx(p.x), sz(p.z), 14, 14]),
     ]
     function label(text, x, y, station = false) {
       const half = c.measureText(text).width / 2 + 12
@@ -349,6 +382,7 @@ export function mapDisplay(player, land) {
     if (zoom >= 1.45) {
       c.font = '700 26px barlow,sans-serif'
       for (const [i, stop] of stops.entries()) {
+        if (!explored.known(stop.x, stop.z)) continue
         const x = sx(stop.x), y = sz(stop.z)
         if (x < 0 || y < 0 || x > width || y > height) continue
         const side = i % 2 ? -1 : 1
@@ -369,6 +403,7 @@ export function mapDisplay(player, land) {
     c.restore()
     c.save()
     for (const site of sites) {
+      if (!explored.known(site.x, site.z)) continue
       const x = sx(site.x), y = sz(site.z)
       if (zoom >= 1.25 && label(site.label,x,y+45)) {
         c.fillStyle = '#b9ebe5'
@@ -376,16 +411,17 @@ export function mapDisplay(player, land) {
       }
     }
     for (const [name,x,z] of districts) {
+      if (!explored.known(x, z, 250)) continue
       if (zoom >= 1.45 && stops.some(stop => stop.name === name) && m.k < 0.85) continue
       label(name, sx(x), sz(z)+38)
     }
     c.font = '600 26px barlow,sans-serif'
-    if (m.k >= 1.1) for (const [name,x,z] of core) label(name, sx(x), sz(z)+38)
-    if (zoom >= 1.8) for (const [name,x,z] of neighbourhoods) label(name, sx(x), sz(z)+38)
+    if (m.k >= 1.1) for (const [name,x,z] of core) if (explored.known(x, z)) label(name, sx(x), sz(z)+38)
+    if (zoom >= 1.8) for (const [name,x,z] of neighbourhoods) if (explored.known(x, z, 200)) label(name, sx(x), sz(z)+38)
     if (m.k >= 2.6) {
       c.font = '600 21px barlow,sans-serif'
       for (const [x,z,,name] of names) {
-        if(sx(x)>0 && sx(x)<width && sz(z)>0 && sz(z)<height) label(name,sx(x),sz(z))
+        if(sx(x)>0 && sx(x)<width && sz(z)>0 && sz(z)<height && explored.known(x,z)) label(name,sx(x),sz(z))
       }
     }
     c.restore()
@@ -431,7 +467,7 @@ export function mapDisplay(player, land) {
     from = null
     dragged = false
     chart.classList.remove('dragging')
-    hint.textContent = 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick zum Teleportieren'
+    hint.textContent = 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick auf ein entdecktes Gebiet zum Teleportieren'
     resize()
     fitCity()
   }

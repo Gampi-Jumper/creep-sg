@@ -6,7 +6,6 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
 
 ## Offen
 
-- [ ] **Stadtkarte schrittweise aufdecken.** Beim ersten Öffnen mit **M** ist die ganze Stadt grau. Nur besuchte Gebiete werden farbig und zeigen ihre Ortsnamen. Noch ungeklärt ist, ob der Fortschritt nach dem Tod bestehen bleibt und wie sich Schnellreise und Mini-Map verhalten.
 - [ ] **Versteckte Missionen und Minispiele.** Spieler entdecken die Orte zufällig beim Erkunden. Keine Markierung auf der Karte. Eine leuchtende Bodenfläche zeigt den Start vor Ort an. Beim Betreten beginnt das Minispiel.
   - [ ] Am Hauptbahnhof
   - [ ] Auf dem Marktplatz
@@ -24,6 +23,7 @@ Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen M
 
 ## Bereits umgesetzt
 
+- [x] Stadtkarte schrittweise aufdecken. Unbekanntes ist grau und ohne Namen, Schnellreise nur zu entdeckten Orten, Fortschritt bleibt nach dem Tod erhalten (18. Dezember 2026).
 - [x] Tastenhinweise direkt über den Symbolen oben rechts (18. Dezember 2026).
 - [x] Launcher mit neuem Spiel, Weiterspielen und drei automatisch gespeicherten Spielständen im Browser (18. Dezember 2026).
 - [x] Handy-Ansicht und Touch-Steuerung entfernt. Das Spiel ist nur für den Desktop (18. Dezember 2026).

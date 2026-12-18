@@ -1,5 +1,5 @@
 // Saved games stay in this browser. The format is versioned so later builds
-// can add fields such as explored map areas without losing older games.
+// can add fields, as the explored map did, without losing older games.
 const version = 1
 export const slotCount = 3
 const key = (i) => 'creep-sg.save.' + (i + 1)

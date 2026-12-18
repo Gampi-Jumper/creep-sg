@@ -2,13 +2,23 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Stadtkarte aufdecken am 18. Dezember 2026
+
+`src/exploration.js` hält die besuchten Flächen als Bitraster mit 325 × 225 Zellen zu 40 m über dem Rechteck des Reliefbilds. `session.js` deckt zweimal pro Sekunde den Umkreis `sight` von 200 m auf, ausser in Innenräumen und im Ruckhaldetunnel. Das Raster liegt als Base64-Text von rund 12 KB im Feld `map` des Spielstands. Fehlende oder beschädigte Daten ergeben eine leere Karte, der übrige Spielstand bleibt gültig.
+
+`src/map.js` zeichnet die ganze Karte farbig und legt darüber eine graue Maske. Die Mischart `saturation` entzieht unbekannten Flächen die Farbe, ein zweiter Durchgang dunkelt sie ab. Namen und Trams erscheinen nur auf bekannten Flächen. `src/hud.js` blendet unbekannte Schnellziele und Haltestellen aus.
+
+Browserprüfungen, die über Schnellziele reisen, rufen vor dem Laden `openCity` aus `openCity.mjs` auf. Das legt einen Spielstand mit vollständig entdeckter Stadt an.
+
 ## Launcher und Spielstände am 18. Dezember 2026
 
 `src/launcher.js` zeigt das Hauptmenü, bevor die Spieldaten geladen sind. Eine frühe Auswahl wird gemerkt und nach dem ersten vorbereiteten Bild gestartet. `src/saves.js` liest, prüft und schreibt drei Plätze in `localStorage` unter `creep-sg.save.1` bis `.3`. Das Format trägt die Versionsnummer `v`. Unlesbare Stände gelten als leer. Ist der Speicher gesperrt, läuft das Spiel ohne Speichern und weist darauf hin.
 
-`src/session.js` verbindet einen Platz mit dem laufenden Spiel. Gespeichert werden Ort, Höhe, Blickrichtung, Lebenspunkte, Zyklus, Gegenstände, Ausrüstung, Taschenlampe und die Nummern besiegter Infizierter. Im Tram steht die Haltestelle statt einer Position, in Innenräumen und im Ruckhaldetunnel der letzte Punkt davor. `Movement.reset` übernimmt eine gespeicherte Position mit `exact` ohne Platzsuche, sonst würde ein Stand unter einem Vordach verschoben. Nach dem Laden gelten drei Sekunden Schutz vor Schaden. Weitere Felder wie die aufgedeckte Karte können in `snapshot` und `start` ergänzt werden.
+`src/session.js` verbindet einen Platz mit dem laufenden Spiel. Gespeichert werden Ort, Höhe, Blickrichtung, Lebenspunkte, Zyklus, Gegenstände, Ausrüstung, Taschenlampe und die Nummern besiegter Infizierter. Im Tram steht die Haltestelle statt einer Position, in Innenräumen und im Ruckhaldetunnel der letzte Punkt davor. `Movement.reset` übernimmt eine gespeicherte Position mit `exact` ohne Platzsuche, sonst würde ein Stand unter einem Vordach verschoben. Nach dem Laden gelten drei Sekunden Schutz vor Schaden. Weitere Felder können in `snapshot` und `start` ergänzt werden.
 
 Das Titelbild `assets/launcher.jpg` ist eine Aufnahme aus dem Spiel. `build.mjs` bindet es über die Stildatei ein, damit es vor den Spieldaten erscheint.
+
+18. Dezember 2026 · Stadtkarte aufdecken. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Umkreis, Innenräume, getrennte Spielstände, Tod und beschädigte Kartendaten. In Brave offline bei 1280 × 800 Pixeln geprüft wurden die graue Karte zu Beginn, die Sperre unbekannter Gebiete, Schnellreise, Neuladen, ein Spielstand ohne Karte und eine Tramfahrt vom Marktplatz zum Schülerhaus. Keine Browserfehler. Safari ist ungeprüft.
 
 18. Dezember 2026 · Tastenhinweise. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave offline bei 1280 × 800 Pixeln wurden die Anzeige und alle fünf Tasten geprüft. Keine Browserfehler.
 
@@ -65,6 +75,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 
 ## Spielstand
 
+**18. Dezember 2026 · Stadtkarte aufdecken.** Beim ersten Öffnen mit **M** ist die Stadt grau. Wo du zu Fuss oder im Tram vorbeikommst, wird sie im Umkreis von 200 m farbig und zeigt ihre Ortsnamen. Teleportieren kannst du nur in entdeckte Gebiete. Schnellziele und Trameinfahrten erscheinen erst, wenn du dort warst. Das gilt auch für die unten genannten Schnellziele. Der Fortschritt bleibt nach dem Tod erhalten.
+
 **18. Dezember 2026 · Tasten über den Symbolen.** Oben rechts steht über jedem Symbol die passende Taste. **I** öffnet das Inventar, **M** die Karte, **F** schaltet die Taschenlampe, **T** den Ton und **Esc** öffnet die Pause.
 
 **18. Dezember 2026 · Launcher und Spielstände.** Beim Aufruf erscheint zuerst das Hauptmenü. Mit **Neues Spiel** beginnst du in der Kapsel. Mit **Weiterspielen** oder **Spiel laden** kehrst du zu einem von drei Spielständen zurück. Das Spiel speichert automatisch in deinem Browser. Über **Esc → Hauptmenü** wechselst du den Spielstand.
@@ -117,7 +129,7 @@ Für die Mini-Map wurden Web- und Offline-Build und `npm test` ausgeführt. Brav
 
 Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und in Brave offline die Kameradrehung, die Freigabe beim Kartenöffnen, die erneute Bindung nach M und Schnellreise sowie das Freigeben mit L. Safari bleibt für diese Änderung offen.
 
-**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren innerhalb der Stadtgrenze klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
+**M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren in ein entdecktes Gebiet klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
 Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
@@ -150,7 +162,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Pause und Einstellungen | Esc |
 | Spielstand wechseln oder neues Spiel | Esc, dann **Hauptmenü** |
 
-Die Karte bietet 23 Schnellziele und neun Haltestellen mit je zwei Einfahrten. Wenn du auf ein Dach klickst, sucht das Spiel einen freien Punkt in der Nähe.
+Die Karte bietet 23 Schnellziele und neun Haltestellen mit je zwei Einfahrten, sobald sie entdeckt sind. Wenn du auf ein Dach klickst, sucht das Spiel einen freien Punkt in der Nähe.
 
 ## Kamera und Karte
 

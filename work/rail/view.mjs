@@ -1,3 +1,4 @@
+import { openCity } from '../openCity.mjs'
 import { chromium } from 'playwright-core'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
@@ -41,10 +42,11 @@ try {
         f(now)
       })
   })
+  await openCity(p)
   await p.goto(
     pathToFileURL(resolve(final ? '../outputs/Nachtfall-St-Gallen.html' : 'Nachtfall.html')).href,
   )
-  await p.click('#newGame')
+  await p.click('#continueGame')
   await p.locator('#launcher').waitFor({ state: 'hidden', timeout: 75000 })
   p.setDefaultTimeout(18000)
   const key = (k) => p.keyboard.press(k)

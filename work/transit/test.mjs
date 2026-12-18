@@ -1,3 +1,4 @@
+import { openCity } from '../openCity.mjs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -10,8 +11,9 @@ try{
  p.on('console',msg=>{if(msg.type()==='error'||msg.text().includes('THREE.')){if(errs.size<2)console.log(msg.text().slice(0,800));errs.add(msg.text())}})
  p.on('pageerror',e=>{if(errs.size<3)console.log(e.message.slice(0,320));errs.add(e.message)})
  await p.context().setOffline(true)
+ await openCity(p)
  await p.goto(pathToFileURL(resolve(final?'../outputs/Nachtfall-St-Gallen.html':'Nachtfall.html')).href)
- await p.click('#newGame')
+ await p.click('#continueGame')
  await p.locator('#launcher').waitFor({state:'hidden',timeout:75000})
  p.setDefaultTimeout(18000)
  const key=k=>p.keyboard.press(k)

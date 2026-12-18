@@ -35,12 +35,12 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound, bag, game, onMenu, saveStatus) {
+export function createHud(player, land, sound, bag, game, explored, onMenu, saveStatus) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
   let lastPhase
-  const chart = mapDisplay(player, land)
+  const chart = mapDisplay(player, land, explored)
   const menu = $('menu'),
     view = $('view'),
     hint = $('hint'),
@@ -103,6 +103,7 @@ export function createHud(player, land, sound, bag, game, onMenu, saveStatus) {
     menu.scrollTop = 0
     if (map) {
       $('destinations').open = false
+      listDestinations()
       chart.draw()
     }
   }
@@ -153,12 +154,12 @@ export function createHud(player, land, sound, bag, game, onMenu, saveStatus) {
   $('mapCanvas').onclick = (e) => {
     if (chart.dragged) return
     const to = chart.target(e)
-    if (to) travel(to)
+    if (to && !explored.known(to.x, to.z))
+      $('mapHint').textContent = 'Dieses Gebiet kennst du noch nicht. Erkunde es zuerst zu Fuss oder mit dem Tram.'
+    else if (to) travel(to)
     else $('mapHint').textContent = 'Wähle einen Punkt innerhalb der Gemeindegrenze.'
   }
   const stops = $('tramStop')
-  stopNames.forEach((name, i) => stops.add(new Option(i === 2 ? 'Bahnhof AB' : name, i)))
-  stops.value = '3'
   $('toTrogen').onclick = () => travel(arrivalView(+stops.value, 0))
   $('toAppenzell').onclick = () => travel(arrivalView(+stops.value, 1))
   function stopLabel(p) {
@@ -168,11 +169,29 @@ export function createHud(player, land, sound, bag, game, onMenu, saveStatus) {
         return i === 2 ? 'St. Gallen · AB' : i === 3 ? 'Marktplatz / Bohl' : stopNames[i]
     }
   }
-  for (const entry of places) {
+  const destinations = places.map((entry) => {
     const button = document.createElement('button')
     button.textContent = entry.label
     button.onclick = () => travel(entry)
     $('places').appendChild(button)
+    return { entry, button }
+  })
+  // Only explored places can be reached from the map, the others stay a secret.
+  function listDestinations() {
+    let found = 0
+    for (const { entry, button } of destinations) {
+      const known = explored.known(entry.x, entry.z)
+      button.hidden = !known
+      found += known
+    }
+    set('found', found + ' von ' + places.length + ' entdeckt')
+    const chosen = stops.value || '3'
+    stops.replaceChildren()
+    routes[0].stops.forEach((distance, i) => {
+      const { x, z } = routes[0].at(distance)
+      if (explored.known(x, z)) stops.add(new Option(i === 2 ? 'Bahnhof AB' : stopNames[i], i, false, String(i) === chosen))
+    })
+    $('arrivals').hidden = !stops.length
   }
 
   view.oncontextmenu = (e) => e.preventDefault()
