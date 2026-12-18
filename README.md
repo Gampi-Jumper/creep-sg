@@ -2,6 +2,8 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Tasten über den Symbolen.** Oben rechts steht über jedem Symbol die passende Taste. **I** öffnet das Inventar, **M** die Karte, **F** schaltet die Taschenlampe, **T** den Ton und **Esc** öffnet die Pause.
+
 **18. Dezember 2026 · Launcher und Spielstände.** Beim Aufruf erscheint zuerst das Hauptmenü. Mit **Neues Spiel** beginnst du in der Kapsel. Mit **Weiterspielen** oder **Spiel laden** kehrst du zu einem von drei Spielständen zurück. Das Spiel speichert automatisch in deinem Browser. Über **Esc → Hauptmenü** wechselst du den Spielstand.
 
 **18. Dezember 2026 · Nur Desktop.** Die Touch-Steuerung und die Layouts für Handys sind entfernt. Das Spiel ist für Maus und Tastatur gemacht.
@@ -291,6 +293,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+18. Dezember 2026 · Tastenhinweise. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave offline bei 1280 × 800 Pixeln wurden die Anzeige und alle fünf Tasten geprüft. Keine Browserfehler.
 
 18. Dezember 2026 · Launcher, Spielstände und Desktop. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Schreiben, Lesen, Tram, Innenraum, Tod, beschädigte und gesperrte Speicher. In Brave bei 1280 × 800 Pixeln geprüft wurden neues Spiel, Neuladen mit gleichem Ort, Schläger und Taschenlampe, drei Plätze mit Rückfrage, Rückkehr aus Tram und GBS, Schliessen bei «Signal verloren» sowie Ziehen, Zoomen und Klicken auf der Karte. Die Web-Version lief lokal, auch mit verzögertem und fehlgeschlagenem Laden. Keine unerwarteten Browserfehler. Safari ist ungeprüft.
 

@@ -10,6 +10,8 @@
 
 Das Titelbild `assets/launcher.jpg` ist eine Aufnahme aus dem Spiel. `build.mjs` bindet es über die Stildatei ein, damit es vor den Spieldaten erscheint.
 
+18. Dezember 2026 · Tastenhinweise. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave offline bei 1280 × 800 Pixeln wurden die Anzeige und alle fünf Tasten geprüft. Keine Browserfehler.
+
 18. Dezember 2026 · Launcher, Spielstände und Desktop. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Schreiben, Lesen, Tram, Innenraum, Tod, beschädigte und gesperrte Speicher. In Brave bei 1280 × 800 Pixeln geprüft wurden neues Spiel, Neuladen mit gleichem Ort, Schläger und Taschenlampe, drei Plätze mit Rückfrage, Rückkehr aus Tram und GBS, Schliessen bei «Signal verloren» sowie Ziehen, Zoomen und Klicken auf der Karte. Die Web-Version lief lokal, auch mit verzögertem und fehlgeschlagenem Laden. Keine unerwarteten Browserfehler. Safari ist ungeprüft.
 
 ## Infizierte und Wiedererwachen am 18. Dezember 2026
@@ -62,6 +64,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**18. Dezember 2026 · Tasten über den Symbolen.** Oben rechts steht über jedem Symbol die passende Taste. **I** öffnet das Inventar, **M** die Karte, **F** schaltet die Taschenlampe, **T** den Ton und **Esc** öffnet die Pause.
 
 **18. Dezember 2026 · Launcher und Spielstände.** Beim Aufruf erscheint zuerst das Hauptmenü. Mit **Neues Spiel** beginnst du in der Kapsel. Mit **Weiterspielen** oder **Spiel laden** kehrst du zu einem von drei Spielständen zurück. Das Spiel speichert automatisch in deinem Browser. Über **Esc → Hauptmenü** wechselst du den Spielstand.
 

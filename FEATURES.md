@@ -24,6 +24,7 @@ Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen M
 
 ## Bereits umgesetzt
 
+- [x] Tastenhinweise direkt über den Symbolen oben rechts (18. Dezember 2026).
 - [x] Launcher mit neuem Spiel, Weiterspielen und drei automatisch gespeicherten Spielständen im Browser (18. Dezember 2026).
 - [x] Handy-Ansicht und Touch-Steuerung entfernt. Das Spiel ist nur für den Desktop (18. Dezember 2026).
 - [x] Ego-Perspektive mit freiem Umsehen, Mini-Map und zoombarer Stadtkarte mit Schnellreise.
