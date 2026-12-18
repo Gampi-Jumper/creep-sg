@@ -616,45 +616,45 @@ a {
   right: var(--edge);
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 14px;
+  gap: 12px;
+  padding: 9px 17px;
   background: linear-gradient(115deg, #09142099, #091420d9);
   backdrop-filter: blur(7px);
   border: 1px solid #ffe7b737;
-  border-radius: 22px;
+  border-radius: 26px;
   box-shadow: 0 2px 10px #06112121;
   color: #edd198;
-  font: 700 14px barlow, sans-serif;
+  font: 700 17px barlow, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 #pulse b { min-width: 3ch; text-align: right }
-#pulse svg {width: 25px; height: 17px}
+#pulse svg {width: 30px; height: 20px}
 #pulse.alert svg, #pulse.critical { color: #ff8975 }
 #beats {
-  width: 116px;
-  height: 6px;
+  width: 140px;
+  height: 8px;
   background: linear-gradient(90deg, currentColor var(--health,100%), #c8ccda40 var(--health,100%));
   transform: skew(-20deg);
   mask: repeating-linear-gradient(90deg,#000 0 calc(25% - 3px), transparent calc(25% - 3px) 25%);
 }
 #guard {
   position: fixed;
-  top: calc(27px + 96px);
+  top: calc(27px + 104px);
   right: var(--edge);
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 14px 5px 11px;
+  gap: 10px;
+  padding: 7px 17px 7px 13px;
   background: #091420b8;
   border: 1px solid #c9e0ee30;
   border-radius: 18px;
   color: #c6dae4;
-  font: 700 12px barlow, sans-serif;
+  font: 700 14px barlow, sans-serif;
 }
-#guard svg { width: 15px; height: 15px }
+#guard svg { width: 18px; height: 18px }
 #guard i {
-  width: 92px;
-  height: 4px;
+  width: 112px;
+  height: 6px;
   border-radius: 2px;
   background: linear-gradient(90deg, currentColor var(--guard,100%), #c8ccda40 var(--guard,100%));
 }

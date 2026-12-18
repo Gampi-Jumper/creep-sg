@@ -23,6 +23,7 @@ Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen M
 
 ## Bereits umgesetzt
 
+- [x] Lebens- und Deckungsanzeige leicht vergrössert (19. Dezember 2026).
 - [x] Blocken mit der rechten Maustaste, nur nach vorne und mit begrenzter Deckung (19. Dezember 2026).
 - [x] Rund 1100 zufällig verteilte Infizierte aus den neun vorhandenen Arten (19. Dezember 2026).
 - [x] Stadtkarte schrittweise aufdecken. Unbekanntes ist grau und ohne Namen, Schnellreise nur zu entdeckten Orten, Fortschritt bleibt nach dem Tod erhalten (18. Dezember 2026).

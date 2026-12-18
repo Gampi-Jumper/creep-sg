@@ -26,6 +26,8 @@ Browserprüfungen, die über Schnellziele reisen, rufen vor dem Laden `openCity`
 
 Das Titelbild `assets/launcher.jpg` ist eine Aufnahme aus dem Spiel. `build.mjs` bindet es über die Stildatei ein, damit es vor den Spieldaten erscheint.
 
+19. Dezember 2026 · Grössere Anzeigen. Lebens- und Deckungsanzeige sind rund 20 % grösser. Beide Builds, `npm test`, `git diff --check` und die Ansicht im Kampf in Brave offline bei 1280 × 800 Pixeln bestanden. Keine Browserfehler.
+
 19. Dezember 2026 · Blocken und zufällige Infizierte. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Richtung, Ausdauer, gebrochene Deckung, Erholung, Abstand zwischen Verfolgern, Verteilung und Spielstand. In Brave offline bei 1280 × 800 Pixeln wurden Blocken, Schaden von der Seite und die gebrochene Deckung am Klosterplatz geprüft. In einer lokalen Testkopie an 45 Orten standen alle neun Arten auf gültigen Plätzen, im Median dauerte ein Bild 17 ms. Keine Browserfehler. Safari und längere Kämpfe gegen mehrere Infizierte sind ungeprüft.
 
 18. Dezember 2026 · Stadtkarte aufdecken. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Umkreis, Innenräume, getrennte Spielstände, Tod und beschädigte Kartendaten. In Brave offline bei 1280 × 800 Pixeln geprüft wurden die graue Karte zu Beginn, die Sperre unbekannter Gebiete, Schnellreise, Neuladen, ein Spielstand ohne Karte und eine Tramfahrt vom Marktplatz zum Schülerhaus. Keine Browserfehler. Safari ist ungeprüft.
