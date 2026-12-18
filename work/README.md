@@ -2,6 +2,14 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Blocken und zufällige Infizierte am 19. Dezember 2026
+
+`src/encounters.js` hebt den Schläger in 0,16 s, solange `hold(true)` gilt. Ein Angriff bis 0,9 rad neben der Blickrichtung (`guardArc`) kostet dann Deckung statt Leben: 0,34 für den schnellen Schlag, 0,42 für den Haken, 0,5 für den Vorstoss. Bei null gilt die Deckung als gebrochen und lässt sich erst ab 0,35 wieder heben. Sie erholt sich 1,2 s nach dem letzten geblockten Treffer mit 0,3 pro Sekunde, nur bei gesenktem Schläger. Beim Blocken beträgt das Tempo 1,05 m/s. Die Haltung der Hand liegt in `guardPose` in `src/glove.js`.
+
+`src/patrols.js` verteilt weitere Infizierte entlang der Strassennamen aus `assets/names.json`. Der Mindestabstand wächst von 65 m in der Innenstadt auf 120 m am Rand, um die Kapsel bleiben 60 m frei. An jedem fünften Ort stehen zwei verschiedene Arten. Derselbe Startwert ergibt immer dieselbe Verteilung. Der Spielstand speichert deshalb nur `seed` und die Nummern der Besiegten. Nach dem Tod gilt ein neuer Startwert. Nach einer Schnellreise erscheint niemand näher als 30 m.
+
+`src/infectedModels.js` hält je Art nur so viele Körper, wie gleichzeitig sichtbar sind, und gibt sie weiter. Verfolger halten durch `separate` Abstand voneinander.
+
 ## Stadtkarte aufdecken am 18. Dezember 2026
 
 `src/exploration.js` hält die besuchten Flächen als Bitraster mit 325 × 225 Zellen zu 40 m über dem Rechteck des Reliefbilds. `session.js` deckt zweimal pro Sekunde den Umkreis `sight` von 200 m auf, ausser in Innenräumen und im Ruckhaldetunnel. Das Raster liegt als Base64-Text von rund 12 KB im Feld `map` des Spielstands. Fehlende oder beschädigte Daten ergeben eine leere Karte, der übrige Spielstand bleibt gültig.
@@ -18,6 +26,8 @@ Browserprüfungen, die über Schnellziele reisen, rufen vor dem Laden `openCity`
 
 Das Titelbild `assets/launcher.jpg` ist eine Aufnahme aus dem Spiel. `build.mjs` bindet es über die Stildatei ein, damit es vor den Spieldaten erscheint.
 
+19. Dezember 2026 · Blocken und zufällige Infizierte. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Richtung, Ausdauer, gebrochene Deckung, Erholung, Abstand zwischen Verfolgern, Verteilung und Spielstand. In Brave offline bei 1280 × 800 Pixeln wurden Blocken, Schaden von der Seite und die gebrochene Deckung am Klosterplatz geprüft. In einer lokalen Testkopie an 45 Orten standen alle neun Arten auf gültigen Plätzen, im Median dauerte ein Bild 17 ms. Keine Browserfehler. Safari und längere Kämpfe gegen mehrere Infizierte sind ungeprüft.
+
 18. Dezember 2026 · Stadtkarte aufdecken. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Umkreis, Innenräume, getrennte Spielstände, Tod und beschädigte Kartendaten. In Brave offline bei 1280 × 800 Pixeln geprüft wurden die graue Karte zu Beginn, die Sperre unbekannter Gebiete, Schnellreise, Neuladen, ein Spielstand ohne Karte und eine Tramfahrt vom Marktplatz zum Schülerhaus. Keine Browserfehler. Safari ist ungeprüft.
 
 18. Dezember 2026 · Tastenhinweise. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave offline bei 1280 × 800 Pixeln wurden die Anzeige und alle fünf Tasten geprüft. Keine Browserfehler.
@@ -26,7 +36,7 @@ Das Titelbild `assets/launcher.jpg` ist eine Aufnahme aus dem Spiel. `build.mjs`
 
 ## Infizierte und Wiedererwachen am 18. Dezember 2026
 
-`src/encounters.js` platziert neun Patrouillen am Klosterplatz, Marktplatz, Bahnhof, im Stadtpark, in der Altstadt, bei der GBS, beim Theater, an der HSG und bei der Güterhalle. Eine Figur wird erst in der Nähe des Spielers angelegt. Sie wechselt zwischen Umhergehen, Verfolgung, kurzer Suche an der letzten Sichtposition, Ausholen, Erholung, Zurücktaumeln und Fall. Die Standarderkennung reicht 14 m, beim Rennen 18 m. Der Schutzbereich misst 6,2 m ab Kapselmitte. Die Verfolgung erreicht rund 2,91 m/s.
+`src/encounters.js` platziert neun feste Patrouillen am Klosterplatz, Marktplatz, Bahnhof, im Stadtpark, in der Altstadt, bei der GBS, beim Theater, an der HSG und bei der Güterhalle. Eine Figur wird erst in der Nähe des Spielers angelegt. Sie wechselt zwischen Umhergehen, Verfolgung, kurzer Suche an der letzten Sichtposition, Ausholen, Erholung, Zurücktaumeln und Fall. Die Standarderkennung reicht 14 m, beim Rennen 18 m. Der Schutzbereich misst 6,2 m ab Kapselmitte. Die Verfolgung erreicht rund 2,91 m/s.
 
 `src/infectedAttack.js` gibt der Animation und der Simulation denselben zeitlichen Ablauf vor. Bis 1,43 m beginnen der schnelle Schlag (Kontakt nach 0,295 s) oder der Haken mit Seitenschritt (0,49 s). Auf einem freien Weg zwischen 1,81 und 2,61 m ist ein Vorstoss möglich (0,435 s). Die Drehung endet jeweils vor dem Kontakt. Sicht, Winkel, Höhe und Entfernung werden am Kontaktpunkt erneut geprüft. Ein früher Gegentreffer unterbricht den Angriff, während der letzten Bewegung bis zum Kontakt läuft er weiter. Ein Treffer kostet 25 Punkte. Der Schutz vor erneutem Schaden dauert 1,15 s.
 
@@ -74,6 +84,10 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**19. Dezember 2026 · Blocken.** Halte mit ausgerüstetem Schläger die **rechte Maustaste** gedrückt. Treffer von vorne machen dann keinen Schaden, Treffer von der Seite und von hinten schon. Nach zwei bis drei geblockten Treffern bricht die Deckung und muss sich erholen. Das geht nur mit gesenktem Schläger. Beim Blocken gehst du langsamer und kannst nicht schlagen.
+
+**19. Dezember 2026 · Viel mehr Infizierte.** Über die ganze Stadt verteilen sich rund 1100 zusätzliche Infizierte aus den neun vorhandenen Arten, in der Innenstadt dichter als am Rand. Jedes neue Spiel und jeder neue Zyklus verteilt sie neu. Auf der Karte sind sie nicht markiert.
 
 **18. Dezember 2026 · Stadtkarte aufdecken.** Beim ersten Öffnen mit **M** ist die Stadt grau. Wo du zu Fuss oder im Tram vorbeikommst, wird sie im Umkreis von 200 m farbig und zeigt ihre Ortsnamen. Teleportieren kannst du nur in entdeckte Gebiete. Schnellziele und Trameinfahrten erscheinen erst, wenn du dort warst. Das gilt auch für die unten genannten Schnellziele. Der Fortschritt bleibt nach dem Tod erhalten.
 
@@ -143,6 +157,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | --- | --- |
 | Kapsel öffnen | E oder Schaltfläche **Kapsel öffnen** |
 | Schlag bei ausgerüstetem Schläger | Linksklick oder Q |
+| Blocken bei ausgerüstetem Schläger | Rechte Maustaste halten |
 | Fund vor der Kapsel | E oder **Aufheben** |
 | Ausrüsten und Verstauen | Mittlere Maustaste halten, rechts Schläger oder links leere Hände wählen und loslassen |
 | Inventar per Klick oder Tastatur | I, kurzer Mittelklick oder Rucksack. Fach anklicken oder mit ← / → und Enter wählen. Esc bricht ab. |

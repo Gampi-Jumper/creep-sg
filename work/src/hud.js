@@ -51,6 +51,7 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
   const press = (id, b) => $(id).setAttribute('aria-pressed', String(b))
   function release() {
     player.clear()
+    game.hold(false)
   }
   let noteUntil = 0
   const wheel = inventoryWheel(bag, () => !mode && !story.locked && !game.dying, (active) => {
@@ -200,10 +201,14 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
       player.turn(e.movementX, e.movementY)
   }
   view.onmousedown = (e) => {
-    if (mode || wheel.active || game.dying || e.button !== 0) return
+    if (mode || wheel.active || game.dying || (e.button !== 0 && e.button !== 2)) return
     if (!document.pointerLockElement) lockMouse()
-    game.strike()
+    if (e.button) game.hold(true)
+    else game.strike()
   }
+  window.addEventListener('mouseup', (e) => {
+    if (e.button === 2) game.hold(false)
+  })
   const held = new Set([
     'KeyW',
     'KeyS',
@@ -364,7 +369,7 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     }
     if (game.ready !== wasReady) {
       wasReady = game.ready
-      set('mouseHint', game.ready ? 'Linksklick zum Schlagen' : 'Klick für 360°')
+      set('mouseHint', game.ready ? 'Links schlagen · Rechts halten zum Blocken' : 'Klick für 360°')
       if (game.ready) hintsUntil = Math.max(hintsUntil, t + 4)
     }
     const health = game.health
@@ -373,6 +378,12 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     $('pulse').classList.toggle('alert', game.threat)
     $('beats').style.setProperty('--health', health + '%')
     set('pulseValue', String(health))
+    const guard = $('guard')
+    guard.hidden = !game.ready || (game.guard === 1 && !game.raise)
+    guard.classList.toggle('spent', game.spent)
+    guard.style.setProperty('--guard', Math.round(game.guard * 100) + '%')
+    set('guardText', game.spent ? 'Deckung gebrochen' : 'Deckung')
+    $('reticle').classList.toggle('guarding', game.blocking)
     $('reticle').hidden = !game.ready && !game.hit
     $('reticle').classList.toggle('landed', game.hit > 0)
     $('injury').style.opacity = String(Math.min(1, game.hurt * 2 + (health <= 25 ? .17 : 0)))

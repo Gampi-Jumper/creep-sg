@@ -181,6 +181,8 @@ export function soundEngine() {
       swing: [930, 0.41, 0.235],
       hurt: [126, 1.46, 0.43],
       impact: [228, 1.84, 0.25],
+      block: [690, 1.5, 0.15],
+      break: [310, 1.9, 0.42],
     }[kind]
     const t = ctx.currentTime,
       end = t + duration

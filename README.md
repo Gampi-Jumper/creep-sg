@@ -1,6 +1,10 @@
 # creep-sg · St. Gallen
 
-**18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+
+**19. Dezember 2026 · Blocken.** Halte mit ausgerüstetem Schläger die **rechte Maustaste** gedrückt. Treffer von vorne machen dann keinen Schaden, Treffer von der Seite und von hinten schon. Nach zwei bis drei geblockten Treffern bricht die Deckung und muss sich erholen. Das geht nur mit gesenktem Schläger. Beim Blocken gehst du langsamer und kannst nicht schlagen.
+
+**19. Dezember 2026 · Viel mehr Infizierte.** Über die ganze Stadt verteilen sich rund 1100 zusätzliche Infizierte aus den neun vorhandenen Arten, in der Innenstadt dichter als am Rand. Jedes neue Spiel und jeder neue Zyklus verteilt sie neu. Auf der Karte sind sie nicht markiert.
 
 **18. Dezember 2026 · Stadtkarte aufdecken.** Beim ersten Öffnen mit **M** ist die Stadt grau. Wo du zu Fuss oder im Tram vorbeikommst, wird sie im Umkreis von 200 m farbig und zeigt ihre Ortsnamen. Teleportieren kannst du nur in entdeckte Gebiete. Schnellziele und Trameinfahrten erscheinen erst, wenn du dort warst. Das gilt auch für die unten genannten Schnellziele. Der Fortschritt bleibt nach dem Tod erhalten.
 
@@ -68,6 +72,12 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 ## Neu in dieser Ausgabe
 
+### Blocken und mehr Infizierte
+
+[Blocken](outputs/Nachtfall-Blocken.jpg) · [Infizierte in der Kugelgasse](outputs/Nachtfall-Infizierte-Kugelgasse.jpg)
+
+Unter der Lebensanzeige erscheint beim Blocken die Deckung. Wird sie rot, ist sie gebrochen. Besiegte Infizierte bleiben im Spielstand besiegt, bis ein neuer Zyklus beginnt.
+
 ### Stadtkarte aufdecken
 
 [Karte nach einer Tramfahrt](outputs/Nachtfall-Karte-Aufdecken.jpg)
@@ -88,7 +98,7 @@ Ein Spielstand gilt nur für diesen Browser auf diesem Gerät. Wenn du die Brows
 
 [Annäherung](outputs/Nachtfall-Infizierte.jpg) · [Taschenlampe](outputs/Nachtfall-Nachtlicht.jpg) · [Eigener Treffer](outputs/Nachtfall-Schlag.jpg) · [Getroffen werden](outputs/Nachtfall-Treffer.jpg) · [Zweiter Zyklus](outputs/Nachtfall-Zyklus.jpg)
 
-Neun Infizierte gehen einzeln durch die Stadt. Sie erkennen dich bei freier Sicht auf etwa 14 Meter, beim Rennen auf etwa 18 Meter. Um die Kapsel bleibt ein Schutzbereich von gut sechs Metern. Wenn du die Sichtlinie unterbrichst, suchen sie kurz dort, wo sie dich zuletzt gesehen haben.
+Neun Infizierte haben feste Orte, rund 1100 weitere stehen zufällig verteilt an den Strassen der ganzen Stadt, manchmal zu zweit. Sie erkennen dich bei freier Sicht auf etwa 14 Meter, beim Rennen auf etwa 18 Meter. Um die Kapsel bleibt ein Schutzbereich von gut sechs Metern. Wenn du die Sichtlinie unterbrichst, suchen sie kurz dort, wo sie dich zuletzt gesehen haben.
 
 Die Infizierten holen unterschiedlich lange aus und setzen nach einem Fehlschlag schneller nach. Ein früher Treffer kann das Ausholen unterbrechen. Hat die Figur sich schon auf die Bewegung festgelegt, kannst du noch seitlich ausweichen. Drei eigene Treffer besiegen sie für diesen Durchlauf.
 
@@ -249,8 +259,9 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
-| Infizierte | Neun einzelne Figuren mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
+| Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
+| Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, besiegte Infizierte und Taschenlampe bleiben erhalten. |
 | Inventar | Sechs Fächer für leere Hände, den Baseballschläger und vier weitere Plätze. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
@@ -301,6 +312,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Blocken und zufällige Infizierte. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Richtung, Ausdauer, gebrochene Deckung, Erholung, Abstand zwischen Verfolgern, Verteilung und Spielstand. In Brave offline bei 1280 × 800 Pixeln wurden Blocken, Schaden von der Seite und die gebrochene Deckung am Klosterplatz geprüft. In einer lokalen Testkopie an 45 Orten standen alle neun Arten auf gültigen Plätzen, im Median dauerte ein Bild 17 ms. Keine Browserfehler. Safari und längere Kämpfe gegen mehrere Infizierte sind ungeprüft.
 
 18. Dezember 2026 · Stadtkarte aufdecken. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Umkreis, Innenräume, getrennte Spielstände, Tod und beschädigte Kartendaten. In Brave offline bei 1280 × 800 Pixeln geprüft wurden die graue Karte zu Beginn, die Sperre unbekannter Gebiete, Schnellreise, Neuladen, ein Spielstand ohne Karte und eine Tramfahrt vom Marktplatz zum Schülerhaus. Keine Browserfehler. Safari ist ungeprüft.
 
@@ -358,7 +371,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

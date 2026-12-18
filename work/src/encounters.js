@@ -4,9 +4,11 @@ import { gap, streetNavigation } from './streetNavigation.js'
 import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
 import { world } from './hub.js'
 import { venues } from './venuePlan.js'
+import { newSeed } from './patrols.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
-// One patrol per neighbourhood. No markers on either map.
+// Fixed patrols, one of each kind. The random ones follow in patrols.js.
+// No markers on either map.
 export const origins = [
   along(pod, 23),
   { x: -27, z: -241 },
@@ -22,9 +24,16 @@ const direction = (a, b) => Math.atan2(b.x - a.x, b.z - a.z)
 const outside = (p) => !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
 export const swingTime = 0.72
 
-function actor(home, id) {
+// The raised bat stops every hit from the front, but two or three of them use up
+// the strength. A broken guard has to recover before it can be raised again.
+export const guardArc = 0.9
+const guardCost = { swipe: 0.34, hook: 0.42, rush: 0.5 }
+const guardBack = 0.35
+
+function actor(home, id, kind) {
   return {
     id,
+    kind,
     home,
     p: home.clone(),
     yaw: direction(home, pod),
@@ -51,8 +60,10 @@ function actor(home, id) {
   }
 }
 
-export function encounters(player, bag, sound, nav = streetNavigation(player), anchors = origins) {
+export function encounters(player, bag, sound, nav = streetNavigation(player), fixed = origins, scatter = null) {
+  let anchors = fixed
   const actors = new Array(anchors.length)
+  const active = []
   // Defeated patrols by anchor index. They stay away when a saved game is resumed.
   const fallen = new Set()
   const game = {
@@ -64,13 +75,25 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     hurt: 0,
     hit: 0,
     swing: 0,
+    // Strength from 0 to 1, how far the bat is raised, and the kick of a blocked hit.
+    guard: 1,
+    raise: 0,
+    jolt: 0,
+    spent: false,
     threat: false,
     cycle: 1,
+    seed: 0,
+    get blocking() {
+      return game.raise > 0.8
+    },
+    hold(on) {
+      held = on
+    },
     get ready() {
       return bag.equipped === 'bat' && !player.story.locked && !game.dying && !player.ride
     },
     strike() {
-      if (!game.ready || game.swing) return
+      if (!game.ready || game.swing || game.raise > 0.3) return
       game.swing = 0.0001
     },
     step,
@@ -94,8 +117,14 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     }
   }
   let invincible = 0
-  function begin({ health = 100, cycle = 1, fallen: gone = [], pose = null }) {
+  let held = false
+  let rest = 0
+  function begin({ health = 100, cycle = 1, fallen: gone = [], pose = null, seed }) {
     bag.reset()
+    // Every new game and every cycle scatters the infected anew.
+    game.seed = Number.isInteger(seed) ? seed : newSeed()
+    anchors = scatter ? [...fixed, ...scatter(game.seed)] : fixed
+    actors.length = anchors.length
     actors.fill(null)
     fallen.clear()
     for (const i of gone) fallen.add(i)
@@ -104,7 +133,13 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     player.reset(pod)
     // A short grace period, as a saved game may resume next to a patrol.
     invincible = pose ? 3 : 0
+    held = player.guarding = false
+    rest = 0
     Object.assign(game, {
+      guard: 1,
+      raise: 0,
+      jolt: 0,
+      spent: false,
       health,
       dying: 0,
       hurt: 0,
@@ -116,6 +151,16 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
   }
   function damage(a) {
     if (invincible > 0 || game.dying) return
+    const { p, yaw } = player
+    const side = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
+    if (game.blocking && side < guardArc) {
+      game.guard = Math.max(0, game.guard - (guardCost[a.action?.kind] ?? 0.34))
+      game.jolt = 1
+      rest = 1.2
+      game.spent = !game.guard
+      sound.effect(game.spent ? 'break' : 'block')
+      return
+    }
     game.hurt = 0.56
     game.health = Math.max(0, game.health - 25)
     invincible = 1.15
@@ -124,7 +169,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     if (!game.health) {
       player.clear()
       game.dying = 0.001
-      game.swing = 0
+      game.swing = game.raise = 0
     }
   }
   // Resolve one target at the contact frame, after the wind-up. Check visibility
@@ -294,6 +339,28 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
       a.pace = 0
     }
   }
+  function defend(dt) {
+    const want = held && game.ready && !game.swing && !game.spent
+    game.raise = clamp(game.raise + (want ? dt / 0.16 : -dt / 0.13), 0, 1)
+    game.jolt = Math.max(0, game.jolt - dt * 4.5)
+    player.guarding = game.raise > 0.3
+    rest -= dt
+    // Strength only returns while the bat is down.
+    if (want || rest > 0) return
+    game.guard = Math.min(1, game.guard + dt * 0.3)
+    if (game.guard >= guardBack) game.spent = false
+  }
+  // Two infected chasing the same person would otherwise end up inside each other.
+  function separate(dt) {
+    for (const a of active)
+      for (const b of active) {
+        if (a === b || !a.health || a.action || !b.health) continue
+        const d = gap(a.p, b.p)
+        if (d >= 0.95 || Math.abs(a.p.y - b.p.y) > 1.1) continue
+        const angle = d > 0.01 ? Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) : a.id
+        nav.move(a.p, Math.sin(angle) * dt * 1.5, Math.cos(angle) * dt * 1.5)
+      }
+  }
   function step(dt) {
     game.hit = Math.max(0, game.hit - dt)
     game.hurt = Math.max(0, game.hurt - dt)
@@ -304,6 +371,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
       return
     }
     if (!game.ready) game.swing = 0
+    defend(dt)
     if (game.swing) {
       const before = game.swing
       game.swing += dt
@@ -313,17 +381,22 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     }
     const safe = player.story.phase !== 'explore' || !outside(player) || gap(player.p, pod) < 6.2
     game.threat = false
+    active.length = 0
     for (let i = 0; i < anchors.length; i++) {
       let a = actors[i]
-      if (a == null && !fallen.has(i) && gap(anchors[i], player.p) < 54) {
+      const distance = a ? 0 : gap(anchors[i], player.p)
+      // After a jump across the map nobody appears right in front of the player.
+      if (a == null && !fallen.has(i) && distance < 54 && !(anchors[i].wild && distance < 30)) {
         const home = nav.spawn(anchors[i])
-        if (home) actors[i] = a = actor(home, i)
+        if (home) actors[i] = a = actor(home, i, anchors[i].kind ?? i % 9)
         else actors[i] = false
       }
       if (!a || gap(a.p, player.p) > 62) continue
       if (player.story.phase === 'explore') update(a, dt, safe)
+      active.push(a)
       if (a.alert && !safe) game.threat = true
     }
+    if (active.length > 1) separate(dt)
   }
   return game
 }

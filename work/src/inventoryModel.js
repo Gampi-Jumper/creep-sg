@@ -1,4 +1,4 @@
-import { glove, swingPose } from './glove.js'
+import { glove, guardPose, swingPose } from './glove.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup } from './inventory.js'
@@ -168,7 +168,7 @@ export function inventoryModel(scene, land, bag) {
     update(player) {
       dropped.visible = !bag.has('bat') && Math.hypot(player.p.x - pickup.x, player.p.z - pickup.z) < 48
     },
-    draw(renderer, camera, player, t, dt, swing) {
+    draw(renderer, camera, player, t, dt, { swing, raise, jolt }) {
       const wanted = bag.equipped === 'bat' ? 1 : 0
       visible = reduced ? wanted : T.MathUtils.damp(visible, wanted, 16, dt)
       if (visible < 0.01) return
@@ -183,6 +183,7 @@ export function inventoryModel(scene, land, bag) {
       hand.position.set(0.175 * narrow, -0.197 + bob - (1 - visible) * 0.95, -0.44 - (1 - narrow) * 0.095)
       hand.rotation.set(-0.8 + bob, -0.09 * narrow, -(0.3 + 0.095 * narrow) * narrow, 'YXZ')
       swingPose(hand, swing, narrow, reduced)
+      guardPose(hand, raise, jolt, narrow, reduced)
       fitArm(narrow)
       const clear = renderer.autoClear
       renderer.autoClear = false

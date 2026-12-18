@@ -691,6 +691,95 @@ import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
   console.log('Drei Angriffsmuster · Einzelkontakt, Ausweichen, Deckung und Unterbrechung')
 }
 
+import { patrols, kinds } from './src/patrols.js'
+{
+  const streets = JSON.parse(readFileSync(new URL('./assets/names.json', import.meta.url)))
+  const all = patrols(41, streets)
+  assert.deepEqual(all, patrols(41, streets))
+  assert.notDeepEqual(all.slice(0, 5), patrols(42, streets).slice(0, 5))
+  assert.ok(all.length > 700 && all.length < 1500, String(all.length))
+  assert.equal(new Set(all.map((a) => a.kind)).size, kinds)
+  assert.ok(all.every((a) => Math.hypot(a.x - pod.x, a.z - pod.z) > 45))
+
+  const bag = inventory(), story = awakening(false)
+  const player = {
+    p: new Vector3(), yaw: 0, pitch: 0, story, speed: 0, clear() {},
+    reset(place) {
+      if (place !== pod) story.travel()
+      this.p.set(place.x, 0, place.z)
+    },
+  }
+  const nav = {
+    spawn: (p) => new Vector3(p.x, 0, p.z), sight: () => true, walk: () => true,
+    move(p, x, z) {
+      p.x += x
+      p.z += z
+      return true
+    },
+  }
+  const sounds = []
+  function fight(anchors, yaw = 0) {
+    const game = encounters(player, bag, { effect: (name) => sounds.push(name) }, nav, anchors)
+    game.begin({})
+    story.travel()
+    bag.restore(['bat'], 'bat')
+    player.p.set(0, 0, 0)
+    player.yaw = yaw
+    sounds.length = 0
+    return game
+  }
+  const run = (game, until, limit = 900) => {
+    let n = 0
+    while (!until() && n++ < limit) game.step(1 / 30)
+    return n < limit
+  }
+  // From the front the bat stops the hits until the guard breaks. Then it hurts.
+  const front = fight([{ x: 0, z: -1.26 }])
+  front.hold(true)
+  assert.ok(run(front, () => front.spent))
+  const stopped = sounds.filter((name) => name === 'block' || name === 'break').length
+  assert.ok(stopped >= 2 && stopped <= 3)
+  assert.equal(front.health, 100)
+  front.strike()
+  assert.equal(front.swing, 0)
+  for (let i = 0; i < 10; i++) front.step(1 / 30)
+  assert.ok(!front.blocking && !player.guarding)
+  assert.ok(run(front, () => front.health < 100))
+  // It recovers only while lowered, and the player cannot strike behind it.
+  const alone = fight([{ x: 500, z: 500 }])
+  alone.guard = 0.5
+  alone.hold(true)
+  for (let i = 0; i < 90; i++) alone.step(1 / 30)
+  assert.ok(alone.blocking && player.guarding)
+  assert.equal(alone.guard, 0.5)
+  alone.hold(false)
+  for (let i = 0; i < 90; i++) alone.step(1 / 30)
+  assert.equal(alone.guard, 1)
+  assert.equal(alone.raise, 0)
+  bag.select('hands')
+  alone.hold(true)
+  for (let i = 0; i < 10; i++) alone.step(1 / 30)
+  assert.ok(!alone.blocking)
+  // Neither the back nor the side is covered.
+  for (const yaw of [Math.PI, Math.PI / 2, -1.1]) {
+    const game = fight([{ x: 0, z: -1.26 }], yaw)
+    game.hold(true)
+    assert.ok(run(game, () => game.health < 100))
+    assert.equal(game.guard, 1)
+  }
+  // Two pursuers keep apart. Random ones never appear right in front of the player.
+  const pair = fight([{ x: 0.2, z: -9 }, { x: 0, z: -9 }])
+  for (let i = 0; i < 120; i++) pair.step(1 / 30)
+  assert.ok(Math.hypot(pair.actors[0].p.x - pair.actors[1].p.x, pair.actors[0].p.z - pair.actors[1].p.z) > 0.6)
+  const wild = fight([{ x: 0, z: -12, wild: true, kind: 5 }])
+  wild.step(1 / 30)
+  assert.equal(wild.actors[0], null)
+  player.p.z = 25
+  wild.step(1 / 30)
+  assert.equal(wild.actors[0].kind, 5)
+  console.log('Blocken und zufällige Infizierte · Richtung, Ausdauer, gebrochene Deckung, Verteilung')
+}
+
 import { saves, slotCount } from './src/saves.js'
 import { session } from './src/session.js'
 import { exploration, sight } from './src/exploration.js'
@@ -768,6 +857,7 @@ import { exploration, sight } from './src/exploration.js'
   journey.start(1, saved)
   assert.deepEqual([game.health, game.cycle, bag.equipped, story.phase], [50, 3, 'bat', 'explore'])
   assert.ok(explored.known(-3000, 1500))
+  assert.ok(Number.isInteger(saved.seed) && game.seed === saved.seed)
   assert.deepEqual([player.p.x, player.p.y, player.placed.exact], [12.346, 2, true])
   game.step(1 / 30)
   assert.equal(game.actors[0], null)

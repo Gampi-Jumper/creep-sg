@@ -197,6 +197,18 @@ const poses = [
   [0.63, -0.044, -0.03, 0.018, 0.044, 0.071, 0.21],
   [0.72, 0, 0, 0, 0, 0, 0],
 ]
+// The bat lies across the view, tip to the left. A blocked hit pushes it back.
+export function guardPose(hand, raise, jolt, narrow, reduced) {
+  if (!raise) return
+  const t = raise * raise * (3 - 2 * raise)
+  const kick = reduced ? jolt * 0.3 : jolt * jolt
+  hand.position.x = mix(hand.position.x, 0.27 * narrow, t)
+  hand.position.y = mix(hand.position.y, -0.235 - 0.025 * kick, t)
+  hand.position.z = mix(hand.position.z, -0.67 + 0.09 * kick, t)
+  hand.rotation.x = mix(hand.rotation.x, -0.3 + 0.16 * kick, t)
+  hand.rotation.y = mix(hand.rotation.y, 0.12, t)
+  hand.rotation.z = mix(hand.rotation.z, 1.31 - 0.12 * kick, t)
+}
 export function swingPose(hand, time, narrow, reduced) {
   if (!time) return
   const i = poses.findIndex((row) => row[0] >= time)

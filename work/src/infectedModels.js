@@ -558,7 +558,8 @@ function expose(shader) {
 }
 
 export function infectedModels(scene, land, faces, attach) {
-  const models = []
+  // A handful of bodies serves the whole city: they pass on to the next one of the same kind.
+  const models = new Map(), idle = Array.from({ length: 9 }, () => [])
   const dirt = textile(631, true)
   const c = canvas(128)
   const shade = c.createRadialGradient(64, 64, 3, 64, 64, 64)
@@ -568,16 +569,23 @@ export function infectedModels(scene, land, faces, attach) {
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   return (game, player, t) => {
-    for (let i = 0; i < game.actors.length; i++) {
-      const a = game.actors[i]
-      const show = a && gap(player.p, a.p) < 47 && a.fall < 15 && !player.tunnel && !player.bore
-      let model = models[i]
-      if (!show) {
-        if (model) model.root.visible = false
-        continue
+    const visible = (a) => gap(player.p, a.p) < 47 && a.fall < 15 && !player.tunnel && !player.bore
+    for (const [a, model] of models) {
+      if (game.actors[a.id] === a && visible(a)) continue
+      model.root.visible = false
+      idle[a.kind].push(model)
+      models.delete(a)
+    }
+    for (const a of game.actors) {
+      if (!a || !visible(a)) continue
+      let model = models.get(a)
+      if (!model) {
+        model = idle[a.kind].pop()
+        if (model) models.set(a, model)
       }
       if (!model) {
-        model = models[i] = character(scene, faces, i, dirt, shadow)
+        model = character(scene, faces, a.kind, dirt, shadow)
+        models.set(a, model)
         model.root.traverse((part) => {
           if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
         })

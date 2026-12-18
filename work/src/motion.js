@@ -128,7 +128,7 @@ export class Movement {
     this.story.tick(dt)
     if (this.ride || this.story.locked) return
     const dir = forward(this.yaw)
-    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4.83 : 1.76
+    const speed = this.guarding ? 1.05 : keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4.83 : 1.76
     const walk = dir
       .clone()
       .multiplyScalar(down('KeyW') - down('KeyS'))

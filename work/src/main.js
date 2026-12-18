@@ -6,6 +6,8 @@ import { stopNames } from './timetable.js'
 import { tunnels } from './hub.js'
 import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
+import { patrols } from './patrols.js'
+import names from '../assets/names.json'
 import { infectedModels } from './infectedModels.js'
 import { inventory } from './inventory.js'
 import { inventoryModel } from './inventoryModel.js'
@@ -95,7 +97,7 @@ async function run() {
   const bag = inventory()
   const gear = inventoryModel(scene, land, bag)
   const sound = soundEngine()
-  const game = encounters(player, bag, sound)
+  const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const updateImpacts = impacts(scene, land, game, player)
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
@@ -178,7 +180,7 @@ async function run() {
       sound.rail(player)
       const interior = player.mall ? player.shopping : school
       interior.render(renderer, camera, player, t)
-      gear.draw(renderer, camera, player, t, elapsed, game.swing)
+      gear.draw(renderer, camera, player, t, elapsed, game)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -199,7 +201,7 @@ async function run() {
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
-    gear.draw(renderer, camera, player, t, elapsed, game.swing)
+    gear.draw(renderer, camera, player, t, elapsed, game)
     hud.paint(t)
     requestAnimationFrame(render)
   }
