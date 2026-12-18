@@ -723,3 +723,58 @@ a {
   #view.awake {animation:awake 1.7s ease-out;}
   @keyframes awake {from {filter:brightness(.09) blur(7px)} to {filter:none}}
 }
+
+/* Inventory */
+#backpack.equipped {color:var(--gold); border-color:#e7c78b99}
+.sealed #backpack, .choosing #hud {visibility:hidden}
+@media(max-width:391px) {#brand svg {display:none}}
+@media(max-width:327px) {#brand {display:none}}
+#findNote {
+  display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);
+  color:var(--gold);font-size:14px
+}
+#findNote b {display:block;color:#fff9e9}
+#inventoryWheel {
+  --diameter:min(96vw,79vh,535px);
+  position:fixed; inset:0; display:grid;place-items:center;
+  text-align:center;
+  background:radial-gradient(ellipse at center,#030e171c,#0208119e 90%);
+  backdrop-filter:blur(3px);
+  outline:none;
+}
+#inventoryWheel.relative {cursor:none}
+#inventoryWheel svg {
+  width:var(--diameter);height:var(--diameter);
+  filter:drop-shadow(0 4px 18px #02070e88);
+}
+.sector {stroke:currentColor;color:#a1adb853}
+.wedge {fill:#091520b5;stroke:#a6bdca38;stroke-width:.8}
+.rim {stroke:currentColor;stroke-width:1;opacity:.45}
+.sector.available {color:#eaf0ed}
+.available .wedge {fill:#102330e8;stroke:#b2c9d588}
+.sector.chosen .wedge {fill:#324353cd;stroke:#c5cfd8aa}
+.sector.chosen.available .wedge {fill:#836133e8;stroke:var(--gold)}
+.sector.chosen.available {color:#fff4d5}
+.chosen.available .rim {opacity:1;stroke:var(--gold);stroke-width:3}
+.worn,.symbol,.available .vacant {display:none}
+.current .worn {display:block;fill:var(--gold);stroke:none}
+.available .symbol {display:block}
+#inventoryWheel div {
+  position:absolute;
+  font-size:calc(var(--diameter)*.027);
+  text-transform:uppercase; letter-spacing:.22em; font-weight:700;color:var(--gold)
+}
+#inventoryWheel strong {
+  display:block;margin:.32em 0 .42em;
+  font:400 1.64em Georgia,serif;
+  text-transform:none;color:#fff9ed;letter-spacing:0
+}
+#inventoryWheel span {letter-spacing:.1em;color:#bfd0d6;font-weight:500}
+#inventoryWheel span:before {
+  content:"";display:block;width:2.4em;margin:0 auto .65em;border-top:1px solid #e7c78b99
+}
+#inventoryWheel p {
+  position:absolute;top:calc(50% + var(--diameter)*.5);
+  margin:0; max-width:94vw;
+  font-size:clamp(13px,2.5vh,16px); text-shadow:0 1px 7px #000;
+}

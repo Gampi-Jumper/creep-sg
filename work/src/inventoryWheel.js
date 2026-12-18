@@ -1,0 +1,173 @@
+import { names, slots, slotAt } from './inventory.js'
+
+const icons = {
+  bat: `<g transform="rotate(42)" stroke-width="2">
+    <path fill="currentColor" fill-opacity=".16" d="M-6.5 -24Q-6.5 -29 0 -29T6.5 -24L6 -10C5 0 2.3 5 2.3 13V23Q7 28 0 28T-2.3 23V13C-2.3 5 -5 0 -6 -10Z"/>
+    <path d="M-6 -21H6M-6 -17H6M-4 -5H4M-2 12L2 14M-2 16L2 18M-2 20L2 22"/>
+  </g>`,
+  hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
+    <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
+    <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>
+  </g>`,
+}
+
+function ring() {
+  return slots
+    .map((id, i) => {
+      const angle = (i * 360) / slots.length
+      // Leave a narrow gutter between sectors, rotate artwork back upright.
+      return `<g class="sector" transform="rotate(${angle})">
+      <path class="wedge" d="M182 -102A209 209 0 0 1 182 102L96 53A110 110 0 0 0 96 -53Z"/>
+      <path class="rim" d="M179 -99A205 205 0 0 1 179 99"/>
+      <g transform="translate(157 0) rotate(${-angle})">
+        <path class="vacant" d="M-5 0H5"/>
+        ${id ? `<g class="symbol">${icons[id]}</g>` : ''}
+      </g>
+      <path class="worn" d="M192 -4l4 4-4 4-4-4Z"/>
+    </g>`
+    })
+    .join('')
+}
+
+export function inventoryWheel(bag, canOpen, onPause) {
+  const panel = document.getElementById('inventoryWheel')
+  const button = document.getElementById('backpack')
+  const dial = panel.querySelector('svg')
+  const label = panel.querySelector('strong')
+  const status = panel.querySelector('span')
+  const hint = panel.querySelector('p')
+  dial.innerHTML = `<circle r="218" stroke="#e7c78b55" stroke-width=".75"/>
+    <circle r="214" stroke="#ebe8dc70" stroke-width="3" stroke-dasharray=".75 6.72"/>
+    <circle r="105" fill="#08121ae8" stroke="#adbcc452" stroke-width="1"/>
+    ${ring()}`
+  const sectors = dial.querySelectorAll('.sector')
+  let holding = false,
+    directed = false,
+    start = 0,
+    x = 0,
+    y = 0,
+    index = -1
+  const locked = () => !!document.pointerLockElement
+  const coarse = matchMedia('(pointer: coarse)')
+  function highlight(i) {
+    index = i
+    const id = i < 0 ? bag.equipped : slots[i]
+    const available = bag.has(id)
+    sectors.forEach((s, j) => {
+      const owned = bag.has(slots[j])
+      s.classList.toggle('available', owned)
+      s.classList.toggle('chosen', i === j)
+      s.classList.toggle('current', bag.equipped === slots[j])
+    })
+    label.textContent = available ? names[id] : 'Leer'
+    status.textContent = !available ? 'Freies Fach' : id === bag.equipped ? 'Ausgerüstet' : 'Ausrüsten'
+  }
+  function instructions() {
+    hint.textContent = holding
+      ? 'Maus bewegen · Zum Auswählen loslassen'
+      : coarse.matches
+        ? 'Fach antippen · Mitte zum Schliessen'
+        : 'Klick oder Enter zum Auswählen · Esc zurück'
+    panel.classList.toggle('relative', holding || locked())
+  }
+  function open(hold) {
+    if (!canOpen()) return
+    holding = hold
+    directed = false
+    start = performance.now()
+    x = y = 0
+    onPause(true)
+    panel.hidden = false
+    button.setAttribute('aria-expanded', 'true')
+    document.body.classList.add('choosing')
+    instructions()
+    highlight(-1)
+    panel.focus({ preventScroll: true })
+  }
+  function close(choose = false) {
+    if (panel.hidden) return
+    if (choose) bag.select(slots[index])
+    holding = false
+    panel.hidden = true
+    button.classList.toggle('equipped', bag.equipped !== 'hands')
+    button.setAttribute('aria-expanded', 'false')
+    document.body.classList.remove('choosing')
+    onPause(false)
+    document.getElementById('view').focus({ preventScroll: true })
+  }
+  function point(e) {
+    const b = dial.getBoundingClientRect()
+    const dx = e.clientX - b.left - b.width / 2,
+      dy = e.clientY - b.top - b.height / 2
+    return Math.hypot(dx, dy) > b.width * 0.48 ? -1 : slotAt(dx, dy, b.width * 0.23)
+  }
+
+  button.onclick = () => open(false)
+  window.addEventListener('mousedown', (e) => {
+    if (e.button !== 1 || !canOpen()) return
+    e.preventDefault()
+    if (panel.hidden) open(true)
+    else close()
+  })
+  window.addEventListener('auxclick', (e) => {
+    if (e.button === 1 && canOpen()) e.preventDefault()
+  })
+  window.addEventListener('mousemove', (e) => {
+    if (panel.hidden) return
+    let i
+    if (holding || locked()) {
+      x += e.movementX
+      y += e.movementY
+      const clamp = Math.max(1, Math.hypot(x, y) / 85)
+      x /= clamp
+      y /= clamp
+      i = slotAt(x, y, 12)
+      if (i >= 0) directed = true
+    } else i = point(e)
+    if (i !== index) highlight(i)
+  })
+  window.addEventListener('mouseup', (e) => {
+    if (e.button !== 1 || !holding) return
+    e.preventDefault()
+    // A short click without direction leaves the wheel open for a second click.
+    if (!directed && index < 0 && performance.now() - start < 250) {
+      holding = false
+      instructions()
+    } else close(true)
+  })
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (panel.hidden) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (holding) return
+      if (!locked()) highlight(point(e))
+      close(true)
+    },
+    true,
+  )
+  window.addEventListener('blur', () => close())
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) close()
+  })
+  document.addEventListener('pointerlockchange', () => {
+    if (!locked()) close()
+  })
+  return {
+    get active() {
+      return !panel.hidden
+    },
+    key(e) {
+      if (panel.hidden && (e.code !== 'KeyI' || !canOpen())) return false
+      e.preventDefault()
+      if (e.repeat) return true
+      if (panel.hidden) open(false)
+      else if (e.code === 'Escape' || e.code === 'KeyI') close()
+      else if (e.code === 'Enter' || e.code === 'Space') close(true)
+      else if (e.code === 'ArrowLeft') highlight(slots.indexOf('hands'))
+      else if (e.code === 'ArrowRight') highlight(slots.indexOf('bat'))
+      return true
+    },
+  }
+}

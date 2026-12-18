@@ -1,3 +1,5 @@
+import { inventory } from './inventory.js'
+import { inventoryModel } from './inventoryModel.js'
 import { capsule } from './capsule.js'
 import { railNetwork } from './railNetwork.js'
 import { stadium } from './arena'
@@ -76,6 +78,8 @@ async function run() {
   const streetLights = streets(scene, land, city)
   player.trains = streetLights.trains
   const updateCapsule=capsule(scene,player.podBase,player.story)
+  const bag = inventory()
+  const gear = inventoryModel(scene, land, bag)
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
@@ -85,7 +89,7 @@ async function run() {
   const school = schoolInterior()
   player.interior = school
   player.shopping = mallInterior()
-  const hud = createHud(player, land, sound)
+  const hud = createHud(player, land, sound, bag)
   player.onStep = (speed) => {
     if (player.school || player.mall) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
@@ -126,11 +130,13 @@ async function run() {
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
     player.frame(camera)
+    gear.update(player)
     if (player.school || player.mall) {
       sound.shelter(true, true)
       sound.rail(player)
       const interior = player.mall ? player.shopping : school
       interior.render(renderer, camera, player, t)
+      gear.draw(renderer, camera, player, t, elapsed)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -151,6 +157,7 @@ async function run() {
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
+    gear.draw(renderer, camera, player, t, elapsed)
     hud.paint(t)
     requestAnimationFrame(render)
   }

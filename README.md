@@ -2,6 +2,8 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
+
 **17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
 
 **18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
@@ -53,6 +55,14 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Der erste Fund
+
+[Fundort](outputs/Nachtfall-Fund.jpg) · [Inventarrad](outputs/Nachtfall-Inventar.jpg) · [Ausgerüsteter Schläger](outputs/Nachtfall-Baseball.jpg)
+
+Ein goldener Schimmer auf dem Pflaster markiert den Baseballschläger direkt vor der Ausstiegsrampe. Sobald du nah genug bist, erscheint **Aufheben**. Der Fund ist freiwillig und der Auftrag zur Erkundung bleibt aktiv.
+
+Das Spiel hält an, solange das Rad offen ist. Die kleine Raute zeigt die aktuelle Ausrüstung, das goldene Fach deine Auswahl. Mit **Leere Hände** verstaust du den Schläger. Wählst du ein freies Fach oder brichst ab, bleibt deine Ausrüstung unverändert.
 
 ### Erwachen auf dem Klosterplatz
 
@@ -199,6 +209,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
+| Inventar | Sechs Fächer für leere Hände, den Baseballschläger und vier weitere Plätze. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
@@ -212,6 +223,11 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Erkundung | Freies Gehen, Rennen, Springen, Egoperspektive, zoombare Karte und Schnellreise. Das Schwingen am Seil ist entfernt. |
 
 ## Steuerung
+
+- **E** oder **Aufheben** nimmt den Schläger ins Inventar.
+- **Mittlere Maustaste** halten, nach rechts zum Schläger oder links zur leeren Hand bewegen und loslassen.
+- **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
+- Auf einem Touchscreen auf den Rucksack und dann auf das gewünschte Fach tippen. Die Mitte schliesst das Rad.
 
 An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
 
@@ -228,7 +244,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen und Zufahrten sind angenähert. Kleine Stege, Tunnel und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Die Objekte lassen sich nicht aufheben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Bislang kannst du nur den Baseballschläger aufheben und tragen. Das Inventar gilt bis zum Neuladen der Seite. Eine Schlagfunktion gibt es noch nicht. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
@@ -239,6 +255,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen und Gegner sind noch offen.
 
 ## Letzte Prüfung
+
+18. Dezember 2026 · Inventar. `npm test`, `git diff --check`, Web- und Offline-Build bestanden. Automatisch geprüft wurden Reichweite, einmaliges Aufheben, leere Fächer, Ausrüsten, Verstauen und eine frische Sitzung. In Brave offline bei 1280 × 800 Pixeln den Fund auf dem Boden, die Auswahl im Rad und den Schläger in der Hand kontrolliert. Kurzer Mittelklick, Abbruch, Auswahl mit gebundener Maus, Tastatur und Schnellreise funktionierten. In der Touchsimulation bei 390 × 844 Pixeln wurden Aufheben, Ausrüsten und Verstauen per Tippen geprüft. In beiden Durchläufen gab es keine Browserfehler.
 
 18. Dezember 2026 · Erwachen. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. In Brave offline die Haube mit **E** geöffnet, mit **W** hinausgegangen und die Kapsel von vorne und seitlich betrachtet. Zusätzlich in einer Ansicht mit 390 × 844 Pixeln die Schaltflächen für Ton und Haube per simuliertem Tippen betätigt und per Zeiger am Stick hinausgegangen. Der Erkundungsauftrag erschien in beiden Durchläufen ohne Browserfehler.
 
@@ -286,11 +304,10 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Spiel, Offline-Datei und Quellcode-Paket enthalten das Erwachen mit der Aufblendung nach dem Laden. Neuladen startet die Szene erneut. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten das Erwachen und den ersten Fund mit Inventarrad. Neuladen startet die Szene erneut und legt den Schläger wieder vor die Kapsel. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Baseballschläger vor der Kapsel, aufhebbare Gegenstände und Inventar.
 - Vereinzelte Infizierte, Kämpfe und erneutes Erwachen nach dem Tod.
 - Anfangs graue Karte, die erkundete Bereiche farbig mit Ortsnamen einblendet.
 - Verborgene Minispiele ohne Kartenmarkierung, die beim Betreten einer leuchtenden Bodenfläche starten.

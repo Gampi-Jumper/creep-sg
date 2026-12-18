@@ -32,8 +32,12 @@
         <small>Aktueller Auftrag</small>
         <strong id="question"></strong>
         <span id="goal"></span>
+        <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span class="desktop">Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span><span class="mobile">Zum Ausrüsten auf den Rucksack tippen.</span></span>
       </section>
       <nav>
+        <button class="round" id="backpack" title="Inventar (I oder mittlere Maustaste)" aria-label="Inventar" aria-controls="inventoryWheel" aria-expanded="false">
+          <svg><path d="M4.5 11a7.5 7.5 0 0 1 15 0v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2ZM9.5 4V3q0-1 2.5-1t2.5 1v1M8 18v-5h8v5M8 15h8M10.5 8h3"/></svg>
+        </button>
         <button class="round" id="atlas" title="Stadtkarte (M)" aria-label="Stadtkarte">
           <svg><path d="m2.5 5 6-2.2 7 2.2 6-2.2V19l-6 2.2-7-2.2-6 2.2zM8.5 3v16m7-14v16" /></svg>
         </button>
@@ -100,6 +104,11 @@
         </button>
       </div>
     </div>
+    <section id="inventoryWheel" role="dialog" aria-modal="true" aria-label="Inventar" tabindex="-1" hidden>
+      <svg viewBox="-228 -228 456 456" aria-hidden="true"></svg>
+      <div aria-live="polite">Inventar<strong></strong><span></span></div>
+      <p></p>
+    </section>
     <small id="source">© swisstopo · © Amtliche Vermessung</small>
     <dialog id="menu" aria-labelledby="menuTitle">
       <div class="head">
@@ -115,16 +124,19 @@
         <div id="controls">
           <span><kbd>WASD</kbd> Gehen</span><span><kbd>Shift</kbd> Rennen</span>
           <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
+          <span><kbd>E</kbd> Aufheben</span><span><kbd>I</kbd> Inventar</span>
           <span><kbd>E</kbd> GBS betreten / verlassen</span><span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
           <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
           <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>
         </div>
         <p class="desktop">
           Bewege die Maus oder nutze die Pfeiltasten zum Umsehen. Klicke einmal ins Spiel für freie 360°-Drehungen. Mit L oder Esc gibst du die Maus frei.
+          Halte die mittlere Maustaste, bewege die Maus zum gewünschten Fach und lass los.
+          Alternativ öffnest du das Inventar mit I und wählst mit den Pfeiltasten und Enter.
         </p>
         <p class="mobile">
           Mit dem Kreis links läufst du. Wische rechts, um dich umzusehen. Mit dem Doppelpfeil wechselst
-          du zwischen Gehen und Rennen.
+          du zwischen Gehen und Rennen. Tippe auf den Rucksack und dann auf ein Fach zum Ausrüsten.
         </p>
         <label class="row"
           >Bildqualität<select id="quality">

@@ -1,3 +1,5 @@
+import { inventoryWheel } from './inventoryWheel.js'
+import { names } from './inventory.js'
 import {objectives,pod} from './awakening.js'
 import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
@@ -33,7 +35,7 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound) {
+export function createHud(player, land, sound, bag) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
@@ -61,6 +63,12 @@ export function createHud(player, land, sound) {
     player.clear()
     press('sprint', (sprint = false))
   }
+  let noteUntil = 0
+  const wheel = inventoryWheel(bag, () => !mode && !story.locked, (active) => {
+    release()
+    noteUntil = 0
+    sound.pause(active || document.hidden)
+  })
   let resumeLock = false
   let cursorReleased = false
   function lockMouse() {
@@ -155,10 +163,11 @@ export function createHud(player, land, sound) {
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
+    if (!mode && !wheel.active && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
       player.turn(e.movementX, e.movementY)
   }
   view.onpointerdown = (e) => {
+    if (wheel.active) return
     if (e.pointerType === 'mouse') {
       if (!mode && e.button === 0 && !document.pointerLockElement) lockMouse()
       return
@@ -219,7 +228,7 @@ export function createHud(player, land, sound) {
     'ArrowDown',
   ])
   function rideAction() {
-    if (mode) return
+    if (mode || wheel.active) return
     if(story.locked){
       if(story.open())sound.hatch()
       release()
@@ -228,7 +237,8 @@ export function createHud(player, land, sound) {
     }
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
-    if (shopping) enterMall(player,shopping,player.shopping)
+    if (bag.take(player)) noteUntil = t + 6
+    else if (shopping) enterMall(player,shopping,player.shopping)
     else if (door) useDoor(player, door, player.interior.load())
     else if (!player.school && !player.mall) interact(player)
     release()
@@ -253,6 +263,13 @@ export function createHud(player, land, sound) {
     const door = player.mall ? null : schoolDoor(player)
     $('leap').hidden = !!player.school || !!player.mall || !!ride
     $('sprint').hidden = !!ride
+    if (bag.near(player)) {
+      $('rideBar').hidden = $('rideAction').hidden = false
+      set('rideLine', names.bat)
+      set('rideInfo', 'Am Boden')
+      set('rideVerb', 'Aufheben')
+      return true
+    }
     if(shopping){
       $('rideBar').hidden = $('rideAction').hidden = false
       set('rideLine','Shopping Arena')
@@ -315,6 +332,7 @@ export function createHud(player, land, sound) {
   }
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (wheel.key(e)) return
     const k = e.code
     if (k === 'Escape' || k === 'KeyM') {
       e.preventDefault()
@@ -336,17 +354,18 @@ export function createHud(player, land, sound) {
     release()
     sound.pause(true)
   })
-  window.addEventListener('focus', () => sound.pause(!!mode || document.hidden))
+  window.addEventListener('focus', () => sound.pause(!!mode || wheel.active || document.hidden))
   document.addEventListener('visibilitychange', () => {
     release()
     sound.pause(!!mode || document.hidden)
   })
   return {
     get paused() {
-      return !!mode || document.hidden
+      return !!mode || wheel.active || document.hidden
     },
     paint(time) {
       t = time
+      $('findNote').hidden = time >= noteUntil
       if(lastPhase!==story.phase){
         lastPhase=story.phase
         const [title,task]=objectives[lastPhase]

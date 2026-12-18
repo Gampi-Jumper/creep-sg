@@ -2,27 +2,29 @@
 
 **Codex · Abgeschlossen · 18. Dezember 2026**
 
-## Spielbeginn und Ausgaben
+Vor der Kapsel liegt ein Baseballschläger. Nach dem Aussteigen mit E oder per Tippen aufheben. Mittlere Maustaste halten und rechts zum Ausrüsten oder links für leere Hände loslassen. Alternativ kurzer Mittelklick, I oder Rucksack, dann klicken, antippen oder mit ← / → und Enter wählen. Die Wahl bleibt bei Schnellreisen, im Tram und in Gebäuden erhalten. Neuladen beginnt eine neue Sitzung.
 
-Auf dem Klosterplatz mit E die Kapsel öffnen, mit W hinausgehen und nach Lebenszeichen suchen. Die Aufblendung beginnt nach dem Laden. Die Kapsel ist von aussen dokumentiert. Web- und Offline-Build, beide READMEs und Quellcode-Paket auf dem Stand des Einstiegs. Für den Veröffentlichungsstand `git status -sb` und `git log -1 --oneline` prüfen.
+Geprüft mit npm test, git diff --check, Web- und Offline-Build. In Brave offline Fund, Inventarrad und Handmodell angesehen. Auswahl und Abbruch mit Maus und Tastatur, leere Fächer, Schnellreise sowie simulierte Touchbedienung bei 390 × 844 Pixeln liefen ohne Browserfehler. Beide READMEs, drei Spielansichten und lokale Ausgaben sind aktuell. python3 release.py hat das ZIP geprüft. Offline-HTML und Paketinhalt wurden mit dem Build und den neuen Dateien abgeglichen.
 
-## Prüfungen
-
-`npm test`, beide Builds und Diffprüfung. In Brave offline Einstieg, Wechsel des Auftrags und Aussenansicht geprüft. Ton und Haube in der schmalen Touchsimulation per Tippen aktiviert, den Stick per Zeiger bewegt. Ein Hörtest und ein echtes Mobilgerät bleiben offen.
-
-## Nächster Schritt
-
-Kein weiterer Auftrag. Die Suche nach Lebenszeichen bleibt offen. Inventar, Infizierte, Wiedererwachen nach dem Tod, graue Karte und versteckte Minispiele sind Vorschläge für später. Die Ausnahme vom Nutzungslimit galt nur für den Abschluss dieser Ausgabe. Bei künftigen Aufgaben wie vereinbart bei 10 % verbleibendem Kontingent pausieren.
+Keine offene Implementierung. Beim nächsten Auftrag zuerst Git-Stand und diese Übergabe lesen. Ein Test auf einem echten Touchgerät steht aus. Weitere Gegenstände, Kämpfe und Speichern über Sitzungen hinweg sind nicht Teil dieses Auftrags.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-18T13:20:07+01:00 · Ausgangscommit `46a4999`
+2026-12-18T13:50:29+01:00 · Ausgangscommit `ff71243`
 
-Geänderte Pfade ohne HANDOVER.md (5)
+Geänderte Pfade ohne HANDOVER.md (13)
 
 - `README.md`
-- `outputs/Nachtfall-Kapsel.jpg`
+- `outputs/Nachtfall-Baseball.jpg`
+- `outputs/Nachtfall-Fund.jpg`
+- `outputs/Nachtfall-Inventar.jpg`
 - `work/README.md`
+- `work/check.mjs`
+- `work/src/hud.js`
+- `work/src/index.html`
+- `work/src/inventory.js`
+- `work/src/inventoryModel.js`
+- `work/src/inventoryWheel.js`
 - `work/src/main.js`
 - `work/src/ui.css`

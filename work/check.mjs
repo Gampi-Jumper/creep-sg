@@ -526,3 +526,25 @@ import {awakening,pod} from './src/awakening.js'
   assert.equal(skip.hatch,1)
   console.log('Erwachen · Haube, Seitenwand, Ausgang und reduzierte Bewegung')
 }
+
+import { inventory, pickup, slotAt, slots } from './src/inventory.js'
+{
+  const bag = inventory()
+  const walker = { p: pickup, story: { phase: 'exit' } }
+  assert.equal(bag.take(walker), false)
+  walker.story.phase = 'explore'
+  assert.equal(bag.take({ ...walker, p: { x: pickup.x + 3, z: pickup.z } }), false)
+  assert.equal(bag.select('bat'), false)
+  assert.equal(bag.take(walker), true)
+  assert.equal(bag.take(walker), false)
+  assert.equal(bag.equipped, 'hands')
+  assert.equal(slotAt(2, -1, 12), -1)
+  assert.ok(bag.select(slots[slotAt(60, -5, 12)]))
+  assert.equal(bag.select(slots[slotAt(25, 35, 12)]), false)
+  assert.equal(bag.equipped, 'bat')
+  assert.ok(bag.select(slots[slotAt(-60, 0, 12)]))
+  assert.equal(bag.equipped, 'hands')
+  assert.ok(bag.has('bat'))
+  assert.equal(inventory().has('bat'), false)
+  console.log('Inventar · Fund, Entfernung, leere Fächer, Ausrüsten und Verstauen')
+}

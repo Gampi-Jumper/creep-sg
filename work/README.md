@@ -2,6 +2,16 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Inventar am 18. Dezember 2026
+
+`src/inventory.js` verwaltet Besitz, Auswahl und Sektoren pro Spielsitzung. Der Fund liegt relativ zum Kapselmittelpunkt 3,5 m nach vorne und 0,32 m nach rechts. Die Aktion ist im Erkundungsmodus bis 2,35 m Entfernung einmal möglich. `Movement.reset` bei einer Schnellreise ändert das Inventar nicht. Neuladen der Seite beginnt eine neue Sitzung.
+
+`src/inventoryWheel.js` zeichnet sechs Sektoren mit eigenen SVG-Symbolen. `src/hud.js` hält beim Öffnen Spielzeit und Kamerasteuerung an, ohne eine gebundene Maus freizugeben. Die mittlere Maustaste steuert die Auswahl relativ. Nach einem kurzen Klick oder **I** ist auch direkte Auswahl per Zeiger und Tastatur möglich. Abbruch, Fokusverlust und freie Fächer ändern die Ausrüstung nicht.
+
+`src/inventoryModel.js` erzeugt die Geometrie, Holzmaserung und Griffwicklung mit Three.js und Canvas. Das Bodenmodell folgt dem Gelände. Eine eigene Kamera zeichnet Handschuh und Schläger nach der Stadt oder dem Innenraum. Beide Modelle teilen die Geometrie und Textur. Bei reduzierter Bewegung entfallen Einblendbewegung und Wippen. Modell und Symbole sind eigene Entwürfe.
+
+18. Dezember 2026 · Inventar. `npm test`, `git diff --check`, Web- und Offline-Build bestanden. Automatisch geprüft wurden Reichweite, einmaliges Aufheben, leere Fächer, Ausrüsten, Verstauen und eine frische Sitzung. In Brave offline bei 1280 × 800 Pixeln den Fund auf dem Boden, die Auswahl im Rad und den Schläger in der Hand kontrolliert. Kurzer Mittelklick, Abbruch, Auswahl mit gebundener Maus, Tastatur und Schnellreise funktionierten. In der Touchsimulation bei 390 × 844 Pixeln wurden Aufheben, Ausrüsten und Verstauen per Tippen geprüft. In beiden Durchläufen gab es keine Browserfehler.
+
 ## Erwachen am 18. Dezember 2026
 
 `src/awakening.js` regelt den Übergang von der geschlossenen Kapsel über das Öffnen zum Verlassen und Erkunden. Lokal zeigt die negative Z-Achse zur Kathedrale. `src/capsule.js` baut die fiktive Kapsel mit Three.js und Canvas ohne externe Vorlagen. Der Standort liegt bei x 112, z 57 im Stadtraster. `src/motion.js` begrenzt die Bewegung an den Wänden. Nach dem ersten gerenderten Bild aktiviert `src/main.js` die Aufblendung in `src/ui.css`. Bei reduzierter Bewegung entfällt der Effekt und die Haube öffnet sofort. Eine Schnellreise überspringt den Einstieg. Der Auftrag gilt für die laufende Sitzung.
@@ -20,6 +30,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
 
 **18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
@@ -74,6 +86,9 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Aktion | Eingabe |
 | --- | --- |
 | Kapsel öffnen | E oder Schaltfläche **Kapsel öffnen** |
+| Fund vor der Kapsel | E oder **Aufheben** |
+| Ausrüsten und Verstauen | Mittlere Maustaste halten, rechts Schläger oder links leere Hände wählen und loslassen |
+| Inventar per Klick oder Tastatur | I, kurzer Mittelklick oder Rucksack. Fach anklicken, antippen oder mit ← / → und Enter wählen. Esc bricht ab. |
 | Gehen und seitwärts ausweichen | W A S D |
 | Rennen | Umschalttaste gedrückt halten |
 | Springen im Freien | Leertaste |
