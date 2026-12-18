@@ -2,7 +2,7 @@
 <html lang="de-CH">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#10161f" />
     <link rel="icon" href="data:,">
     <title>creep-sg · St. Gallen</title>
@@ -33,7 +33,7 @@
         <small>Aktueller Auftrag</small>
         <strong id="question"></strong>
         <span id="goal"></span>
-        <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span class="desktop">Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span><span class="mobile">Zum Ausrüsten auf den Rucksack tippen.</span></span>
+        <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span>Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span></span>
       </section>
       <nav>
         <button class="round" id="backpack" title="Inventar (I oder mittlere Maustaste)" aria-label="Inventar" aria-controls="inventoryWheel" aria-expanded="false">
@@ -101,18 +101,6 @@
         <button id="rideAction"><kbd>E</kbd> <span id="rideVerb"></span></button>
       </div>
       <div id="reticle" hidden></div>
-      <div id="touch">
-        <button id="strike" class="round" aria-label="Schlagen" hidden>
-          <svg><path d="M4 17l3 3M6 18l6-7 5-7c2-2 5 1 3 3l-7 5-6 6M2 12l3 1m1-7 2 3m8 10 3 2" /></svg>
-        </button>
-        <div id="pad"><div></div></div>
-        <button id="sprint" class="round" aria-label="Rennen" aria-pressed="false">
-          <svg><path d="m4 12 8-8 8 8M4 20l8-8 8 8" /></svg>
-        </button>
-        <button id="leap" class="round" aria-label="Springen">
-          <svg><path d="M12 17V3m-7 7 7-7 7 7M5 21h14" /></svg>
-        </button>
-      </div>
     </div>
     <div id="injury"></div>
     <div id="signal" role="status" hidden>
@@ -146,14 +134,10 @@
           <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
           <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>
         </div>
-        <p class="desktop">
+        <p>
           Bewege die Maus oder nutze die Pfeiltasten zum Umsehen. Klicke einmal ins Spiel für freie 360°-Drehungen. Mit L oder Esc gibst du die Maus frei.
           Halte die mittlere Maustaste, bewege die Maus zum gewünschten Fach und lass los.
           Alternativ öffnest du das Inventar mit I und wählst mit den Pfeiltasten und Enter.
-        </p>
-        <p class="mobile">
-          Mit dem Kreis links läufst du. Wische rechts, um dich umzusehen. Mit dem Doppelpfeil wechselst
-          du zwischen Gehen und Rennen. Tippe auf den Rucksack und dann auf ein Fach zum Ausrüsten. Rechts erscheint die Schaltfläche zum Schlagen.
         </p>
         <label class="row"
           >Bildqualität<select id="quality">
@@ -163,7 +147,9 @@
           </select></label
         >
         <div class="row">Startort<button id="choose">Stadtkarte öffnen</button></div>
+        <div class="row">Spielstand<span id="saveState"></span></div>
         <div class="actions">
+          <button id="mainMenu">Hauptmenü</button>
           <button id="restart">Zurücksetzen</button
           ><button class="primary" id="resume">Weiterspielen</button>
         </div>
@@ -224,14 +210,31 @@
         </details>
       </section>
     </dialog>
-    <div id="loading">
+    <main id="launcher" class="busy">
       <div>
-        <small>St. Gallen</small>
-        <h1>creep-sg</h1>
+        <header>
+          <svg viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="20" />
+            <path d="M26 0V9M26 43v9M0 26h9m34 0h9" />
+            <path fill="currentColor" stroke="none" d="m26 9 3.1 13.9L43 26l-13.9 3.1L26 43l-3.1-13.9L9 26l13.9-3.1Z" />
+          </svg>
+          <h1>creep-sg</h1>
+          <small>St. Gallen</small>
+        </header>
+        <section id="titleMenu" aria-label="Hauptmenü">
+          <button id="continueGame" hidden><strong>Weiterspielen</strong><span id="continueInfo"></span></button>
+          <button id="newGame"><strong>Neues Spiel</strong></button>
+          <button id="loadGame"><strong>Spiel laden</strong></button>
+        </section>
+        <section id="saveMenu" aria-labelledby="saveTitle" hidden>
+          <h2 id="saveTitle"></h2>
+          <div id="saveSlots"></div>
+          <button id="saveBack">Zurück</button>
+        </section>
         <i></i>
-        <p id="loadText">Die Altstadt wird geladen …</p>
+        <p id="loadText" role="status">Die Stadt wird geladen …</p>
       </div>
-    </div>
+    </main>
     <!--DATA-->
     <!--GAME-->
   </body>

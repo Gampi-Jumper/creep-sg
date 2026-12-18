@@ -1,3 +1,9 @@
+import { createLauncher } from './launcher.js'
+import { browserStorage, saves } from './saves.js'
+import { session } from './session.js'
+import { arrivalView } from './traffic'
+import { stopNames } from './timetable.js'
+import { tunnels } from './hub.js'
 import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
 import { infectedModels } from './infectedModels.js'
@@ -25,6 +31,9 @@ import { Movement } from './motion'
 import { weather } from './rain'
 import { waterPass } from './water'
 import { streets } from './streets'
+
+const store = saves(browserStorage())
+const launcher = createLauncher(store)
 
 async function run() {
   const renderer = new T.WebGLRenderer({
@@ -96,7 +105,22 @@ async function run() {
   player.interior = school
   player.shopping = mallInterior()
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
-  const hud = createHud(player, land, sound, bag, game)
+  const hud = createHud(player, land, sound, bag, game, () => {
+    journey.stop()
+    launcher.show()
+  }, () => journey.status)
+  const journey = session({
+    player, bag, game, store, stopNames, tunnels, arrivalView,
+    where: () => hud.place,
+  })
+  launcher.onStart = (slot, state) => {
+    journey.start(slot, state)
+    hud.enter()
+  }
+  window.addEventListener('pagehide', journey.save)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) journey.save()
+  })
   player.onStep = (speed) => {
     if (player.school || player.mall) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
@@ -113,17 +137,20 @@ async function run() {
   let last = performance.now(),
     t = 0,
     remaining = 0,
-    paused = false
+    paused = false,
+    prepared = false
   const step = 1 / 120
   function render(now) {
     const dt = Math.min(0.085, Math.max(0, (now - last) / 1000))
     last = now
-    if (hud.paused) {
+    // One frame behind the launcher compiles the shaders before the game starts.
+    if (hud.paused && prepared) {
       paused = true
       requestAnimationFrame(render)
       return
     }
-    const elapsed = paused ? 0 : dt
+    const elapsed = paused || !prepared ? 0 : dt
+    prepared = true
     remaining += elapsed
     paused = false
     while (remaining >= step) {
@@ -137,6 +164,7 @@ async function run() {
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     animateInfected(game, player, t)
     updateImpacts(elapsed)
+    journey.tick(elapsed)
     const p = player.p
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
@@ -174,13 +202,11 @@ async function run() {
     requestAnimationFrame(render)
   }
   render(last)
-  document.querySelector('#loading').remove()
-  // Start the eye-opening effect once the first frame is actually visible.
-  renderer.domElement.classList.add('awake')
-  document.querySelector('#hud').hidden = false
+  launcher.ready()
 }
 run().catch((e) => {
   console.error(e)
-  document.querySelector('#loadText').textContent =
-    '3D-Ansicht konnte nicht starten. Bitte öffne das Spiel in einem Browser mit WebGL 2. ' + e.message
+  launcher.fail(
+    '3D-Ansicht konnte nicht starten. Bitte öffne das Spiel in einem Browser mit WebGL 2. ' + e.message,
+  )
 })

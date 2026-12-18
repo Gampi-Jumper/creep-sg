@@ -312,7 +312,7 @@ export function mapDisplay(player, land) {
     }
     c.restore()
     c.save()
-    c.font = (innerWidth < 600 ? '700 23px' : '700 30px') + ' barlow,sans-serif'
+    c.font = '700 30px barlow,sans-serif'
     c.textAlign = 'center'
     c.shadowColor = '#010512'
     c.shadowBlur = 6
@@ -401,7 +401,7 @@ export function mapDisplay(player, land) {
   }
 
   let pending = false
-  const pointers = new Map()
+  let from = null
   let dragged = false
   // Match the canvas to its actual frame, keeping one common scale for both axes.
   function resize() {
@@ -428,16 +428,14 @@ export function mapDisplay(player, land) {
     draw()
   }
   function reset() {
-    pointers.clear()
+    from = null
     dragged = false
     chart.classList.remove('dragging')
-    hint.textContent = matchMedia('(pointer: coarse)').matches
-      ? 'Zwei Finger zum Zoomen · Ziehen zum Verschieben · Tippen zum Teleportieren'
-      : 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick zum Teleportieren'
+    hint.textContent = 'Mausrad zum Zoomen · Ziehen zum Verschieben · Klick zum Teleportieren'
     resize()
     fitCity()
   }
-  // Keep the world point under the cursor (or between two fingers) fixed during zoom.
+  // Keep the world point under the cursor fixed during zoom.
   function transform(from, to, factor) {
     const k = clamp(view.k * factor, minScale, maxScale)
     const limit = (pos, a, b, size) => {
@@ -474,30 +472,24 @@ export function mapDisplay(player, land) {
     transform(cursor, cursor, Math.exp(-clamp(delta * 0.0025, -0.7, 0.7)))
   }, { passive: false })
 
-  function gesture() {
-    const [a, b] = pointers.values()
-    if (!b) return { ...a, span: 1 }
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
-  }
   chart.onpointerdown = e => {
-    if (e.button !== 0 || pointers.size >= 2) return
-    dragged = pointers.size > 0
-    pointers.set(e.pointerId, point(e))
+    if (e.button !== 0) return
+    dragged = false
+    from = point(e)
     chart.setPointerCapture(e.pointerId)
   }
   chart.onpointermove = e => {
-    if (!pointers.has(e.pointerId)) return
-    const from = gesture(), p = point(e)
-    if (!dragged && Math.hypot(p.x - from.x, p.y - from.y) * chart.clientWidth / width < 5) return
+    if (!from) return
+    const to = point(e)
+    if (!dragged && Math.hypot(to.x - from.x, to.y - from.y) * chart.clientWidth / width < 5) return
     dragged = true
     chart.classList.add('dragging')
-    pointers.set(e.pointerId, p)
-    const to = gesture()
-    transform(from, to, to.span / from.span)
+    transform(from, to, 1)
+    from = to
   }
-  chart.onlostpointercapture = e => {
-    pointers.delete(e.pointerId)
-    if (!pointers.size) chart.classList.remove('dragging')
+  chart.onlostpointercapture = () => {
+    from = null
+    chart.classList.remove('dragging')
   }
   return {
     mini: miniMap(player, land, stops, drawRails),

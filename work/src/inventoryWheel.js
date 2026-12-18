@@ -48,7 +48,6 @@ export function inventoryWheel(bag, canOpen, onPause) {
     y = 0,
     index = -1
   const locked = () => !!document.pointerLockElement
-  const coarse = matchMedia('(pointer: coarse)')
   function highlight(i) {
     index = i
     const id = i < 0 ? bag.equipped : slots[i]
@@ -65,9 +64,7 @@ export function inventoryWheel(bag, canOpen, onPause) {
   function instructions() {
     hint.textContent = holding
       ? 'Maus bewegen · Zum Auswählen loslassen'
-      : coarse.matches
-        ? 'Fach antippen · Mitte zum Schliessen'
-        : 'Klick oder Enter zum Auswählen · Esc zurück'
+      : 'Klick oder Enter zum Auswählen · Esc zurück'
     panel.classList.toggle('relative', holding || locked())
   }
   function open(hold) {

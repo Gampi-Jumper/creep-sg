@@ -12,7 +12,8 @@ try{
  await p.context().setOffline(true)
  for(const [name,file] of [['fixed','Nachtfall.html']]){
   await p.goto(pathToFileURL(resolve(file)).href)
-  await p.locator('#loading').waitFor({state:'hidden',timeout:18000})
+  await p.click('#newGame')
+  await p.locator('#launcher').waitFor({state:'hidden',timeout:18000})
   await p.keyboard.press('h')
   await p.waitForTimeout(300)
   if(name==='fixed')await p.screenshot({path:'lanes/updated.jpg',quality:94})

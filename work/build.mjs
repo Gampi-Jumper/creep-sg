@@ -19,7 +19,7 @@ const base64 = (p) => fs.readFileSync(p).toString('base64')
 const blob = {}
 for (const name of fs
   .readdirSync('assets')
-  .filter((n) => n !== 'shadow.bin' && /\.(bin|jpg|png)$/.test(n))
+  .filter((n) => !['shadow.bin', 'launcher.jpg'].includes(n) && /\.(bin|jpg|png)$/.test(n))
   .sort()) {
   const file = 'assets/' + name
   if (web) {
@@ -43,7 +43,16 @@ const font = (name, weight, style = 'normal') => {
     ') format("woff2")}'
   )
 }
-const css = font('barlow', 500) + font('barlow', 700) + read('src/ui.css')
+// The title picture belongs to the style sheet, so it appears before the game data.
+const picture = 'assets/launcher.jpg'
+if (web) fs.copyFileSync(picture, 'dist/' + picture)
+const css =
+  font('barlow', 500) +
+  font('barlow', 700) +
+  read('src/ui.css').replaceAll(
+    'url(launcher.jpg)',
+    () => 'url(' + (web ? './' + picture : 'data:image/jpeg;base64,' + base64(picture)) + ')',
+  )
 const licenses = ['three/LICENSE', 'three-mesh-bvh/LICENSE', '@fontsource/barlow/LICENSE']
   .map((p) => read('node_modules/' + p))
   .join('\n')

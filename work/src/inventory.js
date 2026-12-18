@@ -30,6 +30,13 @@ export function inventory() {
       owned.add(equipped)
     },
     has: (id) => owned.has(id),
+    get items() {
+      return [...owned].filter((id) => id !== 'hands')
+    },
+    restore(ids, id) {
+      for (const item of ids) if (slots.includes(item) && names[item]) owned.add(item)
+      if (owned.has(id)) equipped = id
+    },
     get equipped() {
       return equipped
     },

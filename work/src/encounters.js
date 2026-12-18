@@ -53,8 +53,12 @@ function actor(home, id) {
 
 export function encounters(player, bag, sound, nav = streetNavigation(player), anchors = origins) {
   const actors = new Array(anchors.length)
+  // Defeated patrols by anchor index. They stay away when a saved game is resumed.
+  const fallen = new Set()
   const game = {
     actors,
+    fallen,
+    begin,
     health: 100,
     dying: 0,
     hurt: 0,
@@ -90,21 +94,24 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     }
   }
   let invincible = 0
-  function respawn() {
+  function begin({ health = 100, cycle = 1, fallen: gone = [], pose = null }) {
     bag.reset()
     actors.fill(null)
+    fallen.clear()
+    for (const i of gone) fallen.add(i)
     player.lamp = false
     player.story.reset()
     player.reset(pod)
-    invincible = 0
+    // A short grace period, as a saved game may resume next to a patrol.
+    invincible = pose ? 3 : 0
     Object.assign(game, {
-      health: 100,
+      health,
       dying: 0,
       hurt: 0,
       hit: 0,
       swing: 0,
       threat: false,
-      cycle: game.cycle + 1,
+      cycle,
     })
   }
   function damage(a) {
@@ -153,6 +160,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     a.think = 0
     if (!a.health) {
       a.fall = 0.001
+      fallen.add(a.id)
       a.alert = false
       const back = vec(-Math.sin(a.yaw), 0, -Math.cos(a.yaw))
       const end = a.p.clone().addScaledVector(back, 1.54)
@@ -292,7 +300,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     invincible -= dt
     if (game.dying) {
       game.dying += dt
-      if (game.dying >= 2.55) respawn()
+      if (game.dying >= 2.55) begin({ cycle: game.cycle + 1 })
       return
     }
     if (!game.ready) game.swing = 0
@@ -307,7 +315,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     game.threat = false
     for (let i = 0; i < anchors.length; i++) {
       let a = actors[i]
-      if (a == null && gap(anchors[i], player.p) < 54) {
+      if (a == null && !fallen.has(i) && gap(anchors[i], player.p) < 54) {
         const home = nav.spawn(anchors[i])
         if (home) actors[i] = a = actor(home, i)
         else actors[i] = false

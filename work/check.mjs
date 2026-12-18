@@ -401,7 +401,7 @@ console.log('GBS · beide Türen, Verbindung, Treppen und Raumzugänge')
   })
   const rider = {
     p: new Vector3(), last: new Vector3(), yaw: 0, pitch: 0,
-    city: { update() {} }, land: { update() {} }, axis: { x: 0, z: 0 },
+    city: { update() {} }, land: { update() {} },
   }
   const moving = { stop: -1, speed: 6, platform: 1 }
   const seat = new Passenger(rider, { car: cars[0], cars, run: moving, i: 0 })
@@ -689,4 +689,95 @@ import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
   assert.equal(finish(late, new Vector3(2, 0, 0)), 0)
   assert.equal(late.counter, true)
   console.log('Drei Angriffsmuster · Einzelkontakt, Ausweichen, Deckung und Unterbrechung')
+}
+
+import { saves, slotCount } from './src/saves.js'
+import { session } from './src/session.js'
+{
+  const data = new Map()
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }
+  const store = saves(storage)
+  assert.equal(store.latest(), -1)
+  assert.deepEqual(store.list(), Array(slotCount).fill(null))
+  const bag = inventory(),
+    story = awakening(false)
+  const player = {
+    p: new Vector3(), yaw: 0, pitch: 0, story, speed: 0, grounded: true,
+    clear() {},
+    reset(place) {
+      if (place !== pod) this.story.travel()
+      this.ride = this.school = null
+      this.placed = place
+      this.p.set(place.x, place.y ?? 0, place.z)
+    },
+  }
+  const nav = { spawn: (p) => new Vector3(p.x, 0, p.z), sight: () => false, walk: () => true, move: () => true }
+  const game = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1 }, { x: 2, z: 0 }])
+  const journey = session({
+    player, bag, game, store, where: () => 'Schmiedgasse', stopNames: ['Riethüsli', 'Güterbahnhof'],
+    tunnels: [{ name: 'Unterführung Ost' }],
+    arrivalView: (stop, side) => ({ x: 70 + stop, z: side, arrival: { stop, side } }),
+  })
+  // Nothing is written before a game has been chosen.
+  journey.save()
+  assert.equal(data.size, 0)
+  journey.start(1, null)
+  assert.equal(store.latest(), 1)
+  assert.equal(store.read(1).pose, null)
+  assert.ok(story.locked)
+
+  story.travel()
+  player.p.set(12.3456, 2, -7)
+  bag.restore(['bat', 'unknown'], 'bat')
+  game.health = 50
+  game.cycle = 3
+  game.fallen.add(0)
+  journey.tick(5)
+  const saved = store.read(1)
+  assert.deepEqual(saved.pose, { x: 12.346, y: 2, z: -7, yaw: 0, pitch: 0 })
+  assert.deepEqual([saved.place, saved.cycle, saved.health, saved.items, saved.fallen], ['Schmiedgasse', 3, 50, ['bat'], [0]])
+
+  // Indoors the last point outside is kept.
+  player.school = {}
+  player.p.set(400, 0, 400)
+  journey.save()
+  assert.equal(store.read(1).pose.x, 12.346)
+  player.school = null
+  player.ride = { run: { stop: 1, side: 0 } }
+  journey.save()
+  player.ride.run.stop = -1
+  journey.stop()
+  assert.deepEqual(store.read(1).pose, { stop: 1, side: 0 })
+  assert.equal(store.read(1).place, 'Güterbahnhof')
+
+  // A new game in another slot starts clean, the older one resumes unchanged.
+  journey.start(0, null)
+  assert.deepEqual([game.health, game.cycle, bag.items.length, game.fallen.size], [100, 1, 0, 0])
+  journey.start(1, saved)
+  assert.deepEqual([game.health, game.cycle, bag.equipped, story.phase], [50, 3, 'bat', 'explore'])
+  assert.deepEqual([player.p.x, player.p.y, player.placed.exact], [12.346, 2, true])
+  game.step(1 / 30)
+  assert.equal(game.actors[0], null)
+  assert.equal(game.actors[1].health, 3)
+  journey.start(1, { ...saved, pose: { stop: 1, side: 1 } })
+  assert.deepEqual(player.placed.arrival, { stop: 1, side: 1 })
+  journey.start(1, { ...saved, pose: { ...saved.pose, tunnel: 'Unterführung Ost' } })
+  assert.equal(player.placed.tunnel.name, 'Unterführung Ost')
+
+  // Leaving during the blackout saves the next cycle, never the moment before death.
+  game.health = 0
+  game.dying = 0.5
+  journey.save()
+  const next = store.read(1)
+  assert.deepEqual([next.cycle, next.health, next.items, next.pose], [4, 100, [], null])
+
+  for (const text of ['{', 'null', '{"v":99}', JSON.stringify({ ...saved, health: 'x' }), JSON.stringify({ ...saved, pose: { x: 1 } })]) {
+    data.set('creep-sg.save.3', text)
+    assert.equal(store.read(2), null)
+  }
+  const blocked = saves(null)
+  assert.equal(blocked.available, false)
+  assert.equal(blocked.latest(), -1)
+  assert.equal(blocked.write(0, saved), false)
+  console.log('Spielstände · Speichern, Laden, Tram, Innenraum, Tod und beschädigte Daten')
 }

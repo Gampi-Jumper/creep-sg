@@ -26,7 +26,7 @@ body {
 body,
 #view,
 #hud,
-#loading {
+#launcher {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -51,8 +51,7 @@ body,
 button,
 select,
 dialog,
-a,
-#pad {
+a {
   pointer-events: auto;
 }
 button,
@@ -72,8 +71,7 @@ select {
 option {
   background: #101925;
 }
-button,
-#pad {
+button {
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
 }
@@ -103,13 +101,13 @@ svg {
 #brand,
 nav {
   position: fixed;
-  top: max(27px, env(safe-area-inset-top));
+  top: 27px;
   display: flex;
   gap: 11px;
   align-items: center;
 }
 #brand {
-  left: max(var(--edge), env(safe-area-inset-left));
+  left: var(--edge);
   font:
     400 21px/1.25 Georgia,
     serif;
@@ -125,7 +123,7 @@ nav {
 }
 #brand small,
 .head small,
-#loading small {
+#launcher small {
   display: block;
   font:
     700 11px barlow,
@@ -136,7 +134,7 @@ nav {
   margin: 4px 0 0 1px;
 }
 nav {
-  right: max(var(--edge), env(safe-area-inset-right));
+  right: var(--edge);
 }
 .round {
   display: grid;
@@ -150,8 +148,7 @@ nav {
   backdrop-filter: blur(9px);
   box-shadow: 0 2px 10px #06112121;
 }
-#torch[aria-pressed='true'],
-#sprint[aria-pressed='true'] {
+#torch[aria-pressed='true'] {
   color: var(--gold);
   background: #463723d9;
   border-color: #ffda8f9c;
@@ -162,14 +159,14 @@ nav {
 }
 #source {
   position: fixed;
-  bottom: max(13px, env(safe-area-inset-bottom));
+  bottom: 13px;
   right: var(--edge);
   font-size: 11px;
   color: #dee6efbb;
 }
 #minimap {
   position: fixed;
-  left: max(var(--edge), env(safe-area-inset-left));
+  left: var(--edge);
   bottom: 64px;
   width: clamp(128px, 11.5vw, 174px);
   aspect-ratio: 1;
@@ -192,17 +189,6 @@ nav {
   #minimap {
     width: 108px;
     bottom: 112px;
-  }
-}
-@media (pointer: coarse), (max-width: 660px), (max-height: 500px) {
-  #minimap {
-    width: clamp(82px, 20vmin, 108px);
-    bottom: 52px;
-  }
-}
-@media (pointer: coarse) {
-  #minimap {
-    bottom: max(174px, calc(env(safe-area-inset-bottom) + 132px));
   }
 }
 #location,
@@ -258,39 +244,11 @@ kbd {
   min-width: 23px;
   letter-spacing: 0.55px;
 }
-#touch,
-.mobile {
-  display: none;
-}
-#loading {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 50%, #203244 0%, #0b121c 55%, #070c12);
-  text-align: center;
-}
-#loading small {
-  font-size: 12px;
-  letter-spacing: 6px;
-}
 h1 {
   font:
     400 38px/1.3 Georgia,
     serif;
   margin: 3px 0;
-}
-#loading h1 {
-  letter-spacing: 0.23em;
-  margin: 12px -0.23em 24px 0;
-  font-size: clamp(24px, 5vw, 48px);
-  text-transform: uppercase;
-}
-#loading i {
-  display: block;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  margin: auto;
-  width: 156px;
-  height: 1px;
-  animation: fade 1.4s infinite alternate;
 }
 @keyframes fade {
   to {
@@ -302,10 +260,6 @@ p {
   color: #c5d2df;
   margin: 14px 0;
   font-size: 15px;
-}
-#loadText {
-  max-width: 80vw;
-  margin: 18px auto;
 }
 dialog {
   width: min(512px, 94vw);
@@ -498,17 +452,6 @@ a {
 #mapHint {
   margin: 10px 0;
 }
-@media (max-width: 620px) {
-  #arrivals label {
-    flex: 1;
-  }
-  #arrivals select {
-    flex-basis: 52%;
-  }
-  #arrivals button {
-    flex: 1 0 40%;
-  }
-}
 #places {
   display: flex;
   flex-wrap: wrap;
@@ -526,101 +469,6 @@ a {
   }
   #location {
     bottom: 17px;
-  }
-}
-@media (pointer: coarse) {
-  #hint,
-  #controls,
-  .desktop {
-    display: none;
-  }
-  #touch,
-  .mobile {
-    display: block;
-  }
-  #pad,
-  #sprint,
-  #leap {
-    position: fixed;
-    bottom: max(39px, env(safe-area-inset-bottom));
-    opacity: 0.8;
-  }
-  #pad,
-  #pad div {
-    border: 1px solid #fff5;
-    border-radius: 50%;
-    background: #10192266;
-  }
-  #pad {
-    left: max(24px, env(safe-area-inset-left));
-    width: 112px;
-    height: 112px;
-    display: grid;
-    place-items: center;
-  }
-  #pad div {
-    background: #f5f8ff63;
-    width: 42px;
-    height: 42px;
-  }
-  #sprint,
-  #leap {
-    width: 54px;
-    height: 54px;
-    right: max(20px, env(safe-area-inset-right));
-  }
-  #sprint {
-    bottom: max(106px, calc(env(safe-area-inset-bottom) + 67px));
-  }
-  #location {
-    bottom: 12px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 660px), (max-height: 500px) {
-  nav,
-  #brand {
-    top: max(17px, env(safe-area-inset-top));
-    gap: 6px;
-  }
-  nav .round {
-    width: 37px;
-    height: 37px;
-  }
-  .round svg {
-    width: 18px;
-    height: 18px;
-  }
-  #brand {
-    font-size: 14px;
-    letter-spacing: 2.4px;
-  }
-  #brand small {
-    font-size: 9px;
-    letter-spacing: 2.2px;
-  }
-  #brand svg {
-    width: 32px;
-    height: 32px;
-  }
-  #hint {
-    display: none;
-  }
-  dialog {
-    padding: 18px;
-  }
-  h1 {
-    font-size: 29px;
-  }
-
-  #source {
-    font-size: 10px;
-    bottom: 10px;
-  }
-}
-@media (max-width: 366px) {
-  #brand svg {
-    display: none;
   }
 }
 
@@ -666,30 +514,11 @@ a {
   color: inherit;
   border-color: #60421b6b;
 }
-@media (pointer: coarse), (max-width: 620px) {
-  #rideBar {
-    gap: 10px;
-    bottom: auto;
-    top: 78px;
-    padding: 7px 8px 7px 12px;
-  }
-  #rideBar strong,
-  #rideInfo {
-    font-size: 13px;
-  }
-  #rideAction {
-    font-size: 14px;
-    padding: 6px 11px;
-  }
-  #rideAction kbd {
-    display: none;
-  }
-}
 
 #mission {
   position:absolute;
-  top:calc(max(27px, env(safe-area-inset-top)) + 71px);
-  left:max(var(--edge),env(safe-area-inset-left));
+  top:calc(27px + 71px);
+  left:var(--edge);
   border-left:2px solid var(--gold);
   background:linear-gradient(90deg,#071019cb, #07101988 66%,transparent);
   padding:7px 32px 10px 14px;
@@ -706,19 +535,7 @@ a {
 #question { display:block; margin:5px 0 3px; font: 19px/1.22 Georgia,serif; }
 #goal { display:block; font-size:15px; color:#e2eced; }
 .sealed #rideBar { bottom:10%;top:auto; }
-.sealed #pad,.sealed #sprint,.sealed #hint {display:none}
-@media (max-width:660px),(max-height:500px) {
-  #mission { top:calc(max(17px, env(safe-area-inset-top)) + 48px);padding:3px 12px;max-width:min(82vw,300px); }
-  #mission small {font-size:9px}
-  #question {font-size:16px;margin:2px 0}
-  #goal {font-size:13px}
-}
-@media (pointer:coarse),(max-width:620px){
-  #hud:not(.sealed) #rideBar {top:auto;bottom:165px}
-}
-@media (max-height:500px) {
-  #hud:not(.sealed) #rideBar {top:auto;bottom:12px;max-width:50vw;}
-}
+.sealed #hint {display:none}
 @media (prefers-reduced-motion:no-preference) {
   #view.awake {animation:awake 1.7s ease-out;}
   @keyframes awake {from {filter:brightness(.09) blur(7px)} to {filter:none}}
@@ -727,8 +544,6 @@ a {
 /* Inventory */
 #backpack.equipped {color:var(--gold); border-color:#e7c78b99}
 .sealed #backpack, .choosing #hud {visibility:hidden}
-@media(max-width:391px) {#brand svg {display:none}}
-@media(max-width:327px) {#brand {display:none}}
 #findNote {
   display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);
   color:var(--gold);font-size:14px
@@ -782,8 +597,8 @@ a {
 /* Pulse and damage feedback are separate from the inventory and the mission. */
 #pulse {
   position: fixed;
-  top: calc(max(27px, env(safe-area-inset-top)) + 55px);
-  right: max(var(--edge), env(safe-area-inset-right));
+  top: calc(27px + 55px);
+  right: var(--edge);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -806,18 +621,6 @@ a {
   background: linear-gradient(90deg, currentColor var(--health,100%), #c8ccda40 var(--health,100%));
   transform: skew(-20deg);
   mask: repeating-linear-gradient(90deg,#000 0 calc(25% - 3px), transparent calc(25% - 3px) 25%);
-}
-@media (max-width: 660px), (max-height: 500px) {
-  #pulse {top:calc(max(17px, env(safe-area-inset-top)) + 49px);padding:5px 8px;gap:6px;font-size:12px}
-  #pulse svg {width:19px;height:15px}
-  #beats {width:72px;height:5px}
-}
-@media (max-width: 490px) {
-  #mission {max-width:calc(100vw - 176px); padding-right:3px}
-}
-@media (max-width: 365px) {
-  #beats {width:50px}
-  #mission {max-width:calc(100vw - 151px)}
 }
 #spatter {
   position: fixed;
@@ -890,21 +693,105 @@ a {
 #reticle.landed:after {
   transform: rotate(90deg);
 }
-#strike {
-  position: fixed;
-  right: max(86px, calc(env(safe-area-inset-right) + 66px));
-  bottom: max(64px, calc(env(safe-area-inset-bottom) + 25px));
-  width: 60px;
-  height: 60px;
-  color: var(--gold);
-  border-color: #e7c78b8c;
-}
-#strike svg {
-  width: 27px;
-  height: 27px;
-}
 @media (prefers-reduced-motion: reduce) {
   #injury {
     display: none;
+  }
+}
+
+/* Title screen. The picture is a frame of the game at the capsule. */
+#launcher {
+  display: flex;
+  align-items: center;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 24px max(24px, 7vw);
+  background:
+    linear-gradient(90deg, #050a11f5, #070e17d9 32%, #08101a3d 68%, #060b1282),
+    url(launcher.jpg) 60% 40% / cover #0a1019;
+}
+#launcher > div {
+  width: min(400px, 100%);
+  margin: auto 0;
+}
+#launcher header svg {
+  width: 50px;
+  height: 50px;
+  color: var(--gold);
+  stroke-width: 1.05;
+}
+#launcher h1 {
+  font-size: clamp(34px, 6vw, 58px);
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+  margin: 18px 0 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#launcher section {
+  margin-top: clamp(22px, 5vh, 46px);
+}
+#saveSlots,
+#titleMenu {
+  display: grid;
+  gap: 10px;
+}
+#titleMenu button,
+#saveSlots button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 18px;
+  text-align: left;
+  background: #0a1520c2;
+  border-left: 2px solid #e7c78b80;
+  touch-action: manipulation;
+}
+#titleMenu button:is(:hover, :focus-visible):enabled,
+#saveSlots button:is(:hover, :focus-visible):enabled {
+  background: #2c3138e6;
+  border-color: var(--gold);
+}
+#launcher button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#launcher strong {
+  display: block;
+  font: 400 20px/1.3 Georgia, serif;
+}
+#launcher button span {
+  font-size: 14px;
+  color: #c5d2df;
+}
+#launcher h2 {
+  font: 400 23px/1.3 Georgia, serif;
+  margin: 0 0 16px;
+}
+#saveBack {
+  margin-top: 14px;
+}
+#launcher i {
+  display: block;
+  width: 156px;
+  height: 1px;
+  margin-top: 30px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  transform-origin: left;
+}
+#launcher.busy i {
+  animation: fade 1.4s infinite alternate;
+}
+#loadText {
+  min-height: 2.8em;
+  font-size: 14px;
+}
+#saveState {
+  color: #c5d2df;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #launcher.busy i {
+    animation: none;
   }
 }

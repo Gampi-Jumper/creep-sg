@@ -35,7 +35,6 @@ export class Movement {
     this.city = city
     this.land = land
     this.keys = new Set()
-    this.axis = vec()
     this.p = vec()
     this.v = vec()
     this.last = vec()
@@ -78,7 +77,9 @@ export class Movement {
       this.p.copy(q)
       return true
     }
-    if (!this.tunnel && !fit(x, z)) {
+    // A saved position was already walkable, even under a canopy or a bridge.
+    if (place.exact) this.p.y = place.y
+    else if (!this.tunnel && !fit(x, z)) {
       let ok = false
       for (let r = 1; r < 90 && !ok; r += 1.15)
         for (let j = 0; j < 36 && !ok; j++) {
@@ -104,7 +105,6 @@ export class Movement {
   }
   clear() {
     this.keys.clear()
-    this.axis.setScalar(0)
   }
   turn(dx, dy) {
     this.yaw += dx * 0.0033
@@ -121,18 +121,18 @@ export class Movement {
     return Math.hypot(this.v.x, this.v.z)
   }
   step(dt) {
-    const { p, v, keys, axis } = this
+    const { p, v, keys } = this
     const down = (k) => Number(keys.has(k))
     this.yaw += (down('ArrowRight') - down('ArrowLeft')) * dt * 1.62
     this.pitch = clamp(this.pitch + (down('ArrowUp') - down('ArrowDown')) * dt * 1.2, -1.39, 1.44)
     this.story.tick(dt)
     if (this.ride || this.story.locked) return
     const dir = forward(this.yaw)
-    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('run') ? 4.83 : 1.76
+    const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4.83 : 1.76
     const walk = dir
       .clone()
-      .multiplyScalar(down('KeyW') - down('KeyS') - axis.z)
-      .addScaledVector(vec(-dir.z, 0, dir.x), down('KeyD') - down('KeyA') + axis.x)
+      .multiplyScalar(down('KeyW') - down('KeyS'))
+      .addScaledVector(vec(-dir.z, 0, dir.x), down('KeyD') - down('KeyA'))
       .clampLength(0, 1)
       .multiplyScalar(speed)
     const length = walk.length()

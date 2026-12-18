@@ -11,7 +11,8 @@ try{
  p.on('pageerror',e=>{if(errs.size<3)console.log(e.message.slice(0,320));errs.add(e.message)})
  await p.context().setOffline(true)
  await p.goto(pathToFileURL(resolve(final?'../outputs/Nachtfall-St-Gallen.html':'Nachtfall.html')).href)
- await p.locator('#loading').waitFor({state:'hidden',timeout:75000})
+ await p.click('#newGame')
+ await p.locator('#launcher').waitFor({state:'hidden',timeout:75000})
  p.setDefaultTimeout(18000)
  const key=k=>p.keyboard.press(k)
 

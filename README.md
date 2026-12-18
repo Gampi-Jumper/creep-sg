@@ -2,15 +2,19 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Launcher und Spielstände.** Beim Aufruf erscheint zuerst das Hauptmenü. Mit **Neues Spiel** beginnst du in der Kapsel. Mit **Weiterspielen** oder **Spiel laden** kehrst du zu einem von drei Spielständen zurück. Das Spiel speichert automatisch in deinem Browser. Über **Esc → Hauptmenü** wechselst du den Spielstand.
+
+**18. Dezember 2026 · Nur Desktop.** Die Touch-Steuerung und die Layouts für Handys sind entfernt. Das Spiel ist für Maus und Tastatur gemacht.
+
 **18. Dezember 2026 · Schnellere Infizierte.** Achte auf die Schultern und den ersten Schritt. Die Infizierten wechseln zwischen einem schnellen Schlag, einem seitlichen Haken und einem Vorstoss. Ein Treffer kostet weiterhin 25 Lebenspunkte. Deinen aktuellen Wert siehst du im Spiel dauerhaft oben rechts. Alle neun Gesichter wurden anhand der Vorlagen überarbeitet.
 
-**18. Dezember 2026 · Die ersten Infizierten.** Vor der Kapsel kannst du den Schläger aufheben und ausrüsten. Geh über den Klosterplatz Richtung Kathedrale. Wenn du der Gestalt im Nebel zu nahe kommst, verfolgt sie dich. Mit **Linksklick** oder **Q** schlägst du zu. Auf dem Touchscreen erscheint rechts eine eigene Schaltfläche.
+**18. Dezember 2026 · Die ersten Infizierten.** Vor der Kapsel kannst du den Schläger aufheben und ausrüsten. Geh über den Klosterplatz Richtung Kathedrale. Wenn du der Gestalt im Nebel zu nahe kommst, verfolgt sie dich. Mit **Linksklick** oder **Q** schlägst du zu.
 
 **18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
 
 **17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Geplante Features](FEATURES.md) · [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
 
-**18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
+**18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
@@ -18,7 +22,7 @@
 
 **17. Dezember 2026 · Berit Sitterstadion.** Das Schnellziel **Berit Sitterstadion** bringt dich direkt zum Durchgang bei Sektor D. Geh zwischen den Drehkreuzen hindurch und hinter dem Tor seitlich am Netz vorbei. Über die Treppen zwischen den Sitzreihen kommst du auf die Ränge.
 
-**17. Dezember 2026 · Durchs fahrende Tram gehen.** Mit **WASD** oder dem Touchstick kannst du durch alle sechs Wagenteile laufen. In den beiden kurzen Zwischenwagen flackert das Licht zeitversetzt. Bei aktivierter Systemeinstellung «Bewegung reduzieren» bleibt es gedimmt. **E** merkt den Ausstieg vor oder bringt dich bei geöffneten Türen über den Gang zur nächsten Tür auf der Perronseite.
+**17. Dezember 2026 · Durchs fahrende Tram gehen.** Mit **WASD** kannst du durch alle sechs Wagenteile laufen. In den beiden kurzen Zwischenwagen flackert das Licht zeitversetzt. Bei aktivierter Systemeinstellung «Bewegung reduzieren» bleibt es gedimmt. **E** merkt den Ausstieg vor oder bringt dich bei geöffneten Türen über den Gang zur nächsten Tür auf der Perronseite.
 
 **17. Dezember 2026 · GBS nach Bestandsplänen.** Wähle **M → Schnellziele & Trameinfahrten → GBS · Riethüsli**. Geh unter dem Betonüberhang zur Glastür und drücke **E**. In der Eingangshalle geht es links zu den offenen Treppen und rechts zur Aula. Geh auf dem Zwischenpodest geradeaus weiter. Der Gang bei der Aula verbindet beide Trakte im Erdgeschoss. Mit **E** kommst du an beiden Eingängen wieder ins Freie.
 
@@ -32,7 +36,7 @@
 
 **16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
 
-**16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ tippen oder **M** drücken. **H** blendet das gesamte HUD ein und aus.
+**16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ **M** drücken. **H** blendet das gesamte HUD ein und aus.
 
 **16. Dezember 2026 · Maussteuerung** · Ein Klick ins Spiel bindet die Maus für freie 360°-Drehungen. Die Karte und die Pause geben den Zeiger frei. War die Maus zuvor gebunden, wird sie beim Weiterspielen oder nach der Schnellreise wieder eingefangen. L oder Esc gibt sie frei. Der Browser kann beim Einfangen einen kurzen Esc-Hinweis anzeigen. Falls er die erneute Bindung ablehnt, noch einmal ins Spiel klicken.
 
@@ -59,6 +63,16 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Launcher und Spielstände
+
+[Hauptmenü](outputs/Nachtfall-Launcher.jpg) · [Spiel laden](outputs/Nachtfall-Spielstaende.jpg)
+
+Das Hauptmenü ist sofort bedienbar, während die Stadt im Hintergrund lädt. Wählst du früher, startet das Spiel nach dem Laden von selbst. Sind alle drei Plätze belegt, fragt ein neues Spiel nach, welchen Stand es ersetzen soll.
+
+Gespeichert wird alle fünf Sekunden, beim Wechsel ins Hauptmenü und beim Schliessen der Seite. Aus dem Tram geht es an der letzten Haltestelle weiter, aus GBS und Shopping Arena beim Eingang, aus dem Ruckhaldetunnel beim Portal. Schliesst du die Seite bei «Signal verloren», beginnt der nächste Zyklus.
+
+Ein Spielstand gilt nur für diesen Browser auf diesem Gerät. Wenn du die Browserdaten löschst, ist er weg. Die Webseite und die Offline-Datei haben getrennte Spielstände.
 
 ### Begegnungen in St. Gallen
 
@@ -226,7 +240,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Infizierte | Neun einzelne Figuren mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
-| Schlagen | Linksklick, Q oder Touch. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
+| Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
+| Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, besiegte Infizierte und Taschenlampe bleiben erhalten. |
 | Inventar | Sechs Fächer für leere Hände, den Baseballschläger und vier weitere Plätze. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
@@ -246,7 +261,6 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 - **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus.
 - **Mittlere Maustaste** halten, nach rechts zum Schläger oder links zur leeren Hand bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
-- Auf einem Touchscreen auf den Rucksack und dann auf das gewünschte Fach tippen. Die Mitte schliesst das Rad.
 
 An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
 
@@ -277,6 +291,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+18. Dezember 2026 · Launcher, Spielstände und Desktop. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen Schreiben, Lesen, Tram, Innenraum, Tod, beschädigte und gesperrte Speicher. In Brave bei 1280 × 800 Pixeln geprüft wurden neues Spiel, Neuladen mit gleichem Ort, Schläger und Taschenlampe, drei Plätze mit Rückfrage, Rückkehr aus Tram und GBS, Schliessen bei «Signal verloren» sowie Ziehen, Zoomen und Klicken auf der Karte. Die Web-Version lief lokal, auch mit verzögertem und fehlgeschlagenem Laden. Keine unerwarteten Browserfehler. Safari ist ungeprüft.
 
 18. Dezember 2026 · Angriffe, Gesichter und Treffer. Beide Builds und `npm test` bestanden. Die Tests prüfen die drei Angriffe, Ausweichen, unterbrochene Sicht, blockierte Schritte, frühe und späte Unterbrechung sowie die Trefferfolge 100 → 75 → 50 → 25 → 0. Alle neun Gesichter in einer lokalen Diagnoseansicht in Brave kontrolliert. Im Offline-Spiel bei 1280 × 800 die Lebensanzeige in der Kapsel, Verfolgung, Blutspritzer in beiden Richtungen, Ausblenden, Tod und Neustart mit 100 Punkten geprüft. Bei simulierten 390 × 844 Pixeln funktionierten Aufheben, Ausrüsten und Schlagen mit Touch. Die Tropfen wurden danach verkleinert und in der Desktopansicht erneut geprüft. Keine Browserfehler.
 
@@ -328,20 +344,20 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Die gemeinsame Feature-Liste für Codex und Claude Code ist seit dem 18. Dezember 2026 im Projektstamm gepflegt. Der spielbare Stand und die lokalen Ausgaben bleiben unverändert.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, die neu ausgerichteten Porträts, die Lebensanzeige oben rechts und Blutspritzer. Die Spritzer verschwinden wieder und hinterlassen keine dauerhaften Spuren. Offen bleiben längere Wege an Engpässen und die Einschätzung der Schwierigkeit über mehrere Begegnungen. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, die neu ausgerichteten Porträts, die Lebensanzeige oben rechts und Blutspritzer. Die Spritzer verschwinden wieder und hinterlassen keine dauerhaften Spuren. Offen bleiben längere Wege an Engpässen und die Einschätzung der Schwierigkeit über mehrere Begegnungen. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest steht aus.
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
 - Anfangs graue Karte, die erkundete Bereiche farbig mit Ortsnamen einblendet.
 - Verborgene Minispiele ohne Kartenmarkierung, die beim Betreten einer leuchtenden Bodenfläche starten.
 
-Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang, weitere Stadionzugänge und die Leistung der Mall auf Mobilgeräten. Die Fahrt mit Touchsteuerung und die Einstellung für reduzierte Bewegung sind noch auf einem Mobilgerät zu prüfen. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest und die Eingangssteuerung auf einem Touchgerät sind noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen und die Leistung auf Mobilgeräten geprüft werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen sind die Prüfung der Touch-Gesten auf einem Mobilgerät und die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
 
 ## Weiterentwicklung
 

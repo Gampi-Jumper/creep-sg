@@ -196,10 +196,9 @@ export class Passenger {
       }
     } else {
       player.yaw += angleDelta(body.rotation.y, this.lastYaw)
-      const k = player.keys,
-        axis = player.axis
-      const forward = Number(k.has('KeyW')) - Number(k.has('KeyS')) - axis.z
-      const right = Number(k.has('KeyD')) - Number(k.has('KeyA')) + axis.x
+      const k = player.keys
+      const forward = Number(k.has('KeyW')) - Number(k.has('KeyS'))
+      const right = Number(k.has('KeyD')) - Number(k.has('KeyA'))
       const a = player.yaw + body.rotation.y,
         f = (dt * 1.26) / Math.max(1, Math.hypot(forward, right))
       const dx = (Math.sin(a) * forward + Math.cos(a) * right) * f

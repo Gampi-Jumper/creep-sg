@@ -35,7 +35,7 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound, bag, game) {
+export function createHud(player, land, sound, bag, game, onMenu, saveStatus) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
@@ -45,23 +45,12 @@ export function createHud(player, land, sound, bag, game) {
     view = $('view'),
     hint = $('hint'),
     area = $('area')
-  let moving = null,
-    dragging = null,
-    sprint = false,
-    hintsUntil = 13,
+  let hintsUntil = 13,
     t = 0,
-    mode = null
+    mode = 'title'
   const press = (id, b) => $(id).setAttribute('aria-pressed', String(b))
-  function centerStick() {
-    moving = null
-    $('pad').firstElementChild.style.transform = ''
-    player.axis.set(0, 0, 0)
-  }
   function release() {
-    dragging = null
-    centerStick()
     player.clear()
-    press('sprint', (sprint = false))
   }
   let noteUntil = 0
   const wheel = inventoryWheel(bag, () => !mode && !story.locked && !game.dying, (active) => {
@@ -109,6 +98,7 @@ export function createHud(player, land, sound, bag, game) {
     $('options').hidden = map
     menu.classList.toggle('large', map)
     $('menuTitle').textContent = map ? 'Stadtkarte' : 'Pause'
+    $('saveState').textContent = saveStatus()
     if (!menu.open) menu.showModal()
     menu.scrollTop = 0
     if (map) {
@@ -123,6 +113,30 @@ export function createHud(player, land, sound, bag, game) {
   $('pause').onclick = () => pause('settings')
   $('resume').onclick = $('close').onclick = () => pause(null)
   $('restart').onclick = () => travel()
+  $('mainMenu').onclick = () => {
+    resumeLock = false
+    pause(null)
+    mode = 'title'
+    sound.pause(true)
+    $('hud').hidden = true
+    onMenu()
+  }
+  function wake() {
+    view.classList.remove('awake')
+    void view.offsetWidth
+    view.classList.add('awake')
+  }
+  function enter() {
+    resumeLock = false
+    pause(null)
+    lastPhase = null
+    noteUntil = 0
+    hintsUntil = t + 13
+    $('hud').hidden = false
+    press('torch', player.lamp)
+    $('backpack').classList.toggle('equipped', bag.equipped !== 'hands')
+    wake()
+  }
   $('minimap').onclick = $('choose').onclick = $('atlas').onclick = () => pause('map')
   $('torch').onclick = light
   $('audio').onclick = audio
@@ -163,63 +177,13 @@ export function createHud(player, land, sound, bag, game) {
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !game.dying && !wheel.active && !cursorReleased && !dragging && !e.sourceCapabilities?.firesTouchEvents)
+    if (!mode && !game.dying && !wheel.active && !cursorReleased)
       player.turn(e.movementX, e.movementY)
   }
-  view.onpointerdown = (e) => {
-    if (wheel.active || game.dying) return
-    if (e.pointerType === 'mouse') {
-      if (!mode && e.button === 0) {
-        if (!document.pointerLockElement) lockMouse()
-        game.strike()
-      }
-      return
-    }
-    if (mode || dragging || e.button === 1) return
-    view.focus({ preventScroll: true })
-    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
-    view.setPointerCapture(e.pointerId)
-  }
-  view.onpointermove = (e) => {
-    if (!dragging || e.pointerId !== dragging.id || mode) return
-    const k = e.pointerType === 'touch' ? 1.63 : 1
-    player.turn((e.clientX - dragging.x) * k, (e.clientY - dragging.y) * k)
-    dragging.x = e.clientX
-    dragging.y = e.clientY
-  }
-  view.onlostpointercapture = (e) => {
-    if (dragging?.id === e.pointerId) dragging = null
-  }
-  const pad = $('pad')
-  function steer(e) {
-    if (e.pointerId !== moving || mode) return
-    const b = pad.getBoundingClientRect()
-    const x = e.clientX - b.left - b.width / 2,
-      z = e.clientY - b.top - b.height / 2
-    const radius = Math.max(37, Math.hypot(x, z))
-    player.axis.set(x / radius, 0, z / radius)
-    pad.firstElementChild.style.transform =
-      'translate(' + player.axis.x * 37 + 'px,' + player.axis.z * 37 + 'px)'
-  }
-  pad.onpointerdown = (e) => {
-    if (moving != null || mode) return
-    moving = e.pointerId
-    pad.setPointerCapture(e.pointerId)
-    steer(e)
-  }
-  pad.onlostpointercapture = (e) => {
-    if (e.pointerId === moving) centerStick()
-  }
-  pad.onpointermove = steer
-  $('strike').onclick = () => {
-    if (!mode && !wheel.active) game.strike()
-  }
-  $('leap').onclick = () => player.jump()
-  $('sprint').onclick = () => {
-    sprint = !sprint
-    press('sprint', sprint)
-    if (sprint) player.keys.add('run')
-    else player.keys.delete('run')
+  view.onmousedown = (e) => {
+    if (mode || wheel.active || game.dying || e.button !== 0) return
+    if (!document.pointerLockElement) lockMouse()
+    game.strike()
   }
   const held = new Set([
     'KeyW',
@@ -256,7 +220,6 @@ export function createHud(player, land, sound, bag, game) {
   }
   function ridePanel() {
     if(story.locked){
-      $('leap').hidden=true
       $('rideBar').hidden=$('rideAction').hidden=story.phase==='opening'
       set('rideLine',game.cycle === 1 ? 'SG / 01' : 'SG / 01 · Zyklus ' + game.cycle)
       set('rideInfo','Klosterplatz')
@@ -267,8 +230,6 @@ export function createHud(player, land, sound, bag, game) {
       entry = player.trains.entry
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
-    $('leap').hidden = !!player.school || !!player.mall || !!ride
-    $('sprint').hidden = !!ride
     if (bag.near(player)) {
       $('rideBar').hidden = $('rideAction').hidden = false
       set('rideLine', names.bat)
@@ -338,6 +299,7 @@ export function createHud(player, land, sound, bag, game) {
     },
   }
   window.addEventListener('keydown', (e) => {
+    if (mode === 'title') return
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (game.dying || wheel.key(e)) return
     const k = e.code
@@ -378,9 +340,7 @@ export function createHud(player, land, sound, bag, game) {
         $('hud').hidden = false
         press('torch', player.lamp)
         $('backpack').classList.remove('equipped')
-        view.classList.remove('awake')
-        void view.offsetWidth
-        view.classList.add('awake')
+        wake()
       }
     }
     if (game.ready !== wasReady) {
@@ -394,7 +354,6 @@ export function createHud(player, land, sound, bag, game) {
     $('pulse').classList.toggle('alert', game.threat)
     $('beats').style.setProperty('--health', health + '%')
     set('pulseValue', String(health))
-    $('strike').hidden = !game.ready
     $('reticle').hidden = !game.ready && !game.hit
     $('reticle').classList.toggle('landed', game.hit > 0)
     $('injury').style.opacity = String(Math.min(1, game.hurt * 2 + (health <= 25 ? .17 : 0)))
@@ -402,6 +361,10 @@ export function createHud(player, land, sound, bag, game) {
     if (dead) $('signal').style.opacity = String(Math.min(1, game.dying * 1.8))
   }
   return {
+    enter,
+    get place() {
+      return area.textContent
+    },
     get paused() {
       return !!mode || wheel.active || document.hidden
     },
