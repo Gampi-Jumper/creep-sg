@@ -1,12 +1,12 @@
 # creep-sg · St. Gallen
 
-**17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-## Erwachen am 17. Dezember 2026
+## Erwachen am 18. Dezember 2026
 
-`src/awakening.js` regelt den Übergang von der geschlossenen Kapsel über das Öffnen zum Verlassen und Erkunden. Lokal zeigt die negative Z-Achse zur Kathedrale. `src/capsule.js` baut die fiktive Kapsel mit Three.js und Canvas ohne externe Vorlagen. Der Standort liegt bei x 112, z 57 im Stadtraster. `src/motion.js` begrenzt die Bewegung an den Wänden. Die Haube öffnet bei reduzierter Bewegung sofort. Ein Kartenwechsel überspringt den Einstieg. Der Auftrag gilt für die laufende Sitzung.
+`src/awakening.js` regelt den Übergang von der geschlossenen Kapsel über das Öffnen zum Verlassen und Erkunden. Lokal zeigt die negative Z-Achse zur Kathedrale. `src/capsule.js` baut die fiktive Kapsel mit Three.js und Canvas ohne externe Vorlagen. Der Standort liegt bei x 112, z 57 im Stadtraster. `src/motion.js` begrenzt die Bewegung an den Wänden. Nach dem ersten gerenderten Bild aktiviert `src/main.js` die Aufblendung in `src/ui.css`. Bei reduzierter Bewegung entfällt der Effekt und die Haube öffnet sofort. Eine Schnellreise überspringt den Einstieg. Der Auftrag gilt für die laufende Sitzung.
 
-17. Dezember 2026 · Erwachen. Beide Builds, `npm test` und `git diff --check` erfolgreich. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. Lokale Offline-Ausgabe in Brave mit E geöffnet, mit W hinausgelaufen und die Kapsel von aussen geprüft. Keine Browserfehler.
+18. Dezember 2026 · Erwachen. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. In Brave offline die Haube mit **E** geöffnet, mit **W** hinausgegangen und die Kapsel von vorne und seitlich betrachtet. Zusätzlich in einer Ansicht mit 390 × 844 Pixeln die Schaltflächen für Ton und Haube per simuliertem Tippen betätigt und per Zeiger am Stick hinausgegangen. Der Erkundungsauftrag erschien in beiden Durchläufen ohne Browserfehler.
 
 ## Assistentenwechsel
 
@@ -21,7 +21,7 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 
 ## Spielstand
 
-**17. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
+**18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
@@ -73,6 +73,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 
 | Aktion | Eingabe |
 | --- | --- |
+| Kapsel öffnen | E oder Schaltfläche **Kapsel öffnen** |
 | Gehen und seitwärts ausweichen | W A S D |
 | Rennen | Umschalttaste gedrückt halten |
 | Springen im Freien | Leertaste |

@@ -720,6 +720,6 @@ a {
   #hud:not(.sealed) #rideBar {top:auto;bottom:12px;max-width:50vw;}
 }
 @media (prefers-reduced-motion:no-preference) {
-  #view {animation:awake 1.7s ease-out;}
+  #view.awake {animation:awake 1.7s ease-out;}
   @keyframes awake {from {filter:brightness(.09) blur(7px)} to {filter:none}}
 }

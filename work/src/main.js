@@ -156,6 +156,8 @@ async function run() {
   }
   render(last)
   document.querySelector('#loading').remove()
+  // Start the eye-opening effect once the first frame is actually visible.
+  renderer.domElement.classList.add('awake')
   document.querySelector('#hud').hidden = false
 }
 run().catch((e) => {

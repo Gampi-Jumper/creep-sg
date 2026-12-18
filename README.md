@@ -1,10 +1,10 @@
 # creep-sg · St. Gallen
 
-**17. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
 **17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
 
-**17. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
+**18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
 **17. Dezember 2026 · Schienen im ganzen Stadtgebiet.** Auf der Karte (**M**) und der Mini-Map zeigen helle Linien die Bahnstrecken, gestrichelte Linien die Tunnel und Gold die bisherige Tramstrecke. Die Gleise führen jetzt über den Bahnhof hinaus bis nach Winkeln und in Richtung St. Fiden.
 
@@ -54,7 +54,11 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 ## Neu in dieser Ausgabe
 
-[Erwachen](outputs/Nachtfall-Erwachen.jpg) · [Kapsel](outputs/Nachtfall-Kapsel.jpg)
+### Erwachen auf dem Klosterplatz
+
+[In der Kapsel](outputs/Nachtfall-Erwachen.jpg) · [Geöffnete Kapsel auf dem Klosterplatz](outputs/Nachtfall-Kapsel.jpg)
+
+Nach dem Laden öffnest du die Augen mit Blick auf die Kathedrale. Wenn du aussteigst, wechselt der Auftrag oben links zur Suche nach Lebenszeichen. Der Auftrag bleibt während der freien Erkundung aktiv.
 
 ### Schienennetz
 
@@ -232,11 +236,11 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl oder weiteren Fahrgäste.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
-- Die meisten Gebäude sind nur von aussen zu sehen. Es gibt aktuell keine Missionen oder Gegner.
+- Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen und Gegner sind noch offen.
 
 ## Letzte Prüfung
 
-17. Dezember 2026 · Erwachen. Beide Builds, `npm test` und `git diff --check` erfolgreich. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. Lokale Offline-Ausgabe in Brave mit E geöffnet, mit W hinausgelaufen und die Kapsel von aussen geprüft. Keine Browserfehler.
+18. Dezember 2026 · Erwachen. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Haube, Seitenkollision, Auftragswechsel und reduzierte Bewegung automatisch geprüft. In Brave offline die Haube mit **E** geöffnet, mit **W** hinausgegangen und die Kapsel von vorne und seitlich betrachtet. Zusätzlich in einer Ansicht mit 390 × 844 Pixeln die Schaltflächen für Ton und Haube per simuliertem Tippen betätigt und per Zeiger am Stick hinausgegangen. Der Erkundungsauftrag erschien in beiden Durchläufen ohne Browserfehler.
 
 17. Dezember 2026 · Assistentenwechsel. Im isolierten Repository Erstcommit, automatische Aufnahme des Git-Abschnitts beim Folgecommit und Schutz lokaler Notizen geprüft. Ungestagte Änderungen an einer Testdatei blieben ausserhalb des Commits. Keine Spieländerungen.
 
@@ -282,7 +286,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Spiel, Offline-Datei und Quellcode-Paket enthalten das Erwachen. Neuladen beginnt die Szene erneut. Touchbedienung und Ton sind noch auf einem Gerät zu prüfen. Die Karte bleibt aufgedeckt und die Schnellreise verfügbar.
+Spiel, Offline-Datei und Quellcode-Paket enthalten das Erwachen mit der Aufblendung nach dem Laden. Neuladen startet die Szene erneut. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 

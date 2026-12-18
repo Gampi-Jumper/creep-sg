@@ -1,34 +1,28 @@
 # creep-sg · Übergabe
 
-**Codex · Abgeschlossen · 17. Dezember 2026**
+**Codex · Abgeschlossen · 18. Dezember 2026**
 
-## Spielbeginn
+## Spielbeginn und Ausgaben
 
-Erwachen am Klosterplatz mit E zum Öffnen, zu Fuss hinausgehen, oben links Erkundungsauftrag. Neue Pausengrenze bei 10 % Restkontingent. Web- und Offline-Build, npm test, Diffprüfung und Brave-Sichtprobe durchgeführt. Offline-Paket auf dem Stand des Einstiegs.
+Auf dem Klosterplatz mit E die Kapsel öffnen, mit W hinausgehen und nach Lebenszeichen suchen. Die Aufblendung beginnt nach dem Laden. Die Kapsel ist von aussen dokumentiert. Web- und Offline-Build, beide READMEs und Quellcode-Paket auf dem Stand des Einstiegs. Für den Veröffentlichungsstand `git status -sb` und `git log -1 --oneline` prüfen.
+
+## Prüfungen
+
+`npm test`, beide Builds und Diffprüfung. In Brave offline Einstieg, Wechsel des Auftrags und Aussenansicht geprüft. Ton und Haube in der schmalen Touchsimulation per Tippen aktiviert, den Stick per Zeiger bewegt. Ein Hörtest und ein echtes Mobilgerät bleiben offen.
 
 ## Nächster Schritt
 
-Kein weiterer Auftrag. Der Erkundungsauftrag hat noch kein Ende. Inventar, Infizierte, Wiedererwachen nach Tod, graue Entdeckerkarte und versteckte Minispiele bleiben Ideen für später, siehe README. Touch und Ton noch offen. Bei Sitzungsbeginn git status und letzten Commit prüfen.
+Kein weiterer Auftrag. Die Suche nach Lebenszeichen bleibt offen. Inventar, Infizierte, Wiedererwachen nach dem Tod, graue Karte und versteckte Minispiele sind Vorschläge für später. Die Ausnahme vom Nutzungslimit galt nur für den Abschluss dieser Ausgabe. Bei künftigen Aufgaben wie vereinbart bei 10 % verbleibendem Kontingent pausieren.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-17T19:42:06+01:00 · Ausgangscommit `6d858c5`
+2026-12-18T13:20:07+01:00 · Ausgangscommit `46a4999`
 
-Geänderte Pfade ohne HANDOVER.md (15)
+Geänderte Pfade ohne HANDOVER.md (5)
 
-- `AGENTS.md`
 - `README.md`
-- `outputs/Nachtfall-Erwachen.jpg`
 - `outputs/Nachtfall-Kapsel.jpg`
 - `work/README.md`
-- `work/check.mjs`
-- `work/src/awakening.js`
-- `work/src/capsule.js`
-- `work/src/hud.js`
-- `work/src/index.html`
 - `work/src/main.js`
-- `work/src/motion.js`
-- `work/src/rain.js`
-- `work/src/sound.js`
 - `work/src/ui.css`
