@@ -781,37 +781,50 @@ a {
 
 /* Pulse and damage feedback are separate from the inventory and the mission. */
 #pulse {
+  position: fixed;
+  top: calc(max(27px, env(safe-area-inset-top)) + 55px);
+  right: max(var(--edge), env(safe-area-inset-right));
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 11px;
-  font:
-    700 13px barlow,
-    sans-serif;
-  color: #e9cc94;
+  gap: 10px;
+  padding: 7px 14px;
+  background: linear-gradient(115deg, #09142099, #091420d9);
+  backdrop-filter: blur(7px);
+  border: 1px solid #ffe7b737;
+  border-radius: 22px;
+  box-shadow: 0 2px 10px #06112121;
+  color: #edd198;
+  font: 700 14px barlow, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-#pulse svg {
-  width: 27px;
-  height: 18px;
-}
-#pulse.alert svg,
-#pulse.critical {
-  color: #ff8f77;
-}
-#pulse .sr {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
+#pulse b { min-width: 3ch; text-align: right }
+#pulse svg {width: 25px; height: 17px}
+#pulse.alert svg, #pulse.critical { color: #ff8975 }
 #beats {
-  height: 5px;
-  width: 104px;
-  background: linear-gradient(90deg, currentColor var(--health), #c8ccda40 var(--health));
+  width: 116px;
+  height: 6px;
+  background: linear-gradient(90deg, currentColor var(--health,100%), #c8ccda40 var(--health,100%));
   transform: skew(-20deg);
-  mask: repeating-linear-gradient(90deg, #000 0 23px, transparent 23px 26px);
+  mask: repeating-linear-gradient(90deg,#000 0 calc(25% - 3px), transparent calc(25% - 3px) 25%);
+}
+@media (max-width: 660px), (max-height: 500px) {
+  #pulse {top:calc(max(17px, env(safe-area-inset-top)) + 49px);padding:5px 8px;gap:6px;font-size:12px}
+  #pulse svg {width:19px;height:15px}
+  #beats {width:72px;height:5px}
+}
+@media (max-width: 490px) {
+  #mission {max-width:calc(100vw - 176px); padding-right:3px}
+}
+@media (max-width: 365px) {
+  #beats {width:50px}
+  #mission {max-width:calc(100vw - 151px)}
+}
+#spatter {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 #injury,
 #signal {
@@ -889,11 +902,6 @@ a {
 #strike svg {
   width: 27px;
   height: 27px;
-}
-@media (max-height: 500px) {
-  #pulse {
-    margin-top: 4px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #injury {

@@ -2,7 +2,7 @@
 // Run from work/ with the original nine local sources numbered 01 through 09.
 import { chromium } from 'playwright-core'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { section, hair } from './src/skull.js'
+import { portraitWidth, longitude, hair } from './src/skull.js'
 
 // Left & right eyes in the source image, crown, chin, half-width, horizontal drift at temples and jaw.
 const marks = [
@@ -10,11 +10,11 @@ const marks = [
   [293, 211, 376, 209, 66, 387, 107, 10, -7],
   [164, 161, 225, 162, 83, 259, 60, 5, 1],
   [92, 66, 119, 67, 14, 120, 31, 5, -3],
-  [457, 380, 606, 366, 38, 680, 174, -8, 9],
-  [555, 406, 691, 384, 108, 655, 156, -5, 3],
+  [457, 380, 606, 366, 34, 680, 178, -17, 2],
+  [555, 406, 691, 384, 108, 655, 165, -30, 26],
   [150, 202, 249, 198, 16, 380, 107, -4, 0],
-  [44, 37, 65, 37, 4, 78, 23, 0, 0],
-  [39, 40, 58, 45, 5, 83, 22, 0, -1],
+  [44, 37, 65, 36, 4, 78, 24, 0, 1],
+  [37, 40, 59, 45, 5, 84, 23, 4, -5],
 ]
 const dir = '../Zombie-Pics/'
 const sources = marks.map((_, i) => {
@@ -27,9 +27,12 @@ const sources = marks.map((_, i) => {
     readFileSync(dir + file).toString('base64')
   )
 })
-const w = 640,
-  h = 384
-const widths = Array.from({ length: h }, (_, y) => section((y / (h - 1)) * 2 - 1)[1] / 76)
+const w = 832,
+  h = 576
+const widths = marks.map((_, i) =>
+  Array.from({ length: h }, (_, y) => portraitWidth(i, (2 * y) / (h - 1) - 1)),
+)
+const angles = Array.from({ length: w }, (_, x) => longitude(x / (w - 1)))
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
   args: ['--disable-background-networking'],
@@ -37,7 +40,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ offline: true })
   const data = await page.evaluate(
-    async ({ sources, marks, widths, hair, w, h }) => {
+    async ({ sources, marks, widths, angles, hair, w, h }) => {
       const context = (width, height) => {
         const el = document.createElement('canvas')
         el.width = width
@@ -77,10 +80,11 @@ try {
         for (let y = 0; y < h; y++) {
           const t = (y / (h - 1)) * 2 - 1
           for (let x = 0; x < w; x++) {
-            const a = (x / (w - 1) - 0.5) * Math.PI * 2,
+            const a = angles[x],
               front = Math.cos(a)
-            const side = Math.sin(a) * widths[y]
-            const sx = cx + wide * side + Math.abs(t) * (t < 0 ? dx : db)
+            const side = Math.sin(a) * widths[n][y]
+            const jawInset = n === 5 ? 42 * Math.max(0, -side - 0.25) * clamp((t - 0.25) * 3.4) : 0
+            const sx = cx + wide * side + Math.abs(t) * (t < 0 ? dx : db) + jawInset
             const sy = cy + t * (t < 0 ? cy - top : chin - cy) + (side * wide * (ry - ly)) / (rx - lx)
             const i = Math.max(0, Math.min(sw - 2, Math.floor(sx))),
               j = Math.max(0, Math.min(sh - 2, Math.floor(sy)))
@@ -97,23 +101,25 @@ try {
               noise(x, y, 12) * 0.48 +
               noise(x, y, 4) * 0.31 +
               noise(x, y, 1.9) * 0.22
-            const dirt = Math.max(0, mottling - 0.14)
-            const ex = Math.abs(sx - cx) / (rx - lx) - 0.5
-            const ey = (sy - cy - ((sx - cx) * (ry - ly)) / (rx - lx)) / (rx - lx)
-            const socket = Math.exp(-13 * ex ** 2 - 23 * (ey - 0.025) ** 2)
-            const iris = clamp(1.8 - 20 * Math.hypot(ex, ey * 1.35))
-            const shade = clamp(0.99 - 0.47 * socket - dirt * 0.95 + 0.09 * mottling)
+            // Keep features, skin contrast, glasses and natural pupils intact.
+            // Oxidation is concentrated at the hairline, temples and jaw.
+            const rim = clamp((Math.max(Math.abs(side), Math.abs(t) * 0.94) - 0.54) * 3.4)
+            const dirt = Math.max(0, mottling - 0.115) * (0.12 + 0.88 * rim)
+            const eyeDistance = Math.abs(sx - cx) / (rx - lx) - 0.5
+            const eyeHeight = (sy - cy - ((sx - cx) * (ry - ly)) / (rx - lx)) / (rx - lx)
+            const shadow = Math.exp(-19 * eyeDistance ** 2 - 68 * (eyeHeight - 0.145) ** 2)
+            const shade = clamp(1 - 0.116 * shadow - dirt * 0.79 + 0.046 * mottling)
             const jawShadow = clamp(0.9 * front + 0.6)
             const scalp = hair[n] && (n >= 6 || t < 0.08 - 0.28 * front + noise(x, y, 13) * 0.11)
             const edge =
               clamp((front - 0.12) / 0.33) *
               clamp(Math.min(1 - Math.abs(t), 1 - Math.abs(side) * 0.96) / 0.048)
-            const speck = rand() ** 12 * 11
+            const speck = rand() ** 12 * (2 + 10 * rim)
             for (let c = 0; c < 3; c++) {
-              const pale = (g - 122) * 1.11 + 118
-              let value = (pale * 0.54 + lum[c] * 0.46) * [0.93, 0.97, 0.91][c] * (n === 2 ? 1.16 : 1)
+              const pale = (g - 123) * 1.12 + 120
+              let value =
+                mix(lum[c], pale, 0.24 + 0.36 * rim) * [0.965, 0.99, 0.974][c] * (n === 2 ? 1.16 : 1)
               value = value * shade + [0, -10, -4][c] * dirt * 5
-              value = mix(value, [191, 205, 187][c], iris * 0.85)
               const back = scalp
                 ? base[c] * 0.8 + rand() * 18
                 : [154, 139, 125][c] * (n === 0 && t > 0.44 ? 0.44 : 1)
@@ -138,18 +144,18 @@ try {
           skin.stroke()
         }
         for (const s of [-1, 1]) {
-          skin.strokeStyle = '#38212c52'
+          skin.strokeStyle = '#38212c41'
           for (let k = 0; k < 14; k++)
             trace(
-              w / 2 + s * (38 + rand() * 20),
-              h / 2 + rand() * 22,
+              w / 2 + s * (0.278 + rand() * 0.052) * w,
+              h * (0.41 + rand() * 0.29),
               rand() * Math.PI,
               6 + rand() * 13,
               rand() * 1.38 + 0.44,
             )
           for (let k = 0; k < 13; k++) {
-            const xx = w / 2 + s * (26 + rand() * 45),
-              yy = h / 2 + rand() * 14 + 9
+            const xx = w / 2 + s * (0.238 + rand() * 0.06) * w,
+              yy = h * (0.55 + rand() * 0.13)
             const line = skin.createLinearGradient(xx, yy, xx, yy + 70)
             line.addColorStop(0, '#33222465')
             line.addColorStop(1, '#3f343100')
@@ -159,9 +165,9 @@ try {
         }
         atlas.drawImage(skin.canvas, (n % 3) * w, Math.floor(n / 3) * h)
       }
-      return atlas.canvas.toDataURL('image/jpeg', 0.94).split(',')[1]
+      return atlas.canvas.toDataURL('image/jpeg', 0.965).split(',')[1]
     },
-    { sources, marks, widths, hair, w, h },
+    { sources, marks, widths, angles, hair, w, h },
   )
   const bytes = Buffer.from(data, 'base64')
   writeFileSync('assets/infected.jpg', bytes)

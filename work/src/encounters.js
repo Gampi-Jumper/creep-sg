@@ -1,3 +1,4 @@
+import { advanceAttack, beginAttack, interrupt } from './infectedAttack.js'
 import { pod } from './awakening.js'
 import { gap, streetNavigation } from './streetNavigation.js'
 import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
@@ -19,7 +20,6 @@ export const origins = [
 ]
 const direction = (a, b) => Math.atan2(b.x - a.x, b.z - a.z)
 const outside = (p) => !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
-const attackLength = 1.22
 export const swingTime = 0.72
 
 function actor(home, id) {
@@ -38,6 +38,11 @@ function actor(home, id) {
     alert: false,
     cooldown: 0,
     attack: 0,
+    action: null,
+    previous: null,
+    counter: false,
+    side: 0,
+    recoilTime: 0.2,
     stagger: 0,
     fall: 0,
     fallSide: 1,
@@ -102,11 +107,12 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
       cycle: game.cycle + 1,
     })
   }
-  function damage() {
+  function damage(a) {
     if (invincible > 0 || game.dying) return
     game.hurt = 0.56
     game.health = Math.max(0, game.health - 25)
     invincible = 1.15
+    game.onImpact?.(a.p, true)
     sound.effect('hurt')
     if (!game.health) {
       player.clear()
@@ -137,11 +143,10 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     if (!target) return
     const a = target
     game.hit = 0.23
+    game.onImpact?.(a.p, false)
     sound.effect('impact')
     a.health--
-    a.attack = 0
-    a.stagger = 0.49
-    a.cooldown = 0.89
+    interrupt(a)
     a.pace = 0
     a.last = p.clone()
     a.forget = 4
@@ -156,7 +161,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
   }
   function plan(a, d, safe) {
     const { p } = player
-    a.think = 0.28 + a.random() * 0.09
+    a.think = (a.alert ? 0.13 : 0.28) + a.random() * 0.07
     const was = a.alert
     const radius = was ? 23 : player.speed > 3 ? 18 : 14
     const seen = !safe && d < radius && Math.abs(p.y - a.p.y) < 4 && gap(a.home, p) < 40 && nav.sight(a.p, p)
@@ -166,6 +171,10 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
       if (!was) sound.effect('notice')
     }
     a.alert = seen || (!safe && a.forget > 0 && d < 26)
+    if (!a.alert) {
+      a.previous = null
+      a.counter = false
+    }
     if (safe) a.forget = 0
     if (a.alert !== was) {
       a.search = null
@@ -216,7 +225,12 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
     a.wait -= dt
     a.stagger = Math.max(0, a.stagger - dt)
     if (a.stagger > 0) return
-    if (a.think <= 0 && !a.attack) plan(a, d, safe)
+    if (a.action) {
+      a.pace *= Math.exp(-dt * 15)
+      advanceAttack(a, p, dt, nav, safe, damage)
+      return
+    }
+    if (a.think <= 0) plan(a, d, safe)
     if (a.search) {
       const result = a.search.next()
       if (result.done) {
@@ -228,44 +242,26 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), a
         }
       }
     }
-    const inReach = !safe && a.alert && d < 1.38 && Math.abs(p.y - a.p.y) < 0.78 && nav.sight(a.p, p)
+    const near = !safe && a.alert && d <= 2.61 && Math.abs(p.y - a.p.y) < 0.78 && nav.sight(a.p, p)
+    const inReach = near && d <= 1.43
     let next = a.route[0]
     if (next && gap(a.p, next) < 0.14) {
       a.route.shift()
       next = a.route[0]
       if (!next && !a.alert) a.wait = 1 + a.random() * 3
     }
-    const look = inReach ? p : next
-    if (look && a.attack < 0.19) {
-      const max = (a.alert ? 6.2 : 2.8) * dt
+    const look = near && (!a.route.length || a.route.length === 1) ? p : next
+    if (look) {
+      const max = (a.alert ? 7.4 : 2.8) * dt
       a.yaw += clamp(angleDelta(a.yaw, direction(a.p, look)), -max, max)
     }
     const skew = Math.abs(angleDelta(a.yaw, direction(a.p, p)))
-    if (inReach && skew < 0.42 && a.cooldown <= 0 && !a.attack) {
-      a.attack = 0.001
-      a.cooldown = 2.24 + a.random() * 0.46
+    if (near && skew < 0.4 && a.cooldown <= 0 && beginAttack(a, p, d, nav)) {
       sound.effect('lunge')
+      return
     }
-    if (a.attack) {
-      const before = a.attack
-      a.attack += dt
-      if (
-        before < 0.56 &&
-        a.attack >= 0.56 &&
-        !safe &&
-        d < 1.62 &&
-        skew < 0.84 &&
-        Math.abs(p.y - a.p.y) < 0.8 &&
-        nav.sight(a.p, p)
-      )
-        damage()
-      if (a.attack >= attackLength) {
-        a.attack = 0
-        a.think = 0
-      }
-    }
-    const walking = next && !a.attack && !inReach && Math.abs(angleDelta(a.yaw, direction(a.p, next))) < 1.24
-    const speed = walking ? (a.alert ? 2.47 : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
+    const walking = next && !inReach && Math.abs(angleDelta(a.yaw, direction(a.p, next))) < 1.24
+    const speed = walking ? (a.alert ? 2.91 : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
     a.pace += (speed - a.pace) * (1 - Math.exp(-dt * 12))
     if (!walking) return
     const l = gap(a.p, next)

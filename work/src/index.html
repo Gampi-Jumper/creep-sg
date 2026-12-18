@@ -10,6 +10,7 @@
   </head>
   <body>
     <canvas id="view" tabindex="0" aria-label="St. Gallen zu Fuss erkunden"></canvas>
+    <canvas id="spatter" aria-hidden="true" hidden></canvas>
     <div id="hud" hidden>
       <div id="brand">
         <svg viewBox="0 0 52 52" fill="none" stroke="currentColor">
@@ -32,11 +33,6 @@
         <small>Aktueller Auftrag</small>
         <strong id="question"></strong>
         <span id="goal"></span>
-        <div id="pulse" hidden>
-          <svg viewBox="0 0 30 18"><path d="M1 10h6l3-5 4 11 4-14 3 8h8" /></svg>
-          <div id="beats"></div>
-          <span class="sr">Gesundheit</span><b id="pulseValue">100</b>
-        </div>
         <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span class="desktop">Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span><span class="mobile">Zum Ausrüsten auf den Rucksack tippen.</span></span>
       </section>
       <nav>
@@ -75,6 +71,11 @@
           <svg><path d="M8.5 5.5v13m7-13v13" stroke-width="3" /></svg>
         </button>
       </nav>
+      <div id="pulse" role="meter" aria-label="Gesundheit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <svg viewBox="0 0 30 18"><path d="M1 10h6l3-5 4 11 4-14 3 8h8" /></svg>
+        <div id="beats"></div>
+        <b id="pulseValue">100</b>
+      </div>
       <button id="minimap" title="Stadtkarte (M)" aria-label="Mini-Map – Stadtkarte öffnen">
         <canvas id="radar" width="400" height="400"></canvas>
       </button>

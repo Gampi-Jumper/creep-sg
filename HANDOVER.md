@@ -2,39 +2,36 @@
 
 **Codex · Abgeschlossen · 18. Dezember 2026**
 
-Neun einzelne Infizierte mit eigenen Gesichtern, animiertem Gang, Sichtkontakt, lokaler Wegsuche und Angriff. E für den Schläger vor der Kapsel, mittlere Maustaste halten und rechts wählen. Linksklick, Q oder Touch lösen den Schlag aus. Die Hand ist neu modelliert. Nach vier gegnerischen Treffern folgt der nächste Zyklus in der geschlossenen Kapsel mit vollem Leben und zurückgesetztem Inventar. Die erste Begegnung liegt Richtung Kathedrale.
+Die neun Infizierten verfolgen schneller und wechseln zwischen schnellem Schlag, Haken und Vorstoss. Kurze Erholung und spätes Festlegen der Bewegung erschweren den Kampf. Der Schaden bleibt bei 25 von 100 Punkten, der Trefferschutz bei 1,15 s. Alle neun Köpfe und die Gesichtstextur wurden neu auf die Vorlagen abgestimmt. Die Lebensanzeige bleibt im Spiel oben rechts. Bestätigte Treffer erzeugen kurz Blutspritzer am Gegner bzw. am Bildrand.
 
-Die Freigabe für die Veröffentlichung der erkennbaren Gesichtstexturen liegt vor. Die Originalporträts in Zombie-Pics bleiben lokal und ignoriert. Neun Gesichter teilen sich work/assets/infected.jpg. Hinweise zu Auflösung, Kalibrierung und Reproduktion stehen in work/README.md.
+Geprüft mit npm test, Web- und Offline-Build, git diff --check sowie lokaler Sichtkontrolle in Brave. Alle neun Porträts geprüft. Desktop mit Treffer in beiden Richtungen, Tod und Neustart, Touchsimulation mit Aufheben, Ausrüsten und Schlagen. Beide READMEs, Spielbilder und lokale Ausgaben aktualisiert. Nach python3 release.py Offline-HTML, Quellcode und Textur mit den Ausgaben abgeglichen. Originalbilder und Namen bleiben lokal.
 
-Geprüft mit npm test, git diff --check, Web- und Offline-Build. Alle neun Standorte in Brave angesehen. Offline bis zum Tod und erneuten Fund gespielt, anschliessend drei Spieler-Treffer und Fall geprüft. Ein Touchangriff bei 390 × 844 Pixeln wurde simuliert. Keine Browserfehler. Beide READMEs und die lokalen Ausgaben sind aktuell. python3 release.py ausgeführt, ZIP-Inhalte und Offline-Datei abgeglichen.
-
-Keine offene Implementierung. Nächste Aktion bei neuem Auftrag ist der Git-Abgleich. Optionale Folgeprüfungen betreffen längere Wege an Engstellen, Abstimmung der Schwierigkeit und echtes Mobilgerät. Die Figuren bleiben im Freien und die Wegsuche ist lokal begrenzt.
+Keine offene Implementierung. Profil und Haare sind angenähert, zwei Vorlagen sind klein. Ein echter Gerätetest und längere Spielrunden zur Schwierigkeit stehen aus. Beim nächsten Wechsel Git-Status und origin/main prüfen. Der Live-Stand unter https://play.creep-sg.workers.dev/ folgt dem Push per Workers Builds.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-18T19:35:15+01:00 · Ausgangscommit `14485aa`
+2026-12-18T19:57:39+01:00 · Ausgangscommit `5a7b860`
 
-Geänderte Pfade ohne HANDOVER.md (28)
+Geänderte Pfade ohne HANDOVER.md (20)
 
-- `.gitignore`
 - `README.md`
 - `outputs/Nachtfall-Infizierte.jpg`
 - `outputs/Nachtfall-Nachtlicht.jpg`
 - `outputs/Nachtfall-Schlag.jpg`
+- `outputs/Nachtfall-Treffer.jpg`
 - `outputs/Nachtfall-Zyklus.jpg`
 - `work/README.md`
 - `work/assets/infected.jpg`
 - `work/check.mjs`
 - `work/portraitAtlas.mjs`
-- `work/release.py`
-- `work/src/awakening.js`
 - `work/src/encounters.js`
-- `work/src/glove.js`
 - `work/src/hud.js`
+- `work/src/impacts.js`
 - `work/src/index.html`
+- `work/src/infectedAttack.js`
 - `work/src/infectedHead.js`
 - `work/src/infectedModels.js`
-- `work/src/inventory.js`
-- `work/src/inventoryModel.js`
-- Weitere 8 Pfade über `git show --stat HEAD`
+- `work/src/main.js`
+- `work/src/skull.js`
+- `work/src/ui.css`

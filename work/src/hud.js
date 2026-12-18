@@ -389,7 +389,7 @@ export function createHud(player, land, sound, bag, game) {
       if (game.ready) hintsUntil = Math.max(hintsUntil, t + 4)
     }
     const health = game.health
-    $('pulse').hidden = story.locked || !(game.ready || game.threat || health < 100)
+    $('pulse').setAttribute('aria-valuenow', String(health))
     $('pulse').classList.toggle('critical', health <= 25)
     $('pulse').classList.toggle('alert', game.threat)
     $('beats').style.setProperty('--health', health + '%')

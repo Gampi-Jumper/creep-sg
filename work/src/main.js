@@ -1,3 +1,4 @@
+import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
 import { infectedModels } from './infectedModels.js'
 import { inventory } from './inventory.js'
@@ -83,16 +84,17 @@ async function run() {
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
   const gear = inventoryModel(scene, land, bag)
+  const sound = soundEngine()
+  const game = encounters(player, bag, sound)
+  const updateImpacts = impacts(scene, land, game, player)
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
   const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
   const puddles = waterPass(renderer, scene, land, quality)
-  const sound = soundEngine()
   const school = schoolInterior()
   player.interior = school
   player.shopping = mallInterior()
-  const game = encounters(player, bag, sound)
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
   const hud = createHud(player, land, sound, bag, game)
   player.onStep = (speed) => {
@@ -134,6 +136,7 @@ async function run() {
     const steps = Math.ceil(elapsed * 30)
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     animateInfected(game, player, t)
+    updateImpacts(elapsed)
     const p = player.p
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400

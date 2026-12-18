@@ -595,6 +595,8 @@ import { detour } from './src/streetNavigation.js'
     },
   }
   const game = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1.26 }])
+  let landed = 0
+  game.onImpact = (_, received) => { if (!received) landed++ }
   const advance = (frames) => {
     for (let i = 0; i < frames; i++) game.step(1 / 30)
   }
@@ -627,8 +629,12 @@ import { detour } from './src/streetNavigation.js'
   }
   assert.equal(a.health, 0)
   assert.ok(a.fall > 0)
+  assert.equal(landed, 3)
   const second = encounters(player, bag, { effect() {} }, nav, [{ x: 0, z: -1.23 }])
+  const damageSteps = []
+  second.onImpact = (_, received) => { if (received) damageSteps.push(second.health) }
   for (let i = 0; i < 600 && !second.dying; i++) second.step(1 / 30)
+  assert.deepEqual(damageSteps, [75, 50, 25, 0])
   assert.equal(second.health, 0)
   for (let i = 0; i < 82; i++) second.step(1 / 30)
   assert.equal(second.health, 100)
@@ -638,4 +644,49 @@ import { detour } from './src/streetNavigation.js'
   assert.ok(!bag.has('bat'))
   assert.equal(bag.equipped, 'hands')
   console.log('Infizierte · Umweg, Sichtschutz, Schlagfenster, Fall und Wiedererwachen')
+}
+
+import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
+{
+  const start = (distance = 1.3, choice = 0.99) => {
+    const a = { p: new Vector3(0, 0, -distance), yaw: 0, stride: 0, id: 0, health: 2, random: () => choice }
+    assert.ok(beginAttack(a, new Vector3(), distance, nav))
+    return a
+  }
+  const nav = {
+    walk: () => true,
+    sight: () => true,
+    move(p, x, z) {
+      p.x += x
+      p.z += z
+      return true
+    },
+  }
+  function finish(a, target = new Vector3(), space = nav) {
+    let hits = 0
+    for (let i = 0; i < 60 && a.action; i++)
+      advanceAttack(a, target, 1 / 50, space, false, () => hits++)
+    assert.equal(a.action, null)
+    return hits
+  }
+  const quick = start(), hook = start(1.3, 0.1), rush = start(2.45)
+  for (const [a, kind] of [[quick, 'swipe'], [hook, 'hook'], [rush, 'rush']]) {
+    assert.equal(a.action.kind, kind)
+    assert.ok(a.action.contact < 0.56)
+    assert.equal(finish(a), 1)
+  }
+  assert.ok(Math.abs(hook.p.x) > 0.2)
+  assert.ok(rush.p.z > -1.54)
+  assert.equal(finish(start(2.45), new Vector3(), { ...nav, move: () => false }), 0)
+  assert.equal(finish(start(), new Vector3(), { ...nav, sight: () => false }), 0)
+  const early = start()
+  interrupt(early)
+  assert.equal(early.action, null)
+  const late = start()
+  advanceAttack(late, new Vector3(), 0.1, nav, false, assert.fail)
+  interrupt(late)
+  assert.ok(late.action)
+  assert.equal(finish(late, new Vector3(2, 0, 0)), 0)
+  assert.equal(late.counter, true)
+  console.log('Drei Angriffsmuster · Einzelkontakt, Ausweichen, Deckung und Unterbrechung')
 }

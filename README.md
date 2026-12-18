@@ -2,6 +2,8 @@
 
 **18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**18. Dezember 2026 · Schnellere Infizierte.** Achte auf die Schultern und den ersten Schritt. Die Infizierten wechseln zwischen einem schnellen Schlag, einem seitlichen Haken und einem Vorstoss. Ein Treffer kostet weiterhin 25 Lebenspunkte. Deinen aktuellen Wert siehst du im Spiel dauerhaft oben rechts. Alle neun Gesichter wurden anhand der Vorlagen überarbeitet.
+
 **18. Dezember 2026 · Die ersten Infizierten.** Vor der Kapsel kannst du den Schläger aufheben und ausrüsten. Geh über den Klosterplatz Richtung Kathedrale. Wenn du der Gestalt im Nebel zu nahe kommst, verfolgt sie dich. Mit **Linksklick** oder **Q** schlägst du zu. Auf dem Touchscreen erscheint rechts eine eigene Schaltfläche.
 
 **18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
@@ -60,11 +62,13 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodenne
 
 ### Begegnungen in St. Gallen
 
-[Annäherung](outputs/Nachtfall-Infizierte.jpg) · [Taschenlampe](outputs/Nachtfall-Nachtlicht.jpg) · [Hand und Schlaganimation](outputs/Nachtfall-Schlag.jpg) · [Zweiter Zyklus](outputs/Nachtfall-Zyklus.jpg)
+[Annäherung](outputs/Nachtfall-Infizierte.jpg) · [Taschenlampe](outputs/Nachtfall-Nachtlicht.jpg) · [Eigener Treffer](outputs/Nachtfall-Schlag.jpg) · [Getroffen werden](outputs/Nachtfall-Treffer.jpg) · [Zweiter Zyklus](outputs/Nachtfall-Zyklus.jpg)
 
 Neun Infizierte gehen einzeln durch die Stadt. Sie erkennen dich bei freier Sicht auf etwa 14 Meter, beim Rennen auf etwa 18 Meter. Um die Kapsel bleibt ein Schutzbereich von gut sechs Metern. Wenn du die Sichtlinie unterbrichst, suchen sie kurz dort, wo sie dich zuletzt gesehen haben.
 
-Ein Angriff hat eine sichtbare Ausholbewegung. Du kannst noch ausweichen. Ein kleines Kreuz in der Bildmitte bestätigt deinen eigenen Treffer. Drei Treffer besiegen eine Figur für diesen Durchlauf. Unter dem Auftrag zeigt die Pulsanzeige deine Lebenspunkte. Ein gegnerischer Treffer kostet 25 von 100 Punkten. Mit **T** hörst du Schritte, Atem und Treffer.
+Die Infizierten holen unterschiedlich lange aus und setzen nach einem Fehlschlag schneller nach. Ein früher Treffer kann das Ausholen unterbrechen. Hat die Figur sich schon auf die Bewegung festgelegt, kannst du noch seitlich ausweichen. Drei eigene Treffer besiegen sie für diesen Durchlauf.
+
+Bei einem Treffer siehst du ein kleines Kreuz in der Bildmitte und kurze Blutspritzer am Gegner. Wirst du selbst getroffen, erscheinen für einen Moment Tropfen am Bildrand. Bei reduzierter Bewegung entfallen die Tropfen am Bildrand. Oben rechts stehen deine Lebenspunkte als Zahl und vier Balken. Ein gegnerischer Treffer kostet 25 von 100 Punkten. Mit **T** hörst du Schritte, Atem und Treffer.
 
 Bei null Lebenspunkten erscheint «Signal verloren». In der geschlossenen Kapsel beginnt der nächste Zyklus mit voller Gesundheit und leeren Händen. Der Schläger liegt wieder draussen und die Infizierten sind zurück. Die Zyklusnummer erscheint an der Schaltfläche zum Öffnen.
 
@@ -221,8 +225,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
-| Infizierte | Neun einzelne Figuren mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, Angriff und Fallanimation. |
-| Schlagen | Linksklick, Q oder Touch. Ein beweglicher Lederhandschuh und der Ärmel folgen der Schlagbewegung. |
+| Infizierte | Neun einzelne Figuren mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
+| Schlagen | Linksklick, Q oder Touch. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Inventar | Sechs Fächer für leere Hände, den Baseballschläger und vier weitere Plätze. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Erkundungsauftrag hat noch kein Abschlussereignis. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
@@ -251,7 +255,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 ## Bekannte Grenzen
 
 - Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Unterführungen oder Trams. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
-- Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Die Form im Profil und die Haare sind angenähert. Zwei kleine Vorlagen ergeben aus der Nähe weniger Details.
+- Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
 - Das Sitterstadion folgt der vermessenen Hülle und dem Luftbild. Die Spielwege durch die Tribünen, die Stehplatzverteilung und die Aussenfassaden sind angenähert. Logen und Betriebsräume bleiben geschlossen.
@@ -273,6 +277,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+18. Dezember 2026 · Angriffe, Gesichter und Treffer. Beide Builds und `npm test` bestanden. Die Tests prüfen die drei Angriffe, Ausweichen, unterbrochene Sicht, blockierte Schritte, frühe und späte Unterbrechung sowie die Trefferfolge 100 → 75 → 50 → 25 → 0. Alle neun Gesichter in einer lokalen Diagnoseansicht in Brave kontrolliert. Im Offline-Spiel bei 1280 × 800 die Lebensanzeige in der Kapsel, Verfolgung, Blutspritzer in beiden Richtungen, Ausblenden, Tod und Neustart mit 100 Punkten geprüft. Bei simulierten 390 × 844 Pixeln funktionierten Aufheben, Ausrüsten und Schlagen mit Touch. Die Tropfen wurden danach verkleinert und in der Desktopansicht erneut geprüft. Keine Browserfehler.
 
 18. Dezember 2026 · Infizierte. Web- und Offline-Build, `git diff --check` und `npm test` bestanden. Die automatisierten Prüfungen decken den Weg um eine Testmauer, verdeckte Ziele, Schlagzeitpunkt, Erholung, Fallen und Neustart ab. In einer lokalen Diagnoseansicht in Brave wurden alle neun Standorte und Porträts kontrolliert. In der Offline-Version bei 1280 × 800 Pixeln wurden Verfolgung, Körperkontakt, Taschenlampe, Schaden bis zum Tod, der zweite Zyklus mit 100 Lebenspunkten, der erneute Fund und drei Treffer mit gebundener Maus geprüft. In der Touchsimulation bei 390 × 844 Pixeln funktionierten Aufheben, Ausrüsten und Schlagen. Die Durchläufe blieben ohne Browserfehler.
 
@@ -324,7 +330,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die ersten neun Infizierten, das Inventarrad, Schlagen und das erneute Erwachen. Offen bleiben längere Wege an Engpässen und die Feinabstimmung der Schwierigkeit. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, die neu ausgerichteten Porträts, die Lebensanzeige oben rechts und Blutspritzer. Die Spritzer verschwinden wieder und hinterlassen keine dauerhaften Spuren. Offen bleiben längere Wege an Engpässen und die Einschätzung der Schwierigkeit über mehrere Begegnungen. Über **M** kannst du mit der Schnellreise direkt zur Erkundung wechseln. Die Karte bleibt aufgedeckt. Ein Hörtest und die Bedienung auf einem echten Mobilgerät stehen aus.
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 

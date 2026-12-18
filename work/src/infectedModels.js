@@ -410,7 +410,7 @@ function character(scene, faces, id, dirt, shadow) {
   chest.scale.x = [1, 1.04, 1.038, 0.94, 1, 0.97, 0.92, 0.89, 0.88][id]
   jacket(chest, m, id)
   const skull = head(chest, id, faces, m.skin, dirt)
-  skull.scale.x = 1 / chest.scale.x
+  skull.scale.x /= chest.scale.x
   const legs = [-1, 1].map((s) => leg(pelvis, m, s))
   const arms = [-1, 1].map((s) => arm(chest, m, s))
   const pool = mesh(root, new T.PlaneGeometry(1.43, 1.09), shadow, 0, 0.018, 0)
@@ -432,9 +432,18 @@ function pose(model, a, t, ground) {
   const gait = clamp(a.pace * 1.6, 0, 1) * (1 - fall)
   const chase = clamp((a.pace - 0.68) / 1.79, 0, 1)
   const drag = a.id % 2 ? 1 : -1
-  const reel = a.fall ? 0 : Math.sin((a.stagger / 0.49) * Math.PI)
-  const wind = smooth(0, 0.28, attack) - smooth(0.3, 0.49, attack)
-  const lunge = smooth(0.27, 0.56, attack) - smooth(0.57, 1.18, attack)
+  const reel = a.fall ? 0 : Math.sin((a.stagger / a.recoilTime) * Math.PI)
+  const action = a.action
+  const sideOfAttack = a.side || drag
+  const wind = action ? smooth(0, action.wind, attack) - smooth(action.wind, action.contact, attack) : 0
+  const lunge = action
+    ? smooth(action.wind, action.contact, attack) - smooth(action.contact, action.end, attack)
+    : 0
+  const rush = action?.kind === 'rush'
+  const hook = action?.kind === 'hook'
+  const twistAttack = sideOfAttack * (hook ? 0.81 : rush ? 0.12 : 0.46) * (wind - lunge)
+  const stepOut = hook ? sideOfAttack * 0.092 * wind : 0
+  const brace = rush ? 0.129 * wind : 0
   const breath = Math.sin(t * 2.87 + a.id)
   const tremor = Math.sin(17 * t + a.id) * Math.max(0, Math.sin(2 * t + a.id) - 0.61)
   const limp = twist * drag
@@ -443,27 +452,39 @@ function pose(model, a, t, ground) {
     0.052 * chase -
     0.041 * gait * Math.cos(stride * 2) -
     0.018 * limp * gait -
-    0.082 * lunge +
+    0.082 * lunge -
+    brace +
     0.005 * breath
   const lower = smooth(0.025, 0.44, a.fall)
   const collapse = lower * (1 - fall)
   pelvis.position.set(
-    0.038 * twist * gait,
+    0.038 * twist * gait + stepOut,
     mix(height - 0.265 * collapse, a.fallSide ? 0.144 : 0.31, fall),
-    lunge * 0.131 - 0.104 * reel,
+    lunge * (rush ? 0.187 : 0.12) - 0.052 * wind - 0.104 * reel,
   )
   pelvis.rotation.set(-fall * 1.57 * a.fallSide, 0.085 * twist * gait, 0.038 * limp * gait + 0.078 * collapse)
   pool.scale.y = 1 + fall * 1.21
-  const lean = 0.12 + 0.14 * chase + 0.28 * lunge - 0.22 * wind - 0.44 * reel
+  const lean =
+    0.12 + 0.14 * chase + (rush ? 0.39 : 0.245) * lunge + (rush ? 0.15 : -0.13) * wind - 0.31 * reel
   chest.rotation.set(
     lean * (1 - fall) + 0.023 * breath + (!a.fallSide ? fall * 1.15 : 0),
-    -0.24 * twist * gait + 0.42 * drag * (wind - lunge) + 0.16 * reel,
-    drag * (0.048 + 0.078 * reel) + 0.056 * twist * gait + 0.21 * fall,
+    -0.24 * twist * gait + twistAttack + 0.16 * reel,
+    drag * (0.048 + 0.078 * reel) + 0.056 * twist * gait + 0.21 * fall - stepOut * 1.9,
   )
   skull.rotation.set(
-    -lean * 1.01 + 0.12 * Math.sin(t * 1.07 + a.id) + 0.19 * tremor + 0.11 * wind - 0.22 * reel + 0.28 * fall,
-    0.06 * twist + 0.06 * tremor + (a.alert ? 0 : 0.32 * Math.sin(t * 0.85)) - 0.32 * reel,
-    drag * (0.13 - 0.12 * lunge + 0.054 * breath + 0.35 * fall) + 0.09 * tremor,
+    -lean -
+      (a.alert ? 0.082 : 0) +
+      0.068 * Math.sin(t * 1.07 + a.id) +
+      0.11 * tremor +
+      0.095 * wind -
+      0.22 * reel +
+      0.28 * fall,
+    -0.74 * twistAttack +
+      0.16 * twist * gait +
+      0.06 * tremor +
+      (a.alert ? 0 : 0.32 * Math.sin(t * 0.85)) -
+      0.32 * reel,
+    drag * ((a.alert ? 0.045 : 0.13) - 0.084 * lunge + 0.04 * breath + 0.35 * fall) + 0.08 * tremor,
   )
 
   // Two-link knees follow the actual travelled distance. The support foot
@@ -474,7 +495,10 @@ function pose(model, a, t, ground) {
     const swing = clamp((phase - Math.PI) / Math.PI, 0, 1)
     const lift = Math.sin(swing * Math.PI) * gait
     const back = phase < Math.PI ? 0.5 - phase / Math.PI : smooth(0, 1, swing) - 0.5
-    const z = back * strideLength * gait + side * 0.064 * (1 - gait) + lunge * side * drag * 0.145
+    const z =
+      back * strideLength * gait +
+      side * 0.064 * (1 - gait) +
+      lunge * side * sideOfAttack * (rush ? 0.215 : 0.13)
     const x = side * 0.104
     const slope = (ground(p.x + scale * (c * x + s * z), p.z + scale * (c * z - s * x)) - p.y + 0.018) / scale
     const dy = height - 0.091 - lift * (side === drag ? 0.094 : 0.156) - clamp(slope, -0.13, 0.13)
@@ -485,7 +509,7 @@ function pose(model, a, t, ground) {
     thigh.rotation.set(
       mix(-Math.atan2(z, dy) - hip, -0.14 - sit * 1.22, fall) - collapse * 0.75,
       0,
-      side * (0.036 + 0.182 * fall),
+      side * (0.036 + 0.182 * fall) + (side === sideOfAttack ? stepOut * 1.8 : -stepOut),
     )
     shin.rotation.x = mix(knee, 0.21 + sit * 0.53, fall) + collapse * 1.17
     foot.rotation.set(
@@ -495,17 +519,28 @@ function pose(model, a, t, ground) {
     )
   }
   for (const { s: side, shoulder, elbow, hand } of arms) {
-    const reach = side === drag ? 1 : 0.63
+    const reach = rush ? 1 : side === sideOfAttack ? 1 : hook ? 0.28 : 0.47
     const sway = side * 0.42 * Math.cos(stride) * gait
-    const idle = -0.04 - 0.16 * reach + 0.055 * breath
+    const idle = -0.04 - (side === drag ? 0.16 : 0.09) + 0.055 * breath
     const raised = idle - 0.49 * chase + sway - 0.28 * reel + 0.3 * wind
     shoulder.rotation.set(
-      mix(mix(raised, -2.13, reach * lunge), -0.23, fall),
-      side * (0.13 + reach * 0.15),
-      side * (0.125 + 0.07 * chase + 0.32 * wind + 0.17 * reel - 0.15 * lunge + 0.51 * fall),
+      mix(mix(raised, rush ? -2.23 : -2.03, reach * lunge), -0.23, fall),
+      side * (0.18 + reach * (hook ? 0.84 * wind - 0.6 * lunge : 0.13 * lunge)),
+      side *
+        (0.125 +
+          0.07 * chase +
+          (hook ? 1.15 * reach : 0.33) * wind +
+          0.17 * reel -
+          (hook ? 0.68 : 0.15) * lunge +
+          0.51 * fall),
     )
     elbow.rotation.x =
-      mix(-0.29 - 0.31 * reach - 0.31 * chase + 0.14 * sway - 0.6 * wind, -0.11, lunge) + 0.14 * fall
+      mix(
+        -0.29 - (side === drag ? 0.31 : 0.14) - 0.31 * chase + 0.14 * sway - 0.62 * wind,
+        hook ? -0.48 : -0.11,
+        lunge,
+      ) +
+      0.14 * fall
     hand.rotation.set(0.3 * reach + 0.05 * breath - 0.26 * lunge, -side * 0.45, 0.12 * side)
   }
 }

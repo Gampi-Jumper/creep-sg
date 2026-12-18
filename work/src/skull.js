@@ -28,3 +28,48 @@ export function section(t) {
 }
 // Hair colour and length; no personal data in the asset names.
 export const hair = [null, 0x584437, null, 0x43291c, 0x593c2a, 0x2c201c, 0x4c291e, 0x68472d, 0x665035]
+
+// Dimensions derived from each source. The eyes, bridge of the nose and chin
+// determine the front profile. Width and vertical distances are in millimetres.
+const profiles = [
+  // radius, crown, chin, jaw width factor, half eye spacing, nose tip, lip line
+  [79, 117, 144, 1.08, 35, 0.26, 0.47],
+  [86, 116, 131, 1.13, 33, 0.27, 0.49],
+  [85, 111, 128, 1.09, 38, 0.27, 0.54],
+  [76, 119, 124, 1, 33, 0.31, 0.565],
+  [81, 135, 130, 1.05, 35, 0.3, 0.54],
+  [82, 132, 126, 1.05, 35, 0.345, 0.546],
+  [81, 126, 122, 1.08, 38, 0.3, 0.55],
+  [78, 116, 129, 1.05, 34, 0.275, 0.54],
+  [79, 125, 128, 1.0, 35, 0.36, 0.63],
+]
+export function features(id) {
+  const [radius, upper, lower, jaw, eyes, nose, mouth] = profiles[id]
+  return { radius, upper, lower, jaw, eyes, nose, mouth }
+}
+export function portraitWidth(id, t) {
+  const jaw = Math.max(0, Math.min(1, (t - 0.26) / 0.52))
+  return (section(t)[1] / 76) * (1 + (profiles[id][3] - 1) * jaw)
+}
+// Give the front of the head most of each tile. Orthographic projection
+// preserves facial detail while the rear shares the narrow edge strips.
+const boundary = 1.28,
+  front = 0.38
+export function longitude(u) {
+  const f = Math.abs(u - 0.5)
+  const angle =
+    f <= front
+      ? Math.asin((f / front) * Math.sin(boundary))
+      : boundary + ((f - front) * (Math.PI - boundary)) / (0.5 - front)
+  return Math.sign(u - 0.5) * angle
+}
+export function portraitU(angle) {
+  const a = Math.abs(angle)
+  return (
+    0.5 +
+    Math.sign(angle) *
+      (a <= boundary
+        ? (front * Math.sin(a)) / Math.sin(boundary)
+        : front + ((0.5 - front) * (a - boundary)) / (Math.PI - boundary))
+  )
+}
