@@ -2,6 +2,8 @@
 
 ## Gemeinsame Übergabe für Codex und Claude Code
 
+- Lies beim Start auch [FEATURES.md](FEATURES.md). Pflege dort neue, geänderte und erledigte Nutzerwünsche samt Datum im selben Commit. Unterscheide Ideen von aktiven Aufträgen in HANDOVER.md.
+
 - Arbeite im selben Git-Checkout von Gampi-Jumper/creep-sg wie der andere Assistent. Auf Nevios Mac liegt er unter `/Users/nevio/Documents/creep-sg`. Starte mit `git status -sb`, `git log -1 --oneline` und `HANDOVER.md`. Lies die aktuellen Abschnitte der README und bei Bedarf die passende Stelle in work/README.md. Bei lokalen Änderungen zuerst den Diff prüfen. Nur ein Assistent bearbeitet den Checkout gleichzeitig.
 - Vor dem ersten Eingriff einer Aufgabe kurz Ziel und Status „In Arbeit“ in HANDOVER.md eintragen. Aktualisiere die Übergabe nach jeder zusammengehörigen Änderung und vor Wechsel, Pause oder Erreichen der verbleibenden 10 % Nutzungslimit, sofern sichtbar. Warte damit nicht auf eine Aufforderung. Bei Unterbrechung unvollständige Arbeit lokal belassen und betroffene Dateien, offene Prüfungen und den genauen Wiedereinstieg notieren. Keine unfertige Version veröffentlichen.
 - Ersetze den Abschnitt über der Markierung `<!-- git-stand -->` durch den aktuellen Kurzstand in Deutsch. Nenne Assistent, Status, Aufgabe, Ergebnis, tatsächlich erfolgte Prüfungen, offene Punkte, nächste konkrete Aktion und Stand der Ausgaben. Keine Geheimnisse oder Chatprotokolle übernehmen. Trenne Vorschläge von beauftragter Arbeit. Bei „Weiter“ nur eine offene Aufgabe fortsetzen.

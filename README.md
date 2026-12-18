@@ -8,7 +8,7 @@
 
 **18. Dezember 2026 · Inventar.** Geh aus der Kapsel und schau nach unten. Auf dem Weg liegt ein Baseballschläger. Hebe ihn mit **E** auf. Halte die **mittlere Maustaste** gedrückt, bewege die Maus nach rechts zum Schläger und lass los. Links wählst du **Leere Hände**.
 
-**17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
+**17. Dezember 2026 · Wechsel zwischen Codex und Claude Code.** Beide verwenden denselben lokalen Projektordner. [Geplante Features](FEATURES.md) · [Übergabe](HANDOVER.md) · [Gemeinsame Regeln](AGENTS.md) · [Einrichtung](work/README.md#assistentenwechsel)
 
 **18. Dezember 2026 · Erwachen auf dem Klosterplatz.** Du wachst in der Kapsel SG / 01 auf. Öffne die Haube mit **E** oder der Schaltfläche **Kapsel öffnen**. Geh mit **W** oder dem Touchstick hinaus. Oben links steht dein aktueller Auftrag. Was ist mit St. Gallen passiert? Erkunde die Stadt und suche nach Lebenszeichen.
 
@@ -327,6 +327,10 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 `node check.mjs` prüfte die 16 Fahrten zwischen benachbarten Haltestellen, alle neun Halte in beiden Richtungen und die Abstände der sechs Wagenabschnitte über einen vollständigen Takt. Der kleinste gemessene Abstand zwischen den Wagenachsen betrug rund 2,70 m bei 2,40 m Fahrzeugbreite. Auch Gelände, Massstab, Fensterrahmen und die 13 Bahnhofstreppen bestanden die bestehenden Prüfungen.
 
 ## Laufende Arbeiten und offene Punkte
+
+Die gemeinsame Feature-Liste für Codex und Claude Code ist seit dem 18. Dezember 2026 im Projektstamm gepflegt. Der spielbare Stand und die lokalen Ausgaben bleiben unverändert.
+
+[Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
 Bei 10 % verbleibender Nutzung pausieren Codex und Claude Code, sofern der Wert sichtbar ist. Vorher README und HANDOVER.md aktualisieren.
 

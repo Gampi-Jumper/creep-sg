@@ -1,0 +1,35 @@
+# creep-sg · Geplante Features
+
+Stand 18. Dezember 2026 · [Spielstand](README.md) · [Aktuelle Aufgabe](HANDOVER.md)
+
+Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Priorität fest. Erst auf Auftrag mit der Umsetzung beginnen. Bei neuen Wünschen, Änderungen oder Abschluss die Liste im selben Commit nachführen.
+
+## Offen
+
+- [ ] **Stadtkarte schrittweise aufdecken.** Beim ersten Öffnen mit **M** ist die ganze Stadt grau. Nur besuchte Gebiete werden farbig und zeigen ihre Ortsnamen. Noch ungeklärt ist, ob der Fortschritt nach dem Tod bestehen bleibt und wie sich Schnellreise und Mini-Map verhalten.
+- [ ] **Versteckte Missionen und Minispiele.** Spieler entdecken die Orte zufällig beim Erkunden. Keine Markierung auf der Karte. Eine leuchtende Bodenfläche zeigt den Start vor Ort an. Beim Betreten beginnt das Minispiel.
+  - [ ] Am Hauptbahnhof
+  - [ ] Auf dem Marktplatz
+  - [ ] In einem fahrenden Tram
+
+Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen Minispiele sind noch offen.
+
+## Teilweise umgesetzt
+
+| Wunsch | Schon spielbar | Noch offen |
+| --- | --- | --- |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Auftrag oben links, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Vier Plätze sind frei. |
+| St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen, Brücken und Tunnelportalen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
+
+## Bereits umgesetzt
+
+- [x] Ego-Perspektive mit freiem Umsehen, Mini-Map und zoombarer Stadtkarte mit Schnellreise.
+- [x] Verlassene Stadt bei Vollmond mit Regen, Nebel, Lichtstreuung und Pfützen.
+- [x] Fahrende Trams mit Haltestellen, Ein- und Aussteigen, begehbaren Wagen und flackernden Lichtern.
+- [x] Neun Infizierte mit individuellen Gesichtern, Verfolgung, drei Angriffsmustern und Blutspritzern bei Treffern.
+- [x] Lebensanzeige oben rechts, 25 Punkte Schaden pro Treffer und Wiedererwachen in der Kapsel.
+
+## Frühere Ideen
+
+Das Seilschwingen wurde auf Wunsch entfernt. Die ursprüngliche Idee einer ganzen Schweiz im Massstab 1:1 ist zurückgestellt. Der aktuelle Fokus liegt auf St. Gallen.

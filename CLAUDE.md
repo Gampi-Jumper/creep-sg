@@ -2,3 +2,4 @@
 
 @AGENTS.md
 @HANDOVER.md
+@FEATURES.md
