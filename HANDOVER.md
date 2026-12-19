@@ -10,22 +10,15 @@ Geprüft: `npm test` mit neuem Test gegen Doppelungen, beide Builds, `git diff -
 
 Offen: Vier verzweigte Übergänge enden auf der geraden Testroute an einem Geländer, die Portale der Mühleggbahn fehlen. Safari prüfen, Schwierigkeit bei längeren Kämpfen einschätzen, Bahnhof, GBS, Stadion und Shopping Arena mit Vorlagen abgleichen. Dem Terminal fehlt die GitHub-Anmeldung, Push über GitHub Desktop. Der Projektordner liegt in iCloud.
 
-Vorschläge, noch nicht beauftragt: eine Möglichkeit zum Heilen und die versteckten Minispiele.
+Wünsche, noch nicht beauftragt: Minispiele mit Geschichte, Waffen und Münzen als Belohnung, Selecta-Automaten mit Heilung und Boosts. Details stehen in FEATURES.md.
 
 Nächste Aktion: auf einen neuen Auftrag warten.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-19T15:22:47+01:00 · Ausgangscommit `19ccad9`
+2026-12-19T15:46:39+01:00 · Ausgangscommit `991aadd`
 
-Geänderte Pfade ohne HANDOVER.md (8)
+Geänderte Pfade ohne HANDOVER.md (1)
 
 - `FEATURES.md`
-- `README.md`
-- `work/README.md`
-- `work/check.mjs`
-- `work/src/grounds.js`
-- `work/src/line.js`
-- `work/src/quarters.js`
-- `work/src/railBed.js`

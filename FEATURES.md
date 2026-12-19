@@ -6,12 +6,14 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
 
 ## Offen
 
-- [ ] **Versteckte Missionen und Minispiele.** Spieler entdecken die Orte zufällig beim Erkunden. Keine Markierung auf der Karte. Eine leuchtende Bodenfläche zeigt den Start vor Ort an. Beim Betreten beginnt das Minispiel.
+- [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll und lustig sein. Jeder Erfolg bringt die Geschichte weiter. Keine Markierung auf der Karte. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
   - [ ] Am Hauptbahnhof
   - [ ] Auf dem Marktplatz
   - [ ] In einem fahrenden Tram
+- [ ] **Belohnungen.** Nach einem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. (19. Dezember 2026)
+- [ ] **Selecta-Automaten.** In der ganzen Stadt verteilt. Für Münzen gibt es Heilung und Boosts. (19. Dezember 2026)
 
-Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen Minispiele sind noch offen.
+Vorschläge von Claude, noch nicht bestätigt: Bratwurst-Alarm auf dem Marktplatz als erstes Minispiel, Billettkontrolle im Tram, Letzte Durchsage am Hauptbahnhof, Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Die Infizierten stammen aus den Kapseln, und die eigene Kapsel SG/01 ist der Ursprung.
 
 ## Teilweise umgesetzt
 
