@@ -2,6 +2,25 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Anschluss verpasst am 19. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/anschluss.js` | Regeln ohne Grafik und Eingabe: Phasen, Zeit, Koffer, Gleisänderung, Nachschub, Medaille. Die Werte zum Abstimmen stehen in `tuning` |
+| `src/trolley.js` | Wagenphysik: Schieben, Lenken, Bremsen, Treppen, Rütteln, Loslassen |
+| `src/stationQuest.js` | Verbindet Regeln, Wagen, Zug, Infizierte und Durchsagen |
+| `src/stationModels.js`, `src/luggage.js` | Wagen mit Koffern, Sonderzug, Pfeile, Leuchtfelder, Hartschalenkoffer als Waffe |
+| `src/underNavigation.js` | Sicht, Wegsuche und Treppenmündungen in einer Unterführung mit derselben Schnittstelle wie `streetNavigation.js` |
+| `src/questSites.js` | `depot` mit Feld, Wagen, Wegen, Türen und Startorten im Bahnhofsystem `u, v` aus `hub.js` |
+
+Ablauf: `brief`, `plaza`, `hall`, `changed`, `platform`. Der Gleiswechsel kommt, sobald der Wagen in der Unterführung Ost `v < −8` erreicht, das Ziel ist zufällig Gleis 1, 3 oder 7. Oben auf dem Perron wechselt der Sektor von A nach D, und die Restzeit sinkt auf höchstens 45 s.
+
+Gehen 1,75 m/s, Rennen 3,1 m/s. Das Rütteln steigt auf Treppen ab 1,3 m/s, in Kurven bei Tempo mal Drehrate über 1,5, beim Anprall, beim Loslassen in Fahrt, beim Rammen und bei Treffern. Bei 1 fällt ein Koffer. Rammen ab 2,2 m/s macht einen Schaden, ab 2,85 m/s zwei. Ein Infizierter stiehlt nach 1,7 s am unbeaufsichtigten Wagen. Gleichzeitig sind höchstens zwei unterwegs, Lärm verkürzt die Pausen.
+
+`game.besiege(true)` lässt Gäste in die Passage. `a.tunnel` hält ihre Ebene fest, an den Treppenmündungen wechseln sie. Ohne Mission bleibt die Unterführung frei. `player.barrier` macht Wagen und Zug zu beweglichen Hindernissen, `player.cart` ersetzt beim Schieben die normale Bewegung. Auf der Treppe nach oben rückt die Kamera neben die Ladung. Das herumliegende Gepäck in der Unterführung Ost steht in `tunnels[0].clutter` und hat eigene Kollision.
+
+Simulierte Testspieler mit je 300 Versuchen gewannen zu 2, 8, 81 und 92 Prozent, von Anfänger bis sehr gut. Sie kennen den Weg und lesen keine Anleitung.
+
 ## Stimmen der Infizierten und Ende des Regens am 19. Dezember 2026
 
 Die 24 Aufnahmen stammen aus dem [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) von artisticdude, Lizenz CC0. `node voices.mjs <Ordner>` schneidet die Stille weg, gleicht die Lautstärke an und packt alles als Mono-WAV in `assets/voices.bin`. Die ausgegebenen Startzeiten stehen in `clips` in `src/groan.js`.

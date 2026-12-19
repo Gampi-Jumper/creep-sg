@@ -1,3 +1,5 @@
+import { turn, world } from './hub.js'
+
 // Places of the missions and machines in local LV95 metres.
 export const grill = {
   x: -30,
@@ -20,6 +22,45 @@ export const grill = {
     { x: -46.9, z: -197.1 },
     { x: -37.2, z: -190.4 },
   ],
+}
+// „Anschluss verpasst“ in the frame of the station, see hub.js. Every track has a
+// lit spot in front of the carriage: first sector A, then D at the far end.
+const spot = (u, v) => ({ ...world(u, v), u, v })
+export const along = Math.PI / 2 - turn
+export const depot = {
+  field: { ...world(58.6, 43.6), r: 1.9 },
+  cart: { ...world(62.6, 43.3), yaw: along },
+  // After a failed attempt the player wakes up here, next to the field.
+  retry: { ...world(53.6, 44), yaw: along },
+  plaza: [spot(45, 46.8), spot(48, 54.5), spot(70, 55), spot(90, 52), spot(97, 46.8)],
+  way: [[66, 43.2], [70, 42.9], [73.4, 41], [73.4, 25.5], [74.8, 20.5], [76, 14], [76, 8], [76, 2], [76, -4], [76, -10], [74.8, -16.5]],
+  deep: [3, 11],
+  tracks: {
+    1: {
+      rail: 5.9,
+      doors: { A: spot(30, 9.3), D: spot(3, 9.3) },
+      spawns: [spot(18, 11), spot(-9, 11), spot(-22, 10), spot(56, 10)],
+      way: [[76, -6], [76, 1], [76, 8], [75.4, 12.4], [73, 14.1], [68, 14.24], [62, 14], [56, 14.24], [50, 14.3], [38.6, 13.5], [33, 11.6], [25, 9.8], [17, 9.5], [9, 9.4]],
+      deep: [0, 9],
+      hint: 'Wende und biege rechts ab.',
+    },
+    3: {
+      rail: -9.01,
+      doors: { A: spot(31, -5.6), D: spot(4, -5.6) },
+      spawns: [spot(19, -3), spot(-9, -4), spot(-22, -4), spot(66, -4)],
+      way: [[76, -6.8], [75.2, -4.2], [72, -3.83], [66, -4.1], [60, -3.6], [54.5, -3.83], [41, -5.2], [34, -5.6], [26, -5.6], [18, -5.6], [10, -5.6]],
+      deep: [0, 6],
+      hint: 'Ein Stück zurück, dann rechts.',
+    },
+    7: {
+      rail: -39.32,
+      doors: { A: spot(47, -35.5), D: spot(20, -35.5) },
+      spawns: [spot(36, -33), spot(8, -34), spot(-4, -34), spot(82, -33.5)],
+      way: [[76, -12], [76, -18], [76, -24], [76, -28.5], [75.2, -32.4], [72, -33.4], [57, -34], [51, -35.4], [42, -35.5], [34, -35.5], [26, -35.5]],
+      deep: [0, 6],
+      hint: 'Geradeaus weiter, dann links.',
+    },
+  },
 }
 // Each machine stands flat against a wall on paved, level ground. yaw points away from it.
 export const machines = [

@@ -247,7 +247,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     else if (shopping) enterMall(player,shopping,player.shopping)
     else if (door) useDoor(player, door, player.interior.load())
     else if (!player.school && !player.mall) interact(player)
-    release()
+    // Both hands stay on the trolley, and the keys stay pressed.
+    if (!game.busy) release()
     view.focus({ preventScroll: true })
   }
   $('rideAction').onclick = rideAction
@@ -428,6 +429,27 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     .join('')
   const boostNames = { energy: 'Energy', coffee: 'Kaffee', heavy: 'Schwer im Magen' }
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many)
+  function warn(text) {
+    $('grillWarning').hidden = !text
+    set('grillWarning', text)
+  }
+  // Only track and time. The suitcases are on the trolley, in plain sight.
+  function stationPanel(run, brief) {
+    const { station } = quest, left = Math.ceil(run.clock)
+    set('grillWave', brief ? 'So geht es' : 'Gleis ' + run.track + (run.phase === 'platform' ? ' · Sektor ' + run.sector : ''))
+    set('grillLeft', '')
+    set('grillScore', brief ? '' : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'))
+    $('grillScore').classList.toggle('tight', left <= 30)
+    warn(
+      quest.strayed
+        ? 'Zurück zum Gepäck! ' + Math.ceil(6 - quest.strayed)
+        : station.thief
+          ? 'Jemand klaut Koffer! Schlag zu!'
+          : station.hasty
+            ? 'Zu schnell! Die Koffer rutschen.'
+            : '',
+    )
+  }
   function missionPanels(unseen) {
     const { run, shop, banner, note } = quest
     if (note) {
@@ -441,7 +463,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !active.length && !shop)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !active.length && !shop)
     set('coins', quest.coins + ' Fr.')
     set('boosts', active.map(([key, left]) => boostNames[key] + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('shop').hidden = !shop
@@ -451,8 +473,11 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     }
     $('grill').hidden = !run
     if (!run) return
-    const brief = run.phase === 'brief'
-    $('grillSteps').hidden = !brief
+    const brief = run.phase === 'brief', train = run.kind === 'train'
+    $('grillSteps').hidden = !brief || train
+    $('trainSteps').hidden = !brief || !train
+    $('grill').classList.toggle('board', train && !brief)
+    if (train) return stationPanel(run, brief)
     set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
     const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
     const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length
@@ -466,8 +491,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         : unseen
           ? 'Zum Grill! Eine Wurst ist golden.'
           : ''
-    $('grillWarning').hidden = !warning
-    set('grillWarning', warning)
+    warn(warning)
   }
   return {
     enter,

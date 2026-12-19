@@ -1,3 +1,4 @@
+import { floorOf } from './underNavigation.js'
 import * as T from 'three'
 import { ball, mesh, group, vec, rng, clamp, mix, canvas, asTexture } from './utils.js'
 import { head } from './infectedHead.js'
@@ -568,8 +569,9 @@ export function infectedModels(scene, land, faces, attach) {
   c.fillStyle = shade
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
+  const floors = new Map()
   return (game, player, t) => {
-    const visible = (a) => gap(player.p, a.p) < 47 && a.fall < 15 && !player.tunnel && !player.bore
+    const visible = (a) => gap(player.p, a.p) < 47 && a.fall < 15 && (!player.tunnel || game.under) && !player.bore
     for (const [a, model] of models) {
       if (game.actors[a.id] === a && visible(a)) continue
       model.root.visible = false
@@ -592,7 +594,8 @@ export function infectedModels(scene, land, faces, attach) {
         attach(model.root)
       }
       model.root.visible = true
-      pose(model, a, t, land.ground)
+      if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
+      pose(model, a, t, a.tunnel ? floors.get(a.tunnel) : land.ground)
     }
   }
 }

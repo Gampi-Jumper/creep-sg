@@ -7,6 +7,7 @@ import { world } from './hub.js'
 import { venues } from './venuePlan.js'
 import { newSeed } from './patrols.js'
 import { weapons } from './inventory.js'
+import { mouths, underNavigation } from './underNavigation.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
 // Fixed patrols, one of each kind. The random ones follow in patrols.js.
@@ -58,6 +59,9 @@ function actor(home, id, kind) {
     fallSide: 1,
     foot: 0,
     random: rng(212 + id * 491),
+    // Below the platforms, and the stairs taken to get there.
+    tunnel: null,
+    mouth: null,
     // A lure is a spot that attracts more than the player does.
     lure: null,
     chew: 0,
@@ -74,6 +78,15 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   const active = []
   // Defeated patrols by anchor index. They stay away when a saved game is resumed.
   const fallen = new Set()
+  // Only a mission brings anybody below the platforms.
+  const below = new Map()
+  const navOf = (a) => {
+    if (!a.tunnel) return nav
+    if (!below.has(a.tunnel)) below.set(a.tunnel, { ...underNavigation(a.tunnel), mouths: mouths(a.tunnel) })
+    return below.get(a.tunnel)
+  }
+  const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride)
+  const level = (a) => a.tunnel === (player.tunnel || null)
   const game = {
     actors,
     fallen,
@@ -90,18 +103,22 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     jolt: 0,
     spent: false,
     threat: false,
+    // Both hands on something else.
+    busy: false,
     cycle: 1,
     seed: 0,
     get blocking() {
       return game.raise > 0.8
     },
     hold(on) {
+      if (on && game.busy) game.letGo?.()
       held = on
     },
     get ready() {
-      return bag.armed && !player.story.locked && !game.dying && !player.ride
+      return bag.armed && !game.busy && !player.story.locked && !game.dying && !player.ride
     },
     strike() {
+      if (game.busy) game.letGo?.()
       if (!game.ready || game.swing || game.raise > 0.3) return
       game.swing = 0.0001
       blow = weapons[bag.equipped]
@@ -109,24 +126,43 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     step,
     // Hunted by a mission: the ordinary patrols step aside until dismiss().
     siege: false,
+    under: false,
     get guests() {
       return actors.slice(base).filter(Boolean)
     },
-    summon(place, kind) {
-      const p = nav.spawn(place)
+    summon(place, kind, tunnel = null) {
+      const p = navOf({ tunnel }).spawn(place)
       if (!p) return null
       const a = actor(p, actors.length, kind)
+      a.tunnel = tunnel
       actors.push(a)
       return a
     },
+    // Puts a guest somewhere else, when it has lost the way.
+    bring(a, place, tunnel = null) {
+      const p = navOf({ tunnel }).spawn(place)
+      if (!p) return
+      a.p.copy(p)
+      a.tunnel = tunnel
+      a.route = []
+      a.search = null
+      a.age = 0
+    },
+    visible: (a) => level(a) && navOf(a).sight(player.p, a.p),
+    shove: (a, dx, dz) => navOf(a).move(a.p, dx, dz),
+    knock(a, amount) {
+      hurt(a, amount)
+      if (a.health) a.stagger = a.recoilTime = 0.85
+    },
     stand: (place) => nav.spawn(place),
-    besiege() {
+    besiege(under = false) {
       game.siege = true
+      game.under = under
       actors.length = base
       actors.fill(null)
     },
     dismiss() {
-      game.siege = false
+      game.siege = game.under = false
       actors.length = base
       invincible = 2
     },
@@ -146,7 +182,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   // Resolve horizontal contact before the normal city collision pass so
   // neither the player nor the camera can walk through a living character.
   player.avoidContact = (p, velocity, dt) => {
-    if (!outside(player)) return
+    if (!reached()) return
     for (const a of actors) {
       if (!a?.health || Math.abs(p.y - a.p.y) > 1.1) continue
       const x = p.x - a.p.x,
@@ -171,7 +207,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     game.seed = Number.isInteger(seed) ? seed : newSeed()
     anchors = scatter ? [...fixed, ...scatter(game.seed)] : fixed
     actors.length = base = anchors.length
-    game.siege = false
+    game.siege = game.under = game.busy = false
     actors.fill(null)
     fallen.clear()
     for (const i of gone) fallen.add(i)
@@ -225,30 +261,29 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   // Resolve one target at the contact frame, after the wind-up. Check visibility
   // again here, as either side may have rounded a corner or stepped away.
   function contact() {
-    if (!outside(player)) return
+    if (!reached()) return
     game.onSwing?.()
     const { p, yaw, pitch } = player
-    let best = Infinity,
-      target
+    const arc = blow.sweep || 0.68
+    const targets = []
     for (const a of actors) {
       if (!a?.health) continue
       const d = gap(a.p, p)
       if (d > blow.reach || Math.abs(p.y - a.p.y) > 1) continue
       const delta = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
       const aim = Math.atan2(a.p.y + 1.35 - (p.y + 1.66), Math.max(0.6, d))
-      if (delta > 0.68 || Math.abs(pitch - aim) > 0.84 || !nav.sight(p, a.p)) continue
-      const score = d + delta * 1.5
-      if (score < best) {
-        best = score
-        target = a
-      }
+      if (delta > arc || Math.abs(pitch - aim) > 0.84 || !level(a) || !navOf(a).sight(p, a.p)) continue
+      targets.push({ a, score: d + delta * 1.5 })
     }
-    if (!target) return
-    const a = target
+    targets.sort((a, b) => a.score - b.score)
+    for (const { a } of blow.sweep ? targets.slice(0, 3) : targets.slice(0, 1)) hurt(a, blow.damage)
+  }
+  function hurt(a, amount) {
+    const { p } = player
     game.hit = 0.23
     game.onImpact?.(a.p, false)
     sound.effect('impact')
-    a.health = a.health - blow.damage < 0.01 ? 0 : a.health - blow.damage
+    a.health = a.health - amount < 0.01 ? 0 : a.health - amount
     a.lure = null
     interrupt(a)
     a.pace = 0
@@ -262,8 +297,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       game.onFall?.(a, a.id >= base)
       a.alert = false
       const back = vec(-Math.sin(a.yaw), 0, -Math.cos(a.yaw))
-      const end = a.p.clone().addScaledVector(back, 1.54)
-      a.fallSide = nav.walk(a.p, end) ? 1 : nav.walk(a.p, a.p.clone().addScaledVector(back, -1.54)) ? -1 : 0
+      const end = a.p.clone().addScaledVector(back, 1.54), way = navOf(a)
+      a.fallSide = way.walk(a.p, end) ? 1 : way.walk(a.p, a.p.clone().addScaledVector(back, -1.54)) ? -1 : 0
     }
   }
   function plan(a, d, safe) {
@@ -274,6 +309,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (a.lure && d > 2.4) {
       a.alert = true
       a.goal = a.lure
+      return route(a)
+    }
+    if (a.id >= base && !level(a)) {
+      a.alert = true
+      a.goal = passage(a)
       return route(a)
     }
     const hunts = a.id >= base && d < 45
@@ -319,7 +359,38 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
     route(a)
   }
+  // The stairs between two levels, seen from the side of the pursuer.
+  function passage(a) {
+    const from = a.tunnel ? 'in' : 'out', to = a.tunnel ? 'out' : 'in'
+    const t = a.tunnel || player.tunnel
+    let best = Infinity, choice
+    for (const m of navOf({ tunnel: t }).mouths) {
+      const d = gap(a.p, m[from]) + gap(m[to], player.p)
+      if (d < best) {
+        best = d
+        choice = m
+      }
+    }
+    a.mouth = { t, from: choice[from], to: choice[to] }
+    return a.p.clone().set(choice[from].x, a.p.y, choice[from].z)
+  }
+  function change(a) {
+    if (!a.mouth) return
+    if (level(a)) a.mouth = null
+    else if (gap(a.p, a.mouth.from) < 0.7) {
+      const tunnel = a.tunnel ? null : a.mouth.t
+      const p = navOf({ tunnel }).spawn(a.mouth.to)
+      a.mouth = null
+      if (!p || gap(p, a.p) > 3) return
+      a.p.copy(p)
+      a.tunnel = tunnel
+      a.route = []
+      a.search = null
+      a.think = 0
+    }
+  }
   function route(a) {
+    const nav = navOf(a)
     if (nav.walk(a.p, a.goal)) {
       a.route = [a.goal]
       a.search = null
@@ -333,7 +404,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       a.fall += dt
       return
     }
-    const p = player.p,
+    if (a.mouth) change(a)
+    const p = player.p, nav = navOf(a),
       d = gap(a.p, p)
     a.cooldown -= dt
     a.forget -= dt
@@ -367,7 +439,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         }
       }
     }
-    const near = !safe && a.alert && d <= 2.61 && Math.abs(p.y - a.p.y) < 0.78 && nav.sight(a.p, p)
+    const near = !safe && level(a) && a.alert && d <= 2.61 && Math.abs(p.y - a.p.y) < 0.78 && nav.sight(a.p, p)
     const inReach = near && d <= 1.43
     let next = a.route[0]
     if (next && gap(a.p, next) < 0.14) {
@@ -433,14 +505,14 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         const d = gap(a.p, b.p)
         if (d >= 0.95 || Math.abs(a.p.y - b.p.y) > 1.1) continue
         const angle = d > 0.01 ? Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) : a.id
-        nav.move(a.p, Math.sin(angle) * dt * 1.5, Math.cos(angle) * dt * 1.5)
+        navOf(a).move(a.p, Math.sin(angle) * dt * 1.5, Math.cos(angle) * dt * 1.5)
       }
   }
   // The closer, the louder and the more often. Direction and walls are audible.
   let hush = 0
   function voices(dt) {
     hush -= dt
-    if (!outside(player)) return
+    if (!reached()) return
     for (const a of active) {
       if (!a.health) continue
       const d = Math.hypot(a.p.x - player.p.x, a.p.y - player.p.y, a.p.z - player.p.z)
@@ -461,7 +533,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       near: loudness(d),
       pan: (x * c + z * s) / (d + 0.8),
       behind: x * s - z * c < 0,
-      hidden: !nav.sight(a.p, player.p),
+      hidden: !level(a) || !navOf(a).sight(a.p, player.p),
       mood,
       kind: a.kind,
     })
@@ -485,7 +557,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (before < blow.contact && game.swing >= blow.contact) contact()
       if (game.swing >= blow.time) game.swing = 0
     }
-    const safe = player.story.phase !== 'explore' || !outside(player) || gap(player.p, pod) < 6.2
+    const safe = player.story.phase !== 'explore' || !reached() || gap(player.p, pod) < 6.2
     game.threat = false
     active.length = 0
     for (let i = game.siege ? base : 0; i < actors.length; i++) {

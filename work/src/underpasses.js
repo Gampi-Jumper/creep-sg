@@ -174,6 +174,28 @@ function notices() {
   }
   return worn(matte(0xd7d1b5, { map: asTexture(c), alphaTest: 0.5, emissive: 0x211e18 }), 'metal')
 }
+// Left behind on the run to the last trains.
+const leather = [matte(0x5d3a2a), matte(0x31495c), matte(0x6b2b3a)]
+function debris(g, kind, r) {
+  if (kind === 'trolley') {
+    // On its side, one wheel in the air
+    block(g, dark, 0, 0.33, 0, 0.04, 0.6, 0.94)
+    for (const s of [-1, 1]) rod(g, steel, [0, 0.33 + s * 0.29, -0.47], [0, 0.33 + s * 0.29, 0.47], 0.016)
+    for (const k of [0.06, 0.6]) rod(g, steel, [0, k, 0.45], [0.8, k, 0.58], 0.016)
+    rod(g, steel, [0.8, 0.06, 0.58], [0.8, 0.6, 0.58], 0.019)
+    for (const k of [-0.36, 0.36]) rod(g, dark, [-0.13, 0.58, k], [-0.09, 0.58, k], 0.09)
+    block(g, leather[0], 0.42, 0.1, -0.28, 0.46, 0.2, 0.34)
+  } else if (kind === 'bin') {
+    rod(g, steel, [0, 0, 0], [0, 0.86, 0], r * 0.8)
+    rod(g, dark, [0, 0.86, 0], [0, 0.9, 0], r * 0.86)
+    for (const [x, z] of [[0.5, 0.2], [0.42, -0.3], [-0.45, 0.35]]) block(g, stone, x * r * 2.4, 0.03, z * r * 2.4, 0.13, 0.05, 0.1)
+  } else {
+    const k = r / 0.42
+    block(g, leather[1], 0, 0.13 * k, 0, 0.62 * k, 0.26 * k, 0.45 * k)
+    block(g, leather[2], 0.1 * k, 0.36 * k, 0.03, 0.5 * k, 0.2 * k, 0.36 * k)
+    block(g, leather[0], -0.28 * k, 0.24 * k, 0.3 * k, 0.16 * k, 0.48 * k, 0.4 * k)
+  }
+}
 export function underpasses(kit, station) {
   const bills = notices(),
     pipe = worn(matte(0x8a5840), 'shutter')
@@ -282,5 +304,6 @@ export function underpasses(kit, station) {
       kit.sign(b, 0, 0, -0.073, 4.84, 0.51, '↑   Bahnhofplatz    Bus   11  12', Math.PI)
     }
     for (const f of t.flights) stair(kit, hall, t, f)
+    for (const [a, b, r, kind] of t.clutter || []) debris(part(hall, a, 0, b, a * 7 + b), kind, r)
   }
 }

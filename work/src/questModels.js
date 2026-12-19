@@ -3,9 +3,10 @@ import { asTexture, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { block, dark, part, rod, steel, transitKit, white, wood } from './transitKit.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grill, machines } from './questSites.js'
+import { stationModels } from './stationModels.js'
 
 // The field shares the cold light of capsule SG/01. Segments follow the pavement.
-function glowField(scene, land) {
+function glowField(scene, land, site, flat) {
   const c = canvas(512)
   const fill = c.createRadialGradient(256, 256, 20, 256, 256, 250)
   fill.addColorStop(0, '#5fe9f52e')
@@ -29,15 +30,15 @@ function glowField(scene, land) {
     c.fillStyle = `rgba(0,0,0,${0.1 + 0.5 * r()})`
     c.fillRect(r() * 512, r() * 512, 1 + r() * 7, 1 + r() * 4)
   }
-  const size = grill.field.r * 2.15
+  const size = site.r * 2.15
   const geo = new T.PlaneGeometry(size, size, 18, 18).rotateX(-Math.PI / 2)
   const { position } = geo.attributes
   for (let i = 0; i < position.count; i++)
-    position.setY(i, land.ground(grill.field.x + position.getX(i), grill.field.z + position.getZ(i)) + 0.03)
+    position.setY(i, flat ?? land.ground(site.x + position.getX(i), site.z + position.getZ(i)) + 0.03)
   const field = mesh(scene, geo, new T.MeshBasicMaterial({
     map: asTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     polygonOffset: true, polygonOffsetFactor: -2,
-  }), grill.field.x, 0, grill.field.z)
+  }), site.x, 0, site.z)
   field.castShadow = field.receiveShadow = false
   return field
 }
@@ -220,7 +221,8 @@ export function questModels(scene, land, city, bulbs) {
   const rack = group(scene)
   rack.applyMatrix4(stand)
   const meat = sausages(rack)
-  const field = glowField(scene, land)
+  const field = glowField(scene, land, grill.field)
+  const drawStation = stationModels(scene, land, city, bulbs, glowField)
   const puffs = smoke(scene)
   vendingMachines(scene, land, city, bulbs)
   const beacon = { position: vec(grill.field.x, land.ground(grill.field.x, grill.field.z) + 0.5, grill.field.z), level: 20, axis: vec(), tint: 0x63e6f2, scale: 0.01 }
@@ -229,13 +231,14 @@ export function questModels(scene, land, city, bulbs) {
   const top = land.ground(grill.x, grill.z) + 1.05
   const tone = new T.Color()
   const draw = (q, eye, t) => {
+    drawStation(q, eye, t)
     const d = Math.hypot(eye.x - grill.x, eye.z - grill.z)
     const near = d < 130
     set.visible = rack.visible = near
-    const { run } = q
-    field.visible = near && !run
+    const run = q.run?.kind === 'train' ? null : q.run
+    field.visible = near && !q.run
     // Lights far below the ground never reach the pool of visible lamps.
-    beacon.position.y = run ? -4000 : height
+    beacon.position.y = q.run ? -4000 : height
     // Once gold is won the field only glimmers.
     const calm = q.medals.grill === 3 ? 0.35 : 1
     field.material.opacity = calm * (0.72 + 0.28 * Math.sin(t * 2.1))

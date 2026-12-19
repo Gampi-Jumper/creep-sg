@@ -233,12 +233,16 @@ export function soundEngine(recordings) {
     stolen: [[311, 0, 0.18, 0.05, 'square'], [208, 0.14, 0.4, 0.05, 'square']],
     won: [[523, 0, 0.3, 0.06, 'triangle'], [659, 0.16, 0.3, 0.06, 'triangle'], [784, 0.32, 0.3, 0.06, 'triangle'], [1047, 0.48, 0.9, 0.06, 'triangle']],
     fail: [[294, 0, 0.4, 0.06, 'triangle'], [247, 0.26, 0.4, 0.06, 'triangle'], [196, 0.52, 1, 0.07, 'triangle']],
+    gong: [[698, 0, 1.1, 0.06, 'sine'], [587, 0.4, 1.1, 0.06, 'sine'], [466, 0.8, 1.7, 0.06, 'sine']],
+    whistle: [[2310, 0, 1, 0.034, 'square'], [2440, 0.02, 1, 0.03, 'square']],
+    crash: [[92, 0, 0.3, 0.12, 'triangle']],
+    ram: [[74, 0, 0.34, 0.16, 'triangle']],
     coin: [[1568, 0, 0.09, 0.04, 'sine'], [2093, 0.06, 0.35, 0.045, 'sine']],
     deny: [[196, 0, 0.14, 0.05, 'square'], [196, 0.18, 0.2, 0.05, 'square']],
     radio: [[1180, 0, 0.07, 0.02, 'square'], [880, 0.11, 0.05, 0.02, 'square'], [1320, 0.2, 0.09, 0.02, 'square']],
   }
   // Noise bursts: [filter Hz, length, level].
-  const rustle = { sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], radio: [2100, 1.6, 0.3], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3] }
+  const rustle = { crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], radio: [2100, 1.6, 0.3], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3] }
   function chime(kind) {
     if (!enabled || paused) return
     const t = ctx.currentTime
@@ -263,9 +267,32 @@ export function soundEngine(recordings) {
     src.start(t, Math.random() * 2)
     src.stop(t + length)
   }
+  // Endless noise, as loud as the thing that makes it moves.
+  const loops = {}
+  function loop(name, bands, level, rate = 1) {
+    if (!ctx || (!level && !loops[name])) return
+    if (!loops[name]) {
+      const src = ctx.createBufferSource()
+      src.buffer = noise
+      src.loop = true
+      src.start()
+      loops[name] = { src, gains: bands.map(([kind, hz, q]) => filtered(src, kind, hz, q, 0)) }
+    }
+    const { src, gains } = loops[name]
+    src.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.08)
+    gains.forEach((g, i) => g.setTargetAtTime(level * bands[i][3], ctx.currentTime, 0.06))
+  }
   return {
     effect,
     chime,
+    // Small hard wheels on tiles
+    roll(level, stairs = false) {
+      const beat = 0.75 + 0.25 * Math.sin((ctx?.currentTime || 0) * 41)
+      loop('roll', [['bandpass', 310, 0.8, 0.85], ['bandpass', 1650, 1.1, 0.4]], level * (stairs ? 0.45 : 1) * beat, 0.6 + 0.7 * level)
+    },
+    train(level) {
+      loop('train', [['lowpass', 120, 0.7, 2.1], ['bandpass', 420, 0.8, 0.5]], level, 0.7 + 0.5 * level)
+    },
     groan(voice) {
       if (enabled && !paused && voices) groan(ctx, crowd, echo, voices, voice)
     },

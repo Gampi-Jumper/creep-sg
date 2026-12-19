@@ -31,6 +31,19 @@ export const tunnels = [
       [-3.83, 14.7, 2.75, '2  3'],
       [14.24, -6.9, 2.49, '1', 22.8],
     ],
+    // What people dropped on the run: [across the hall, along it, radius, kind].
+    clutter: [
+      [-2.5, 15.6, 0.42, 'cases'],
+      [2.3, 8.4, 0.55, 'trolley'],
+      [-1.5, 1.2, 0.36, 'bin'],
+      [2.9, -5.6, 0.42, 'cases'],
+      [-1.9, -12.4, 0.55, 'trolley'],
+      [1.7, -25.5, 0.36, 'bin'],
+      [-13.4, 15.15, 0.26, 'bin'],
+      [-21.2, 13.35, 0.3, 'cases'],
+      [-11.2, -2.93, 0.26, 'bin'],
+      [-17.6, -4.75, 0.3, 'cases'],
+    ],
   },
   {
     name: 'Unterführung West',
@@ -76,6 +89,22 @@ for (const t of tunnels) {
     })),
   ]
 }
+// The flight below or above a point, only while inside the passage.
+export function flightAt(t, p) {
+  if (!t) return null
+  const { u, v } = local(p.x, p.z)
+  return (
+    t.flights.find((f) => {
+      const d = (u - f.u) * f.du + (v - f.v) * f.dv
+      return d > 0 && d < f.d && Math.abs((u - f.u) * f.dv - (v - f.v) * f.du) < f.w / 2
+    }) || null
+  )
+}
+// Rise per metre when moving in a direction (world x, z) on that flight.
+export function rise(t, p, x, z) {
+  const f = flightAt(t, p)
+  return f ? ((f.top - t.y) / f.d) * (x * (c * f.du + s * f.dv) + z * (c * f.dv - s * f.du)) : 0
+}
 export function atFlight(f, x, z) {
   return world(f.u + f.dv * x + f.du * z, f.v - f.du * x + f.dv * z)
 }
@@ -98,9 +127,8 @@ export const stationCut = `vec2 uvStation=${hubUV};
 
 // Enter at a stair mouth, never while crossing the concourse overhead.
 // Underground the accessible area is the union of the hall and its flights.
-const radius = 0.32
 export function walkHub(player) {
-  const { p } = player
+  const { p, radius = 0.32 } = player
   if (p.x > -390 || p.x < -690 || p.z > 272 || p.z < -15) return null
   let { u, v } = local(p.x, p.z),
     t = player.tunnel
@@ -131,9 +159,17 @@ export function walkHub(player) {
   for (const f of t.flights) {
     let x = clamp((u - f.u) * f.dv - (v - f.v) * f.du, -f.w / 2 + radius, f.w / 2 - radius)
     const d = Math.max(-radius - (f.lead || 0), (u - f.u) * f.du + (v - f.v) * f.dv)
-    if (f.w > 4.2 && d > 0 && Math.abs(x) < 0.37) x = x < 0 ? -0.37 : 0.37
+    const post = radius + 0.05
+    if (f.w > 4.2 && d > 0 && Math.abs(x) < post) x = x < 0 ? -post : post
     const y = mix(t.y, f.top, clamp(d / f.d, 0, 1))
     consider(f.u + f.dv * x + f.du * d, f.v - f.du * x + f.dv * d, y, d >= f.d)
+  }
+  for (const [a, b, r] of t.clutter || []) {
+    const x = target.a - t.u - a, z = target.b - b
+    const d = Math.hypot(x, z)
+    if (d >= r + radius || target.y > t.y + 0.01) continue
+    target.a += (x / (d || 1)) * (r + radius - d)
+    target.b += (z / (d || 1)) * (r + radius - d)
   }
   const q = world(target.a, target.b)
   p.x = q.x

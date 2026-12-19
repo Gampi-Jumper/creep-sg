@@ -598,7 +598,7 @@ import { inventory, pickup, slotAt, slots } from './src/inventory.js'
 }
 
 import { encounters } from './src/encounters.js'
-import { detour, streetNavigation } from './src/streetNavigation.js'
+import { gap, detour, streetNavigation } from './src/streetNavigation.js'
 {
   // A solid wall blocks the short route. Every edge of the resulting path
   // must be traversable, including the two outside corners.
@@ -1171,6 +1171,7 @@ import { grill, machines } from './src/questSites.js'
   console.log('Bratwurst-Alarm · Regeln, Niederlagen, Belohnung, ' + machines.length + ' Automaten und Spielstand')
 }
 import { clips, hearing, loudness, pause } from './src/groan.js'
+import { rng as voiceDice } from './src/utils.js'
 {
   // The table of start times has to match the packed recordings.
   const wav = inflateSync(readFileSync('assets/voices.bin'))
@@ -1196,7 +1197,11 @@ import { clips, hearing, loudness, pause } from './src/groan.js'
   game.begin({})
   story.travel()
   player.reset({ x: 0, z: -200 })
+  // Pauses are random in the game. A fixed row keeps this comparison stable.
+  const dice = Math.random
+  Math.random = voiceDice(7)
   for (let i = 0; i < 1800; i++) game.step(1 / 60)
+  Math.random = dice
   const right = heard.filter((v) => v.pan > 0.5), left = heard.filter((v) => v.pan < -0.5)
   assert.equal(right.length + left.length, heard.length, 'Wer zu weit weg ist, bleibt stumm')
   assert.ok(right.length > left.length && left.length > 1)
@@ -1206,4 +1211,222 @@ import { clips, hearing, loudness, pause } from './src/groan.js'
   for (let i = 0; i < 900; i++) game.step(1 / 60)
   assert.equal(heard.length, 0, 'Besiegte schweigen')
   console.log('Stimmen · Lautstärke, Häufigkeit, Richtung und Stille')
+}
+import { connection, limit, load, rush } from './src/anschluss.js'
+import { trolley } from './src/trolley.js'
+import { underNavigation } from './src/underNavigation.js'
+import { depot } from './src/questSites.js'
+{
+  const [hall] = tunnels
+  const high = 20.018
+  // The station without its furniture: passages below, one flat level above.
+  const settle = (body, x, y, z) => {
+    const { tunnel } = body, floor = walkHub(body)
+    const h = (floor ?? 20) + 0.018
+    if (Math.abs(h - y) > 0.3) {
+      body.p.set(x, y, z)
+      body.tunnel = tunnel
+    } else body.p.y = h
+  }
+  const put = (u, v, y = high) => {
+    const { x, z } = world(u, v)
+    return new Vector3(x, y, z)
+  }
+
+  // Rules: the track changes once, the train leaves early, four suitcases may go.
+  for (const [dice, track] of [[0, 1], [0.5, 3], [0.99, 7]]) {
+    const run = connection(() => dice)
+    run.tick(50, 0)
+    assert.equal(run.clock, limit, 'Die Zeit läuft erst mit gelöster Bremse')
+    run.start()
+    assert.equal(run.change(), false)
+    run.enter()
+    assert.equal(run.finish(), false)
+    assert.ok(run.change() && !run.change())
+    assert.equal(run.track, track)
+    assert.ok(run.arrive() && run.early && run.clock === rush)
+    assert.deepEqual([run.medal(0), run.medal(3)], [3, 2])
+    for (let i = 0; i < 4; i++) run.drop()
+    assert.deepEqual([run.over, run.medal(0)], [false, 1])
+    run.drop()
+    assert.deepEqual([run.phase, run.cases], ['lost', load - 5])
+  }
+  const late = connection()
+  late.start()
+  assert.deepEqual(late.tick(limit, 9), ['left60', 'left30', 'left10', 'gone'])
+  assert.equal(late.phase, 'lost')
+
+  // Down the main stairs: gently nothing falls, unbraked the load does.
+  const ride = (brakes) => {
+    const cart = trolley(settle)
+    const player = { p: put(73.4, 39.8), v: new Vector3(), yaw: 0, tunnel: null }
+    const ahead = world(73.4, 30)
+    player.yaw = Math.atan2(ahead.x - player.p.x, player.p.z - ahead.z)
+    cart.place({ ...world(73.4, 38.6), y: high, yaw: player.yaw })
+    cart.grab(player)
+    let falls = 0
+    for (let i = 0; i < 4000 && local(cart.p.x, cart.p.z).v > 22; i++) {
+      cart.push(player, 1 / 120, { push: !brakes || cart.grade > -0.1, pull: brakes && cart.speed > 1.2 && cart.grade < -0.1 })
+      falls += cart.events.splice(0).filter((e) => e === 'drop').length
+    }
+    assert.ok(local(cart.p.x, cart.p.z).v <= 22 && cart.tunnel === hall && player.tunnel === hall)
+    assert.ok(Math.abs(player.p.distanceTo(cart.p) - cart.reach) < 0.05)
+    return falls
+  }
+  assert.equal(ride(true), 0)
+  assert.ok(ride(false) >= 1)
+
+  // Up to every platform: heaving works, letting go lets it roll back.
+  const climb = (f, beat) => {
+    const cart = trolley(settle), player = { v: new Vector3(), tunnel: hall }
+    const at = (d) => atFlight(f, 0, d)
+    const top = at(f.d), foot = at(0), yaw = Math.atan2(top.x - foot.x, foot.z - top.z)
+    const start = atFlight(f, 0, -0.6), me = atFlight(f, 0, -1.78)
+    cart.place({ ...start, y: hall.y + 0.018, yaw, tunnel: hall })
+    Object.assign(player, { p: new Vector3(me.x, hall.y + 0.018, me.z), yaw })
+    cart.grab(player)
+    let t = 0
+    for (; t < 40 && cart.tunnel; t += 1 / 120) {
+      if (beat && Math.floor(t / beat) !== Math.floor((t - 1 / 120) / beat)) cart.heave()
+      cart.push(player, 1 / 120, { push: true })
+    }
+    return { cart, t }
+  }
+  for (const f of hall.flights.filter((f) => f.du === -1)) {
+    const { cart, t } = climb(f, 0.22)
+    assert.ok(!cart.tunnel && Math.abs(cart.p.y - high) < 0.05, 'Oben bei ' + f.tracks)
+    assert.ok(t > 5 && t < 25)
+  }
+  const { cart: tired } = climb(hall.flights.find((f) => f.tracks === '1'), 0)
+  assert.ok(tired.tunnel === hall && tired.p.y < hall.y + 1, 'Ohne Stemmen geht es nicht hinauf')
+  const loose = trolley(settle), steep = hall.flights.find((f) => f.tracks === '1')
+  loose.place({ ...atFlight(steep, 0, 4), y: hall.y + ((steep.top - hall.y) * 4) / steep.d + 0.018, yaw: 0, tunnel: hall })
+  loose.brake = false
+  for (let i = 0; i < 1200; i++) loose.roll(1 / 120)
+  assert.ok(loose.p.y < hall.y + 0.3, 'Ein losgelassener Wagen rollt die Treppe hinunter')
+
+  // Both guided routes are wide enough for the trolley.
+  const body = { p: new Vector3(), radius: 0.42 }
+  for (const { way, deep } of [depot, ...Object.values(depot.tracks)])
+    for (let i = deep[0]; i < deep[1] - 1; i++)
+      for (let k = 0; k <= 1; k += 0.05) {
+        const q = world(way[i][0] + (way[i + 1][0] - way[i][0]) * k, way[i][1] + (way[i + 1][1] - way[i][1]) * k)
+        body.tunnel = hall
+        body.p.set(q.x, 0, q.z)
+        walkHub(body)
+        assert.ok(Math.hypot(body.p.x - q.x, body.p.z - q.z) < 0.35, 'Weg frei bei ' + way[i])
+      }
+
+  // Pursuit below ground: around a corner, never through a wall.
+  const nav = underNavigation(hall)
+  const here = nav.spawn(world(76, 4)), there = nav.spawn(world(60, 14.24))
+  assert.equal(nav.sight(here, there), false)
+  assert.ok(nav.sight(here, nav.spawn(world(76, -20))))
+  let result
+  for (const search = nav.route(here, there); ;) {
+    const { done, value } = search.next()
+    if (!done) continue
+    result = value
+    break
+  }
+  assert.ok(result?.length > 1)
+  for (const [i, q] of result.entries()) assert.ok(nav.walk(i ? result[i - 1] : here, q))
+
+  // The whole mission with doubles for city and train driver.
+  const story = awakening(false)
+  story.travel()
+  const player = {
+    p: new Vector3(), v: new Vector3(), yaw: 0, pitch: 0, story, tunnel: null, keys: new Set(), clear() {}, settle,
+    reset(q) { this.p.set(q.x, high, q.z); this.tunnel = null; this.cart?.release() },
+  }
+  const open = {
+    spawn: (q) => new Vector3(q.x, high, q.z), sight: () => true, walk: () => true, release() {},
+    move: (p, x, z) => ((p.x += x), (p.z += z), true),
+    *route(a, b) { return [b] },
+  }
+  const bag = inventory()
+  const game = encounters(player, bag, { effect() {} }, open, [])
+  game.begin({})
+  story.travel()
+  bag.restore(['bat'], 'bat')
+  const q = quest({ player, bag, game, sound: {}, random: () => 0 })
+  q.load()
+  const { station } = q, { cart } = station
+  const begin = () => {
+    player.reset(depot.retry)
+    q.tick(0.01)
+    player.reset(depot.field)
+    q.tick(0.01)
+    assert.equal(q.run?.kind, 'train')
+    player.reset({ x: depot.cart.x + 1, z: depot.cart.z + 1 })
+    cart.p.y = high
+    assert.equal(q.prompt().verb, 'Bremse lösen')
+    q.action()
+    assert.ok(cart.held && game.busy && !game.ready)
+  }
+  // Letting go frees the hands, and a thief takes a suitcase for good.
+  begin()
+  game.strike()
+  assert.ok(!cart.held && !game.busy && game.swing > 0)
+  const thief = game.summon({ x: cart.p.x + 1.1, z: cart.p.z }, 0)
+  thief.grabs = true
+  player.p.x -= 12
+  for (let i = 0; i < 90 && q.run.cases === load; i++) {
+    game.step(0.05)
+    q.tick(0.05)
+  }
+  assert.equal(q.run.cases, load - 1)
+  // Giving up puts everything back and costs nothing.
+  game.health = 25
+  player.p.x += 60
+  for (let i = 0; i < 80 && q.run; i++) q.tick(0.1)
+  assert.equal(q.run, null)
+  assert.ok(q.banner.text.includes('im Stich gelassen'))
+  assert.deepEqual([game.health, game.guests.length, q.coins], [100, 0, 0])
+  assert.ok(gap(player.p, depot.field) > depot.field.r && gap(cart.p, depot.cart) < 0.01)
+  // And the long way to sector D.
+  begin()
+  q.run.enter()
+  cart.tunnel = player.tunnel = hall
+  cart.p.copy(put(76, -9, hall.y))
+  player.p.copy(put(76, -7.8, hall.y))
+  q.tick(0.01)
+  assert.deepEqual([q.run.phase, q.run.track, station.train.state], ['changed', 1, 'coming'])
+  cart.tunnel = player.tunnel = null
+  const door = depot.tracks[1].doors.D
+  cart.p.copy(put(door.u, door.v))
+  player.p.copy(put(door.u + 1.2, door.v))
+  q.tick(0.01)
+  assert.deepEqual([q.run.phase, q.run.sector], ['platform', 'D'])
+  assert.notEqual(q.prompt()?.verb, 'Einladen', 'Der Zug muss zuerst stehen')
+  for (let i = 0; i < 100; i++) {
+    q.tick(0.1)
+    for (const a of game.guests) a.health = 0
+  }
+  assert.equal(q.prompt().verb, 'Einladen')
+  q.action()
+  assert.deepEqual([q.run, q.medals.train, q.coins, game.busy, game.guests.length], [null, 3, 20, false, 0])
+  assert.ok(gap(bag.floor.case, door) < 4 && !bag.has('case'))
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.equal(q.medals.train, undefined)
+  q.load(copy)
+  assert.equal(q.medals.train, 3)
+  assert.ok(bag.floor.case)
+
+  // The suitcase hits everybody in front, the bat only one.
+  bag.restore(['bat', 'case'], 'bat')
+  for (const [id, hit] of [['bat', 1], ['case', 2]]) {
+    player.reset({ x: 900, z: 900 })
+    player.yaw = 0
+    bag.restore(['bat', 'case'], id)
+    for (let i = 0; i < 30; i++) game.step(0.05)
+    const pair = [-0.5, 0.5].map((x) => game.summon({ x: 900 + x, z: 898.6 }, 0))
+    for (const a of pair) Object.assign(a, { health: 2, cooldown: 9 })
+    game.strike()
+    for (let i = 0; i < 12; i++) game.step(0.05)
+    assert.equal(pair.filter((a) => a.health < 2).length, hit, id)
+    game.dismiss()
+  }
+  console.log('Anschluss verpasst · Regeln, Treppen, Wege, Verfolgung, Kofferklau, Belohnung und Kofferhieb')
 }

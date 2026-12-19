@@ -60,7 +60,7 @@ export function impacts(scene, land, game, player) {
     const x = dx / d,
       z = dz / d
     const height = clamp(player.eyeY + 1.64 - p.y + Math.tan(player.pitch) * d, 1, 1.48)
-    const floor = land.ground(p.x, p.z)
+    const floor = p.y - 0.018
     for (const drop of drops) {
       const lateral = (random() - 0.73) * 3.65
       const toward = 0.3 + random() * 1.13

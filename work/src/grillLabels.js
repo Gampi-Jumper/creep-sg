@@ -21,7 +21,8 @@ export function grillLabels(root, meat) {
     return { el, key: el.querySelector('kbd'), word: el.querySelector('b'), stem: el.querySelector('em'), sides: el.querySelectorAll('s') }
   })
   const point = new T.Vector3()
-  return ({ run, atGrill, thief }, camera) => {
+  return ({ run: current, atGrill, thief }, camera) => {
+    const run = current?.sausages ? current : null
     const width = innerWidth, height = innerHeight
     const project = (m, z) => {
       point.set(m.position.x, 1.05, z)

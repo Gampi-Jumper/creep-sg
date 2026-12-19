@@ -797,6 +797,8 @@ a {
 }
 #grill div { display: flex; justify-content: space-between; gap: 22px; font-size: 14px }
 #grill strong { color: #ffb873 }
+#grill.board div { align-items: baseline; font-size: 19px }
+#grill.board #grillScore { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums }
 #grillScore.tight { color: #ff8975; font-weight: 700 }
 #grill ol { display: grid; gap: 7px; margin: 10px 0 2px; padding: 0 0 0 22px; list-style: decimal; text-align: left; font-size: 15px; color: #d5dcdf }
 #grill li::marker { color: #ffb873; font-weight: 700 }

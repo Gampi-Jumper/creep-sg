@@ -30,6 +30,7 @@ export const places = [
   designCourt,
   ...portalStarts,
 ]
+const still = vec()
 export class Movement {
   constructor(city, land) {
     this.city = city
@@ -54,6 +55,7 @@ export class Movement {
     const { x, z, yaw = 0, pitch = 0 } = place
     if(place!==pod)this.story.travel()
     this.school = this.mall = null
+    this.cart?.release()
     this.ride = null
     this.bore = false
     if (this.trains) this.trains.entry = null
@@ -99,7 +101,7 @@ export class Movement {
     this.phase = this.stride = 0
     this.grounded = true
     this.v.setScalar(0)
-    this.lean = 0
+    this.lean = this.brace = 0
     if(place===pod)this.p.y=this.podBase+.153
     this.eyeY = this.p.y
   }
@@ -111,7 +113,7 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || this.school || this.mall || !this.grounded || this.story.locked) return
+    if (this.ride || this.school || this.mall || this.cart?.held || !this.grounded || this.story.locked) return
     const {u,v}=localPod(this.p.x,this.p.z)
     if(Math.abs(u)<1.24 && v> -3.5 && v<1.2)return
     this.grounded = false
@@ -159,11 +161,23 @@ export class Movement {
       return
     }
     const was = this.grounded
+    if (this.cart?.held) {
+      this.cart.push(this, dt, {
+        push: keys.has('KeyW'),
+        pull: keys.has('KeyS'),
+        run: keys.has('ShiftLeft') || keys.has('ShiftRight'),
+      })
+      this.grounded = true
+      this.follow(dt, true)
+      this.stream()
+      return
+    }
     this.avoidContact?.(p, v, dt)
     v.y -= dt * 9.81
     const oldX = p.x,
       oldZ = p.z
     p.addScaledVector(v, dt)
+    this.barrier?.(p)
     const track = walkBore(this)
     if (!this.bore && !this.tunnel) this.land.spans.slide(p, v)
     if (!this.bore && this.water(p.x, p.z, p.y)) {
@@ -198,6 +212,24 @@ export class Movement {
       this.grounded = true
     }
     this.follow(dt, was)
+    this.stream()
+  }
+  // Puts something with a position of its own on the floor, inside the walls.
+  settle(body, x, y, z) {
+    const { p, tunnel } = body
+    this.barrier?.(p, body)
+    if (!body.tunnel) this.land.spans.slide(p, still.setScalar(0))
+    const floor = walkHub(body)
+    if (floor == null) this.city.collide(p, still.setScalar(0))
+    const h = (floor ?? Math.max(this.land.spans.height(p.x, p.z, y), walkingHeight(p.x, p.z, this.land.ground))) + 0.018
+    // Wheels neither drop from a platform nor climb one.
+    if (Math.abs(h - y) > 0.3) {
+      p.set(x, y, z)
+      body.tunnel = tunnel
+    } else p.y = h
+  }
+  stream() {
+    const { p } = this
     if (this.last.distanceToSquared(p) > 12 * 12) {
       if (!inTown(p.x, p.z)) {
         this.reset()
@@ -210,6 +242,10 @@ export class Movement {
   }
   follow(dt, was) {
     const { p } = this
+    // On the way up the shoulder goes beside the load, so the steps stay in view.
+    const brace = this.cart?.held ? clamp(this.cart.grade * 1.5, 0, 1) : 0
+    if (this.brace < 0.02) this.beside = this.room(1) >= this.room(-1) ? 1 : -1
+    this.brace = mix(this.brace, brace, 1 - Math.exp(-5 * dt))
     if (this.grounded && this.speed > 0.12) {
       this.phase += (dt * this.speed) / mix(0.784, 1.349, clamp((this.speed - 1.76) / 3.07, 0, 1))
       if (this.phase - this.stride >= 1) {
@@ -221,6 +257,15 @@ export class Movement {
     this.eyeY = clamp(mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-17 * dt) : 1), p.y - 0.14, p.y + 0.14)
     this.lean = mix(this.lean, this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0, 1 - Math.exp(-dt * 7))
   }
+  // How far the head can lean to one side between the walls of a passage.
+  room(side) {
+    const q = { p: this.p.clone(), tunnel: this.tunnel, radius: 0.2 }
+    const x = Math.cos(this.yaw) * side, z = Math.sin(this.yaw) * side
+    q.p.x += x * 0.62
+    q.p.z += z * 0.62
+    walkHub(q)
+    return clamp((q.p.x - this.p.x) * x + (q.p.z - this.p.z) * z, 0, 0.62)
+  }
   frame(camera) {
     if (this.ride) return this.ride.frame(this, camera)
     const { p, yaw, pitch } = this
@@ -228,6 +273,10 @@ export class Movement {
     const side = vec(-f.z, 0, f.x)
     camera.position.copy(p).addScaledVector(side, 0.018 * this.lean * Math.cos(this.phase * Math.PI))
     camera.position.y = this.eyeY + 1.662 + this.lean * 0.022 * Math.sin(this.phase * 6.283)
+    if (this.brace > 0.01) {
+      camera.position.addScaledVector(side, this.room(this.beside) * this.beside * this.brace)
+      camera.position.y += 0.26 * this.brace
+    }
     const waking=(1-this.story.wake)**2
     camera.position.y-=.31*waking
     camera.rotation.set(pitch-.29*waking, -yaw, 0, 'YXZ')

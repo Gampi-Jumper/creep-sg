@@ -7,23 +7,24 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
 ## Offen
 
 - [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll, nicht einfach und lustig sein. Jeder Erfolg bringt die Geschichte weiter. Keine Markierung auf der Karte. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
-  - [ ] Am Hauptbahnhof
+  - [x] Am Hauptbahnhof: Anschluss verpasst (19. Dezember 2026)
   - [x] Auf dem Marktplatz: Bratwurst-Alarm (19. Dezember 2026)
   - [ ] In einem fahrenden Tram
-- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Beim Bratwurst-Alarm umgesetzt. (19. Dezember 2026)
+- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Beim Bratwurst-Alarm und bei Anschluss verpasst umgesetzt. (19. Dezember 2026)
 
-Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte Durchsage am Hauptbahnhof, Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Die Infizierten stammen aus den Kapseln, und die eigene Kapsel SG/01 ist der Ursprung.
+Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Die Infizierten stammen aus den Kapseln, und die eigene Kapsel SG/01 ist der Ursprung. Im Sonderzug stehen dazu die leeren Kapseln SG/02 und SG/03.
 
 ## Teilweise umgesetzt
 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
-| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Drei Plätze sind frei. |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Zwei Plätze sind frei. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Anschluss verpasst am Hauptbahnhof: Gepäckwagen, Gleisänderung, Infizierte in der Unterführung, Sonderzug, Hartschalenkoffer und Fortsetzung der Geschichte (19. Dezember 2026).
 - [x] Natürliche Zombie-Laute aus echten Aufnahmen (19. Dezember 2026).
 - [x] Garstufe direkt über jeder Wurst statt oben, dazu Anleitung und Start mit «Anfeuern», damit der Bratwurst-Alarm verständlicher ist (19. Dezember 2026).
 - [x] Ton ist beim Spielstart automatisch an (19. Dezember 2026).

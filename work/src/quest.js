@@ -2,7 +2,8 @@ import { gap } from './streetNavigation.js'
 import { angleDelta, heading } from './utils.js'
 import { bratwurst, waves, relief } from './bratwurst.js'
 import { consume, goods, jams, useless } from './vending.js'
-import { grill, machines } from './questSites.js'
+import { depot, grill, machines } from './questSites.js'
+import { stationMission } from './stationQuest.js'
 
 export const medalNames = ['', 'Bronze', 'Silber', 'Gold']
 const prize = [0, 5, 10, 20]
@@ -22,16 +23,22 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     banner: null,
     strayed: 0,
     get objective() {
+      if (q.run?.kind === 'train') return ['Anschluss verpasst', station.objective()]
       if (q.run) return ['Bratwurst-Alarm', step(q.run)]
       if (!q.medals.grill)
         return ['Was ist mit St. Gallen passiert?', 'Suche nach Lebenszeichen. Über dem Marktplatz steigt Rauch auf.']
-      return ['Wer ist am Funkgerät?', 'Die Stimme kennt deine Nummer. Erkunde die Stadt, bis sie sich wieder meldet.']
+      if (!q.medals.train)
+        return ['Wer ist am Funkgerät?', 'Die Stimme kennt deine Nummer. Am Hauptbahnhof läuft noch eine Durchsage.']
+      return ['Wohin fuhr der Sonderzug?', 'SG/01, Rückfahrt nicht vorgesehen. Erkunde die Stadt, bis sich die Stimme wieder meldet.']
     },
     get atGrill() {
       return nearGrill()
     },
     get thief() {
       return game.guests.some((a) => a.health && a.lure && a.chew > 0)
+    },
+    get station() {
+      return station
     },
     prompt, action, buy, tick, load, save,
   }
@@ -47,8 +54,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (s.heat < run.plan.golden) return 'Warte auf die goldene Anzeige über der Wurst. Wehre solange die Infizierten ab.'
     return s.side ? 'Zweite Seite golden! Am Grill mit E servieren.' : 'Erste Seite golden! Am Grill mit E wenden.'
   }
-  // The field starts the mission once per visit, not again while standing in it.
-  let armed = true
+  // A field starts its mission once per visit, not again while standing in it.
+  const armed = { grill: true, train: true }
   let before = 100, hits = 0
   let lures = []
   // The machine that holds an article back, and which one.
@@ -62,17 +69,25 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   function show(title, text, time = 4) {
     q.banner = { title, text, time }
   }
-  function start() {
-    armed = false
+  const station = stationMission({ player, game, sound, show, tell, chime, random })
+  function start(kind) {
+    armed[kind] = false
     if (!bag.armed && !['bat', 'tongs'].some((id) => bag.select(id))) {
       tell('Du brauchst eine Waffe', 'Der Baseballschläger liegt vor deiner Kapsel am Klosterplatz.')
       return
     }
-    q.run = bratwurst()
     q.shop = null
     q.strayed = 0
     before = game.health
     hits = game.hits
+    if (kind === 'train') {
+      q.run = station.begin()
+      game.besiege(true)
+      chime('start')
+      show('Anschluss verpasst', 'Acht Koffer müssen auf den letzten Zug.', 5)
+      return
+    }
+    q.run = bratwurst()
     game.besiege()
     lures = [0, 1, 2, 3, 4, 5].flatMap((i) => {
       const a = (i * Math.PI) / 3 + grill.yaw
@@ -86,20 +101,14 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     const { run } = q
     q.run = null
     game.dismiss()
+    if (run.kind === 'train') return depart(run)
     if (run.phase === 'lost') {
       game.health = Math.max(50, before)
       chime('fail')
       show('Verkohlt', run.reason + '. Verlasse das Leuchtfeld und tritt wieder hinein, um es nochmals zu versuchen.', 7)
       return
     }
-    const medal = run.medal(game.hits - hits), old = q.medals.grill || 0
-    // A better medal pays the difference, so the same one cannot be sold twice.
-    const reward = Math.max(0, prize[medal] - prize[old])
-    q.medals.grill = Math.max(medal, old)
-    q.coins += reward
-    chime('won')
-    show(medalNames[medal] + '!', `${run.served} Würste serviert, ${run.lost} verloren.` + (reward ? ` ${reward} Franken verdient.` : ''), 7)
-    if (old) return
+    if (!honour('grill', run, `${run.served} Würste serviert, ${run.lost} verloren.`)) return
     bag.drop('tongs', grill.reward)
     tell('Neue Waffe', 'Neben dem Grill liegt eine Grillzange.', 7)
     queue.push(
@@ -107,6 +116,42 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       ['Funkgerät am Grill', '«Hör zu. Du bist nicht allein aus einer Kapsel gekommen. Sprich mit nieman… krrz …»', 8],
       ['Selectod-Automaten', 'In der Stadt stehen Automaten, die noch Strom haben. Dort kannst du deine Franken ausgeben.', 8],
     )
+  }
+  // Returns true for the first medal of a mission.
+  function honour(kind, run, text) {
+    const medal = run.medal(game.hits - hits), old = q.medals[kind] || 0
+    // A better medal pays the difference, so the same one cannot be sold twice.
+    const reward = Math.max(0, prize[medal] - prize[old])
+    q.medals[kind] = Math.max(medal, old)
+    q.coins += reward
+    chime('won')
+    show(medalNames[medal] + '!', text + (reward ? ` ${reward} Franken verdient.` : ''), 7)
+    return !old
+  }
+  function depart(run) {
+    station.end()
+    if (run.phase === 'lost') {
+      game.health = Math.max(50, before)
+      chime('fail')
+      show('Anschluss verpasst', run.reason + '. Tritt wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
+      // Nobody has to walk back through the whole station.
+      player.reset(depot.retry)
+      return
+    }
+    if (!honour('train', run, `${run.cases} Koffer verladen, ${run.lost} verloren.`)) return
+    q.found = run.track
+    bag.drop('case', suitcase())
+    tell('Neue Waffe', 'Ein Koffer ist beim Einladen aufgesprungen. Er liegt auf dem Perron.', 7)
+    queue.push(
+      ['Im Koffer', 'Kleider in deiner Grösse. Am Griff hängt ein Anhänger: «SG/01, Rückfahrt nicht vorgesehen.»', 8],
+      ['Funkgerät im Zug', '«… krrz … Hast du das gerade selbst eingeladen? Das war dein eigenes Gepäck.»', 7],
+      ['Funkgerät im Zug', '«Der Zug fährt ohne Lokführer. Wohin, das weiss nur, wer die Kapseln gebaut h… krrz …»', 8],
+    )
+  }
+  const suitcase = () => {
+    const { x, z } = depot.tracks[q.found].doors.D, { x: ax, z: az } = depot.tracks[q.found].doors.A
+    const d = Math.hypot(ax - x, az - z)
+    return { x: x + ((ax - x) / d) * 2.6, z: z + ((az - z) / d) * 2.6, yaw: 0.9 }
   }
   function send(hungry) {
     const options = grill.spawns.filter((s) => gap(s, player.p) > 11)
@@ -119,6 +164,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   }
   function mission(dt) {
     const { run } = q
+    if (run.kind === 'train') {
+      station.tick(dt)
+      q.strayed = station.strayed
+      if (run.over) finish()
+      return
+    }
     const away = gap(player.p, grill)
     q.strayed = away > grill.arena ? q.strayed + dt : 0
     if (!outside(player) || away > 45 || q.strayed > 5) run.fail('Du hast den Grill verlassen')
@@ -167,6 +218,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   }
   function prompt() {
     const { run } = q
+    if (run?.kind === 'train') return station.prompt()
     if (run) {
       if (nearMustard() && !nearGrill()) return { line: 'Senftube', info: 'Einmal kräftig auf die Wurst?', verb: 'Senf dazu' }
       if (!nearGrill()) return null
@@ -189,6 +241,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   // Returns true when the key was used, so that nothing else reacts to it.
   function action() {
     const { run } = q
+    if (run?.kind === 'train') {
+      if (station.action()) finish()
+      return true
+    }
     if (run) {
       if (nearMustard() && !nearGrill()) run.fail('Senf auf eine St. Galler Bratwurst? Niemals')
       else if (nearGrill()) {
@@ -274,10 +330,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     player.boost = (q.boosts.energy ? 1.25 : 1) * (q.boosts.heavy ? 0.8 : 1)
     game.recovery = q.boosts.coffee ? 2 : 1
     if (q.shop && (!outside(player) || gap(player.p, front(q.shop)) > 1.6)) q.shop = null
+    if (q.run?.kind !== 'train') station.idle(dt)
     if (q.run) return mission(dt)
-    const d = gap(player.p, grill.field)
-    if (d > grill.field.r + 0.8) armed = true
-    else if (armed && d < grill.field.r && outside(player) && !game.dying) start()
+    for (const [kind, { field }] of [['grill', grill], ['train', depot]]) {
+      const d = gap(player.p, field)
+      if (d > field.r + 0.8) armed[kind] = true
+      else if (armed[kind] && d < field.r && outside(player) && !game.dying) return start(kind)
+    }
   }
   function load(state) {
     if (q.run) game.dismiss()
@@ -285,15 +344,21 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     queue.length = 0
     stuck = null
     // A game saved inside the field must not start the mission by itself.
-    armed = false
+    armed.grill = armed.train = false
+    station.reset()
     q.coins = Math.floor(clean(state?.coins, 9999))
-    const medal = Math.floor(clean(state?.medals?.grill, 3))
-    q.medals = medal ? { grill: medal } : {}
+    q.medals = {}
+    for (const kind in armed) {
+      const medal = Math.floor(clean(state?.medals?.[kind], 3))
+      if (medal) q.medals[kind] = medal
+    }
+    q.found = depot.tracks[state?.found] ? +state.found : 1
     for (const key in q.boosts) q.boosts[key] = clean(state?.boosts?.[key], 90)
-    if (medal) bag.drop('tongs', grill.reward)
+    if (q.medals.grill) bag.drop('tongs', grill.reward)
+    if (q.medals.train) bag.drop('case', suitcase())
   }
   function save() {
-    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts } }
+    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts }, ...(q.medals.train && { found: q.found }) }
   }
   // While a mission runs, a save keeps the health from before it.
   Object.defineProperty(q, 'health', { get: () => (q.run ? before : game.health) })
