@@ -78,6 +78,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     player.lamp = !player.lamp
     press('torch', player.lamp)
   }
+  // On with the first start, whose click allows it. After that the player decides.
+  let greeted = false
   function audio() {
     press('audio', sound.toggle())
   }
@@ -138,6 +140,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     hintsUntil = t + 13
     $('hud').hidden = false
     press('torch', player.lamp)
+    if (!greeted) audio()
+    greeted = true
     $('backpack').classList.toggle('equipped', bag.equipped !== 'hands')
     wake()
   }

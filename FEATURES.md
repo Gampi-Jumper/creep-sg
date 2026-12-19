@@ -24,6 +24,7 @@ Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte 
 
 ## Bereits umgesetzt
 
+- [x] Ton ist beim Spielstart automatisch an (19. Dezember 2026).
 - [x] Regen abgestellt. Boden und Pfützen bleiben nass (19. Dezember 2026).
 - [x] Infizierte machen Laute, die mit der Nähe lauter und häufiger werden (19. Dezember 2026).
 - [x] Bratwurst-Alarm auf dem Marktplatz mit Leuchtfeld, drei Wellen, Medaillen, Grillzange, Franken und Funkspruch (19. Dezember 2026).

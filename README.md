@@ -2,7 +2,7 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**19. Dezember 2026 · Kein Regen, hörbare Infizierte.** Es regnet nicht mehr, der Boden bleibt nass und spiegelt. Infizierte stöhnen jetzt. Je näher sie sind, desto lauter und häufiger, und du hörst, aus welcher Richtung sie kommen. Wer dich verfolgt, knurrt. Der Ton ist zu Beginn aus und lässt sich mit **T** einschalten.
+**19. Dezember 2026 · Kein Regen, hörbare Infizierte.** Es regnet nicht mehr, der Boden bleibt nass und spiegelt. Infizierte stöhnen jetzt. Je näher sie sind, desto lauter und häufiger, und du hörst, aus welcher Richtung sie kommen. Wer dich verfolgt, knurrt. Der Ton ist ab dem Spielstart an, **T** schaltet ihn aus und wieder ein.
 
 **19. Dezember 2026 · Bratwurst-Alarm.** Auf dem Marktplatz steigt Rauch auf. Tritt in das leuchtende Feld, und die erste Mission beginnt: zwölf Bratwürste in drei Wellen wenden und rechtzeitig vom Grill nehmen, während Infizierte angreifen und klauen. Wer es schafft, bekommt Franken, findet eine Grillzange als zweite Waffe und hört die erste Stimme am Funkgerät. Die Franken gibst du an 39 Automaten der Marke «Selectod» in der ganzen Stadt für Heilung und Boosts aus.
 
@@ -52,7 +52,7 @@
 
 **16. Dezember 2026 · Strassen und Gebäude im ganzen Stadtgebiet** · Öffne **M** und zoome zum Beispiel in Winkeln, Bruggen oder St. Fiden hinein. Beim Vergrössern erscheinen Strassenflächen, Gebäudegrundrisse und Strassennamen. Klicke zum Reisen auf eine Strasse. Die Mini-Map zeigt auch in den Aussenquartieren die Strassen in deiner Umgebung.
 
-**16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
+**16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton aus und ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
 
 **16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ **M** drücken. **H** blendet das gesamte HUD ein und aus.
 
@@ -132,7 +132,7 @@ Neun Infizierte haben feste Orte, rund 1100 weitere stehen zufällig verteilt an
 
 Die Infizierten holen unterschiedlich lange aus und setzen nach einem Fehlschlag schneller nach. Ein früher Treffer kann das Ausholen unterbrechen. Hat die Figur sich schon auf die Bewegung festgelegt, kannst du noch seitlich ausweichen. Drei eigene Treffer besiegen sie für diesen Durchlauf.
 
-Bei einem Treffer siehst du ein kleines Kreuz in der Bildmitte und kurze Blutspritzer am Gegner. Wirst du selbst getroffen, erscheinen für einen Moment Tropfen am Bildrand. Bei reduzierter Bewegung entfallen die Tropfen am Bildrand. Oben rechts stehen deine Lebenspunkte als Zahl und vier Balken. Ein gegnerischer Treffer kostet 25 von 100 Punkten. Mit **T** hörst du Schritte, Atem und Treffer.
+Bei einem Treffer siehst du ein kleines Kreuz in der Bildmitte und kurze Blutspritzer am Gegner. Wirst du selbst getroffen, erscheinen für einen Moment Tropfen am Bildrand. Bei reduzierter Bewegung entfallen die Tropfen am Bildrand. Oben rechts stehen deine Lebenspunkte als Zahl und vier Balken. Ein gegnerischer Treffer kostet 25 von 100 Punkten. Du hörst Schritte, Atem und Treffer.
 
 Bei null Lebenspunkten erscheint «Signal verloren». In der geschlossenen Kapsel beginnt der nächste Zyklus mit voller Gesundheit und leeren Händen. Der Schläger liegt wieder draussen und die Infizierten sind zurück. Die Zyklusnummer erscheint an der Schaltfläche zum Öffnen.
 
@@ -180,7 +180,7 @@ Auch in Kurven kannst du zwischen den Wagen wechseln. Die Halteanzeigen bleiben 
 
 Der Haupteingang liegt seitlich im Hof. Hinter der Glastür führen nasse Schuhabdrücke durch die Halle. Zwischen den Betonstützen stehen zwei offene, gegenläufig angeordnete Treppen. Von der Mitte aus geht es nach oben. Im ersten Untergeschoss liegt die verlassene Mensa **mampf.** Die Aula erstreckt sich über zwei Geschosshöhen. Hinter den leeren Stuhlreihen und dem blauen Vorhang verliert sich das Licht.
 
-Im Durchgang zur Schule für Gestaltung liegen Papier und Schmutz auf dem feuchten Boden. An den Wänden zeichnen sich dunkle Feuchtigkeitsspuren ab. **F** schaltet die Taschenlampe ein. Mit **T** hörst du den Regen, das Summen der Lampen und den Nachhall der Schritte. Die Mini-Map zeigt das aktuelle Geschoss, die Treppen und im Erdgeschoss die Ausgänge.
+Im Durchgang zur Schule für Gestaltung liegen Papier und Schmutz auf dem feuchten Boden. An den Wänden zeichnen sich dunkle Feuchtigkeitsspuren ab. **F** schaltet die Taschenlampe ein. Du hörst das Summen der Lampen und den Nachhall der Schritte. Die Mini-Map zeigt das aktuelle Geschoss, die Treppen und im Erdgeschoss die Ausgänge.
 
 ### Aussenbereiche
 
@@ -214,7 +214,7 @@ Beim Reinzoomen erscheinen die neuen Orte, soweit Platz für die Namen ist. Die 
 
 1. Drücke **M** und wähle **Schnellziele & Trameinfahrten → Marktplatz → Trogen**. Du kannst auch zu Fuss zu einem Halt gehen.
 2. Warte neben der Tür auf der Perronseite, bis sie ganz offen ist. Drücke **E** oder tippe auf **Einsteigen**.
-3. Im Wagen kannst du dich mit der Maus oder den Pfeiltasten umsehen und mit **WASD** im Gang bewegen. **T** aktiviert den Ton.
+3. Im Wagen kannst du dich mit der Maus oder den Pfeiltasten umsehen und mit **WASD** im Gang bewegen. **T** schaltet den Ton aus und ein.
 4. Nach der Abfahrt kannst du mit **E** den Ausstieg am Spisertor vormerken. Sobald die Türen dort offen sind, steigst du automatisch aus. Du kannst auch warten und bei offenen Türen selbst **E** drücken. Ohne Vormerkung fährst du weiter. Am letzten Halt im Spielgebiet steigst du automatisch aus.
 
 [Einstieg](outputs/Nachtfall-Einstieg.jpg) · [Blick durch den Wagen](outputs/Nachtfall-Innenraum.jpg)
@@ -348,6 +348,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der Mission ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Ton beim Start an. Beide Builds, `npm test` und `git diff --check` bestanden. In der Offline-Datei in Brave geprüft: Ton läuft nach «Neues Spiel» und nach «Weiterspielen», **T** schaltet ihn aus, und nach der Rückkehr aus dem Hauptmenü bleibt er aus. Keine Browserfehler.
 
 19. Dezember 2026 · Kein Regen, hörbare Infizierte. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft Lautstärke, Häufigkeit, Richtung und Stille nach dem Besiegen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln wurden die Laute gemessen: in 12 m Entfernung zwei in 7 s bei −28 dB, in 2 m fünf in 7 s bei −19 dB, ohne Übersteuern. Der Marktplatz ist ohne Regen angesehen. Keine Browserfehler. Wie die Stimmen klingen, ist nur gemessen und nicht angehört.
 
