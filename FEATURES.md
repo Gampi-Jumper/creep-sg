@@ -23,6 +23,7 @@ Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen M
 
 ## Bereits umgesetzt
 
+- [x] Doppelte Wartehallen an den Haltestellen entfernt, die ursprünglichen bleiben (19. Dezember 2026).
 - [x] Brücken und Tunnelportale näher am Original: echte Bauweise der grossen Sitterbrücken, zwölf ergänzte Brücken und Stege, 18 vergitterte Portale, versperrte Auffahrten geöffnet (19. Dezember 2026).
 - [x] Mehr Details in allen Quartieren: Zäune, Hecken, Mauern, Treppen, Haltestellen und Brunnen nach der Vermessung, dazu verlassene Autos, zugenagelte Fenster und Spuren der Flucht (19. Dezember 2026).
 - [x] Lebens- und Deckungsanzeige leicht vergrössert (19. Dezember 2026).

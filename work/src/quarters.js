@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { matte, box, tube, mesh, group, vec, rng, canvas, asTexture, up, TAU } from './utils'
 import { worn } from './wear'
 import { shell } from './shell'
-import { tiles, tileKey, tileSize, chance, reserved, treads, wallThickness, parking } from './grounds'
+import { tiles, tileKey, tileSize, chance, reserved, furnished, treads, wallThickness, parking } from './grounds'
 import { bodies, car, carColors, flasher } from './wrecks'
 import { windowLayout } from './wallSupport'
 import { nearRail } from './railBed'
@@ -596,7 +596,7 @@ export function quarters(scene, land, city, bulbs, data) {
   function shelter(to, s, o, r, stop) {
     const { area } = wallThickness(o.ring)
     if (area > 130 || area < 2.2 || nearRail(o.x, o.z, 2.4) || spans.height(o.x, o.z) !== -Infinity) return
-    if (o.ring.some((p) => sample(...p) === 4)) return
+    if (o.ring.some((p) => sample(...p) === 4) || furnished(o)) return
     const ring = o.ring, n = ring.length, base = Math.max(...ring.map((p) => ground(...p)))
     if (base - Math.min(...ring.map((p) => ground(...p))) > 1.5) return
     const covered = !clear(o.x, o.z)

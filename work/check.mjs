@@ -942,8 +942,9 @@ import { exploration, sight } from './src/exploration.js'
   console.log('Spielstände · Speichern, Laden, Tram, Innenraum, Karte, Tod und beschädigte Daten')
 }
 
-import { tiles, kinds as surveyed, unpack, treads, parking, wallThickness } from './src/grounds.js'
-import { nearRail as onRails } from './src/railBed.js'
+import { tiles, kinds as surveyed, unpack, treads, parking, wallThickness, furnished } from './src/grounds.js'
+import { nearRail as onRails, roofed, onPlatform } from './src/railBed.js'
+import { routes as tramRoutes, platformSide as sideOf } from './src/timetable.js'
 {
   const buffer = (name) => { const b = read(name); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }
   const objects = JSON.parse(read('objects').toString())
@@ -967,6 +968,27 @@ import { nearRail as onRails } from './src/railBed.js'
   })
   assert.equal(treads([[0, 0], [2, 0], [2, 6], [0, 6]], () => 3).length, 0)
   assert.ok(Math.abs(wallThickness([[0, 0], [10, 0], [10, 0.4], [0, 0.4]]).thickness - 0.385) < 0.01)
+  // Surveyed shelters never stand in the hand-built tram stops, but the others stay.
+  const roofs = [...field.values()].flatMap((t) => t.objects).filter((o) => o.kind === 'stops' || o.kind === 'shelters')
+  const free = roofs.filter((o) => !furnished(o))
+  const hull = (ring, x, z) => ring.reduce((c, [a, b], i) => {
+    const [u, v] = ring[(i + 1) % ring.length]
+    return b > z !== v > z && x < ((u - a) * (z - b)) / (v - b) + a ? !c : c
+  }, false)
+  for (const [side, route] of tramRoutes.entries())
+    for (const [i, s] of route.stops.entries()) {
+      if (!roofed(i) || (side && (i === 0 || i === 6))) continue
+      for (let d = -18; d <= 18; d++)
+        for (const w of [1.6, 2.6, 3.5, 4.4, 5.2]) {
+          const p = route.at(s + d), q = route.at(s + d + 1), l = Math.hypot(q.x - p.x, q.z - p.z)
+          const x = p.x - ((q.z - p.z) / l) * w * sideOf(i, side), z = p.z + ((q.x - p.x) / l) * w * sideOf(i, side)
+          const hit = free.find((o) => Math.hypot(o.x - x, o.z - z) < 40 && hull(o.ring, x, z))
+          assert.ok(!hit, 'Doppelte Wartehalle an Haltestelle ' + i + ' ' + hit?.x + ' ' + hit?.z)
+        }
+    }
+  const spared = roofs.filter((o) => onPlatform(o.ring))
+  assert.ok(spared.length > 4 && spared.length < 14, 'Wartehallen an Perrons ' + spared.length)
+  assert.ok(free.length > roofs.length - 40)
   let cars = 0
   for (const tile of field.values())
     for (const pole of tile.poles) {

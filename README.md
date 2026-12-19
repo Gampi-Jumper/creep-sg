@@ -2,6 +2,8 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**19. Dezember 2026 · Doppelte Wartehallen entfernt.** An Riethüsli, Güterbahnhof, Spisertor und auf dem Marktplatz standen Unterstände aus der Vermessung in oder direkt neben den schon vorhandenen Bauten. Die sechs überzähligen Dächer sind weg, die bisherigen Haltestellen bleiben.
+
 **19. Dezember 2026 · Brücken und Tunnelportale.** Die grossen Brücken über die Sitter haben jetzt ihre echte Bauweise: Steinbögen an den beiden Bahnviadukten, der Betonbogen der Fürstenlandbrücke, das Stahlfachwerk der Haggenbrücke und die Sandsteingewölbe der Kräzernbrücke. Zwölf fehlende Brücken und Stege sind ergänzt. 18 Tunnelportale sind vergittert, dahinter flackert Licht. Viele Brücken, die bisher durch ein Geländer oder einen Zaun versperrt waren, sind wieder begehbar.
 
 **19. Dezember 2026 · Mehr Details in allen Quartieren.** Ausserhalb der Altstadt stehen jetzt Gartenzäune, Hecken, Mauern, Treppen mit Geländer, Bushaltestellen, Carports, Brunnen und Wegkreuze an ihren echten Standorten aus der amtlichen Vermessung. Dazu kommen Balkone, Briefkästen, Vordächer, Kamine und Dachgauben. Gruselig wird es durch verlassene Autos, teils mit offener Tür oder blinkenden Warnlichtern, zugenagelte Fenster, Kerzen, Koffer, Kinderwagen und Vermisstenanzeigen.
@@ -330,6 +332,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Doppelte Wartehallen. Beide Builds, `npm test` und `git diff --check` bestanden. Alle 1’645 vermessenen Unterstände wurden im laufenden Spiel mit den übrigen Bauten verglichen. Riethüsli, Güterbahnhof, Spisertor, Schülerhaus und Marktplatz sind danach in Brave angesehen. Ein neuer Test meldet künftige Doppelungen an den Tramhaltestellen.
 
 19. Dezember 2026 · Brücken und Tunnelportale. Beide Builds, `npm test` und `git diff --check` bestanden. In einer lokalen Prüfkopie in Brave bei 1280 × 800 Pixeln lief eine Testfigur über alle 57 Brücken und an alle 18 Portale. Die neuen Brücken sind begehbar oder enden an der Barrikade, alle Portale halten. Von den 45 bisherigen Brücken waren vorher 20 auf der geraden Testroute versperrt, jetzt noch 5. Eine davon endet an der Plattform des Stadions, vier sind verzweigte Übergänge. Die grossen Brücken und 14 Portale wurden angesehen. Alle 28 getesteten Infizierten erreichten den Spieler. In der Offline-Datei wurden Start und Speichern geprüft. Keine Browserfehler. An sieben Strecken dauerte ein Bild im Median 17 bis 25 ms, in der Version davor 17 bis 24 ms.
 

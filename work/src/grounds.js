@@ -1,5 +1,5 @@
 import { rng } from './utils.js'
-import { nearRail } from './railBed.js'
+import { nearRail, onPlatform } from './railBed.js'
 import { here, bank } from './arenaPlan.js'
 import { inCourt, venues } from './venuePlan.js'
 import { sites } from './sites.js'
@@ -47,10 +47,13 @@ export const chance = (x, z) => rng(Math.round(x * 20) * 7919 + Math.round(z * 2
 
 // Places with their own hand-built surroundings keep them.
 const built = [...venues, ...sites]
+const onMarket = (x, z) => Math.hypot(x + 30, z + 222) < 95
+// A surveyed shelter stays away where a hand-built stop already stands.
+export const furnished = (o) => onMarket(o.x, o.z) || onPlatform(o.ring)
 export function reserved(x, z) {
   if (Math.hypot(x - 20, z - 30) < 120) return true
   if (x > -710 && x < -370 && z > -30 && z < 290) return true
-  if (Math.hypot(x + 30, z + 222) < 95) return true
+  if (onMarket(x, z)) return true
   const q = here(x, z)
   if (q && bank(q.u, q.v) < 24) return true
   return inCourt(x, z) || built.some((v) => Math.hypot(v.x - x, v.z - z) < Math.min(60, v.radius * 0.7))

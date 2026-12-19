@@ -1,7 +1,7 @@
 import { south, north, mouths } from './ruckhalde.js'
 import { group, matte } from './utils'
 import { part, block, rod, dark, steel, light, stone, white, glass, bench } from './transitKit'
-import { lengths } from './railBed'
+import { lengths, roofed } from './railBed'
 import { routes, platformSide, stopNames } from './timetable'
 import { tangent } from './tango'
 const concrete = matte(0x8b8d88)
@@ -41,7 +41,7 @@ function platform(kit, root, i, side) {
     }
     kit.bulb(g, 0, 2.464, -sgn * 0.29, 16)
   }
-  if (i === 3 || island) return
+  if (!roofed(i)) return
   // Individual supports follow the grade, including the steep eastern section.
   const count = i === 2 ? 5 : 2
   for (let j = 0; j < count; j++) {

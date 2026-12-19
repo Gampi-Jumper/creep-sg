@@ -56,6 +56,24 @@ for (const [side, r] of routes.entries())
         }
     }
   }
+// Stops with their own hand-built roofs. Marktplatz and the shared islands have none.
+export const roofed = (i) => i !== 3 && i < 7
+const covered = new Set([...platforms.values()].flat().filter((s) => roofed(s.i)))
+// Does an outline reach the platform, its roof or the strip right behind it?
+export function onPlatform(ring, depth = 6.3) {
+  const points = ring.flatMap(([x, z], i) => {
+    const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z) / 0.5) || 1
+    return Array.from({ length: n }, (_, k) => [x + ((u - x) * k) / n, z + ((v - z) * k) / n])
+  })
+  for (const { p, dx, dz, sign } of covered) {
+    if (Math.hypot(ring[0][0] - p.x, ring[0][1] - p.z) > 60) continue
+    for (const [x, z] of points) {
+      const u = x - p.x, v = z - p.z, along = u * dx + v * dz, away = (dx * v - dz * u) * sign
+      if (along > -0.03 && along < 1.03 && away > 0 && away < depth) return true
+    }
+  }
+  return false
+}
 export function bed(x, z, h) {
   const cell = grid.get(key(x, z))
   if (!cell) return h

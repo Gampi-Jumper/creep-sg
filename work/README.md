@@ -41,6 +41,7 @@ Annahmen für das Spiel: Pfeilerabstände an A1 und Haggenbrücke, Zahl der Bög
 | `gardens` | LCSF Gartenanlage, nur Ränder an Strasse, Trottoir oder Weg. Einfahrten bleiben offen. | 7’967 |
 
 - `src/grounds.js` enthält die reine Logik: Kacheln zu 80 m, Treppenstufen, Mauerstärke, Autoplätze neben Laternen und die Flächen mit eigenem Modell, die ausgespart bleiben (`reserved`).
+- `furnished` in `src/grounds.js` hält vermessene Unterstände von handgebauten Haltestellen fern. `onPlatform` in `src/railBed.js` prüft dafür den ganzen Umriss gegen die Perrons mit eigenem Dach (`roofed`), bis 6,3 m neben der Gleisachse. Auf dem Marktplatz gilt der Umkreis von 95 m um die Marktstände. Davon betroffen waren sechs gebaute Unterstände.
 - `src/quarters.js` baut Kacheln und Hausfronten schrittweise auf, mit 2,2 ms pro Bild, 6 ms bei fehlender Umgebung in der Nähe und 160 ms nach einer Schnellreise. Wiederkehrende Gegenstände sind instanziert. Kerzen und Warnblinker laufen über die Liste der Strassenlampen (`flame`, `blink` in `src/streets.js`).
 - `src/wrecks.js` modelliert drei Autotypen ohne Markenbezug mit erfundenen Kontrollschildern. `src/shell.js` sammelt Flächen, Balken und Pfosten in einer Geometrie.
 - Die Verteilung hängt nur vom Ort ab und ist in jedem Spiel gleich. Höhen, Materialien, Zaunarten, Autos, Balkone, Dachaufbauten und Anschläge sind gestalterische Annahmen.
