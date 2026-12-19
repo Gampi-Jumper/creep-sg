@@ -4,7 +4,7 @@ const round = (x) => Math.round(x * 1000) / 1000
 
 // Connects one save slot to the running game. The resume point is always a place
 // Movement.reset can reach: indoors it stays at the entrance, on the tram at the last stop.
-export function session({ player, bag, game, explored, store, where, stopNames, tunnels, arrivalView }) {
+export function session({ player, bag, game, explored, quest, store, where, stopNames, tunnels, arrivalView }) {
   let slot = -1,
     pose = null,
     place = '',
@@ -36,12 +36,13 @@ export function session({ player, bag, game, explored, store, where, stopNames, 
   function snapshot() {
     // Closing the page while the signal is lost must not undo the death.
     if (game.dying)
-      return { place: 'Klosterplatz', cycle: game.cycle + 1, health: 100, items: [], equipped: 'hands', fallen: [], lamp: false, pose: null, map: explored.save() }
+      return { place: 'Klosterplatz', cycle: game.cycle + 1, health: 100, items: bag.kept, equipped: 'hands', quest: quest?.save(), fallen: [], lamp: false, pose: null, map: explored.save() }
     track()
     return {
       place: pose ? place : 'Klosterplatz',
       cycle: game.cycle,
-      health: game.health,
+      health: quest?.health ?? game.health,
+      quest: quest?.save(),
       items: bag.items,
       equipped: bag.equipped,
       fallen: [...game.fallen],
@@ -61,6 +62,7 @@ export function session({ player, bag, game, explored, store, where, stopNames, 
     pose = null
     game.begin(state || {})
     explored.load(state?.map)
+    quest?.load(state?.quest)
     if (state) {
       bag.restore(state.items, state.equipped)
       const at = state.pose

@@ -212,8 +212,52 @@ export function soundEngine() {
       }
     }
   }
+  // Short signals for the missions and the machines: [Hz, start, length, level, wave].
+  const signals = {
+    start: [[392, 0, 0.5, 0.05, 'triangle'], [294, 0.18, 0.9, 0.06, 'triangle']],
+    wave: [[196, 0, 0.5, 0.07, 'sawtooth'], [185, 0.02, 0.7, 0.06, 'sawtooth']],
+    cleared: [[392, 0, 0.25, 0.04, 'triangle'], [523, 0.14, 0.5, 0.05, 'triangle']],
+    golden: [[988, 0, 0.16, 0.05, 'sine'], [1319, 0.09, 0.34, 0.05, 'sine']],
+    turn: [[440, 0, 0.09, 0.04, 'triangle']],
+    serve: [[659, 0, 0.14, 0.05, 'triangle'], [880, 0.08, 0.3, 0.05, 'triangle']],
+    early: [[233, 0, 0.2, 0.05, 'square'], [220, 0.1, 0.24, 0.04, 'square']],
+    burnt: [[165, 0, 0.5, 0.06, 'sawtooth']],
+    stolen: [[311, 0, 0.18, 0.05, 'square'], [208, 0.14, 0.4, 0.05, 'square']],
+    won: [[523, 0, 0.3, 0.06, 'triangle'], [659, 0.16, 0.3, 0.06, 'triangle'], [784, 0.32, 0.3, 0.06, 'triangle'], [1047, 0.48, 0.9, 0.06, 'triangle']],
+    fail: [[294, 0, 0.4, 0.06, 'triangle'], [247, 0.26, 0.4, 0.06, 'triangle'], [196, 0.52, 1, 0.07, 'triangle']],
+    coin: [[1568, 0, 0.09, 0.04, 'sine'], [2093, 0.06, 0.35, 0.045, 'sine']],
+    deny: [[196, 0, 0.14, 0.05, 'square'], [196, 0.18, 0.2, 0.05, 'square']],
+    radio: [[1180, 0, 0.07, 0.02, 'square'], [880, 0.11, 0.05, 0.02, 'square'], [1320, 0.2, 0.09, 0.02, 'square']],
+  }
+  // Noise bursts: [filter Hz, length, level].
+  const rustle = { sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], radio: [2100, 1.6, 0.3], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3] }
+  function chime(kind) {
+    if (!enabled || paused) return
+    const t = ctx.currentTime
+    const fade = (amp, at, length, level) => {
+      amp.setValueAtTime(0.0001, at)
+      amp.linearRampToValueAtTime(level, at + 0.012)
+      amp.exponentialRampToValueAtTime(0.0001, at + length)
+    }
+    for (const [hz, delay, length, level, type] of signals[kind] || []) {
+      const osc = ctx.createOscillator()
+      osc.type = type
+      osc.frequency.value = hz
+      fade(filtered(osc, 'lowpass', 3800, 0.6, 0), t + delay, length, level)
+      osc.start(t + delay)
+      osc.stop(t + delay + length)
+    }
+    if (!rustle[kind]) return
+    const [hz, length, level] = rustle[kind]
+    const src = ctx.createBufferSource()
+    src.buffer = noise
+    fade(filtered(src, 'bandpass', hz, 0.8, 0), t, length, level)
+    src.start(t, Math.random() * 2)
+    src.stop(t + length)
+  }
   return {
     effect,
+    chime,
     step,
     hatch(){
       if (!enabled || paused)return

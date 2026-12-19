@@ -33,7 +33,7 @@
         <small>Aktueller Auftrag</small>
         <strong id="question"></strong>
         <span id="goal"></span>
-        <span id="findNote" hidden><b>Baseballschläger aufgehoben</b><span>Zum Ausrüsten die mittlere Maustaste halten oder I drücken.</span></span>
+        <span id="findNote" hidden><b id="noteTitle"></b><span id="noteText"></span></span>
       </section>
       <nav>
         <button class="round" id="backpack" title="Inventar (I oder mittlere Maustaste)" aria-label="Inventar" aria-controls="inventoryWheel" aria-expanded="false">
@@ -86,6 +86,18 @@
         <span id="guardText"></span>
         <i></i>
       </div>
+      <div id="purse" hidden><b id="coins"></b><span id="boosts"></span></div>
+      <section id="grill" hidden aria-label="Bratwurst-Alarm">
+        <div><strong id="grillWave"></strong><span id="grillScore"></span></div>
+        <ol id="grillList"></ol>
+        <p id="grillWarning" role="alert" hidden></p>
+      </section>
+      <div id="banner" role="status" hidden><strong id="bannerTitle"></strong><span id="bannerText"></span></div>
+      <section id="shop" hidden aria-label="Selectod-Automat">
+        <header><strong>Selectod</strong><span id="shopCoins"></span></header>
+        <ol id="shopList"></ol>
+        <p>Das Spiel läuft weiter. Schau dich um.</p>
+      </section>
       <button id="minimap" title="Stadtkarte (M)" aria-label="Mini-Map – Stadtkarte öffnen">
         <canvas id="radar" width="400" height="400"></canvas>
       </button>
@@ -140,6 +152,7 @@
           <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
           <span><kbd>Linksklick</kbd> Schlagen</span><span><kbd>Q</kbd> Schlagen per Tastatur</span>
           <span><kbd>E</kbd> Aufheben</span><span><kbd>I</kbd> Inventar</span>
+          <span><kbd>1–5</kbd> Am Automaten kaufen</span>
           <span><kbd>E</kbd> GBS betreten / verlassen</span><span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
           <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
           <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>

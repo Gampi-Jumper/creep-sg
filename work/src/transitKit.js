@@ -114,9 +114,9 @@ function weatherPrint(c, title, slot) {
 }
 
 // One shared hand-lettered atlas per district, one draw per hardware finish.
-export function transitKit(scene, land, city, bulbs) {
+export function transitKit(scene, land, city, bulbs, rows = 16) {
   const root = group(scene),
-    ctx = canvas(4096, 2048),
+    ctx = canvas(4096, rows * 128),
     atlas = new Map()
   const labels = new T.MeshBasicMaterial({ map: asTexture(ctx) })
   const position = (obj, x, y, z) => obj.localToWorld(vec(x, y, z))
@@ -137,7 +137,7 @@ export function transitKit(scene, land, city, bulbs) {
     const id = [title, bg, ink, Math.round((w / h) * 10)].join('|')
     if (!atlas.has(id)) {
       const slot = atlas.size
-      if (slot >= 128) throw new Error('Schilderatlas voll')
+      if (slot >= rows * 8) throw new Error('Schilderatlas voll')
       atlas.set(id, slot)
       ctx.save()
       ctx.translate((slot % 8) * 512, Math.floor(slot / 8) * 128)
@@ -183,7 +183,7 @@ export function transitKit(scene, land, city, bulbs) {
       uv.setXY(
         i,
         ((index % 8) + 0.008 + 0.984 * uv.getX(i)) / 8,
-        1 - (Math.floor(index / 8) + 0.024 + 0.952 * (1 - uv.getY(i))) / 16,
+        1 - (Math.floor(index / 8) + 0.024 + 0.952 * (1 - uv.getY(i))) / rows,
       )
     mesh(g, plane, labels, x, y, z).rotation.y = angle
   }

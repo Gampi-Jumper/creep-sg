@@ -129,12 +129,13 @@ export class Movement {
     if (this.ride || this.story.locked) return
     const dir = forward(this.yaw)
     const speed = this.guarding ? 1.05 : keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4.83 : 1.76
+    const boost = this.boost ?? 1
     const walk = dir
       .clone()
       .multiplyScalar(down('KeyW') - down('KeyS'))
       .addScaledVector(vec(-dir.z, 0, dir.x), down('KeyD') - down('KeyA'))
       .clampLength(0, 1)
-      .multiplyScalar(speed)
+      .multiplyScalar(speed * boost)
     const length = walk.length()
     if (!this.school && !this.mall && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
       const foot = (x, z) => {

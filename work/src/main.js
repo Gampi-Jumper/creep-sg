@@ -4,6 +4,8 @@ import { session } from './session.js'
 import { arrivalView } from './traffic'
 import { stopNames } from './timetable.js'
 import { tunnels } from './hub.js'
+import { quest as createQuest } from './quest.js'
+import { questModels } from './questModels.js'
 import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
@@ -97,11 +99,13 @@ async function run() {
   player.trains = streetLights.trains
   streetLights.bulbs.push(...land.lights)
   const neighbourhood = quarters(scene, land, city, streetLights.bulbs, objects)
+  const drawQuest = questModels(scene, land, city, streetLights.bulbs)
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
   const gear = inventoryModel(scene, land, bag)
   const sound = soundEngine()
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
+  const quest = createQuest({ player, bag, game, sound })
   const updateImpacts = impacts(scene, land, game, player)
   const rain = weather(scene, land, streetLights.bulbs)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
@@ -113,12 +117,12 @@ async function run() {
   player.shopping = mallInterior()
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
   const explored = exploration()
-  const hud = createHud(player, land, sound, bag, game, explored, () => {
+  const hud = createHud(player, land, sound, bag, game, quest, explored, () => {
     journey.stop()
     launcher.show()
   }, () => journey.status)
   const journey = session({
-    player, bag, game, explored, store, stopNames, tunnels, arrivalView,
+    player, bag, game, explored, quest, store, stopNames, tunnels, arrivalView,
     where: () => hud.place,
   })
   launcher.onStart = (slot, state) => {
@@ -170,6 +174,7 @@ async function run() {
     // Physics contact and short animation events survive slow render frames.
     const steps = Math.ceil(elapsed * 30)
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
+    quest.tick(elapsed)
     animateInfected(game, player, t)
     updateImpacts(elapsed)
     journey.tick(elapsed)
@@ -178,7 +183,7 @@ async function run() {
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
     player.frame(camera)
-    gear.update(player)
+    gear.update(player, haze.attach)
     if (player.school || player.mall) {
       sound.shelter(true, true)
       sound.rail(player)
@@ -190,6 +195,7 @@ async function run() {
       return
     }
     updateCapsule(p)
+    drawQuest(quest, p, t)
     tracks(p)
     arena(p)
     const air = arenaAir(p)

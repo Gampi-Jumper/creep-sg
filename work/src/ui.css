@@ -639,7 +639,7 @@ a {
 }
 #guard {
   position: fixed;
-  top: calc(27px + 104px);
+  top: calc(27px + 146px);
   right: var(--edge);
   display: flex;
   align-items: center;
@@ -744,6 +744,90 @@ a {
     display: none;
   }
 }
+
+/* Purse, vending machine and the sausage mission */
+#purse {
+  position: fixed;
+  top: calc(27px + 104px);
+  right: var(--edge);
+  display: flex;
+  gap: 12px;
+  padding: 6px 15px;
+  background: #091420b8;
+  border: 1px solid #ffe7b737;
+  border-radius: 18px;
+  color: #edd198;
+  font-size: 14px;
+}
+#purse b { font-size: 15px; font-variant-numeric: tabular-nums }
+#boosts { color: #9fe9ee }
+#boosts:empty { display: none }
+#shop {
+  position: fixed;
+  right: max(var(--edge), 12vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 340px;
+  padding: 16px 18px 12px;
+  background: linear-gradient(150deg, #3b1513ee, #120b0df2);
+  border: 1px solid #bfe9dc55;
+  border-radius: 12px;
+  box-shadow: 0 8px 40px #000a;
+}
+#shop header { display: flex; justify-content: space-between; align-items: baseline; color: #bfe9dc }
+#shop header strong { font: 22px Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f3e7cf }
+#shop ol, #grill ol { list-style: none; margin: 12px 0 0; padding: 0 }
+#shop li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #ffffff1c; font-size: 13px; color: #cfd6d3 }
+#shop li span { flex: 1 }
+#shop li b { display: block; font-size: 15px; color: #fff6e6 }
+#shop li em { font-style: normal; font-weight: 700; color: var(--gold); white-space: nowrap }
+#shop li.dear { opacity: 0.45 }
+#shop p { margin: 8px 0 0; font-size: 12px; color: #d9a79c }
+#grill {
+  position: fixed;
+  top: 27px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 340px;
+  padding: 10px 16px 12px;
+  background: #0b1016d9;
+  border: 1px solid #ff9d4a55;
+  border-radius: 12px;
+  text-align: center;
+}
+#grill div { display: flex; justify-content: space-between; gap: 22px; font-size: 14px }
+#grill strong { color: #ffb873 }
+#grill ol { display: flex; justify-content: center; gap: 9px; margin-top: 9px }
+#grill li { width: 78px; font-size: 11px; color: #c6ccd0 }
+#grill li i {
+  display: block;
+  height: 13px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  border: 1px solid #ffffff3d;
+  /* The right end of the bar is the golden window. */
+  background:
+    linear-gradient(90deg, #d8b7a0 var(--heat), transparent var(--heat)),
+    linear-gradient(90deg, #262c33 var(--golden), #8a5a1c var(--golden));
+}
+#grill li.next i { border-color: #fff3d8 }
+#grill li.golden { color: #ffd27c; font-weight: 700 }
+#grill li.golden i { background: linear-gradient(90deg, #ffb63d var(--heat), #7a2a14 var(--heat)); box-shadow: 0 0 12px #ffae3da0 }
+#grill li.served i { background: #6f9d62 }
+#grill li.burnt i { background: #16110f }
+#grill li.stolen i { background: #7d2420 }
+#grill li.raw { opacity: 0.45 }
+#grillWarning { margin: 9px 0 0; font-size: 16px; font-weight: 700; color: #ff8975 }
+#banner {
+  position: fixed;
+  top: 27%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 80vw);
+  text-align: center;
+}
+#banner strong { display: block; font: 40px/1.2 Georgia, serif; color: #fff3da }
+#banner span { display: block; margin-top: 8px; font-size: 17px; color: #e6ecec }
 
 /* Title screen. The picture is a frame of the game at the capsule. */
 #launcher {

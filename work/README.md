@@ -2,6 +2,30 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Bratwurst-Alarm und Automaten am 19. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/bratwurst.js` | Regeln der Mission ohne Grafik und Eingabe: Wellen, Garzeiten, Verluste, Medaille |
+| `src/vending.js` | Artikel, Preise, Wirkung und Wahrscheinlichkeit einer klemmenden Ausgabe |
+| `src/quest.js` | Auftrag, Leuchtfeld, Mission, Franken, Boosts, Automaten, Spielstand |
+| `src/questSites.js` | Standorte von Grill, Feld, Senf, Belohnung, Einstiegen und 39 Automaten |
+| `src/questModels.js`, `src/tongs.js` | Grill, Rauch, Leuchtfeld, Würste, Automaten und Grillzange |
+
+| Welle | Würste | Golden bis verbrannt je Seite | Infizierte, davon hungrig | Gleichzeitig |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | 12,5 bis 18 s | 2, 1 | 1 |
+| 2 | 4 | 10,5 bis 15 s | 4, 2 | 2 |
+| 3 | 5 | 9 bis 12,8 s | 6, 3 | 2 |
+
+E bedient immer die Wurst, die dem Verbrennen am nächsten ist. Ein Griff vor der goldenen Phase senkt die Hitze auf 40 % und bindet die Hand 1,1 s. Servieren gibt 10 Leben, eine überstandene Welle 25. Gold gibt es ohne verlorene Wurst und mit höchstens vier Treffern, Silber bis zwei verlorene.
+
+`encounters.js` führt die Angreifer als Gäste (`summon`, `besiege`, `dismiss`). Sie zählen nicht zu den besiegten Infizierten im Spielstand. Mit `lure` läuft eine Figur zum Grill und frisst dort 1,7 s, ausser du stehst näher als 2,4 m. `game.onDefeat` fängt den Tod in der Mission ab. Der Spielstand behält in dieser Zeit die Lebenspunkte von vorher. Das Feld startet erst nach einem Eintritt von aussen, also nicht direkt nach dem Laden.
+
+Die Werte der Waffen stehen in `weapons` in `inventory.js`. Nach einem Treffer mit dem Schläger kommt der Gegenschlag, bevor die Deckung oben ist. Dagegen hilft ein Schritt zurück. Mit der Zange reicht die Zeit zum Blocken, jeder Block kostet dafür 25 % mehr Deckung.
+
+Die Standorte der Automaten stammen aus einer Suche nach ebenen, befestigten Stellen an geraden Wänden mit mindestens 60 m Abstand. Alle Automaten teilen sich zwei InstancedMeshes.
+
 ## Brücken und Tunnelportale am 19. Dezember 2026
 
 Lage und Umriss stammen aus der amtlichen Vermessung und dem Stadtmodell. Es gibt keine neue Datendatei. Beim Bauen genügen `src/crossings.js`, `assets/decks.json` und `assets/tracks.json`.
@@ -207,8 +231,12 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Kapsel öffnen | E oder Schaltfläche **Kapsel öffnen** |
 | Schlag bei ausgerüstetem Schläger | Linksklick oder Q |
 | Blocken bei ausgerüstetem Schläger | Rechte Maustaste halten |
-| Fund vor der Kapsel | E oder **Aufheben** |
-| Ausrüsten und Verstauen | Mittlere Maustaste halten, rechts Schläger oder links leere Hände wählen und loslassen |
+| Waffe am Boden | E oder **Aufheben** |
+| Am Grill wenden und servieren | E |
+| Automat öffnen und schliessen | E, schliessen auch mit Esc |
+| Am Automaten kaufen | 1 bis 5 |
+| Klemmenden Automaten lösen | Schlagen oder E |
+| Ausrüsten und Verstauen | Mittlere Maustaste halten, Fach wählen und loslassen |
 | Inventar per Klick oder Tastatur | I, kurzer Mittelklick oder Rucksack. Fach anklicken oder mit ← / → und Enter wählen. Esc bricht ab. |
 | Gehen und seitwärts ausweichen | W A S D |
 | Rennen | Umschalttaste gedrückt halten |

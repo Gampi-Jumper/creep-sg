@@ -1,7 +1,8 @@
 import { glove, guardPose, swingPose } from './glove.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
-import { pickup } from './inventory.js'
+import { pickup, weapons } from './inventory.js'
+import { tongsModel } from './tongs.js'
 
 // The same maple grain, chipped enamel and cloth tape are seen up close and on the pavement.
 function finish() {
@@ -87,8 +88,8 @@ function batModel() {
   return new T.Mesh(geo, matte(0xffffff, { map: finish(), emissive: 0x533417 }))
 }
 
-function floorItem(scene, land, bat) {
-  const { x, z, yaw } = pickup
+function floorItem(scene, land, bat, place, length = 0.848) {
+  const { x, z, yaw } = place
   const dx = Math.cos(yaw),
     dz = Math.sin(yaw)
   const floor = (s) => land.ground(x + s * dx, z + s * dz)
@@ -98,7 +99,7 @@ function floorItem(scene, land, bat) {
   const center = vec(x, low + ((high - low) * 0.41) / 0.79, z)
   const root = group(scene)
   root.add(bat)
-  bat.position.copy(center).addScaledVector(axis, -0.424)
+  bat.position.copy(center).addScaledVector(axis, -length / 2)
   bat.quaternion.setFromUnitVectors(vec(0, 1, 0), axis)
   bat.rotateY(0.93)
   bat.receiveShadow = true
@@ -146,7 +147,8 @@ function floorItem(scene, land, bat) {
 // A separate camera keeps the carried item at a consistent scale in buildings and on the tram.
 export function inventoryModel(scene, land, bag) {
   const item = batModel()
-  const dropped = floorItem(scene, land, item)
+  const dropped = { bat: floorItem(scene, land, item, pickup) }
+  const tongs = tongsModel()
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
   const hand = group(layer)
@@ -156,6 +158,13 @@ export function inventoryModel(scene, land, bag) {
   hand.add(held)
   held.position.y = -0.15
   held.rotation.y = 1.56
+  const pliers = new T.Mesh(tongs.geometry, tongs.material.clone())
+  pliers.material.emissive.setHex(0x060504)
+  hand.add(pliers)
+  pliers.position.y = -0.1
+  pliers.rotation.y = 0.5
+  const grips = { bat: held, tongs: pliers }
+  let shown = 'bat'
   const fitArm = glove(layer, hand)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
   key.position.set(-2, 3, 1)
@@ -165,11 +174,27 @@ export function inventoryModel(scene, land, bag) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let visible = 0
   return {
-    update(player) {
-      dropped.visible = !bag.has('bat') && Math.hypot(player.p.x - pickup.x, player.p.z - pickup.z) < 48
+    update(player, attach) {
+      for (const id in bag.floor)
+        if (!dropped[id] && id === 'tongs') {
+          dropped[id] = floorItem(scene, land, tongs, bag.floor[id], 0.5)
+          attach(dropped[id])
+        }
+      for (const id in dropped) {
+        const place = bag.floor[id]
+        dropped[id].visible = !!place && !bag.has(id) && Math.hypot(player.p.x - place.x, player.p.z - place.z) < 48
+      }
     },
     draw(renderer, camera, player, t, dt, { swing, raise, jolt }) {
-      const wanted = bag.equipped === 'bat' ? 1 : 0
+      const weapon = weapons[bag.equipped]
+      const wanted = weapon ? 1 : 0
+      if (weapon) shown = bag.equipped
+      for (const id in grips) grips[id].visible = id === shown
+      // Both weapons share the poses, stretched to their own contact frame.
+      if (swing && weapon)
+        swing = swing < weapon.contact
+          ? (swing * weapons.bat.contact) / weapon.contact
+          : weapons.bat.contact + ((swing - weapon.contact) * (weapons.bat.time - weapons.bat.contact)) / (weapon.time - weapon.contact)
       visible = reduced ? wanted : T.MathUtils.damp(visible, wanted, 16, dt)
       if (visible < 0.01) return
       if (eye.aspect !== camera.aspect) {

@@ -6,25 +6,26 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
 
 ## Offen
 
-- [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll und lustig sein. Jeder Erfolg bringt die Geschichte weiter. Keine Markierung auf der Karte. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
+- [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll, nicht einfach und lustig sein. Jeder Erfolg bringt die Geschichte weiter. Keine Markierung auf der Karte. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
   - [ ] Am Hauptbahnhof
-  - [ ] Auf dem Marktplatz
+  - [x] Auf dem Marktplatz: Bratwurst-Alarm (19. Dezember 2026)
   - [ ] In einem fahrenden Tram
-- [ ] **Belohnungen.** Nach einem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. (19. Dezember 2026)
-- [ ] **Selecta-Automaten.** In der ganzen Stadt verteilt. Für Münzen gibt es Heilung und Boosts. (19. Dezember 2026)
+- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Beim Bratwurst-Alarm umgesetzt. (19. Dezember 2026)
 
-Vorschläge von Claude, noch nicht bestätigt: Bratwurst-Alarm auf dem Marktplatz als erstes Minispiel, Billettkontrolle im Tram, Letzte Durchsage am Hauptbahnhof, Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Die Infizierten stammen aus den Kapseln, und die eigene Kapsel SG/01 ist der Ursprung.
+Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte Durchsage am Hauptbahnhof, Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Die Infizierten stammen aus den Kapseln, und die eigene Kapsel SG/01 ist der Ursprung.
 
 ## Teilweise umgesetzt
 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
-| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Auftrag oben links, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Vier Plätze sind frei. |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Drei Plätze sind frei. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Bratwurst-Alarm auf dem Marktplatz mit Leuchtfeld, drei Wellen, Medaillen, Grillzange, Franken und Funkspruch (19. Dezember 2026).
+- [x] Automaten in der ganzen Stadt, die für Franken Heilung und Boosts verkaufen. Sie heissen im Spiel «Selectod» statt Selecta (19. Dezember 2026).
 - [x] Doppelte Wartehallen an den Haltestellen entfernt, die ursprünglichen bleiben (19. Dezember 2026).
 - [x] Brücken und Tunnelportale näher am Original: echte Bauweise der grossen Sitterbrücken, zwölf ergänzte Brücken und Stege, 18 vergitterte Portale, versperrte Auffahrten geöffnet (19. Dezember 2026).
 - [x] Mehr Details in allen Quartieren: Zäune, Hecken, Mauern, Treppen, Haltestellen und Brunnen nach der Vermessung, dazu verlassene Autos, zugenagelte Fenster und Spuren der Flucht (19. Dezember 2026).

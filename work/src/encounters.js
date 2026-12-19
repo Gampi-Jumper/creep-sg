@@ -5,6 +5,7 @@ import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
 import { world } from './hub.js'
 import { venues } from './venuePlan.js'
 import { newSeed } from './patrols.js'
+import { weapons } from './inventory.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
 // Fixed patrols, one of each kind. The random ones follow in patrols.js.
@@ -22,7 +23,6 @@ export const origins = [
 ]
 const direction = (a, b) => Math.atan2(b.x - a.x, b.z - a.z)
 const outside = (p) => !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
-export const swingTime = 0.72
 
 // The raised bat stops every hit from the front, but two or three of them use up
 // the strength. A broken guard has to recover before it can be raised again.
@@ -57,11 +57,16 @@ function actor(home, id, kind) {
     fallSide: 1,
     foot: 0,
     random: rng(212 + id * 491),
+    // A lure is a spot that attracts more than the player does.
+    lure: null,
+    chew: 0,
+    age: 0,
   }
 }
 
 export function encounters(player, bag, sound, nav = streetNavigation(player), fixed = origins, scatter = null) {
   let anchors = fixed
+  let base = fixed.length
   const actors = new Array(anchors.length)
   const active = []
   // Defeated patrols by anchor index. They stay away when a saved game is resumed.
@@ -71,6 +76,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     fallen,
     begin,
     health: 100,
+    hits: 0,
     dying: 0,
     hurt: 0,
     hit: 0,
@@ -90,13 +96,49 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       held = on
     },
     get ready() {
-      return bag.equipped === 'bat' && !player.story.locked && !game.dying && !player.ride
+      return bag.armed && !player.story.locked && !game.dying && !player.ride
     },
     strike() {
       if (!game.ready || game.swing || game.raise > 0.3) return
       game.swing = 0.0001
+      blow = weapons[bag.equipped]
     },
     step,
+    // Hunted by a mission: the ordinary patrols step aside until dismiss().
+    siege: false,
+    get guests() {
+      return actors.slice(base).filter(Boolean)
+    },
+    summon(place, kind) {
+      const p = nav.spawn(place)
+      if (!p) return null
+      const a = actor(p, actors.length, kind)
+      actors.push(a)
+      return a
+    },
+    stand: (place) => nav.spawn(place),
+    besiege() {
+      game.siege = true
+      actors.length = base
+      actors.fill(null)
+    },
+    dismiss() {
+      game.siege = false
+      actors.length = base
+      invincible = 2
+    },
+    // Noise draws everybody nearby to a point.
+    alarm(p, radius = 24) {
+      let count = 0
+      for (const a of actors) {
+        if (!a?.health || gap(a.p, p) > radius) continue
+        a.last = a.p.clone().set(p.x, a.p.y, p.z)
+        a.forget = 9
+        a.think = 0
+        count++
+      }
+      return count
+    },
   }
   // Resolve horizontal contact before the normal city collision pass so
   // neither the player nor the camera can walk through a living character.
@@ -119,12 +161,14 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   let invincible = 0
   let held = false
   let rest = 0
-  function begin({ health = 100, cycle = 1, fallen: gone = [], pose = null, seed }) {
-    bag.reset()
+  let blow = weapons.bat
+  function begin({ health = 100, cycle = 1, fallen: gone = [], pose = null, seed }, died = false) {
+    bag.reset(died)
     // Every new game and every cycle scatters the infected anew.
     game.seed = Number.isInteger(seed) ? seed : newSeed()
     anchors = scatter ? [...fixed, ...scatter(game.seed)] : fixed
-    actors.length = anchors.length
+    actors.length = base = anchors.length
+    game.siege = false
     actors.fill(null)
     fallen.clear()
     for (const i of gone) fallen.add(i)
@@ -154,7 +198,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     const { p, yaw } = player
     const side = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
     if (game.blocking && side < guardArc) {
-      game.guard = Math.max(0, game.guard - (guardCost[a.action?.kind] ?? 0.34))
+      game.guard = Math.max(0, game.guard - (guardCost[a.action?.kind] ?? 0.34) * (weapons[bag.equipped]?.block ?? 1))
       game.jolt = 1
       rest = 1.2
       game.spent = !game.guard
@@ -163,10 +207,13 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
     game.hurt = 0.56
     game.health = Math.max(0, game.health - 25)
+    game.hits++
     invincible = 1.15
     game.onImpact?.(a.p, true)
     sound.effect('hurt')
     if (!game.health) {
+      // A mission ends at its own start instead of in the capsule.
+      if (game.onDefeat?.()) return
       player.clear()
       game.dying = 0.001
       game.swing = game.raise = 0
@@ -176,13 +223,14 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   // again here, as either side may have rounded a corner or stepped away.
   function contact() {
     if (!outside(player)) return
+    game.onSwing?.()
     const { p, yaw, pitch } = player
     let best = Infinity,
       target
     for (const a of actors) {
       if (!a?.health) continue
       const d = gap(a.p, p)
-      if (d > 2.13 || Math.abs(p.y - a.p.y) > 1) continue
+      if (d > blow.reach || Math.abs(p.y - a.p.y) > 1) continue
       const delta = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
       const aim = Math.atan2(a.p.y + 1.35 - (p.y + 1.66), Math.max(0.6, d))
       if (delta > 0.68 || Math.abs(pitch - aim) > 0.84 || !nav.sight(p, a.p)) continue
@@ -197,7 +245,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     game.hit = 0.23
     game.onImpact?.(a.p, false)
     sound.effect('impact')
-    a.health--
+    a.health = a.health - blow.damage < 0.01 ? 0 : a.health - blow.damage
+    a.lure = null
     interrupt(a)
     a.pace = 0
     a.last = p.clone()
@@ -205,7 +254,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     a.think = 0
     if (!a.health) {
       a.fall = 0.001
-      fallen.add(a.id)
+      if (a.id < base) fallen.add(a.id)
+      game.onFall?.(a, a.id >= base)
       a.alert = false
       const back = vec(-Math.sin(a.yaw), 0, -Math.cos(a.yaw))
       const end = a.p.clone().addScaledVector(back, 1.54)
@@ -217,7 +267,13 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     a.think = (a.alert ? 0.13 : 0.28) + a.random() * 0.07
     const was = a.alert
     const radius = was ? 23 : player.speed > 3 ? 18 : 14
-    const seen = !safe && d < radius && Math.abs(p.y - a.p.y) < 4 && gap(a.home, p) < 40 && nav.sight(a.p, p)
+    if (a.lure && d > 2.4) {
+      a.alert = true
+      a.goal = a.lure
+      return route(a)
+    }
+    const hunts = a.id >= base && d < 45
+    const seen = hunts || !safe && d < radius && Math.abs(p.y - a.p.y) < 4 && gap(a.home, p) < 40 && nav.sight(a.p, p)
     if (seen) {
       a.last = p.clone()
       a.forget = 4.1
@@ -257,6 +313,9 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (!seen) a.forget = 0
       return
     }
+    route(a)
+  }
+  function route(a) {
     if (nav.walk(a.p, a.goal)) {
       a.route = [a.goal]
       a.search = null
@@ -277,12 +336,20 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     a.think -= dt
     a.wait -= dt
     a.stagger = Math.max(0, a.stagger - dt)
+    a.age += dt
     if (a.stagger > 0) return
     if (a.action) {
       a.pace *= Math.exp(-dt * 15)
       advanceAttack(a, p, dt, nav, safe, damage)
       return
     }
+    if (a.lure && d > 2.4 && gap(a.p, a.lure) < 0.55) {
+      a.pace *= Math.exp(-dt * 12)
+      a.chew += dt
+      a.yaw += clamp(angleDelta(a.yaw, direction(a.p, a.lure.face)), -6 * dt, 6 * dt)
+      return
+    }
+    a.chew = 0
     if (a.think <= 0) plan(a, d, safe)
     if (a.search) {
       const result = a.search.next()
@@ -304,7 +371,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       next = a.route[0]
       if (!next && !a.alert) a.wait = 1 + a.random() * 3
     }
-    const look = near && (!a.route.length || a.route.length === 1) ? p : next
+    // On the way to the grill the eyes stay on the food, or the feet would stop.
+    const look = near && !(a.lure && d > 2.4 && next) && a.route.length < 2 ? p : next
     if (look) {
       const max = (a.alert ? 7.4 : 2.8) * dt
       a.yaw += clamp(angleDelta(a.yaw, direction(a.p, look)), -max, max)
@@ -346,10 +414,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     game.raise = clamp(game.raise + (want ? dt / 0.16 : -dt / 0.13), 0, 1)
     game.jolt = Math.max(0, game.jolt - dt * 4.5)
     player.guarding = game.raise > 0.3
+    const boost = game.recovery || 1
     rest -= dt
     // Strength only returns while the bat is down.
     if (want || rest > 0) return
-    game.guard = Math.min(1, game.guard + dt * 0.3)
+    game.guard = Math.min(1, game.guard + dt * 0.3 * boost)
     if (game.guard >= guardBack) game.spent = false
   }
   // Two infected chasing the same person would otherwise end up inside each other.
@@ -369,7 +438,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     invincible -= dt
     if (game.dying) {
       game.dying += dt
-      if (game.dying >= 2.55) begin({ cycle: game.cycle + 1 })
+      if (game.dying >= 2.55) begin({ cycle: game.cycle + 1 }, true)
       return
     }
     if (!game.ready) game.swing = 0
@@ -377,18 +446,19 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (game.swing) {
       const before = game.swing
       game.swing += dt
-      if (before < 0.18 && game.swing >= 0.18) sound.effect('swing')
-      if (before < 0.27 && game.swing >= 0.27) contact()
-      if (game.swing >= swingTime) game.swing = 0
+      const whoosh = blow.contact * 0.667
+      if (before < whoosh && game.swing >= whoosh) sound.effect('swing')
+      if (before < blow.contact && game.swing >= blow.contact) contact()
+      if (game.swing >= blow.time) game.swing = 0
     }
     const safe = player.story.phase !== 'explore' || !outside(player) || gap(player.p, pod) < 6.2
     game.threat = false
     active.length = 0
-    for (let i = 0; i < anchors.length; i++) {
+    for (let i = game.siege ? base : 0; i < actors.length; i++) {
       let a = actors[i]
-      const distance = a ? 0 : gap(anchors[i], player.p)
+      const distance = a || i >= base ? 0 : gap(anchors[i], player.p)
       // After a jump across the map nobody appears right in front of the player.
-      if (a == null && !fallen.has(i) && distance < 54 && !(anchors[i].wild && distance < 30)) {
+      if (a == null && i < base && !fallen.has(i) && distance < 54 && !(anchors[i].wild && distance < 30)) {
         const home = nav.spawn(anchors[i], anchors[i].wild)
         if (home) actors[i] = a = actor(home, i, anchors[i].kind ?? i % 9)
         else actors[i] = false

@@ -5,6 +5,11 @@ const icons = {
     <path fill="currentColor" fill-opacity=".16" d="M-6.5 -24Q-6.5 -29 0 -29T6.5 -24L6 -10C5 0 2.3 5 2.3 13V23Q7 28 0 28T-2.3 23V13C-2.3 5 -5 0 -6 -10Z"/>
     <path d="M-6 -21H6M-6 -17H6M-4 -5H4M-2 12L2 14M-2 16L2 18M-2 20L2 22"/>
   </g>`,
+  tongs: `<g transform="rotate(42)" stroke-width="2">
+    <path fill="currentColor" fill-opacity=".16" d="M-3 27L-8 -8L-9 -22L-4 -29L-5 -20L-4 -8L-1 22Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M3 27L8 -8L9 -22L4 -29L5 -20L4 -8L1 22Z"/>
+    <path d="M-3 27Q0 31 3 27"/>
+  </g>`,
   hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
     <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
     <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>
@@ -162,8 +167,11 @@ export function inventoryWheel(bag, canOpen, onPause) {
       if (panel.hidden) open(false)
       else if (e.code === 'Escape' || e.code === 'KeyI') close()
       else if (e.code === 'Enter' || e.code === 'Space') close(true)
-      else if (e.code === 'ArrowLeft') highlight(slots.indexOf('hands'))
-      else if (e.code === 'ArrowRight') highlight(slots.indexOf('bat'))
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        const owned = slots.flatMap((id, i) => (id && bag.has(id) ? i : []))
+        const from = owned.indexOf(index < 0 ? slots.indexOf(bag.equipped) : index)
+        highlight(owned[(from + (e.code === 'ArrowRight' ? 1 : owned.length - 1)) % owned.length])
+      }
       return true
     },
   }

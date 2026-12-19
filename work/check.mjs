@@ -1025,3 +1025,138 @@ import { routes as tramRoutes, platformSide as sideOf } from './src/timetable.js
   assert.equal(free.x, 1995)
   console.log('Infizierte · Start auf befestigtem Boden, Befreien aus nachgeladenen Hindernissen')
 }
+import { bratwurst, waves, allowed, relief } from './src/bratwurst.js'
+import { consume, goods } from './src/vending.js'
+import { quest } from './src/quest.js'
+import { grill, machines } from './src/questSites.js'
+{
+  // A perfect cook serves everything, nobody gets a second chance on the coals.
+  const cook = (use) => {
+    const run = bratwurst()
+    for (let t = 0; t < 400 && !run.over; t += 0.05) {
+      run.tick(0.05, 0)
+      if (use && run.next && run.next.heat >= run.plan.golden) use(run)
+    }
+    return run
+  }
+  const good = cook((run) => run.use())
+  assert.equal(good.phase, 'won')
+  assert.equal(good.served, waves.reduce((s, w) => s + w.sausages, 0))
+  assert.deepEqual([good.medal(0), good.medal(9)], [3, 2])
+  const idle = cook()
+  assert.equal(idle.phase, 'lost')
+  assert.equal(idle.lost, allowed + 1)
+  const early = bratwurst()
+  while (early.phase !== 'wave' || !early.next) early.tick(0.05, 0)
+  for (let i = 0; i < 100; i++) early.tick(0.05, 0)
+  const heat = early.next.heat
+  assert.equal(early.use(), 'early')
+  assert.ok(early.next.heat < heat / 2)
+  assert.equal(early.use(), null, 'Nach einem Fehlgriff ist die Hand kurz gebunden')
+
+  // The whole mission around it, with a flat and empty square.
+  const story = awakening(false)
+  story.travel()
+  const player = { p: new Vector3(0, 0, 0), yaw: 0, pitch: 0, story, clear() {}, reset(q) { this.p.set(q.x, 0, q.z) } }
+  const at = (q, dx = 0, dz = 0) => player.p.set(q.x + dx, 0, q.z + dz)
+  const nav = {
+    spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => true, walk: () => true, release() {},
+    move: (p, x, z) => ((p.x += x), (p.z += z), true),
+    *route(a, b) { return [b] },
+  }
+  const bag = inventory()
+  const game = encounters(player, bag, { effect() {} }, nav, [])
+  game.begin({})
+  story.travel()
+  let dice = 0.9
+  const q = quest({ player, bag, game, sound: {}, random: () => dice })
+  q.load()
+  const enter = () => {
+    at(grill.field, 9)
+    q.tick(0.01)
+    at(grill.field)
+    q.tick(0.01)
+  }
+  at(grill.field)
+  q.tick(0.01)
+  assert.equal(q.run, null, 'Ein im Feld geladenes Spiel startet nichts von selbst')
+  enter()
+  assert.equal(q.run, null, 'Ohne Waffe beginnt keine Mission')
+  bag.restore(['bat'], 'hands')
+  enter()
+  assert.ok(q.run && bag.equipped === 'bat')
+  at(grill.mustard)
+  assert.equal(q.prompt().verb, 'Senf dazu')
+  q.action()
+  q.tick(0.01)
+  assert.equal(q.run, null)
+  assert.ok(q.banner.text.startsWith('Senf'))
+  assert.equal(q.coins, 0)
+  // Being overrun ends the mission, not the life.
+  game.health = 80
+  enter()
+  assert.equal(game.onDefeat(), true)
+  assert.equal(game.health, 80)
+  assert.equal(game.guests.length, 0)
+  // Leaving the grill for too long counts as giving up.
+  enter()
+  at(grill, 30)
+  for (let i = 0; i < 60; i++) q.tick(0.1)
+  assert.equal(q.run, null)
+  const win = () => {
+    enter()
+    at(grill, 2)
+    for (let i = 0; i < 9000 && q.run; i++) {
+      q.tick(0.05)
+      for (const a of game.guests) a.health = 0
+      if (q.run?.next && q.run.next.heat >= q.run.plan.golden) q.action()
+    }
+  }
+  assert.equal(bag.floor.tongs, undefined)
+  win()
+  assert.equal(q.medals.grill, 3)
+  assert.equal(q.coins, 20)
+  assert.ok(bag.floor.tongs)
+  at(grill.reward)
+  assert.equal(bag.near(player), 'tongs')
+  assert.ok(bag.take(player) && bag.has('tongs'))
+  win()
+  assert.equal(q.coins, 20, 'Dieselbe Medaille zahlt nur einmal')
+
+  // Shopping: no charge without effect, a stuck article comes out eventually.
+  const m = machines[2]
+  at(m, Math.sin(m.yaw), Math.cos(m.yaw))
+  assert.equal(q.prompt().verb, 'Einkaufen')
+  q.action()
+  game.health = 100
+  assert.equal(q.buy(0), false)
+  assert.equal(q.coins, 20)
+  game.health = 50
+  assert.equal(q.buy(0), true)
+  assert.deepEqual([q.coins, game.health], [17, 75])
+  dice = 0.05
+  assert.equal(q.buy(2), true)
+  assert.deepEqual([q.coins, q.shop, q.boosts.energy], [12, null, 0])
+  assert.equal(q.prompt().verb, 'Dagegenschlagen')
+  q.action()
+  assert.equal(q.boosts.energy, 60)
+  q.tick(0.1)
+  assert.equal(player.boost, 1.25)
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.deepEqual([q.coins, q.medals.grill], [0, undefined])
+  q.load(copy)
+  assert.deepEqual([q.coins, q.medals.grill], [12, 3])
+  q.load({ coins: 'viele', medals: { grill: -4 }, boosts: { energy: 1e9 } })
+  assert.deepEqual([q.coins, q.boosts.energy], [0, 90])
+  for (let i = 0; i < 100; i++) {
+    const body = { health: 5 }
+    consume(4, body, {}, () => i / 100)
+    assert.ok(body.health >= 1, 'Das Überraschungsfach tötet nicht')
+  }
+  assert.equal(goods.length, 5)
+  assert.ok(machines.length > 30 && relief.serve > 0)
+  for (const [i, a] of machines.entries())
+    for (const b of machines.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 60, 'Automaten in der ganzen Stadt')
+  console.log('Bratwurst-Alarm · Regeln, Niederlagen, Belohnung, ' + machines.length + ' Automaten und Spielstand')
+}

@@ -14,6 +14,8 @@ import { stopNames, routes } from './timetable'
 import { local } from './hub'
 import { places } from './motion'
 import { mapDisplay } from './map'
+import { goods } from './vending.js'
+import { allowed, waves } from './bratwurst.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -35,11 +37,11 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound, bag, game, explored, onMenu, saveStatus) {
+export function createHud(player, land, sound, bag, game, quest, explored, onMenu, saveStatus) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
-  let lastPhase
+  let lastPhase, lastGoal
   const chart = mapDisplay(player, land, explored)
   const menu = $('menu'),
     view = $('view'),
@@ -131,7 +133,7 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
   function enter() {
     resumeLock = false
     pause(null)
-    lastPhase = null
+    lastPhase = lastGoal = null
     noteUntil = 0
     hintsUntil = t + 13
     $('hud').hidden = false
@@ -231,7 +233,13 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     }
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
-    if (bag.take(player)) noteUntil = t + 6
+    const found = !quest.run && bag.near(player)
+    if (quest.action()) ;
+    else if (found && bag.take(player)) {
+      noteUntil = t + 6
+      set('noteTitle', names[found] + ' aufgehoben')
+      set('noteText', 'Zum Ausrüsten die mittlere Maustaste halten oder I drücken.')
+    }
     else if (shopping) enterMall(player,shopping,player.shopping)
     else if (door) useDoor(player, door, player.interior.load())
     else if (!player.school && !player.mall) interact(player)
@@ -254,9 +262,20 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
       entry = player.trains.entry
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
-    if (bag.near(player)) {
+    const offer = quest.prompt()
+    if (offer || quest.run) {
+      $('rideBar').hidden = !offer
+      $('rideAction').hidden = !offer?.verb
+      if (!offer) return true
+      set('rideLine', offer.line)
+      set('rideInfo', offer.info)
+      if (offer.verb) set('rideVerb', offer.verb)
+      return true
+    }
+    const found = bag.near(player)
+    if (found) {
       $('rideBar').hidden = $('rideAction').hidden = false
-      set('rideLine', names.bat)
+      set('rideLine', names[found])
       set('rideInfo', 'Am Boden')
       set('rideVerb', 'Aufheben')
       return true
@@ -327,6 +346,15 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (game.dying || wheel.key(e)) return
     const k = e.code
+    if (quest.shop && !mode) {
+      const digit = /^(?:Digit|Numpad)([1-5])$/.exec(k)
+      if (digit || k === 'Escape') {
+        e.preventDefault()
+        if (digit && !e.repeat) quest.buy(digit[1] - 1)
+        else if (!digit) quest.shop = null
+        return
+      }
+    }
     if (k === 'Escape' || k === 'KeyM') {
       e.preventDefault()
       if (!e.repeat) pause(k === 'KeyM' ? (mode === 'map' ? null : 'map') : mode ? null : 'settings')
@@ -390,6 +418,56 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     $('signal').hidden = !dead
     if (dead) $('signal').style.opacity = String(Math.min(1, game.dying * 1.8))
   }
+  // Panels of the mission, the purse and the machine. Text only changes when needed.
+  const rows = waves.at(-1).sausages
+  $('grillList').innerHTML = Array.from({ length: rows }, () => '<li><i></i><span></span></li>').join('')
+  $('shopList').innerHTML = goods
+    .map((g) => `<li><kbd>${goods.indexOf(g) + 1}</kbd><span><b>${g.name}</b>${g.info}</span><em>${g.price} Fr.</em></li>`)
+    .join('')
+  const boostNames = { energy: 'Energy', coffee: 'Kaffee', heavy: 'Schwer im Magen' }
+  const states = { raw: 'kommt gleich', served: 'serviert', burnt: 'verbrannt', stolen: 'gestohlen' }
+  function missionPanels() {
+    const { run, shop, banner, note } = quest
+    if (note) {
+      set('noteTitle', note.title)
+      set('noteText', note.text)
+    }
+    $('findNote').hidden = !note && t >= noteUntil
+    $('banner').hidden = !banner
+    if (banner) {
+      set('bannerTitle', banner.title)
+      set('bannerText', banner.text)
+    }
+    const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !active.length && !shop)
+    set('coins', quest.coins + ' Fr.')
+    set('boosts', active.map(([key, left]) => boostNames[key] + ' ' + Math.ceil(left) + ' s').join(' · '))
+    $('shop').hidden = !shop
+    if (shop) {
+      set('shopCoins', quest.coins + ' Fr. im Sack')
+      ;[...$('shopList').children].forEach((li, i) => li.classList.toggle('dear', quest.coins < goods[i].price))
+    }
+    $('grill').hidden = !run || run.phase === 'brief'
+    if (!run) return
+    set('grillWave', 'Welle ' + (run.wave + 1) + ' / ' + waves.length)
+    set('grillScore', run.served + ' serviert · ' + run.lost + ' / ' + allowed + ' verloren')
+    const { golden, burnt } = run.plan, next = run.next
+    ;[...$('grillList').children].forEach((li, i) => {
+      const s = run.sausages[i]
+      li.hidden = !s || run.phase !== 'wave'
+      if (li.hidden) return
+      const cooking = s.state === 'cooking'
+      li.className = cooking ? (s.heat >= golden ? 'golden' : 'cooking') + (s === next ? ' next' : '') : s.state
+      li.style.setProperty('--heat', (cooking ? (100 * s.heat) / burnt : s.state === 'raw' ? 0 : 100) + '%')
+      li.style.setProperty('--golden', (100 * golden) / burnt + '%')
+      const label = cooking ? (s.side ? '2. Seite' : '1. Seite') : states[s.state]
+      if (li.lastChild.textContent !== label) li.lastChild.textContent = label
+    })
+    const thief = game.guests.some((a) => a.health && a.lure && a.chew > 0)
+    const warning = quest.strayed ? 'Zurück zum Grill! ' + Math.ceil(5 - quest.strayed) : thief ? 'Jemand klaut am Grill!' : ''
+    $('grillWarning').hidden = !warning
+    set('grillWarning', warning)
+  }
   return {
     enter,
     get place() {
@@ -401,12 +479,15 @@ export function createHud(player, land, sound, bag, game, explored, onMenu, save
     paint(time) {
       t = time
       vitals()
-      $('findNote').hidden = time >= noteUntil
-      if(lastPhase!==story.phase){
-        lastPhase=story.phase
-        const [title,task]=objectives[lastPhase]
+      missionPanels()
+      const [title,task]=story.phase==='explore'?quest.objective:objectives[story.phase]
+      if(lastGoal!==task){
+        lastGoal=task
         set('question',title)
         set('goal',task)
+      }
+      if(lastPhase!==story.phase){
+        lastPhase=story.phase
         $('hud').classList.toggle('sealed',story.locked)
         if(lastPhase==='exit')hintsUntil=t+10
       }

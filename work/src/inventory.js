@@ -7,31 +7,54 @@ export const pickup = {
   z: z - 3.5 * Math.cos(yaw) + 0.32 * Math.sin(yaw),
   yaw: yaw + 0.32,
 }
-export const slots = ['bat', null, null, 'hands', null, null]
-export const names = { bat: 'Baseballschläger', hands: 'Leere Hände' }
+export const slots = ['bat', 'tongs', null, 'hands', null, null]
+export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', hands: 'Leere Hände' }
+
+// Seconds of one swing and of its contact frame, reach in metres, damage, and
+// what a blocked hit costs. The tongs are quick, but short and poor at blocking.
+export const weapons = {
+  bat: { time: 0.72, contact: 0.27, reach: 2.13, damage: 1, block: 1 },
+  tongs: { time: 0.4, contact: 0.15, reach: 1.78, damage: 0.75, block: 1.25 },
+}
+// Rewards stay with the player after a death. The bat returns to the capsule.
+const rewards = new Set(['tongs'])
 
 export function inventory() {
   const owned = new Set(['hands'])
+  // Where each weapon lies. Rewards appear only once they have been won.
+  const floor = { bat: pickup }
   let equipped = 'hands'
-  const near = (player) =>
-    !owned.has('bat') &&
-    player.story.phase === 'explore' &&
-    !player.ride &&
-    !player.school &&
-    !player.mall &&
-    !player.tunnel &&
-    !player.bore &&
-    Math.hypot(player.p.x - pickup.x, player.p.z - pickup.z) <= 2.35
+  const near = (player) => {
+    if (
+      player.story.phase !== 'explore' ||
+      player.ride || player.school || player.mall || player.tunnel || player.bore
+    )
+      return false
+    for (const id in floor)
+      if (!owned.has(id) && Math.hypot(player.p.x - floor[id].x, player.p.z - floor[id].z) <= 2.35) return id
+    return false
+  }
   return {
     near,
-    reset() {
+    floor,
+    drop(id, place) {
+      floor[id] = place
+    },
+    // Nothing is left of an earlier game. After a death the rewards remain.
+    reset(died = false) {
       equipped = 'hands'
-      owned.clear()
-      owned.add(equipped)
+      for (const id of owned) if (id !== 'hands' && !(died && rewards.has(id))) owned.delete(id)
+      if (!died) for (const id in floor) if (id !== 'bat') delete floor[id]
     },
     has: (id) => owned.has(id),
+    get armed() {
+      return equipped in weapons
+    },
     get items() {
       return [...owned].filter((id) => id !== 'hands')
+    },
+    get kept() {
+      return [...owned].filter((id) => rewards.has(id))
     },
     restore(ids, id) {
       for (const item of ids) if (slots.includes(item) && names[item]) owned.add(item)
@@ -41,8 +64,9 @@ export function inventory() {
       return equipped
     },
     take(player) {
-      if (!near(player)) return false
-      owned.add('bat')
+      const id = near(player)
+      if (!id) return false
+      owned.add(id)
       return true
     },
     select(id) {
