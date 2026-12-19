@@ -95,6 +95,7 @@ async function run() {
   land.material.userData.contact = roofs.map
   const streetLights = streets(scene, land, city)
   player.trains = streetLights.trains
+  streetLights.bulbs.push(...land.lights)
   const neighbourhood = quarters(scene, land, city, streetLights.bulbs, objects)
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()

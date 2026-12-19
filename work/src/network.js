@@ -5,7 +5,7 @@ const rows = 7168 * 3,
   cols = 11264 * 3,
   size = 1024
 const palette = [0, 0x00550000, 0x55550000, 0x00aa0000, 0x00ff0000, 0x0055bb00, 0x0055ff00, 0x005500ff]
-export function networkField(data, verges) {
+export function networkField(data, verges, shadows = []) {
   const rowsAt = new Uint32Array(data, 0, rows + 1)
   const ends = new Uint16Array(data, rowsAt.byteLength, rowsAt[rows])
   const codes = new Uint8Array(data, rowsAt.byteLength + ends.byteLength)
@@ -44,6 +44,22 @@ export function networkField(data, verges) {
         if (!codes[i]) continue
         const end = Math.min(size, ends[i + 1] - left)
         if (end > 0) pixels.fill(palette[codes[i]], row * size + Math.max(0, start), row * size + end)
+      }
+    }
+    // The survey burns the plan of a bridge into the raster. Its paint
+    // belongs on the deck, so the ground below takes the cover beside it.
+    for (const { a, ux, uz, half, from, to } of shadows) {
+      if (Math.hypot(a[0] - origin.x, a[1] - origin.y) > to + size / 4) continue
+      const point = (s, t) => [a[0] + ux * s - uz * t, a[1] + uz * s + ux * t]
+      for (let s = from; s < to; s += 0.2) {
+        const side = [-1, 1].map((d) => palette[sample(...point(s, d * (half + 1)))])
+        for (let t = -half; t < half; t += 0.2) {
+          const [px, pz] = point(s, t)
+          const i = Math.floor((px + 6656) * 3 - left), j = Math.floor((pz + 3584) * 3 - top)
+          if (i < 0 || j < 0 || i >= size || j >= size) continue
+          const v = pixels[j * size + i]
+          if ((v & 255) === 255 || ((v >>> 8) & 255) > 180) pixels[j * size + i] = side[t < 0 ? 0 : 1]
+        }
       }
     }
     // Encode a subpixel dash distance in the spare channel. Paint bends with the terrain.

@@ -480,6 +480,8 @@ export function quarters(scene, land, city, bulbs, data) {
         s.foliage.face(p, out, r() < 0.07 ? 0x5f5c45 : 0x6b7a61, tone * (0.6 + 0.4 * level), [[0, 0], [1, 0], [1, 1], [0, 1]], out)
       }
   }
+  // Solids have no height, so nothing may stand on, under or in front of a deck.
+  const bridged = (x, z) => spans.height(x, z) !== -Infinity || spans.apron(x, z) > 0.05
   function solidLine(a, b, radius = 0.12) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 0.75))
     for (let i = 0; i <= n; i++) city.obstacle(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n, radius)
@@ -501,7 +503,7 @@ export function quarters(scene, land, city, bulbs, data) {
         const a = [x + (dx * l * k) / parts, z + (dz * l * k) / parts]
         const b = [x + (dx * l * (k + 1)) / parts, z + (dz * l * (k + 1)) / parts]
         const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2
-        if (!clear(mx, mz) || nearRail(mx, mz, 1.6) || reserved(mx, mz) || sample(mx, mz) > 3 || sample(mx, mz) === 2) continue
+        if (!clear(mx, mz) || nearRail(mx, mz, 1.6) || reserved(mx, mz) || sample(mx, mz) > 3 || sample(mx, mz) === 2 || bridged(...a) || bridged(mx, mz) || bridged(...b)) continue
         // Narrow paths keep one open side. Opposite borders run in opposite directions.
         const across = 2.4 + inset
         if (sample(mx + dz * across, mz - dx * across) < 5 && dx * 0.91 + dz * 0.41 > 0) continue
@@ -556,13 +558,17 @@ export function quarters(scene, land, city, bulbs, data) {
       const [u, v] = o.ring[(i + 1) % o.ring.length], n = Math.max(1, Math.ceil(Math.hypot(u - x, v - z) / 1.9))
       for (let k = 0; k < n; k++) ring.push([x + ((u - x) * k) / n, z + ((v - z) * k) / n])
     })
+    // Abutment walls belong to the bridge and would block its joint.
+    if (ring.some((p) => bridged(...p))) return
     if (ring.length > 260 || ring.some(([x, z]) => nearRail(x, z, 1.5) || sample(x, z) === 4)) return
     const middle = ring[ring.length >> 1]
     if (!clear(o.x, o.z) || !clear(...middle)) return
     const height = 0.42 + r() * 0.66, tone = concrete[Math.floor(r() * 4)]
     // The survey grid smooths the step behind a retaining wall, so follow its upper side.
-    const crest = ring.map(([x, z]) => Math.max(ground(x, z), ground(x + 0.7, z), ground(x - 0.7, z), ground(x, z + 0.7), ground(x, z - 0.7)))
-    s.masonry.prism(ring, (x, z) => ground(x, z) - 0.5, (x, z, i) => crest[i] + height, tone, 0xa09d93, 0.5)
+    const around = (x, z) => [ground(x, z), ground(x + 0.7, z), ground(x - 0.7, z), ground(x, z + 0.7), ground(x, z - 0.7)]
+    const trough = ring.map(([x, z]) => Math.min(...around(x, z)))
+    const crest = ring.map(([x, z]) => Math.max(...around(x, z)))
+    s.masonry.prism(ring, (x, z, i) => trough[i] - 0.5, (x, z, i) => crest[i] + height, tone, 0xa09d93, 0.5)
     ring.forEach((p, i) => solidLine(p, ring[(i + 1) % ring.length], Math.min(0.2, thickness / 2)))
   }
   function flight(s, o, r) {
@@ -750,7 +756,7 @@ export function quarters(scene, land, city, bulbs, data) {
         // Walk along the long edges of the planted strip.
         for (let i = 0; i < o.ring.length; i++) {
           const a = o.ring[i], b = o.ring[(i + 1) % o.ring.length]
-          if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.9 || nearRail(...a, 1.8)) continue
+          if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.9 || nearRail(...a, 1.8) || bridged(...a) || bridged(...b)) continue
           const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.min(0.4, thickness / 2)
           const x = (-(b[1] - a[1]) / l) * t, z = ((b[0] - a[0]) / l) * t
           shrubbery(s, [a[0] + x, a[1] + z], [b[0] + x, b[1] + z], h, 0.7, r)

@@ -52,6 +52,9 @@ function borders(scene, land) {
           const [px, pz] = side(u, s * dir)
           return [px, base(px, pz) + h, pz]
         }
+        // A kerb on the brink of a cutting would hang down its face.
+        const levels = [at(m, -0.17), at(v, -0.17), at(m, 0.158), at(v, 0.158)].map((q) => q[1])
+        if (Math.max(...levels) - Math.min(...levels) > 0.45) continue
         const a = at(m, -0.045, lift),
           b = at(v, -0.045, lift),
           c = at(v, 0.158, lift),

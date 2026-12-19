@@ -1,4 +1,5 @@
 import { openShells } from './hub.js'
+import { roofed } from './crossings.js'
 
 // The survey also contains suspended passages, open shelters and isolated
 // roof fragments. Keep clear spans over streets and paths open.
@@ -20,7 +21,8 @@ export function seatBuildings(cell, land, obstacle) {
     if (openShells.has(id) || kind === 1 || kind === 3) continue
     // Two isolated cylinders above the hospital access road have no
     // supporting structure. Pillars here would obstruct the carriageway.
-    if (id === 4873 || id === 5077) {
+    // Covered bridges are built with their deck.
+    if (id === 4873 || id === 5077 || roofed.has(id)) {
       omitted.add(id)
       continue
     }

@@ -2,6 +2,29 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Brücken und Tunnelportale am 19. Dezember 2026
+
+Lage und Umriss stammen aus der amtlichen Vermessung und dem Stadtmodell. Es gibt keine neue Datendatei. Beim Bauen genügen `src/crossings.js`, `assets/decks.json` und `assets/tracks.json`.
+
+- `src/crossings.js` enthält die zwölf ergänzten Brücken als Tabelle mit Achse, Breite, Höhe und Gefälle, dazu den Bautyp bestehender Brücken (`styles`). `stop` schliesst eine Brücke an der Gemeindegrenze mit einer Barrikade, `end` zeichnet sie bis ans andere Ufer weiter. Die Häuser 799 und 8951 des Stadtmodells sind in Wirklichkeit die Dächer der gedeckten Brücken und entfallen (`roofed`).
+- `src/structures.js` baut die Tragwerke: Bögen, Träger, Fachwerk, Pfeiler, Türme, Dach und Seile. Pfeiler weichen Strassen, Gleisen und Wasser aus und wirken als feste Hindernisse. Träger enden dort, wo auch die Fahrbahn endet.
+- `src/bridges.js` bereinigt die Umrisse an den Enden (`tidy`). Schmale Splitter und zurückversetzte Widerlager erzeugten vorher Geländer quer über die Zufahrt.
+- `src/portals.js` setzt 18 Portale mit Gewölbe oder Betonrahmen, Gitter und flackerndem Licht. Der Hügel darüber bleibt begehbar. Die Öffnung im Gelände schneidet der Shader für die vier nächsten Portale aus.
+- `src/city.js` gibt kleinen Hindernissen eine Höhe von 3,5 m über Gelände. Zäune im Tal blockieren damit niemanden mehr auf der Brücke darüber. Zäune und Mauern stehen nicht mehr auf oder unter Brücken.
+
+| Bauwerk | Verwendete Angaben | Quelle |
+| --- | --- | --- |
+| Fürstenlandbrücke | Ein Betonbogen mit rund 100 m Spannweite, 489 m lang, 60 m hoch, 1941 | [Structurae](https://structurae.net/structures/furstenlandbrucke) |
+| Kräzernbrücke | Sandstein, zwei Gewölbe zu 26,4 m, 148 m lang, 25 m hoch, 1811 | [IVS SG 41.1](https://data.geo.admin.ch/ch.astra.ivs-nat/PDF/SG00410101.pdf) |
+| Sitterviadukt SBB | Fünf Korbbögen, 209 m lang, 63 m hoch | [Wikivoyage, Brückenweg](https://de.wikivoyage.org/wiki/St._Galler_Br%C3%BCckenweg) |
+| Sitterviadukt SOB | 365 m lang, rund 99 m hoch, gemauerte Bögen mit 120 m langem Stahlträger, 1910 | [SOB](https://www.sob.ch/fileadmin/images/medienmitteilungen/2021/Medienmitteilung_Sitterviadukt.pdf) |
+| Haggenbrücke | Stahlfachwerk, 355,6 m lang, 98,6 m hoch, 1937 | [Structurae](https://structurae.net/de/bauwerke/haggenbruecke), [IVS SG 606](https://data.geo.admin.ch/ch.astra.ivs-nat/PDF/SG06060001.pdf) |
+| Rosenbergtunnel A1 | Zwei Röhren | [Structurae](https://structurae.net/en/structures/rosenberg-tunnel-1987-saint-gallen) |
+
+Annahmen für das Spiel: Pfeilerabstände an A1 und Haggenbrücke, Zahl der Bögen und Form des Fachwerks am SOB-Viadukt, Deckhöhen nach dem Gelände an den Widerlagern, Farben, Schäden, Gitter und das Aussehen der Portale.
+
+`check.mjs` prüft Höhe, Abschluss und Pfeiler der neuen Brücken, offene Auffahrten, die Fahrbahn neben der Fürstenlandbrücke und alle Portale auf Schwelle, Überdeckung und Verschluss.
+
 ## Details in den Quartieren am 19. Dezember 2026
 
 `cityObjects.mjs` liest im Ordner `work/` die lokalen Auszüge `data/sg-SOSF.json`, `data/sg-SOPT.json` und `data/sg-LCSF.json` und schreibt `assets/objects.bin` (279 KB, komprimiertes JSON in Schritten von 5 cm). Die Auszüge liegen nicht im Repository. Zum Bauen genügt die fertige Datei.
@@ -107,6 +130,8 @@ Stand 17. Dezember 2026. In Codex und Claude Code denselben lokalen Ordner `/Use
 4. Für einen frischen Klon aus dem Repository-Stamm `git config --get core.hooksPath` prüfen. Bei Standardpfad und freiem Ziel `cp -n hooks/pre-commit .git/hooks/pre-commit` ausführen und mit `cmp hooks/pre-commit .git/hooks/pre-commit` sowie `test -x .git/hooks/pre-commit` prüfen. Bestehende Hooks erhalten. Nach Änderungen an der Vorlage die lokale Kopie abgleichen. Die Git-Regeln gehören zum vollständigen Checkout. Das eigenständige Spiel-ZIP hat eine andere Ordnerstruktur.
 
 ## Spielstand
+
+**19. Dezember 2026 · Brücken und Tunnelportale.** Die grossen Brücken über die Sitter haben jetzt ihre echte Bauweise: Steinbögen an den beiden Bahnviadukten, der Betonbogen der Fürstenlandbrücke, das Stahlfachwerk der Haggenbrücke und die Sandsteingewölbe der Kräzernbrücke. Zwölf fehlende Brücken und Stege sind ergänzt. 18 Tunnelportale sind vergittert, dahinter flackert Licht. Viele Brücken, die bisher durch ein Geländer oder einen Zaun versperrt waren, sind wieder begehbar.
 
 **19. Dezember 2026 · Blocken.** Halte mit ausgerüstetem Schläger die **rechte Maustaste** gedrückt. Treffer von vorne machen dann keinen Schaden, Treffer von der Seite und von hinten schon. Nach zwei bis drei geblockten Treffern bricht die Deckung und muss sich erholen. Das geht nur mit gesenktem Schläger. Beim Blocken gehst du langsamer und kannst nicht schlagen.
 

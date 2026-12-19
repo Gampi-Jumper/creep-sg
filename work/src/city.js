@@ -434,11 +434,15 @@ export async function createCity(scene) {
   function collide(p, velocity) {
     let landed = false,
       wall = false
-    for (const { x, z, r } of furniture.get(key(p.x, p.z)) || []) {
+    for (const item of furniture.get(key(p.x, p.z)) || []) {
+      const { x, z, r } = item
       const dx = p.x - x,
         dz = p.z - z,
         d2 = dx * dx + dz * dz
       if (d2 >= r * r) continue
+      // A fence in the valley must not stop anybody on the bridge above it.
+      item.top ??= land ? land.ground(x, z) + 3.5 : Infinity
+      if (p.y > item.top) continue
       const d = Math.sqrt(d2)
       difference.set(d ? dx / d : 1, 0, d ? dz / d : 0)
       p.addScaledVector(difference, r - d)

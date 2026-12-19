@@ -1,3 +1,5 @@
+import { crossings } from './src/crossings.js'
+import { portals } from './src/portals.js'
 import { arena, deckAt, point as arenaPoint, shop, stairLength } from './src/arenaPlan.js'
 import { flights as schoolFlights, levels, run, walkSchool, schoolDoor, schoolLabel } from './src/schoolPlan.js'
 import {schoolLevel} from './src/schoolRooms.js'
@@ -5,8 +7,8 @@ import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
 import { seatBuildings } from './src/foundations.js'
 import { joinery } from './src/joinery.js'
 import { networkField } from './src/network.js'
-import { bridges } from './src/bridges.js'
-import { Scene, Object3D, Vector3 } from 'three'
+import { bridges, tidy } from './src/bridges.js'
+import { Scene, Object3D, Raycaster, Vector3 } from 'three'
 import { Passenger } from './src/passenger.js'
 import { districtField, walkingHeight, jetty, hall } from './src/districts.js'
 import { designCourt, schoolDoors, specialWalls } from './src/venuePlan.js'
@@ -83,6 +85,52 @@ assert(onDeck.z>=.36 && alongRail.x===1 && Math.abs(alongRail.z)<1e-6)
 const below={x:20,y:0,z:.1}
 example.slide(below,{x:1,z:-1})
 assert.equal(below.z,.1)
+// Bridges added from the survey: open at the bank, shut at the municipal
+// boundary, carried on to the far side for tracks and the view.
+const whole = bridges(new Scene(), () => -90, [...decks, ...crossings])
+assert.equal(whole.decks.length, decks.length + crossings.length)
+for (const c of crossings) {
+  const at = (s, t = 0) => [c.a[0] + c.ux * s - c.uz * t, c.a[1] + c.uz * s + c.ux * t], level = c.y[0] + c.y[1] * 10
+  assert(Math.abs(whole.height(...at(10)) - level) < 0.1, c.name)
+  const deck = whole.decks.find((d) => d.line.ux === c.ux && d.line.uz === c.uz)
+  const [x, z] = at(c.s[1] - 0.2), p = { x, y: c.y[0] + c.y[1] * c.s[1], z }, v = { x: c.ux, z: c.uz }
+  whole.slide(p, v)
+  assert.equal(Math.hypot(v.x, v.z) < 0.01, !!c.stop, c.name)
+  if (c.end) assert(whole.height(...at(c.s[1] + 4)) === -Infinity && whole.carry(...at(c.end - 4)) > -90, c.name)
+  assert(deck.blocks.every((b) => [b.x, b.z, b.hs, b.ht, b.top].every(Number.isFinite)), c.name)
+}
+// Slivers and end notches of the surveyed outline must not fence off the way in.
+const shape = tidy([[-46, 0, 0.6], [-46, 0, 0.4], [4, 0, -5], [60, 0, -5], [60, 0, -2], [54, 0, -2], [54, 0, 2], [60, 0, 2], [60, 0, 5], [0, 0, 5]])
+assert.deepEqual(shape.map(([x, , z]) => [x, z]), [[4, -5], [60, -5], [60, -2], [60, 2], [60, 5], [0, 5]])
+for (const i of [0, 1, 2, 5, 7, 8, 12]) {
+  const { plane, line } = whole.decks[i], open = whole.seams.filter((e) => e.plane === plane)
+  for (const s of [line.from, line.to])
+    assert(open.filter((e) => Math.abs(line.project(e.a.x, e.a.z).s - s) < 25).reduce((n, e) => n + e.len, 0) > line.width * 0.6, 'Auffahrt ' + i)
+}
+// East of the Fürstenlandbrücke only the side strips go on. No girder may block the street between them.
+const arch = whole.decks.find((d) => d.name === 'Fürstenlandbrücke')
+arch.root.updateMatrixWorld(true)
+for (const t of [-2, 0, 3]) {
+  const [x, z] = arch.line.at(arch.line.to - 8, t)
+  if (whole.height(x, z) !== -Infinity) continue
+  assert.equal(new Raycaster(new Vector3(x, 40, z), new Vector3(0, -1, 0)).intersectObject(arch.root, true).length, 0, 'Träger über der Strasse')
+}
+const viaduct = whole.decks.find((d) => d.name === 'Sitterviadukt SBB'), pillar = viaduct.blocks[2]
+const wanderer = { x: pillar.x, y: pillar.top - 20, z: pillar.z }
+for (let i = 0; i < 20; i++) whole.slide(wanderer, { x: 0, z: 0 })
+assert(Math.hypot(wanderer.x - pillar.x, wanderer.z - pillar.z) > Math.min(pillar.hs, pillar.ht))
+// Tunnel mouths: level sill, full cover behind it, shut from outside, lid from above.
+const hill = portals((x, z) => 10)
+for (const m of hill.list) {
+  const at = (d, c = 0) => [m.x + m.ux * d - m.uz * c, m.z + m.uz * d + m.ux * c]
+  assert(Math.abs(hill.grade(...at(-1), 14) - m.level) < 0.1, m.name)
+  assert(hill.grade(...at(3.3), 20) > m.roof - 0.1 && hill.grade(...at(30), 20) === 20)
+  const [x, z] = at(0.2), p = { x, y: m.level, z }, v = { x: m.ux, z: m.uz }
+  hill.slide(p, v)
+  assert((p.x - m.x) * m.ux + (p.z - m.z) * m.uz < -0.6 && Math.hypot(v.x, v.z) < 1e-6)
+  assert.equal(hill.height(...at(1), m.roof + 2), m.roof)
+  assert.equal(hill.height(...at(1), m.level), -Infinity)
+}
 console.log('Stadtweit',streets.length,'Strassenproben,',extra,'Ergänzungen,',decks.length,'Brückendecks')
 const field = read('districts')
 assert.equal(field.length, 3920 * 2944 * 2)

@@ -112,12 +112,16 @@ export function railNetwork(scene, land, attach) {
       colors = []
     const tone = new T.Color()
     for (const { a, b, narrow, bridge } of tile.segments) {
+      // Inside a portal the rails belong to the lining.
+      if (land.mouths.inside(b.x, b.z)) continue
       const gauge = narrow ? 0.5 : 0.7175
       const width = narrow ? 1.12 : 1.59
-      const road = !bridge && [6, 7].includes(land.network.sample(a.x, a.z))
+      const carried = bridge || land.spans.carry(a.x, a.z) > land.ground(a.x, a.z) + 1.5
+      const road = !carried && [6, 7].includes(land.network.sample(a.x, a.z))
       // On narrow spans, use the deck beneath the track centre for both rails.
       // The outer ballast edge can lie outside the measured deck polygon.
-      const deckHeight = (p) => (bridge ? land.spans.height(p.x, p.z) : -Infinity)
+      // The survey lists some viaduct tracks as ordinary surface track.
+      const deckHeight = (p) => land.spans.carry(p.x, p.z)
       const start = deckHeight(a),
         end = deckHeight(b)
       const row = (p, s) => {

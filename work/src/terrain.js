@@ -2,6 +2,10 @@ import { arenaGround } from './arenaPlan.js'
 import { portalCut } from './ruckhalde.js'
 import decks from '../assets/decks.json'
 import { bridges } from './bridges'
+import { crossings, shadows } from './crossings.js'
+import { portals, portalModels, mouthCut, mouthUniform } from './portals.js'
+import { worn } from './wear'
+import tracks from '../assets/tracks.json'
 import { networkField } from './network'
 import { districtField } from './districts'
 import { stationCut } from './hub'
@@ -86,6 +90,7 @@ function landMaterial(hill, maps) {
   mat.onBeforeCompile = (s) => {
     for (const [key, value] of Object.entries({ ...maps, square, contact: mat.userData.contact }))
       s.uniforms[key] = { value }
+    s.uniforms.mouthCuts = mouthUniform
     Object.assign(s.uniforms, mat.userData.water)
     s.vertexShader =
       'attribute float apron; varying float vApron;\n' +
@@ -95,6 +100,7 @@ function landMaterial(hill, maps) {
       wetPrelude +
       `
       uniform vec2 networkOrigin;
+      uniform vec4 mouthCuts[8];
       uniform sampler2D networkMap, court, square, contact, horizon, stone, stoneN, lawn, routes, asphaltTex, asphaltN;
       ` +
       s.fragmentShader
@@ -104,6 +110,7 @@ function landMaterial(hill, maps) {
       vec2 world = vMapUv*vec2(13000.,9000.)-vec2(7200.,4600.);
       ${stationCut}
       ${portalCut}
+      ${mouthCut}
       vec2 local = (world+vec2(1000.,500.))/vec2(1600.,1200.);
       float edge = max(abs(local.x-.5),abs(local.y-.5));
       float blend=1.-smoothstep(.48,.5,edge);
@@ -146,7 +153,6 @@ function landMaterial(hill, maps) {
       float incline=1.-abs(dot(normalize(vNormal),viewMatrix[1].xyz));
       float bank=smoothstep(.095,.42,incline)*(1.-pond);
       if(bank>.001){
-        float altitude=cameraPosition.y-dot(vViewPosition,viewMatrix[1].xyz);
         vec2 strata=vec2(dot(world,vec2(.77,.59))*.38,altitude*.66+.18*worn);
         vec3 grit=texture2D(stone,strata).rgb;
         vec3 soil=mix(grassColor*.64,grit*vec3(.92,.84,.74),smoothstep(.12,.62,incline+.13*grit.r));
@@ -168,6 +174,30 @@ function landMaterial(hill, maps) {
         .replace('#include <opaque_fragment>', wetGround + '\n#include <opaque_fragment>')
   }
   return mat
+}
+// Where a pier may not stand: 2 on a carriageway or close to a track, 1 in the water.
+function obstruction(network) {
+  const cells = new Map()
+  for (const [id, kind, narrow, ...xy] of tracks) {
+    if (kind) continue
+    for (let i = 2; i < xy.length; i += 2) {
+      const [x, z, u, v] = [xy[i - 2], xy[i - 1], xy[i], xy[i + 1]].map((n) => n / 100)
+      const n = Math.max(1, Math.ceil(Math.hypot(u - x, v - z) / 2))
+      for (let k = 0; k <= n; k++) {
+        const a = x + ((u - x) * k) / n, b = z + ((v - z) * k) / n, id = Math.floor(a / 4) * 8192 + Math.floor(b / 4)
+        if (!cells.has(id)) cells.set(id, [])
+        cells.get(id).push(a, b)
+      }
+    }
+  }
+  return (x, z) => {
+    for (const i of [-4, 0, 4]) for (const j of [-4, 0, 4]) {
+      const near = cells.get(Math.floor((x + i) / 4) * 8192 + Math.floor((z + j) / 4))
+      for (let k = 0; k < (near?.length || 0); k += 2) if ((near[k] - x) ** 2 + (near[k + 1] - z) ** 2 < 6.5) return 2
+    }
+    const code = network.sample(x, z)
+    return code === 7 ? 2 : code === 4 ? 1 : 0
+  }
 }
 export async function createTerrain(scene) {
   const [
@@ -209,13 +239,22 @@ export async function createTerrain(scene) {
     photo('asphalt', true),
     photo('asphaltN', true, true),
   ])
-  const network = networkField(streets, poles)
+  const network = networkField(streets, poles, shadows)
   const district = districtField(coverage, network)
   const base = elevation(grid, core, relief, grades)
   const survey = streetField(roadData, (x, z) => district.grade(x, z, base(x, z)))
   const { routes } = survey
-  const spans = bridges(scene, survey.ground, decks, asphaltTex)
-  const ground = (x,z) => arenaGround(x,z,spans.terrain(x,z))
+  const spans = bridges(scene, survey.ground, [...decks, ...crossings], asphaltTex, { wear: worn, free: obstruction(network) })
+  const mouths = portals(survey.ground)
+  const ground = (x,z) => arenaGround(x,z,mouths.grade(x,z,spans.terrain(x,z)))
+  const bores = portalModels(scene, mouths, survey.ground)
+  const overhead = spans.height, rails = spans.slide
+  spans.height = (x, z, from) => Math.max(overhead(x, z, from), mouths.height(x, z, from))
+  spans.slide = (p, v) => {
+    rails(p, v)
+    mouths.slide(p, v)
+  }
+  const lights = [...bores.lights, ...spans.lights.map((l) => ({ scale: 1, ...l, position: new T.Vector3(...l.position), axis: new T.Vector3() }))]
   const horizon = new T.DataTexture(new Uint8Array(skyMask), 1600, 1200, T.RedFormat)
   horizon.minFilter = T.LinearMipmapLinearFilter
   horizon.magFilter = T.LinearFilter
@@ -233,7 +272,7 @@ export async function createTerrain(scene) {
     asphaltN,
   })
   const blades = turf(scene, ground)
-  const updateTrees = trees(scene, ground, wood, canopy, district)
+  const updateTrees = trees(scene, ground, wood, canopy, district, spans.soffit)
   const patches = [],
     coreTiles = new Map()
   for (let x = -7200; x < 6000; x += 400)
@@ -285,6 +324,7 @@ export async function createTerrain(scene) {
   function update(player) {
     network.update(player)
     spans.update(player)
+    bores.update(player)
     for (const p of patches) {
       const d = Math.hypot(p.x - player.x, p.z - player.z)
       p.show = d < 756
@@ -315,5 +355,5 @@ export async function createTerrain(scene) {
       patch.visible =
         Math.hypot(patch.position.x - player.x, patch.position.z - player.z, patch.position.y - player.y) < 46
   }
-  return { survey, district, network, spans, ground, update, hill: hill.image, material, horizon, court }
+  return { survey, district, network, spans, mouths, lights, ground, update, hill: hill.image, material, horizon, court }
 }
