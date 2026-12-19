@@ -2,6 +2,8 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**19. Dezember 2026 · Echte Zombie-Laute, klarerer Bratwurst-Alarm.** Die Infizierten klingen jetzt nach echten Aufnahmen statt nach künstlichem Ton. Du hörst sie auch, wenn sie dich entdecken, angreifen, getroffen werden oder umfallen. Im Bratwurst-Alarm steht die Garstufe direkt über jeder Wurst, mit «Warten», «Wenden» oder «Servieren». Die Mission beginnt erst, wenn du den Grill mit **E** anfeuerst. Vorher steht die Anleitung auf dem Bildschirm.
+
 **19. Dezember 2026 · Kein Regen, hörbare Infizierte.** Es regnet nicht mehr, der Boden bleibt nass und spiegelt. Infizierte stöhnen jetzt. Je näher sie sind, desto lauter und häufiger, und du hörst, aus welcher Richtung sie kommen. Wer dich verfolgt, knurrt. Der Ton ist ab dem Spielstart an, **T** schaltet ihn aus und wieder ein.
 
 **19. Dezember 2026 · Bratwurst-Alarm.** Auf dem Marktplatz steigt Rauch auf. Tritt in das leuchtende Feld, und die erste Mission beginnt: zwölf Bratwürste in drei Wellen wenden und rechtzeitig vom Grill nehmen, während Infizierte angreifen und klauen. Wer es schafft, bekommt Franken, findet eine Grillzange als zweite Waffe und hört die erste Stimme am Funkgerät. Die Franken gibst du an 39 Automaten der Marke «Selectod» in der ganzen Stadt für Heilung und Boosts aus.
@@ -84,9 +86,9 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem
 
 ### Bratwurst-Alarm und Automaten
 
-[Leuchtfeld](outputs/Nachtfall-Leuchtfeld.jpg) · [Zweite Welle](outputs/Nachtfall-Bratwurst-Alarm.jpg) · [Selectod-Automat](outputs/Nachtfall-Selectod.jpg)
+[Leuchtfeld](outputs/Nachtfall-Leuchtfeld.jpg) · [Bratwurst-Alarm](outputs/Nachtfall-Bratwurst-Alarm.jpg) · [Selectod-Automat](outputs/Nachtfall-Selectod.jpg)
 
-Jede Wurst braucht zwei goldene Seiten. Zu früh gewendet kühlt sie ab, zu spät verbrennt sie. Hungrige Infizierte gehen direkt zum Grill und stehlen. Mehr als vier verlorene Würste, null Leben oder ein verlassener Grill beenden den Versuch. Du verlierst dabei keinen Fortschritt und kannst gleich nochmals ins Feld treten. Bronze bringt 5, Silber 10 und Gold 20 Franken, eine bessere Medaille zahlt später die Differenz. Und niemals Senf.
+Feuere den Grill mit **E** an. Über jeder Wurst zeigt ein Balken, wie weit die Seite ist. Wird er golden, drückst du am Grill **E**. Jede Wurst braucht zwei goldene Seiten. Zu früh gewendet kühlt sie ab, zu spät verbrennt sie. Hungrige Infizierte gehen direkt zum Grill und stehlen. Mehr als vier verlorene Würste, null Leben oder ein verlassener Grill beenden den Versuch. Du verlierst dabei keinen Fortschritt und kannst gleich nochmals ins Feld treten. Bronze bringt 5, Silber 10 und Gold 20 Franken, eine bessere Medaille zahlt später die Differenz. Und niemals Senf.
 
 Besiegte Infizierte in der Stadt haben manchmal Kleingeld dabei. An den Automaten gibt es Schoggistängel, Sandwich, Energydrink, Kaffee und ein Überraschungsfach. Das Spiel läuft beim Einkaufen weiter. Manchmal klemmt ein Artikel. Dann hilft ein Schlag, und der Lärm lockt Infizierte an.
 
@@ -291,7 +293,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Quartiere | 1’383 Treppen, 2’843 Mauern, 332 Hecken, 1’529 Unterstände, 116 Bushaltestellen, 72 Brunnen und 14 Wegkreuze nach der Vermessung. Zäune oder Hecken an 7’967 Gartengrenzen zur Strasse. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
-| Laute | Stöhnen und Knurren bis 32 m, mit Entfernung, Richtung und Wänden. Dazu ein leiser Wind. |
+| Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Missionen | Bratwurst-Alarm auf dem Marktplatz mit drei Wellen, drei Medaillen und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 39 Automaten mit fünf Artikeln, Heilung, zwei Boosts und klemmender Ausgabe. |
@@ -348,6 +350,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der Mission ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Echte Zombie-Laute, klarerer Bratwurst-Alarm. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test vergleicht die Startzeiten mit den gepackten Aufnahmen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln lief die Mission vom Anfeuern bis zur Belohnung durch, dazu Niederlage, Neustart, Senf, Automat, Speichern und Laden. Die Wurstanzeigen sind von vorne, von der Seite, aus der Ferne und kurz vor dem Verbrennen angesehen. Laute im Spiel gemessen: in 12 m −31 dB, in 2 m −24 dB, ohne Übersteuern. Simulierte Testspieler: gute gewinnen rund jeden dritten Versuch, fast fehlerfreie 19 von 20, schwächere nie. Keine Browserfehler. Der Klang ist gemessen und nicht angehört.
 
 19. Dezember 2026 · Ton beim Start an. Beide Builds, `npm test` und `git diff --check` bestanden. In der Offline-Datei in Brave geprüft: Ton läuft nach «Neues Spiel» und nach «Weiterspielen», **T** schaltet ihn aus, und nach der Rückkehr aus dem Hauptmenü bleibt er aus. Keine Browserfehler.
 
@@ -421,7 +425,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die Stimmen der Infizierten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

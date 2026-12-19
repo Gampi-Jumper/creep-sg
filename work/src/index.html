@@ -87,9 +87,15 @@
         <i></i>
       </div>
       <div id="purse" hidden><b id="coins"></b><span id="boosts"></span></div>
+      <div id="sausages" aria-hidden="true"></div>
       <section id="grill" hidden aria-label="Bratwurst-Alarm">
-        <div><strong id="grillWave"></strong><span id="grillScore"></span></div>
-        <ol id="grillList"></ol>
+        <div><strong id="grillWave"></strong><span id="grillLeft"></span><span id="grillScore"></span></div>
+        <ol id="grillSteps" hidden>
+          <li>Über jeder Wurst steht eine Anzeige. <b>Warte, bis sie golden ist.</b></li>
+          <li>Drücke am Grill <kbd>E</kbd>, um die Wurst zu <b>wenden</b>.</li>
+          <li>Ist auch die zweite Seite golden, drücke <kbd>E</kbd> zum <b>Servieren</b>.</li>
+          <li>Wehre zwischendurch die Infizierten ab. Einige stehlen Würste.</li>
+        </ol>
         <p id="grillWarning" role="alert" hidden></p>
       </section>
       <div id="banner" role="status" hidden><strong id="bannerTitle"></strong><span id="bannerText"></span></div>

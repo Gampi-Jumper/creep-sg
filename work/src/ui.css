@@ -776,7 +776,7 @@ a {
 }
 #shop header { display: flex; justify-content: space-between; align-items: baseline; color: #bfe9dc }
 #shop header strong { font: 22px Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f3e7cf }
-#shop ol, #grill ol { list-style: none; margin: 12px 0 0; padding: 0 }
+#shop ol { list-style: none; margin: 12px 0 0; padding: 0 }
 #shop li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #ffffff1c; font-size: 13px; color: #cfd6d3 }
 #shop li span { flex: 1 }
 #shop li b { display: block; font-size: 15px; color: #fff6e6 }
@@ -797,27 +797,55 @@ a {
 }
 #grill div { display: flex; justify-content: space-between; gap: 22px; font-size: 14px }
 #grill strong { color: #ffb873 }
-#grill ol { display: flex; justify-content: center; gap: 9px; margin-top: 9px }
-#grill li { width: 78px; font-size: 11px; color: #c6ccd0 }
-#grill li i {
-  display: block;
-  height: 13px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  border: 1px solid #ffffff3d;
-  /* The right end of the bar is the golden window. */
-  background:
-    linear-gradient(90deg, #d8b7a0 var(--heat), transparent var(--heat)),
-    linear-gradient(90deg, #262c33 var(--golden), #8a5a1c var(--golden));
-}
-#grill li.next i { border-color: #fff3d8 }
-#grill li.golden { color: #ffd27c; font-weight: 700 }
-#grill li.golden i { background: linear-gradient(90deg, #ffb63d var(--heat), #7a2a14 var(--heat)); box-shadow: 0 0 12px #ffae3da0 }
-#grill li.served i { background: #6f9d62 }
-#grill li.burnt i { background: #16110f }
-#grill li.stolen i { background: #7d2420 }
-#grill li.raw { opacity: 0.45 }
+#grillScore.tight { color: #ff8975; font-weight: 700 }
+#grill ol { display: grid; gap: 7px; margin: 10px 0 2px; padding: 0 0 0 22px; list-style: decimal; text-align: left; font-size: 15px; color: #d5dcdf }
+#grill li::marker { color: #ffb873; font-weight: 700 }
+#grill li b { color: #ffd27c }
+#grill div > span:empty { display: none }
 #grillWarning { margin: 9px 0 0; font-size: 16px; font-weight: 700; color: #ff8975 }
+/* The gauges float above the sausages and end in a thin stem. */
+#sausages { position: fixed; inset: 0; pointer-events: none; overflow: hidden }
+.wurst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  width: 100px;
+  padding: 4px 6px 5px;
+  background: #0b1016d9;
+  border: 1px solid #ffffff38;
+  border-radius: 8px;
+  text-align: center;
+  color: #c9d0d4;
+}
+.wurst p { color: inherit; text-shadow: none; display: flex; justify-content: center; align-items: center; gap: 4px; margin: 0; font-size: 13px; line-height: 17px; white-space: nowrap }
+.wurst kbd { padding: 0 5px; font-size: 11px; line-height: 15px; color: #1c1206; background: #ffe2a6; border-color: #fff }
+.wurst i {
+  position: relative;
+  display: block;
+  height: 9px;
+  margin: 3px 0 4px;
+  border-radius: 5px;
+  /* Pale, golden, burnt: the needle has to stop in the golden part. */
+  background: linear-gradient(90deg, #59616b var(--golden), #f2ab2e var(--golden), #f2ab2e 88%, #b3271c 100%);
+}
+.wurst u { position: absolute; top: -3px; left: var(--heat); width: 4px; height: 15px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 4px #000 }
+.wurst span { display: flex; justify-content: center; gap: 4px }
+.wurst s { width: 20px; height: 4px; border-radius: 2px; background: #ffffff2e }
+.wurst s.done { background: #f2ab2e }
+.wurst em { position: absolute; top: 100%; left: 50%; width: 1px; background: #ffffff73 }
+.wurst.golden { color: #1c1206; background: #ffc95cf0; border-color: #fff2cf; box-shadow: 0 0 16px #ffb53d9c }
+.wurst.golden b { font-size: 14px }
+.wurst.golden i { box-shadow: 0 0 0 1px #3b2405 }
+.wurst.golden s { background: #00000038 }
+.wurst.golden s.done { background: #7a4300 }
+.wurst.alarm, .wurst.theft { color: #fff; background: #c62f20f0; border-color: #ffd0c5; box-shadow: 0 0 16px #ff4a32b0 }
+.wurst.alarm { animation: urge 0.36s steps(2) infinite }
+.wurst.turn, .wurst.serve { color: #e9ffe2; background: #2f6b2df0; border-color: #b8eaa9 }
+.wurst.early, .wurst.burnt, .wurst.stolen { color: #ffe0d8; background: #4a1611f0; border-color: #ff9a86 }
+.wurst.serve i, .wurst.burnt i, .wurst.stolen i { visibility: hidden }
+@keyframes urge { 50% { background: #7d170df0 } }
+@media (prefers-reduced-motion: reduce) { .wurst.alarm { animation: none } }
 #banner {
   position: fixed;
   top: 27%;

@@ -1,6 +1,6 @@
 import { gap } from './streetNavigation.js'
 import { angleDelta, heading } from './utils.js'
-import { bratwurst, waves, allowed, relief } from './bratwurst.js'
+import { bratwurst, waves, relief } from './bratwurst.js'
 import { consume, goods, jams, useless } from './vending.js'
 import { grill, machines } from './questSites.js'
 
@@ -22,12 +22,30 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     banner: null,
     strayed: 0,
     get objective() {
-      if (q.run) return ['Bratwurst-Alarm', 'Wende jede Wurst, wenn sie golden ist, und nimm sie golden vom Grill.']
+      if (q.run) return ['Bratwurst-Alarm', step(q.run)]
       if (!q.medals.grill)
         return ['Was ist mit St. Gallen passiert?', 'Suche nach Lebenszeichen. Über dem Marktplatz steigt Rauch auf.']
       return ['Wer ist am Funkgerät?', 'Die Stimme kennt deine Nummer. Erkunde die Stadt, bis sie sich wieder meldet.']
     },
+    get atGrill() {
+      return nearGrill()
+    },
+    get thief() {
+      return game.guests.some((a) => a.health && a.lure && a.chew > 0)
+    },
     prompt, action, buy, tick, load, save,
+  }
+  // One instruction at a time, always the next thing to do.
+  function step(run) {
+    if (run.phase === 'brief') return 'Geh zum Grill und feuere ihn mit E an.'
+    if (run.phase === 'pause') return 'Kurz durchatmen. Gleich kommt die nächste Welle.'
+    const s = run.next
+    if (!s)
+      return run.sausages.some((x) => x.state === 'raw')
+        ? 'Die nächste Wurst kommt gleich auf den Grill.'
+        : 'Alle Würste sind weg. Besiege die restlichen Infizierten.'
+    if (s.heat < run.plan.golden) return 'Warte auf die goldene Anzeige über der Wurst. Wehre solange die Infizierten ab.'
+    return s.side ? 'Zweite Seite golden! Am Grill mit E servieren.' : 'Erste Seite golden! Am Grill mit E wenden.'
   }
   // The field starts the mission once per visit, not again while standing in it.
   let armed = true
@@ -62,7 +80,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       return p && gap(p, grill) < 2.6 ? [Object.assign(p, { face: grill })] : []
     })
     chime('start')
-    show('Bratwurst-Alarm', `Wende jede Wurst, wenn sie golden ist, und nimm sie golden herunter. Der Duft lockt alle an. Mehr als ${allowed} verlorene Würste, und es ist vorbei.`, 6)
+    show('Bratwurst-Alarm', 'Der Duft lockt die Infizierten an. Rette die Würste!', 5)
   }
   function finish() {
     const { run } = q
@@ -151,12 +169,15 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     const { run } = q
     if (run) {
       if (nearMustard() && !nearGrill()) return { line: 'Senftube', info: 'Einmal kräftig auf die Wurst?', verb: 'Senf dazu' }
-      if (!nearGrill() || run.phase !== 'wave') return null
+      if (!nearGrill()) return null
+      if (run.phase === 'brief') return { line: 'Grill', info: 'Bereit?', verb: 'Anfeuern' }
+      if (run.phase !== 'wave') return null
       const s = run.next
       if (!s) return { line: 'Grill', info: 'Der Rost ist leer' }
-      const left = run.plan.burnt - s.heat
-      const info = s.heat < run.plan.golden ? 'Noch zu hell' : left < 1.6 ? 'Gleich verbrannt!' : 'Goldbraun'
-      return { line: 'Grill', info, verb: s.side ? 'Vom Grill nehmen' : 'Wenden' }
+      // No button while there is nothing to do, it would only invite a mistake.
+      if (s.heat < run.plan.golden) return { line: 'Grill', info: 'Noch nicht golden, warten' }
+      const info = run.plan.burnt - s.heat < 1.8 ? 'Verbrennt gleich!' : 'Goldbraun'
+      return { line: 'Grill', info, verb: s.side ? 'Servieren' : 'Wenden' }
     }
     if (q.shop) return { line: 'Selectod', info: 'Wähle mit 1 bis 5', verb: 'Schliessen' }
     const m = machine()
@@ -174,7 +195,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
         const result = run.use()
         if (result) chime(result)
         if (result === 'serve') mend('serve')
-        if (result === 'early') tell('Zu früh', 'Die Haut reisst ein, die Wurst kühlt ab.', 2)
+        if (result === 'early') tell('Zu früh', 'Die Wurst kühlt ab. Warte, bis die Anzeige golden ist.', 3)
       }
       return true
     }

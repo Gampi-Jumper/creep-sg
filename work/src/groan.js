@@ -1,82 +1,74 @@
-// One voice of an infected person, built from a rough larynx, three moving
-// vowel formants and breath. Works with any audio context, so it can be measured.
-//   near    0 far away … 1 right beside the player
-//   pan     -1 left … 1 right
-//   behind  duller, as the ears face forward
-//   hidden  a wall or a corner lies between
-//   hunting a short snarl instead of a long, tired moan
+// Recorded voices of the infected: „Zombies Sound Pack“ by artisticdude, CC0,
+// https://opengameart.org/content/zombies-sound-pack. Packed by voices.mjs.
+// [start, length] of each recording in seconds
+export const clips = [[0,0.755],[0.805,0.672],[1.527,0.525],[2.102,0.707],[2.859,0.452],[3.361,0.454],[3.865,0.546],[4.461,0.784],[5.295,0.8],[6.146,0.624],[6.819,0.463],[7.333,0.753],[8.136,0.517],[8.703,0.624],[9.376,0.798],[10.225,1.386],[11.661,1.511],[13.223,1.047],[14.32,0.897],[15.267,0.901],[16.218,1.037],[17.305,0.598],[17.953,0.713],[18.716,0.281]]
+// Which recordings fit which mood, and how fast they are played. Slower is deeper.
+const moods = {
+  idle: { pool: [1, 9, 15, 16, 17, 18, 19, 20, 21], speed: 0.8, level: 0.8 },
+  hunting: { pool: [2, 3, 4, 8, 10, 12, 14, 22, 23], speed: 0.9, level: 1 },
+  attack: { pool: [3, 5, 6, 7, 13, 24], speed: 1, level: 1.15 },
+  hurt: { pool: [7, 10, 11, 13], speed: 1.06, level: 1 },
+  fall: { pool: [16, 18, 21], speed: 0.68, level: 1 },
+}
 export const hearing = 32
 export const loudness = (d) => Math.max(0, 1 - d / hearing) ** 2
 // Seconds until the next sound. Close and hunting figures hardly pause.
 export const pause = (d, hunting, random) =>
-  (1.5 + (6 * Math.min(d, hearing)) / hearing) * (hunting ? 0.75 : 1.35) * (0.75 + 0.5 * random())
+  (1.9 + (5.5 * Math.min(d, hearing)) / hearing) * (hunting ? 0.8 : 1.4) * (0.7 + 0.6 * random())
 
-// Rounds off the peaks, so that several voices at once do not distort the mix.
-const curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 5))
+// The narrow streets answer with a short, dull echo.
+export function street(ctx, out) {
+  const length = Math.floor(ctx.sampleRate * 1.3)
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate)
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch)
+    let low = 0
+    for (let i = 0; i < length; i++) {
+      const t = i / ctx.sampleRate
+      low += (Math.random() * 2 - 1 - low) * (0.5 - 0.3 * Math.min(1, t))
+      data[i] = t < 0.018 ? 0 : low * Math.exp(-t * 5.2)
+    }
+  }
+  const echo = ctx.createConvolver()
+  echo.buffer = impulse
+  echo.connect(out)
+  return echo
+}
 
-export function groan(ctx, out, noise, { near, pan, behind, hidden, hunting, kind }, random = Math.random) {
+//   near    0 far away … 1 right beside the player
+//   pan     -1 left … 1 right
+//   behind  duller, as the ears face forward
+//   hidden  a wall or a corner lies between
+let last = 0
+export function groan(ctx, out, echo, buffer, { near, pan, behind, hidden, mood, kind }, random = Math.random) {
+  const { pool, speed, level } = moods[mood]
+  let pick = pool[Math.floor(random() * pool.length)]
+  // Hearing the same recording twice in a row gives the game away.
+  if (pick === last) pick = pool[(pool.indexOf(pick) + 1) % pool.length]
+  last = pick
+  const [start, length] = clips[pick - 1]
+  // Each of the nine keeps a pitch of its own.
+  const rate = speed * (0.9 + ((kind * 4) % 9) * 0.025) * (0.96 + random() * 0.08)
   const t = ctx.currentTime
-  const length = hunting ? 0.75 + random() * 0.45 : 1.4 + random() * 0.9
-  const end = t + length
-  const pitch = (58 + ((kind * 37) % 9) * 5.5) * (hunting ? 1.35 : 1) * (0.94 + random() * 0.12)
-  const place = ctx.createStereoPanner()
-  place.pan.value = Math.max(-0.9, Math.min(0.9, pan))
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.playbackRate.setValueAtTime(rate * 1.02, t)
+  source.playbackRate.linearRampToValueAtTime(rate * (mood === 'fall' ? 0.8 : 0.95), t + length / rate)
   // Distance and walls take the edge off before they take the sound away.
   const air = ctx.createBiquadFilter()
   air.type = 'lowpass'
-  air.Q.value = 0.4
-  air.frequency.value = (500 + 4700 * near) * (hidden ? 0.4 : 1) * (behind ? 0.65 : 1)
-  const level = ctx.createGain()
-  const peak = 0.5 * near * (hidden ? 0.55 : 1)
-  level.gain.setValueAtTime(0.0001, t)
-  level.gain.linearRampToValueAtTime(peak, t + length * (hunting ? 0.14 : 0.3))
-  level.gain.linearRampToValueAtTime(peak * 0.62, t + length * 0.66)
-  level.gain.linearRampToValueAtTime(0.0001, end)
-  const throttle = ctx.createWaveShaper()
-  throttle.curve = curve
-  throttle.connect(level)
-  level.connect(air).connect(place).connect(out)
-
-  // The flutter of torn vocal cords
-  const throat = ctx.createGain()
-  throat.gain.value = 0.62
-  const flutter = ctx.createOscillator(), depth = ctx.createGain()
-  flutter.type = 'triangle'
-  flutter.frequency.setValueAtTime(hunting ? 31 : 19, t)
-  flutter.frequency.linearRampToValueAtTime(hunting ? 24 : 12, end)
-  depth.gain.value = 0.38
-  flutter.connect(depth).connect(throat.gain)
-  const sources = [flutter]
-  for (const ratio of [1, 1.013, 0.5]) {
-    const cord = ctx.createOscillator()
-    cord.type = 'sawtooth'
-    const hz = pitch * ratio
-    cord.frequency.setValueAtTime(hz * 0.86, t)
-    cord.frequency.linearRampToValueAtTime(hz * (hunting ? 1.3 : 1.1), t + length * 0.3)
-    cord.frequency.linearRampToValueAtTime(hz * 0.68, end)
-    cord.connect(throat)
-    sources.push(cord)
-  }
-  const breath = ctx.createBufferSource(), wheeze = ctx.createGain()
-  breath.buffer = noise
-  breath.loop = true
-  wheeze.gain.value = hunting ? 0.75 : 0.4
-  breath.connect(wheeze).connect(throat)
-  sources.push(breath)
-  // From a closed "u" to an open "a" and back
-  for (const [closed, open, q, amount] of [[300, 640, 5, 1], [760, 1120, 7, 0.6], [2250, 2500, 8, 0.22]]) {
-    const formant = ctx.createBiquadFilter(), part = ctx.createGain()
-    formant.type = 'bandpass'
-    formant.Q.value = q
-    formant.frequency.setValueAtTime(closed, t)
-    formant.frequency.linearRampToValueAtTime(open, t + length * 0.38)
-    formant.frequency.linearRampToValueAtTime(closed * 0.92, end)
-    part.gain.value = amount
-    throat.connect(formant).connect(part).connect(throttle)
-  }
-  for (const s of sources) {
-    s.start(t)
-    s.stop(end)
-  }
-  return length
+  air.Q.value = 0.3
+  air.frequency.value = (900 + 11000 * near) * (hidden ? 0.35 : 1) * (behind ? 0.6 : 1)
+  const volume = level * near * (hidden ? 0.6 : 1)
+  const direct = ctx.createGain(), reflected = ctx.createGain()
+  direct.gain.value = volume
+  // Far voices arrive mostly by way of the house fronts.
+  reflected.gain.value = volume * (0.25 + 0.75 * (1 - near))
+  const place = ctx.createStereoPanner()
+  place.pan.value = Math.max(-0.85, Math.min(0.85, pan))
+  source.connect(air)
+  air.connect(direct).connect(place).connect(out)
+  air.connect(reflected).connect(echo)
+  source.start(t, start, length)
+  return length / rate
 }

@@ -50,7 +50,7 @@ function sausages(g) {
   for (let i = 0; i < position.count; i++) position.setX(i, position.getX(i) + 1.4 * position.getZ(i) ** 2)
   body.computeVertexNormals()
   return Array.from({ length: 5 }, (_, i) => {
-    const m = mesh(g, body, matte(0xffffff), (i - 2) * 0.15, 1.005, 0)
+    const m = mesh(g, body, matte(0xffffff), (i - 2) * 0.2, 1.005, 0)
     m.castShadow = false
     return m
   })
@@ -228,7 +228,7 @@ export function questModels(scene, land, city, bulbs) {
   const height = beacon.position.y
   const top = land.ground(grill.x, grill.z) + 1.05
   const tone = new T.Color()
-  return (q, eye, t) => {
+  const draw = (q, eye, t) => {
     const d = Math.hypot(eye.x - grill.x, eye.z - grill.z)
     const near = d < 130
     set.visible = rack.visible = near
@@ -271,4 +271,6 @@ export function questModels(scene, land, city, bulbs) {
       m.position.y = 1.005 + 0.004 * Math.sin(t * 21 + i * 4)
     })
   }
+  draw.meat = meat
+  return draw
 }

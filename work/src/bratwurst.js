@@ -9,12 +9,12 @@ export const allowed = 4
 // A well-grilled sausage and a short rest give some strength back.
 export const relief = { serve: 10, cleared: 25 }
 export const total = waves.reduce((s, w) => s + w.sausages, 0)
-const briefing = 6, breather = 5
+const breather = 6
 
 export function bratwurst() {
   const run = {
     phase: 'brief',
-    clock: briefing,
+    clock: 0,
     wave: 0,
     sausages: [],
     served: 0,
@@ -39,13 +39,20 @@ export function bratwurst() {
     tick,
     medal: (hits) => (run.lost === 0 && hits <= 4 ? 3 : run.lost <= 2 ? 2 : 1),
   }
-  let busy = 0, gapTime = 0
+  let busy = 0, gapTime = 0, lit = false
+  // What just happened to a sausage stays readable for a moment.
+  const mark = (s, what) => {
+    s.mark = what
+    s.marked = 1.3
+    return what
+  }
   function light() {
     run.phase = 'wave'
     run.sent = 0
-    gapTime = 1
+    // Time to learn the first turn before anybody arrives.
+    gapTime = run.wave ? 1 : 8
     run.sausages = Array.from({ length: run.plan.sausages }, (_, i) => ({
-      state: 'raw', delay: i * run.plan.stagger, heat: 0, side: 0,
+      state: 'raw', delay: i * run.plan.stagger, heat: 0, side: 0, mark: '', marked: 0,
     }))
   }
   function fail(reason) {
@@ -55,9 +62,15 @@ export function bratwurst() {
   }
   function lose(s, state) {
     s.state = state
+    mark(s, state)
     if (++run.lost > allowed) fail('Zu viele Würste verloren')
   }
+  // The same key lights the grill, turns and serves.
   function use() {
+    if (run.phase === 'brief') {
+      lit = true
+      return 'light'
+    }
     const s = run.next
     if (run.phase !== 'wave' || busy > 0 || !s) return null
     busy = 0.35
@@ -65,16 +78,16 @@ export function bratwurst() {
       // Poking about too early tears the skin and lets the heat out.
       s.heat *= 0.4
       busy = 1.1
-      return 'early'
+      return mark(s, 'early')
     }
     if (!s.side) {
       s.side = 1
       s.heat = 0
-      return 'turn'
+      return mark(s, 'turn')
     }
     s.state = 'served'
     run.served++
-    return 'serve'
+    return mark(s, 'serve')
   }
   function steal() {
     const s = run.next
@@ -86,9 +99,10 @@ export function bratwurst() {
   function tick(dt, living) {
     const events = []
     busy -= dt
+    for (const s of run.sausages) s.marked = Math.max(0, s.marked - dt)
     if (run.phase === 'brief' || run.phase === 'pause') {
       run.clock -= dt
-      if (run.clock <= 0) {
+      if (run.phase === 'brief' ? lit : run.clock <= 0) {
         if (run.phase === 'pause') run.wave++
         light()
         events.push('wave')

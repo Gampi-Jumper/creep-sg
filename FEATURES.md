@@ -24,6 +24,8 @@ Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte 
 
 ## Bereits umgesetzt
 
+- [x] Natürliche Zombie-Laute aus echten Aufnahmen (19. Dezember 2026).
+- [x] Garstufe direkt über jeder Wurst statt oben, dazu Anleitung und Start mit «Anfeuern», damit der Bratwurst-Alarm verständlicher ist (19. Dezember 2026).
 - [x] Ton ist beim Spielstart automatisch an (19. Dezember 2026).
 - [x] Regen abgestellt. Boden und Pfützen bleiben nass (19. Dezember 2026).
 - [x] Infizierte machen Laute, die mit der Nähe lauter und häufiger werden (19. Dezember 2026).

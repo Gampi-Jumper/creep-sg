@@ -6,6 +6,7 @@ import { stopNames } from './timetable.js'
 import { tunnels } from './hub.js'
 import { quest as createQuest } from './quest.js'
 import { questModels } from './questModels.js'
+import { grillLabels } from './grillLabels.js'
 import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
@@ -72,7 +73,7 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon, faces, objects] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces, objects, voices] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
@@ -81,6 +82,7 @@ async function run() {
     photo('moon'),
     photo('infected'),
     readBinary('objects'),
+    readBinary('voices'),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -103,9 +105,10 @@ async function run() {
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
   const gear = inventoryModel(scene, land, bag)
-  const sound = soundEngine()
+  const sound = soundEngine(voices)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
+  const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
   const updateImpacts = impacts(scene, land, game, player)
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
@@ -213,7 +216,7 @@ async function run() {
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
     gear.draw(renderer, camera, player, t, elapsed, game)
-    hud.paint(t)
+    hud.paint(t, labels(quest, camera))
     requestAnimationFrame(render)
   }
   render(last)

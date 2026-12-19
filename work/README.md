@@ -4,9 +4,11 @@
 
 ## Stimmen der Infizierten und Ende des Regens am 19. Dezember 2026
 
-`src/groan.js` erzeugt jeden Laut mit Web Audio aus drei rauen Sägezähnen, Atemgeräusch und drei wandernden Formanten. Eine weiche Begrenzung verhindert Übersteuern, wenn mehrere gleichzeitig stöhnen. Jede der neun Arten hat eine eigene Tonlage.
+Die 24 Aufnahmen stammen aus dem [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) von artisticdude, Lizenz CC0. `node voices.mjs <Ordner>` schneidet die Stille weg, gleicht die Lautstärke an und packt alles als Mono-WAV in `assets/voices.bin`. Die ausgegebenen Startzeiten stehen in `clips` in `src/groan.js`.
 
-`voices()` in `src/encounters.js` löst die Laute aus. Die Lautstärke ist `(1 − d / 32)²`, die Pause reicht von rund 1,5 s in der Nähe bis 10 s an der Hörgrenze. Verfolger melden sich fast doppelt so oft. Hinter Wänden und hinter dem Rücken klingen die Laute dumpfer. Im Haus, im Tram und in Passagen bleibt es still, weil die Infizierten nicht hineinkommen.
+`groan.js` wählt je nach Stimmung (`idle`, `hunting`, `attack`, `hurt`, `fall`) eine Aufnahme, nie zweimal dieselbe hintereinander. Jede der neun Arten hat eine eigene Tonlage. Ein kurzer Hall aus den Gassen liegt auf fernen Lauten stärker. Ein Kompressor in `src/sound.js` verhindert Übersteuern, wenn mehrere gleichzeitig stöhnen.
+
+`voices()` und `speak()` in `src/encounters.js` lösen die Laute aus. Die Lautstärke ist `(1 − d / 32)²`, die Pause reicht von rund 2 s in der Nähe bis 13 s an der Hörgrenze. Verfolger melden sich fast doppelt so oft. Hinter Wänden und hinter dem Rücken klingen die Laute dumpfer. Im Haus, im Tram und in Passagen bleibt es still, weil die Infizierten nicht hineinkommen.
 
 Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenstern der GBS sind entfernt. `src/vapour.js` (früher `rain.js`) zeichnet nur noch die Nebelschwaden. Schritte werfen in Pfützen weiter Ringe. Statt des Regens weht ein leiser Wind.
 
@@ -18,6 +20,7 @@ Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenste
 | `src/vending.js` | Artikel, Preise, Wirkung und Wahrscheinlichkeit einer klemmenden Ausgabe |
 | `src/quest.js` | Auftrag, Leuchtfeld, Mission, Franken, Boosts, Automaten, Spielstand |
 | `src/questSites.js` | Standorte von Grill, Feld, Senf, Belohnung, Einstiegen und 39 Automaten |
+| `src/grillLabels.js` | Anzeige über jeder Wurst als HTML, auf die Lage im Bild projiziert und gestapelt, wenn sie sich überdecken |
 | `src/questModels.js`, `src/tongs.js` | Grill, Rauch, Leuchtfeld, Würste, Automaten und Grillzange |
 
 | Welle | Würste | Golden bis verbrannt je Seite | Infizierte, davon hungrig | Gleichzeitig |
@@ -26,7 +29,7 @@ Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenste
 | 2 | 4 | 10,5 bis 15 s | 4, 2 | 2 |
 | 3 | 5 | 9 bis 12,8 s | 6, 3 | 2 |
 
-E bedient immer die Wurst, die dem Verbrennen am nächsten ist. Ein Griff vor der goldenen Phase senkt die Hitze auf 40 % und bindet die Hand 1,1 s. Servieren gibt 10 Leben, eine überstandene Welle 25. Gold gibt es ohne verlorene Wurst und mit höchstens vier Treffern, Silber bis zwei verlorene.
+Die Mission wartet, bis der Grill mit E angefeuert ist. In der ersten Welle kommt der erste Infizierte nach 8 s. Aus der Ferne ist nur die Anzeige der heissesten Wurst sichtbar. E bedient immer die Wurst, die dem Verbrennen am nächsten ist. Ein Griff vor der goldenen Phase senkt die Hitze auf 40 % und bindet die Hand 1,1 s. Servieren gibt 10 Leben, eine überstandene Welle 25. Gold gibt es ohne verlorene Wurst und mit höchstens vier Treffern, Silber bis zwei verlorene.
 
 `encounters.js` führt die Angreifer als Gäste (`summon`, `besiege`, `dismiss`). Sie zählen nicht zu den besiegten Infizierten im Spielstand. Mit `lure` läuft eine Figur zum Grill und frisst dort 1,7 s, ausser du stehst näher als 2,4 m. `game.onDefeat` fängt den Tod in der Mission ab. Der Spielstand behält in dieser Zeit die Lebenspunkte von vorher. Das Feld startet erst nach einem Eintritt von aussen, also nicht direkt nach dem Laden.
 

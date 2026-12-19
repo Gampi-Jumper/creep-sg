@@ -423,14 +423,12 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     if (dead) $('signal').style.opacity = String(Math.min(1, game.dying * 1.8))
   }
   // Panels of the mission, the purse and the machine. Text only changes when needed.
-  const rows = waves.at(-1).sausages
-  $('grillList').innerHTML = Array.from({ length: rows }, () => '<li><i></i><span></span></li>').join('')
   $('shopList').innerHTML = goods
     .map((g) => `<li><kbd>${goods.indexOf(g) + 1}</kbd><span><b>${g.name}</b>${g.info}</span><em>${g.price} Fr.</em></li>`)
     .join('')
   const boostNames = { energy: 'Energy', coffee: 'Kaffee', heavy: 'Schwer im Magen' }
-  const states = { raw: 'kommt gleich', served: 'serviert', burnt: 'verbrannt', stolen: 'gestohlen' }
-  function missionPanels() {
+  const count = (n, one, many) => n + ' ' + (n === 1 ? one : many)
+  function missionPanels(unseen) {
     const { run, shop, banner, note } = quest
     if (note) {
       set('noteTitle', note.title)
@@ -451,24 +449,23 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('shopCoins', quest.coins + ' Fr. im Sack')
       ;[...$('shopList').children].forEach((li, i) => li.classList.toggle('dear', quest.coins < goods[i].price))
     }
-    $('grill').hidden = !run || run.phase === 'brief'
+    $('grill').hidden = !run
     if (!run) return
-    set('grillWave', 'Welle ' + (run.wave + 1) + ' / ' + waves.length)
-    set('grillScore', run.served + ' serviert · ' + run.lost + ' / ' + allowed + ' verloren')
-    const { golden, burnt } = run.plan, next = run.next
-    ;[...$('grillList').children].forEach((li, i) => {
-      const s = run.sausages[i]
-      li.hidden = !s || run.phase !== 'wave'
-      if (li.hidden) return
-      const cooking = s.state === 'cooking'
-      li.className = cooking ? (s.heat >= golden ? 'golden' : 'cooking') + (s === next ? ' next' : '') : s.state
-      li.style.setProperty('--heat', (cooking ? (100 * s.heat) / burnt : s.state === 'raw' ? 0 : 100) + '%')
-      li.style.setProperty('--golden', (100 * golden) / burnt + '%')
-      const label = cooking ? (s.side ? '2. Seite' : '1. Seite') : states[s.state]
-      if (li.lastChild.textContent !== label) li.lastChild.textContent = label
-    })
-    const thief = game.guests.some((a) => a.health && a.lure && a.chew > 0)
-    const warning = quest.strayed ? 'Zurück zum Grill! ' + Math.ceil(5 - quest.strayed) : thief ? 'Jemand klaut am Grill!' : ''
+    const brief = run.phase === 'brief'
+    $('grillSteps').hidden = !brief
+    set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
+    const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
+    const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length
+    set('grillLeft', run.phase === 'wave' ? 'Noch ' + count(open, 'Wurst', 'Würste') + ' · ' + count(foes, 'Infizierter', 'Infizierte') : '')
+    set('grillScore', brief ? '' : 'Verloren ' + run.lost + ' von ' + allowed)
+    $('grillScore').classList.toggle('tight', run.lost >= allowed - 1)
+    const warning = quest.strayed
+      ? 'Zurück zum Grill! ' + Math.ceil(5 - quest.strayed)
+      : quest.thief
+        ? 'Jemand klaut am Grill! Schlag zu!'
+        : unseen
+          ? 'Zum Grill! Eine Wurst ist golden.'
+          : ''
     $('grillWarning').hidden = !warning
     set('grillWarning', warning)
   }
@@ -480,10 +477,10 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     get paused() {
       return !!mode || wheel.active || document.hidden
     },
-    paint(time) {
+    paint(time, unseen = false) {
       t = time
       vitals()
-      missionPanels()
+      missionPanels(unseen)
       const [title,task]=story.phase==='explore'?quest.objective:objectives[story.phase]
       if(lastGoal!==task){
         lastGoal=task

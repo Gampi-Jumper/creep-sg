@@ -1026,6 +1026,7 @@ import { routes as tramRoutes, platformSide as sideOf } from './src/timetable.js
   console.log('Infizierte · Start auf befestigtem Boden, Befreien aus nachgeladenen Hindernissen')
 }
 import { bratwurst, waves, allowed, relief } from './src/bratwurst.js'
+import { advice } from './src/grillLabels.js'
 import { consume, goods } from './src/vending.js'
 import { quest } from './src/quest.js'
 import { grill, machines } from './src/questSites.js'
@@ -1033,6 +1034,9 @@ import { grill, machines } from './src/questSites.js'
   // A perfect cook serves everything, nobody gets a second chance on the coals.
   const cook = (use) => {
     const run = bratwurst()
+    run.tick(60, 0)
+    assert.equal(run.phase, 'brief', 'Die Mission wartet auf das Anfeuern')
+    run.use()
     for (let t = 0; t < 400 && !run.over; t += 0.05) {
       run.tick(0.05, 0)
       if (use && run.next && run.next.heat >= run.plan.golden) use(run)
@@ -1047,10 +1051,13 @@ import { grill, machines } from './src/questSites.js'
   assert.equal(idle.phase, 'lost')
   assert.equal(idle.lost, allowed + 1)
   const early = bratwurst()
+  assert.equal(early.use(), 'light')
   while (early.phase !== 'wave' || !early.next) early.tick(0.05, 0)
   for (let i = 0; i < 100; i++) early.tick(0.05, 0)
   const heat = early.next.heat
+  assert.deepEqual(advice(early.next, early.plan), ['Warten', 'wait'])
   assert.equal(early.use(), 'early')
+  assert.equal(advice(early.next, early.plan)[0], 'Zu früh!')
   assert.ok(early.next.heat < heat / 2)
   assert.equal(early.use(), null, 'Nach einem Fehlgriff ist die Hand kurz gebunden')
 
@@ -1106,7 +1113,10 @@ import { grill, machines } from './src/questSites.js'
   const win = () => {
     enter()
     at(grill, 2)
+    assert.equal(q.prompt().verb, 'Anfeuern')
+    q.action()
     for (let i = 0; i < 9000 && q.run; i++) {
+      if (q.run.next && q.run.next.heat < q.run.plan.golden) assert.equal(q.prompt().verb, undefined)
       q.tick(0.05)
       for (const a of game.guests) a.health = 0
       if (q.run?.next && q.run.next.heat >= q.run.plan.golden) q.action()
@@ -1160,8 +1170,18 @@ import { grill, machines } from './src/questSites.js'
     for (const b of machines.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 60, 'Automaten in der ganzen Stadt')
   console.log('Bratwurst-Alarm · Regeln, Niederlagen, Belohnung, ' + machines.length + ' Automaten und Spielstand')
 }
-import { hearing, loudness, pause } from './src/groan.js'
+import { clips, hearing, loudness, pause } from './src/groan.js'
 {
+  // The table of start times has to match the packed recordings.
+  const wav = inflateSync(readFileSync('assets/voices.bin'))
+  const seconds = wav.readUInt32LE(40) / wav.readUInt32LE(28)
+  assert.equal(clips.length, 24)
+  for (const [i, [start, length]] of clips.entries()) {
+    assert.ok(length > 0.25 && start + length <= (clips[i + 1]?.[0] ?? seconds))
+    let peak = 0
+    for (let k = Math.floor(start * 44100); k < (start + length) * 44100 - 1; k++) peak = Math.max(peak, Math.abs(wav.readInt16LE(44 + k * 2)))
+    assert.ok(peak > 9000, 'Aufnahme ' + (i + 1))
+  }
   for (let d = 1; d <= hearing; d++) {
     assert.ok(loudness(d) < loudness(d - 1), 'Näher heisst lauter')
     assert.ok(pause(d, true, () => 0.5) > pause(d - 1, true, () => 0.5), 'Näher heisst öfter')

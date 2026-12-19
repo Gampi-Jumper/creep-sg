@@ -1,7 +1,7 @@
 import { times } from './timetable.js'
-import { groan } from './groan.js'
-// Procedural wind, voices and shoe impacts. An explicit user gesture starts audio.
-export function soundEngine() {
+import { groan, street } from './groan.js'
+// Procedural wind and shoe impacts, recorded voices. An explicit user gesture starts audio.
+export function soundEngine(recordings) {
   let ctx,
     bed,
     windVolume,
@@ -11,6 +11,9 @@ export function soundEngine() {
     lastLanding = 0,
     out,
     noise,
+    voices,
+    crowd,
+    echo,
     enabled = false,
     paused = false,
     suspendTimer
@@ -59,6 +62,14 @@ export function soundEngine() {
     hum = filtered(ballast, 'lowpass', 440, 0.7, school ? 0.014 : 0)
     ballast.start()
     trains.push(voice(0), voice(1))
+    // Several voices at once are held together instead of distorting.
+    crowd = ctx.createDynamicsCompressor()
+    crowd.threshold.value = -15
+    crowd.ratio.value = 5
+    crowd.attack.value = 0.004
+    crowd.connect(out)
+    echo = street(ctx, crowd)
+    if (recordings) ctx.decodeAudioData(recordings.slice(0)).then((buffer) => (voices = buffer), () => {})
   }
   function voice(offset) {
     const pan = ctx.createStereoPanner(),
@@ -170,13 +181,10 @@ export function soundEngine() {
     }
     src.start(t, Math.random() * 4, corridor ? 0.91 : 0.37)
   }
-  // Noise, filtered breath and a pair of rough, descending harmonics.
+  // Filtered noise, with a pair of low harmonics for a hit on the player.
   function effect(kind, volume = 1) {
     if (!enabled || paused || volume <= 0) return
-    const voice = kind === 'notice' || kind === 'lunge'
     const [hz, level, duration] = {
-      notice: [365, 0.47, 1.08],
-      lunge: [580, 0.55, 0.59],
       step: [163, 0.63, 0.23],
       swing: [930, 0.41, 0.235],
       hurt: [126, 1.46, 0.43],
@@ -196,17 +204,17 @@ export function soundEngine() {
     const wind = kind === 'swing'
     src.playbackRate.setValueAtTime(wind ? 0.49 : 1, t)
     src.playbackRate.linearRampToValueAtTime(wind ? 1.37 : 0.56, end)
-    envelope(filtered(src, 'bandpass', hz, 0.72, 0), level, wind ? 0.073 : voice ? 0.106 : 0.009)
+    envelope(filtered(src, 'bandpass', hz, 0.72, 0), level, wind ? 0.073 : 0.009)
     src.start(t, Math.random() * 3)
     src.stop(end)
-    if (voice || kind === 'hurt') {
-      const pitch = (kind === 'notice' ? 97 : kind === 'hurt' ? 64 : 123) * (1 + Math.random() * 0.12)
+    if (kind === 'hurt') {
+      const pitch = 64 * (1 + Math.random() * 0.12)
       for (const ratio of [1, 1.034]) {
         const osc = ctx.createOscillator()
         osc.type = 'sawtooth'
         osc.frequency.setValueAtTime(pitch * ratio, t)
         osc.frequency.exponentialRampToValueAtTime(pitch * ratio * 0.54, end)
-        envelope(filtered(osc, 'lowpass', voice ? 470 : 132, 2.7, 0), 0.12, voice ? 0.12 : 0.018)
+        envelope(filtered(osc, 'lowpass', 132, 2.7, 0), 0.12, 0.018)
         osc.start(t)
         osc.stop(end)
       }
@@ -259,7 +267,7 @@ export function soundEngine() {
     effect,
     chime,
     groan(voice) {
-      if (enabled && !paused) groan(ctx, out, noise, voice)
+      if (enabled && !paused && voices) groan(ctx, crowd, echo, voices, voice)
     },
     step,
     hatch(){

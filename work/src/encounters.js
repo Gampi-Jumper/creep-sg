@@ -255,6 +255,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     a.last = p.clone()
     a.forget = 4
     a.think = 0
+    speak(a, a.health ? 'hurt' : 'fall')
     if (!a.health) {
       a.fall = 0.001
       if (a.id < base) fallen.add(a.id)
@@ -280,7 +281,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (seen) {
       a.last = p.clone()
       a.forget = 4.1
-      if (!was) sound.effect('notice', Math.max(0.2, loudness(d)))
+      if (!was) speak(a, 'hunting')
     }
     a.alert = seen || (!safe && a.forget > 0 && d < 26)
     if (!a.alert) {
@@ -382,7 +383,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
     const skew = Math.abs(angleDelta(a.yaw, direction(a.p, p)))
     if (near && skew < 0.4 && a.cooldown <= 0 && beginAttack(a, p, d, nav)) {
-      sound.effect('lunge')
+      speak(a, 'attack')
       return
     }
     const walking = next && !inReach && Math.abs(angleDelta(a.yaw, direction(a.p, next))) < 1.24
@@ -446,18 +447,24 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       // Somebody who comes close does not wait for the long pause of a distant one.
       a.breath = Math.min(a.breath - dt, pause(d, a.alert, () => 1))
       if (a.breath > 0 || hush > 0 || d >= hearing) continue
-      a.breath = pause(d, a.alert, Math.random)
       hush = 0.22
-      const x = a.p.x - player.p.x, z = a.p.z - player.p.z, s = Math.sin(player.yaw), c = Math.cos(player.yaw)
-      sound.groan?.({
-        near: loudness(d),
-        pan: (x * c + z * s) / (d + 0.8),
-        behind: x * s - z * c < 0,
-        hidden: !nav.sight(a.p, player.p),
-        hunting: a.alert,
-        kind: a.kind,
-      })
+      speak(a, a.alert ? 'hunting' : 'idle')
     }
+  }
+  function speak(a, mood) {
+    const x = a.p.x - player.p.x, z = a.p.z - player.p.z
+    const d = Math.hypot(x, a.p.y - player.p.y, z)
+    if (d >= hearing) return
+    a.breath = pause(d, a.alert, Math.random)
+    const s = Math.sin(player.yaw), c = Math.cos(player.yaw)
+    sound.groan?.({
+      near: loudness(d),
+      pan: (x * c + z * s) / (d + 0.8),
+      behind: x * s - z * c < 0,
+      hidden: !nav.sight(a.p, player.p),
+      mood,
+      kind: a.kind,
+    })
   }
   function step(dt) {
     game.hit = Math.max(0, game.hit - dt)
