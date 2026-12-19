@@ -98,6 +98,7 @@ export function roofDetails(scene, city) {
     }
   }
   for (const cell of city.nearby) {
+    cell.roofed = true
     const buffer = cell.points
     let i = 0
     while (i < buffer.length) {

@@ -5,7 +5,7 @@ const steel = matte(0x797d7f),
   tyre = matte(0x18191a),
   paint = matte(0x525e57)
 const copper = matte(0x645145)
-function bicycle() {
+export function bicycle() {
   const g = new T.Group()
   const frame = group(g)
   frame.rotation.x = -0.145
@@ -61,7 +61,7 @@ function bicycle() {
   box(frame, matte(0xc3341b), -0.75, 0.744, 0, 0.024, 0.038, 0.052)
   return g
 }
-function shrub() {
+export function shrub() {
   const g = new T.Group(),
     r = rng(8722)
   const warm = matte(0x8c4b33),
@@ -122,7 +122,7 @@ function shadow() {
   mesh(g, new T.PlaneGeometry(1, 1), mat).rotation.x = -Math.PI / 2
   return g
 }
-function leaf() {
+export function leaf() {
   const g = new T.Group()
   const geometry = new T.BufferGeometry()
   const l = [

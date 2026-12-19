@@ -19,10 +19,11 @@ Die drei Orte sind Beispiele aus der Spielidee. Ablauf und Ziele der einzelnen M
 | --- | --- | --- |
 | Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Auftrag oben links, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
 | Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Vier Plätze sind frei. |
-| St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen, Brücken und Tunnelportalen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
+| St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen, Brücken und Tunnelportalen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Mehr Details in allen Quartieren: Zäune, Hecken, Mauern, Treppen, Haltestellen und Brunnen nach der Vermessung, dazu verlassene Autos, zugenagelte Fenster und Spuren der Flucht (19. Dezember 2026).
 - [x] Lebens- und Deckungsanzeige leicht vergrössert (19. Dezember 2026).
 - [x] Blocken mit der rechten Maustaste, nur nach vorne und mit begrenzter Deckung (19. Dezember 2026).
 - [x] Rund 1100 zufällig verteilte Infizierte aus den neun vorhandenen Arten (19. Dezember 2026).

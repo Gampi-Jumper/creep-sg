@@ -1,6 +1,27 @@
 # creep-sg · St. Gallen
 
-**18. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+
+## Details in den Quartieren am 19. Dezember 2026
+
+`cityObjects.mjs` liest im Ordner `work/` die lokalen Auszüge `data/sg-SOSF.json`, `data/sg-SOPT.json` und `data/sg-LCSF.json` und schreibt `assets/objects.bin` (279 KB, komprimiertes JSON in Schritten von 5 cm). Die Auszüge liegen nicht im Repository. Zum Bauen genügt die fertige Datei.
+
+| Liste | Quelle | Anzahl |
+| --- | --- | --- |
+| `walls` | SOSF Mauer | 2’843 |
+| `hedges` | SOSF schmale bestockte Fläche | 332 |
+| `stairs` | SOSF wichtige Treppe | 1’383 |
+| `shelters`, `stops` | SOSF Unterstand. Kleine Dächer zwischen Trottoir und Fahrbahn gelten als Haltestelle. | 1’529 und 116 |
+| `fountains` | SOSF Brunnen | 72 |
+| `crosses` | SOPT Bildstock, Kruzifix | 14 |
+| `islands` | LCSF Verkehrsinsel, längste Achse | 166 |
+| `gardens` | LCSF Gartenanlage, nur Ränder an Strasse, Trottoir oder Weg. Einfahrten bleiben offen. | 7’967 |
+
+- `src/grounds.js` enthält die reine Logik: Kacheln zu 80 m, Treppenstufen, Mauerstärke, Autoplätze neben Laternen und die Flächen mit eigenem Modell, die ausgespart bleiben (`reserved`).
+- `src/quarters.js` baut Kacheln und Hausfronten schrittweise auf, mit 2,2 ms pro Bild, 6 ms bei fehlender Umgebung in der Nähe und 160 ms nach einer Schnellreise. Wiederkehrende Gegenstände sind instanziert. Kerzen und Warnblinker laufen über die Liste der Strassenlampen (`flame`, `blink` in `src/streets.js`).
+- `src/wrecks.js` modelliert drei Autotypen ohne Markenbezug mit erfundenen Kontrollschildern. `src/shell.js` sammelt Flächen, Balken und Pfosten in einer Geometrie.
+- Die Verteilung hängt nur vom Ort ab und ist in jedem Spiel gleich. Höhen, Materialien, Zaunarten, Autos, Balkone, Dachaufbauten und Anschläge sind gestalterische Annahmen.
+- An Wegen unter rund 2,4 m Breite bleibt eine Seite ohne Zaun. `spawn` in `src/streetNavigation.js` setzt zufällig verteilte Infizierte auf befestigten Boden. `release` befreit Figuren, um die herum ein Hindernis nachgeladen wurde.
 
 ## Blocken und zufällige Infizierte am 19. Dezember 2026
 
@@ -245,7 +266,7 @@ Für bis zu acht nahe Lichtquellen berechnet der Shader die Streuung zwischen Ka
 
 ### Strasse und Regen
 
-Die Strassenbeleuchtung folgt den modellierten Hausfronten und Trottoirkanten. Stadtmöbel, Velos, Laub und Ladenschilder konzentrieren sich auf die Altstadt. Die Beleuchtung der Fenster ist pro Gebäude und Stockwerk festgelegt. Die Regen- und Schrittgeräusche werden mit Web Audio erzeugt.
+Die Strassenbeleuchtung folgt den modellierten Hausfronten und Trottoirkanten. Stadtmöbel und Ladenschilder konzentrieren sich auf die Altstadt. Die Beleuchtung der Fenster ist pro Gebäude und Stockwerk festgelegt. Die Regen- und Schrittgeräusche werden mit Web Audio erzeugt.
 
 Eine gespiegelte Kamera zeichnet die Umgebung für das nasse Pflaster. Der Boden kombiniert diese Ansicht mit der Pflasterstruktur, der Blickrichtung und dem Glanz der Laternen. Tropfen und Schritte stören das Spiegelbild. Die Pfützen teilen sich eine örtliche horizontale Spiegelebene. An Steigungen kann sich die Spiegelung leicht verschieben. Die Verteilung des Wassers ist gestalterisch festgelegt. Es gibt keine hydrologische Simulation. Die Wolken und die Nebeldichte sind inszeniert. Der Vollmond erscheint bewusst grösser als am echten Himmel.
 

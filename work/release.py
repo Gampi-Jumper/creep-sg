@@ -10,9 +10,9 @@ out.mkdir(exist_ok=True)
 html = here / 'Nachtfall.html'
 source = sorted((here / 'src').rglob('*'))
 assets = sorted(f for f in (here / 'assets').iterdir() if f.name != 'shadow.bin')
-files = [here / f for f in ('build.mjs','portraitAtlas.mjs','check.mjs','package.json','package-lock.json','wrangler.jsonc')]
+files = [here / f for f in ('build.mjs','portraitAtlas.mjs','check.mjs','cityObjects.mjs','package.json','package-lock.json','wrangler.jsonc')]
 files += [f for f in source + assets if f.is_file() and not f.name.startswith('.')]
-if any(f.stat().st_mtime > html.stat().st_mtime for f in files if f.name != 'check.mjs'):
+if any(f.stat().st_mtime > html.stat().st_mtime for f in files if f.name not in ('check.mjs', 'cityObjects.mjs')):
     raise SystemExit('Bitte zuerst die aktuelle Offline-Datei bauen und prüfen.')
 
 # Resolve links for the separately downloadable archive.

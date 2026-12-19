@@ -2,6 +2,8 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**19. Dezember 2026 · Mehr Details in allen Quartieren.** Ausserhalb der Altstadt stehen jetzt Gartenzäune, Hecken, Mauern, Treppen mit Geländer, Bushaltestellen, Carports, Brunnen und Wegkreuze an ihren echten Standorten aus der amtlichen Vermessung. Dazu kommen Balkone, Briefkästen, Vordächer, Kamine und Dachgauben. Gruselig wird es durch verlassene Autos, teils mit offener Tür oder blinkenden Warnlichtern, zugenagelte Fenster, Kerzen, Koffer, Kinderwagen und Vermisstenanzeigen.
+
 **19. Dezember 2026 · Blocken.** Halte mit ausgerüstetem Schläger die **rechte Maustaste** gedrückt. Treffer von vorne machen dann keinen Schaden, Treffer von der Seite und von hinten schon. Nach zwei bis drei geblockten Treffern bricht die Deckung und muss sich erholen. Das geht nur mit gesenktem Schläger. Beim Blocken gehst du langsamer und kannst nicht schlagen.
 
 **19. Dezember 2026 · Viel mehr Infizierte.** Über die ganze Stadt verteilen sich rund 1100 zusätzliche Infizierte aus den neun vorhandenen Arten, in der Innenstadt dichter als am Rand. Jedes neue Spiel und jeder neue Zyklus verteilt sie neu. Auf der Karte sind sie nicht markiert.
@@ -71,6 +73,12 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Details in den Quartieren
+
+[Auto mit Warnblinker](outputs/Nachtfall-Quartier-Warnblinker.jpg) · [Bushaltestelle](outputs/Nachtfall-Quartier-Haltestelle.jpg) · [Lukasstrasse](outputs/Nachtfall-Quartier-Lukasstrasse.jpg)
+
+Die Details laden beim Gehen rund um dich nach. Autos, Zäune, Hecken und Mauern sind feste Hindernisse. Zufällig verteilte Infizierte starten jetzt auf Strassen, Trottoirs und Wegen, damit sie nicht in einem geschlossenen Garten festsitzen.
 
 ### Blocken und mehr Infizierte
 
@@ -258,6 +266,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Güterhalle | Am Güterbahnhof liegen Nebengleise vor der Halle. Unter dem Vordach stehen Kisten. Über dem angehobenen Tor 05 glimmt ein rotes Licht. |
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
+| Quartiere | 1’383 Treppen, 2’843 Mauern, 332 Hecken, 1’529 Unterstände, 116 Bushaltestellen, 72 Brunnen und 14 Wegkreuze nach der Vermessung. Zäune oder Hecken an 7’967 Gartengrenzen zur Strasse. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
@@ -299,6 +308,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Lokremise und Theater bleiben Aussenansichten. Fenster, Möblierung und Beleuchtung sind Interpretationen der Spielwelt. Die Drehscheibe steht still, der Spielplan ist erfunden. Es gibt dort noch keine Missionen.
 
 - Nicht jedes Haus entspricht seinem heutigen Aussehen. Geschosszahl und Dachform der Ergänzungen sind geschätzt. Türen, Läden und Stützen sind gestalterische Annäherungen. An Hängen, bei Durchfahrten oder an den Übergängen zwischen Geländestufen können weiter kleine Lücken und Überschneidungen auftreten. Bei teilweise überlappenden Grundrissen hat das bisherige 3D-Modell Vorrang.
+- Von den neuen Details in den Quartieren stammen nur Lage und Umriss aus der Vermessung. Höhen, Materialien, Zaunarten und Treppenstufen sind geschätzt. Welche Unterstände Bushaltestellen sind, leitet das Spiel aus Grösse und Lage am Trottoir ab. Autos, Balkone, Kamine, Anschläge und alle Spuren der Flucht sind erfunden. An schmalen Wegen bleibt eine Seite ohne Zaun.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen und Zufahrten sind angenähert. Kleine Stege, Tunnel und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
 - Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Der Baseballschläger ist bisher der einzige aufhebbare Gegenstand. Der Tod oder ein Neuladen setzt das Inventar zurück. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
@@ -312,6 +322,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die meisten Gebäude sind nur von aussen zu sehen. Der erste Erkundungsauftrag hat noch kein Abschlussereignis. Weitere Missionen sind noch offen.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Details in den Quartieren. Beide Builds, `npm test` und `git diff --check` bestanden. Die Tests prüfen die 14’422 vermessenen Objekte, Treppenstufen, Mauern, Autoplätze, Startorte der Infizierten und das Befreien aus Hindernissen. In einer lokalen Prüfkopie in Brave bei 1280 × 800 Pixeln wurden alle Objektarten aus der Nähe und Strassen in verschiedenen Quartieren angesehen. Von 56 getesteten Infizierten erreichten alle den Spieler, gleich viele wie in der Version davor. In der Offline-Datei wurden Start und Speichern geprüft. Keine Browserfehler. Beim Rennen durch sieben Strassen dauerte ein Bild im Median 17 bis 21 ms, davor 17 bis 20 ms. Je nach Ort kosten die Details 0,7 bis 2,4 ms pro Bild.
 
 19. Dezember 2026 · Grössere Anzeigen. Lebens- und Deckungsanzeige sind rund 20 % grösser. Beide Builds, `npm test`, `git diff --check` und die Ansicht im Kampf in Brave offline bei 1280 × 800 Pixeln bestanden. Keine Browserfehler.
 
@@ -373,7 +385,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die neuen Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
@@ -383,7 +395,6 @@ Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, 
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Anfangs graue Karte, die erkundete Bereiche farbig mit Ortsnamen einblendet.
 - Verborgene Minispiele ohne Kartenmarkierung, die beim Betreten einer leuchtenden Bodenfläche starten.
 
 Noch offen sind Sichtprüfungen der übrigen Brückenanschlüsse und Weichen sowie ein genauerer Höhenabgleich an den Tunnelportalen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.

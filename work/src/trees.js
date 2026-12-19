@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { rng, canvas, asTexture, vec, tube, matte } from './utils'
 
 // Crown clusters use the same cutout in the colour and depth passes.
-function spray() {
+export function spray() {
   const c = canvas(512),
     r = rng(735)
   c.translate(256, 256)

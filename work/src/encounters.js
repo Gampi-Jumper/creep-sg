@@ -290,6 +290,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         a.search = null
         a.route = result.value
         if (!a.route.length) {
+          nav.release(a.p)
           a.think = 0.83
           a.wait = 1.2
         }
@@ -332,6 +333,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (foot !== a.foot && d < 11) sound.effect('step', 1 - d / 11)
       a.foot = foot
     } else {
+      nav.release(a.p)
       a.route = []
       a.search = null
       a.think = 0.12
@@ -387,7 +389,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       const distance = a ? 0 : gap(anchors[i], player.p)
       // After a jump across the map nobody appears right in front of the player.
       if (a == null && !fallen.has(i) && distance < 54 && !(anchors[i].wild && distance < 30)) {
-        const home = nav.spawn(anchors[i])
+        const home = nav.spawn(anchors[i], anchors[i].wild)
         if (home) actors[i] = a = actor(home, i, anchors[i].kind ?? i % 9)
         else actors[i] = false
       }

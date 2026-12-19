@@ -23,10 +23,10 @@ function contact() {
   return new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
 }
 const occlusion = contact()
-function shade(g, x, z, w, d) {
+export function shade(g, x, z, w, d) {
   mesh(g, new T.PlaneGeometry(w, d), occlusion, x, 0.011, z).rotation.x = -Math.PI / 2
 }
-function news() {
+export function news() {
   const c = canvas(384, 512),
     r = rng(127)
   c.fillStyle = '#c7bda5'
@@ -70,7 +70,7 @@ function news() {
   shade(g, 0, 0, 0.548, 0.652)
   return g
 }
-function can() {
+export function can() {
   const g = new T.Group()
   const ring = (x, y, w, material, r) =>
     tube(g, material, vec(x - w * 0.5, y, 0), vec(x + w * 0.5, y, 0), r, r, 12)
@@ -81,7 +81,7 @@ function can() {
   shade(g, 0, 0, 0.232, 0.15)
   return g
 }
-function boxes() {
+export function boxes() {
   const g = new T.Group()
   const kraft = matte(0x9b764e),
     inside = matte(0x5f462f)
@@ -99,7 +99,7 @@ function boxes() {
   for (let i = 0; i < 4; i++) box(g, inside, -0.17 + i * 0.015, 0.14, 0.195, 0.009, 0.045, 0.005)
   return g
 }
-function refuse() {
+export function refuse() {
   const g = new T.Group(),
     random = rng(417)
   const mat = matte(0x252925)
@@ -137,7 +137,7 @@ function refuse() {
   }
   return g
 }
-function umbrella() {
+export function umbrella() {
   const g = new T.Group(),
     steel = matte(0x5d5854)
   shade(g, -0.057, 0, 0.93, 0.79)

@@ -23,7 +23,7 @@ import { createHud } from './hud'
 import { exploration } from './exploration.js'
 import { deckHeight } from './districts'
 import { soundEngine } from './sound'
-import { photo } from './utils'
+import { photo, readBinary } from './utils'
 import { createTerrain } from './terrain'
 import { createCity } from './city'
 import { abbey } from './abbey'
@@ -34,6 +34,7 @@ import { Movement } from './motion'
 import { weather } from './rain'
 import { waterPass } from './water'
 import { streets } from './streets'
+import { quarters } from './quarters'
 
 const store = saves(browserStorage())
 const launcher = createLauncher(store)
@@ -69,7 +70,7 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon, faces] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces, objects] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
@@ -77,6 +78,7 @@ async function run() {
     photo('render', true),
     photo('moon'),
     photo('infected'),
+    readBinary('objects'),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -93,6 +95,7 @@ async function run() {
   land.material.userData.contact = roofs.map
   const streetLights = streets(scene, land, city)
   player.trains = streetLights.trains
+  const neighbourhood = quarters(scene, land, city, streetLights.bulbs, objects)
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
   const gear = inventoryModel(scene, land, bag)
@@ -193,6 +196,7 @@ async function run() {
     const indoor = bore || (!!player.tunnel && p.y < 17.64)
     scene.fog.density = indoor ? 0.018 : (air?.density ?? 0.044)
     atmosphere(player, camera, t)
+    if (!indoor) neighbourhood(p, t)
     streetLights(camera, indoor, t, bore)
     haze(player, camera, t, indoor)
     rain(p, t, indoor || !!player.ride || air?.cover)

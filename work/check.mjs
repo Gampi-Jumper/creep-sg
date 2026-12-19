@@ -550,7 +550,7 @@ import { inventory, pickup, slotAt, slots } from './src/inventory.js'
 }
 
 import { encounters } from './src/encounters.js'
-import { detour } from './src/streetNavigation.js'
+import { detour, streetNavigation } from './src/streetNavigation.js'
 {
   // A solid wall blocks the short route. Every edge of the resulting path
   // must be traversable, including the two outside corners.
@@ -892,4 +892,66 @@ import { exploration, sight } from './src/exploration.js'
   assert.equal(blocked.latest(), -1)
   assert.equal(blocked.write(0, saved), false)
   console.log('Spielstände · Speichern, Laden, Tram, Innenraum, Karte, Tod und beschädigte Daten')
+}
+
+import { tiles, kinds as surveyed, unpack, treads, parking, wallThickness } from './src/grounds.js'
+import { nearRail as onRails } from './src/railBed.js'
+{
+  const buffer = (name) => { const b = read(name); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }
+  const objects = JSON.parse(read('objects').toString())
+  const network = networkField(buffer('network'), buffer('verges'))
+  for (const kind of surveyed) {
+    assert.ok(objects[kind].length, kind)
+    for (const row of objects[kind])
+      for (const [x, z] of unpack(row)) assert.ok(x > -6700 && x < 4700 && z > -3600 && z < 3700, kind + ' ' + x + ' ' + z)
+  }
+  assert.deepEqual(unpack([20, 40, 20, 0, 0, -20]), [[1, 2], [2, 2], [2, 1]])
+  const field = tiles(objects, network.poles)
+  const total = surveyed.reduce((s, k) => s + objects[k].length, 0)
+  assert.equal([...field.values()].reduce((s, t) => s + t.objects.length, 0), total)
+  // Steps climb evenly, stay above the slope and end inside the outline.
+  const ramp = (x, z) => z * 0.5
+  const steps = treads([[0, 0], [2, 0], [2, 6], [0, 6]], ramp)
+  assert.ok(steps.length >= 16 && steps.length <= 19, 'Stufen ' + steps.length)
+  steps.forEach((s, i) => {
+    assert.ok(!i || (s.y - steps[i - 1].y > 0.13 && s.y - steps[i - 1].y < 0.2))
+    for (const [x, z] of s.corners) assert.ok(x > -0.01 && x < 2.01 && z > -0.01 && z < 6.04 && s.y > ramp(x, z) - 0.001)
+  })
+  assert.equal(treads([[0, 0], [2, 0], [2, 6], [0, 6]], () => 3).length, 0)
+  assert.ok(Math.abs(wallThickness([[0, 0], [10, 0], [10, 0.4], [0, 0.4]]).thickness - 0.385) < 0.01)
+  let cars = 0
+  for (const tile of field.values())
+    for (const pole of tile.poles) {
+      const p = parking(pole, { sample: network.sample, spans: { height: () => -Infinity }, ground: () => 0 })
+      if (!p) continue
+      cars++
+      assert.equal(network.sample(p.x, p.z), 7)
+      assert.ok(!onRails(p.x, p.z, 3.5))
+    }
+  assert.ok(cars > 1500, 'Parkplätze ' + cars)
+  console.log('Quartiere · ' + total + ' vermessene Objekte, Treppenstufen, Mauern und ' + cars + ' mögliche Autoplätze')
+}
+{
+  // A car at 2000 / 0 on a street that starts at x = 2003 beside a garden.
+  const collide = (p) => {
+    const d = Math.hypot(p.x - 2000, p.z)
+    if (d >= 1) return { wall: false }
+    p.x = 2000 + (d ? (p.x - 2000) / d : 1)
+    p.z = d ? p.z / d : 0
+    return { wall: true }
+  }
+  const nav = streetNavigation({
+    water: () => false, trains: { bodies: [] },
+    city: { collide, roof: () => null, cast: () => null },
+    land: { ground: () => 0, spans: { height: () => -Infinity }, network: { sample: (x) => (x > 2003 ? 7 : 0) } },
+  })
+  assert.ok(nav.spawn({ x: 1999, z: 0 }, true).x > 2003)
+  assert.ok(nav.spawn({ x: 1990, z: 0 }, true), 'Ohne Strasse in der Nähe gilt der nächste freie Platz')
+  const held = new Vector3(2000.3, 0, 0.2)
+  nav.release(held)
+  assert.ok(Math.hypot(held.x - 2000, held.z) >= 1 && Math.hypot(held.x - 2000, held.z) < 2)
+  const free = new Vector3(1995, 0, 0)
+  nav.release(free)
+  assert.equal(free.x, 1995)
+  console.log('Infizierte · Start auf befestigtem Boden, Befreien aus nachgeladenen Hindernissen')
 }

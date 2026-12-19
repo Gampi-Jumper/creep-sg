@@ -84,14 +84,27 @@ export function streetNavigation(player) {
     if (hit.wall || Math.hypot(p.x - x, p.z - z) > 0.005 || Math.abs(p.y - y) > 0.12) return null
     return p
   }
-  function spawn(anchor) {
+  // Scattered infected start on a street, pavement or path. A garden may be
+  // closed off by hedges and fences on every side.
+  function spawn(anchor, paved = false) {
     for (let i = 0; i < 125; i++) {
       const a = i * 2.4,
         r = 0.85 * Math.sqrt(i)
-      const p = stand(anchor.x + Math.cos(a) * r, anchor.z + Math.sin(a) * r)
-      if (p && city.roof(p.x, p.z) == null) return p
+      const x = anchor.x + Math.cos(a) * r,
+        z = anchor.z + Math.sin(a) * r
+      if (paved && land.network.sample(x, z) < 5) continue
+      const p = stand(x, z)
+      if (p && city.roof(x, z) == null) return p
     }
-    return null
+    return paved ? spawn(anchor) : null
+  }
+  // Streamed details may appear around somebody who is already standing there.
+  function release(p) {
+    if (stand(p.x, p.z)) return
+    const out = p.clone()
+    city.collide(out, zero.setScalar(0))
+    const free = spawn(out)
+    if (free && gap(free, p) < 3) p.copy(free)
   }
   function sight(a, b) {
     const eye = a.clone()
@@ -144,5 +157,5 @@ export function streetNavigation(player) {
     p.copy(step)
     return true
   }
-  return { spawn, sight, walk, move, route: (a, b) => detour(a.clone(), b.clone(), stand, walk) }
+  return { spawn, release, sight, walk, move, route: (a, b) => detour(a.clone(), b.clone(), stand, walk) }
 }
