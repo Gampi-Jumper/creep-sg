@@ -2,6 +2,8 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**19. Dezember 2026 · Kein Regen, hörbare Infizierte.** Es regnet nicht mehr, der Boden bleibt nass und spiegelt. Infizierte stöhnen jetzt. Je näher sie sind, desto lauter und häufiger, und du hörst, aus welcher Richtung sie kommen. Wer dich verfolgt, knurrt. Der Ton ist zu Beginn aus und lässt sich mit **T** einschalten.
+
 **19. Dezember 2026 · Bratwurst-Alarm.** Auf dem Marktplatz steigt Rauch auf. Tritt in das leuchtende Feld, und die erste Mission beginnt: zwölf Bratwürste in drei Wellen wenden und rechtzeitig vom Grill nehmen, während Infizierte angreifen und klauen. Wer es schafft, bekommt Franken, findet eine Grillzange als zweite Waffe und hört die erste Stimme am Funkgerät. Die Franken gibst du an 39 Automaten der Marke «Selectod» in der ganzen Stadt für Heilung und Boosts aus.
 
 **19. Dezember 2026 · Doppelte Wartehallen entfernt.** An Riethüsli, Güterbahnhof, Spisertor und auf dem Marktplatz standen Unterstände aus der Vermessung in oder direkt neben den schon vorhandenen Bauten. Die sechs überzähligen Dächer sind weg, die bisherigen Haltestellen bleiben.
@@ -76,7 +78,7 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 
 [Spiel öffnen](outputs/Nachtfall-St-Gallen.html) · [Quellcode als ZIP](outputs/Nachtfall-Quellcode.zip) · [Technik und Datenquellen](work/README.md)
 
-Du erkundest St. Gallen zu Fuss bei Vollmond, leichtem Regen und dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
+Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
 
@@ -164,7 +166,7 @@ In der leeren Passage fällt kaltes Licht auf die verschmutzten Fliesen. Hinter 
 
 [Shopping Arena](outputs/Nachtfall-Shopping-Arena.jpg) · [Sektor D](outputs/Nachtfall-Sektor-D.jpg) · [Durchgang](outputs/Nachtfall-Stadiongang.jpg) · [Spielfeld](outputs/Nachtfall-Spielfeld.jpg) · [Blick von der Tribüne](outputs/Nachtfall-Sitterstadion.jpg)
 
-Im Westen von St. Gallen spiegeln sich die Schaufenster auf der regennassen Strasse. Die Rollläden an der Kasse sind unten. Durch den kalten Betongang zieht sich eine Spur schmutziger Schuhabdrücke bis zum Tor. Über dem leeren Espenblock leuchtet noch die Anzeigetafel. Auf dem Platz regnet es, die Ränge und die Durchgänge sind überdacht. Du kannst den gesamten Weg ohne Szenenwechsel zu Fuss zurücklegen.
+Im Westen von St. Gallen spiegeln sich die Schaufenster auf der regennassen Strasse. Die Rollläden an der Kasse sind unten. Durch den kalten Betongang zieht sich eine Spur schmutziger Schuhabdrücke bis zum Tor. Über dem leeren Espenblock leuchtet noch die Anzeigetafel. Die Ränge und die Durchgänge sind überdacht. Du kannst den gesamten Weg ohne Szenenwechsel zu Fuss zurücklegen.
 
 ### Tram
 
@@ -219,7 +221,7 @@ Beim Reinzoomen erscheinen die neuen Orte, soweit Platz für die Namen ist. Die 
 
 ## Nachthimmel und Nebel
 
-Himmel und Gebäude liegen jetzt im selben Nebel. Über den Dächern setzt sich der Dunst bis in die Wolken fort. Je höher du blickst, desto schwächer wird der Lichtschein der Stadt. Der Vollmond und die Laternen bleiben im Regen sichtbar.
+Himmel und Gebäude liegen jetzt im selben Nebel. Über den Dächern setzt sich der Dunst bis in die Wolken fort. Je höher du blickst, desto schwächer wird der Lichtschein der Stadt. Der Vollmond und die Laternen bleiben sichtbar.
 
 Drücke **M → Schnellziele & Trameinfahrten → Bahnhof**, schau nach links zum Turm und hebe den Blick über die Fahrleitungen.
 
@@ -255,7 +257,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 **Direkt zur Einfahrt** · Drücke **M**, wähle unter **Schnellziele & Trameinfahrten** die Haltestelle und klicke auf **→ Trogen** oder **→ Appenzell**. Du stehst dann am Perron, kurz bevor der Zug eintrifft. **R** wiederholt den Einstieg am gewählten Ort. **T** schaltet unter anderem Motor, Rollgeräusch und Türwarnton ein.
 
-- **Marktplatz → Appenzell** zeigt die Einfahrt im Regen gegenüber der Calatrava-Halle.
+- **Marktplatz → Appenzell** zeigt die Einfahrt gegenüber der Calatrava-Halle.
 - **Bahnhof AB → Trogen** führt zum Perron an Gleis 12.
 - **Notkersegg → Trogen** zeigt die Begegnung mit dem Gegenzug.
 
@@ -277,33 +279,34 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | GBS Riethüsli | Zwei Schnellziele, Fensterbänder, Vordächer, Wegweiser, Velounterstand und gepflasterte Eingangsbereiche. |
 | Lokremise | Begehbarer Innenhof mit Drehscheibe, zweiflügeligen Toren und Wandlampen. |
 | Theater St. Gallen | Zwei versetzte Glasfronten, Vorhänge, Plakate und beleuchtete Vordächer. |
-| Ruckhaldetunnel | Rund 722 m im Spiel, von beiden Portalen zugänglich. Der Regen setzt drinnen aus. |
+| Ruckhaldetunnel | Rund 722 m im Spiel, von beiden Portalen zugänglich. |
 | Strassennetz | Amtliche Belagsflächen im ganzen Gemeindegebiet. 57 Übergänge mit separater Brückenfläche, Geländern und eigenem Tragwerk. 18 vergitterte Tunnelportale. |
 | Gebäude | 14’316 Grundrisse der Vermessung mit dem bestehenden 3D-Modell abgeglichen. 1’545 vereinfachte Baukörper ergänzen Lücken, davon 158 mit geschätztem Satteldach. |
 | Bodenkontakt | 22 Sockel ins Gelände verlängert, 58 Stützen unter erhöhten Bauteilen ergänzt und vier unplausible Fragmente ausgeblendet. Auch entfernte Bäume haben Stämme. Brücken haben geschlossene Unterseiten. |
 | Stadtpark | Auf dem Weg zum leeren Musikpavillon stehen Laternen und Bänke. Auf der Bühne sind ein Stuhl und ein Notenständer zurückgeblieben. |
-| Drei Weieren | Ufer mit Wasserreflexionen und Regenringen. Am Mannenweier führen Holzplanken zwischen Seilen zu einem überdachten Stegende mit Blick auf das Floss. |
+| Drei Weieren | Ufer mit Wasserreflexionen. Am Mannenweier führen Holzplanken zwischen Seilen zu einem überdachten Stegende mit Blick auf das Floss. |
 | Güterhalle | Am Güterbahnhof liegen Nebengleise vor der Halle. Unter dem Vordach stehen Kisten. Über dem angehobenen Tor 05 glimmt ein rotes Licht. |
 | Linsenbühlkirche | Ein schmiedeeiserner Zaun führt zum Portal mit Kerzen, farbigem Rundfenster und Turmuhr. |
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Quartiere | 1’383 Treppen, 2’843 Mauern, 332 Hecken, 1’529 Unterstände, 116 Bushaltestellen, 72 Brunnen und 14 Wegkreuze nach der Vermessung. Zäune oder Hecken an 7’967 Gartengrenzen zur Strasse. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
+| Laute | Stöhnen und Knurren bis 32 m, mit Entfernung, Richtung und Wänden. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Missionen | Bratwurst-Alarm auf dem Marktplatz mit drei Wellen, drei Medaillen und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 39 Automaten mit fünf Artikeln, Heilung, zwei Boosts und klemmender Ausgabe. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Franken, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
 | Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange und drei weitere Plätze. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
-| Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen, gedämpftem Regen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
+| Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
 | Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
 | Appenzeller Bahnen | Sechsteilige Züge auf vermessenen Gleisachsen, Fahrleitungen, Haltestellen, Zugziele, Licht, Schiebetüren, Trittstufen und bewegliche Kollisionskörper. Die Karte zeigt Strecke und Zugpositionen zum Zeitpunkt der Pause. |
 | Marktplatz und Bohl | Gebogene Gleise mit Fahrleitungen, Calatrava-Wartehalle, Sitzbänke, Haltestellenschilder, Rondelle und geschlossene Marktstände. |
 | Hauptbahnhof | Gläserne Ankunftshalle, Gleishalle, Perrons mit Schildern und Uhren, Unterstände und Buskanten A bis G auf dem Bahnhofplatz. |
-| Unterführungen | Zwei durchgehende Passagen mit 13 Treppen, Perronzugängen, Leitsystem und gedämpftem Regen. |
-| Wetter und Licht | Ziehende Nebelbänke, Mondlicht im Schatten der Dächer, warme Laternen, gerichtete Scheinwerfer, Regen, Pfützen mit Spiegelungen und Taschenlampe. |
+| Unterführungen | Zwei durchgehende Passagen mit 13 Treppen, Perronzugängen und Leitsystem. |
+| Wetter und Licht | Ziehende Nebelbänke, Mondlicht im Schatten der Dächer, warme Laternen, gerichtete Scheinwerfer, nasser Boden, Pfützen mit Spiegelungen und Taschenlampe. |
 | Spuren in der Stadt | Gealterte Materialien, Zeitungen, Dosen, offene Kartons, Abfallsäcke und beschädigte Schirme in Gassen, an Haltestellen und in den Passagen. |
 | Erkundung | Freies Gehen, Rennen, Springen, Egoperspektive, zoombare Karte und Schnellreise. Das Schwingen am Seil ist entfernt. |
 
@@ -345,6 +348,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der Mission ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
 
 ## Letzte Prüfung
+
+19. Dezember 2026 · Kein Regen, hörbare Infizierte. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft Lautstärke, Häufigkeit, Richtung und Stille nach dem Besiegen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln wurden die Laute gemessen: in 12 m Entfernung zwei in 7 s bei −28 dB, in 2 m fünf in 7 s bei −19 dB, ohne Übersteuern. Der Marktplatz ist ohne Regen angesehen. Keine Browserfehler. Wie die Stimmen klingen, ist nur gemessen und nicht angehört.
 
 19. Dezember 2026 · Bratwurst-Alarm und Automaten. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen Garzeiten, Medaillen, Start ohne Waffe, Niederlagen, Belohnung, Einkauf, klemmende Ausgabe und den Spielstand. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln lief die Mission vom Leuchtfeld bis zur Grillzange durch, dazu Niederlage, Neustart, Senf, Einkauf, klemmender Automat, Speichern und Laden. Keine Browserfehler. Sechs simulierte Testspieler spielten je 60 Versuche: Unvorsichtige gewinnen nie, gute rund jeden vierten, fast fehlerfreie rund neun von zehn. Ton und das Spielgefühl mit echten Spielern sind nicht geprüft. Von den 39 Automaten sind zwei aus der Nähe angesehen.
 
@@ -414,7 +419,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die Stimmen der Infizierten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

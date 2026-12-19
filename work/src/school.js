@@ -125,11 +125,11 @@ void main(){
   }
   if(m==8)col*=.69+.28*sin(u.x*126.);
   if(m==5){
-    // Distant buildings seen through moving beads of condensation.
-    vec2 rain=u*vec2(44.,2.);
-    float seed=hash(vec2(floor(rain.x),12.));
-    rain.y+=time*(.11+.46*seed)+seed*27.;
-    vec2 drop=fract(rain)-.5;
+    // Distant buildings seen through still beads of condensation.
+    vec2 bead=u*vec2(44.,2.);
+    float seed=hash(vec2(floor(bead.x),12.));
+    bead.y+=seed*27.;
+    vec2 drop=fract(bead)-.5;
     float drops=(1.-smoothstep(.018,.21,length(drop*vec2(1.,4.))))*step(.58,seed);
     float trail=(1.-smoothstep(.0,.08,abs(drop.x)))*step(.66,seed)*smoothstep(.5,.96,drop.y+.5);
     vec3 ray=normalize(p-cameraPosition);

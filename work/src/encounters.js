@@ -1,3 +1,4 @@
+import { hearing, loudness, pause } from './groan.js'
 import { advanceAttack, beginAttack, interrupt } from './infectedAttack.js'
 import { pod } from './awakening.js'
 import { gap, streetNavigation } from './streetNavigation.js'
@@ -60,6 +61,8 @@ function actor(home, id, kind) {
     // A lure is a spot that attracts more than the player does.
     lure: null,
     chew: 0,
+    // Seconds until the next groan. Staggered, or a whole group would start at once.
+    breath: 0.4 + (id % 7) * 0.6,
     age: 0,
   }
 }
@@ -277,7 +280,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (seen) {
       a.last = p.clone()
       a.forget = 4.1
-      if (!was) sound.effect('notice')
+      if (!was) sound.effect('notice', Math.max(0.2, loudness(d)))
     }
     a.alert = seen || (!safe && a.forget > 0 && d < 26)
     if (!a.alert) {
@@ -432,6 +435,30 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         nav.move(a.p, Math.sin(angle) * dt * 1.5, Math.cos(angle) * dt * 1.5)
       }
   }
+  // The closer, the louder and the more often. Direction and walls are audible.
+  let hush = 0
+  function voices(dt) {
+    hush -= dt
+    if (!outside(player)) return
+    for (const a of active) {
+      if (!a.health) continue
+      const d = Math.hypot(a.p.x - player.p.x, a.p.y - player.p.y, a.p.z - player.p.z)
+      // Somebody who comes close does not wait for the long pause of a distant one.
+      a.breath = Math.min(a.breath - dt, pause(d, a.alert, () => 1))
+      if (a.breath > 0 || hush > 0 || d >= hearing) continue
+      a.breath = pause(d, a.alert, Math.random)
+      hush = 0.22
+      const x = a.p.x - player.p.x, z = a.p.z - player.p.z, s = Math.sin(player.yaw), c = Math.cos(player.yaw)
+      sound.groan?.({
+        near: loudness(d),
+        pan: (x * c + z * s) / (d + 0.8),
+        behind: x * s - z * c < 0,
+        hidden: !nav.sight(a.p, player.p),
+        hunting: a.alert,
+        kind: a.kind,
+      })
+    }
+  }
   function step(dt) {
     game.hit = Math.max(0, game.hit - dt)
     game.hurt = Math.max(0, game.hurt - dt)
@@ -469,6 +496,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (a.alert && !safe) game.threat = true
     }
     if (active.length > 1) separate(dt)
+    voices(dt)
   }
   return game
 }

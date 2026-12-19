@@ -24,6 +24,8 @@ Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte 
 
 ## Bereits umgesetzt
 
+- [x] Regen abgestellt. Boden und Pfützen bleiben nass (19. Dezember 2026).
+- [x] Infizierte machen Laute, die mit der Nähe lauter und häufiger werden (19. Dezember 2026).
 - [x] Bratwurst-Alarm auf dem Marktplatz mit Leuchtfeld, drei Wellen, Medaillen, Grillzange, Franken und Funkspruch (19. Dezember 2026).
 - [x] Automaten in der ganzen Stadt, die für Franken Heilung und Boosts verkaufen. Sie heissen im Spiel «Selectod» statt Selecta (19. Dezember 2026).
 - [x] Doppelte Wartehallen an den Haltestellen entfernt, die ursprünglichen bleiben (19. Dezember 2026).
@@ -37,7 +39,7 @@ Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Letzte 
 - [x] Launcher mit neuem Spiel, Weiterspielen und drei automatisch gespeicherten Spielständen im Browser (18. Dezember 2026).
 - [x] Handy-Ansicht und Touch-Steuerung entfernt. Das Spiel ist nur für den Desktop (18. Dezember 2026).
 - [x] Ego-Perspektive mit freiem Umsehen, Mini-Map und zoombarer Stadtkarte mit Schnellreise.
-- [x] Verlassene Stadt bei Vollmond mit Regen, Nebel, Lichtstreuung und Pfützen.
+- [x] Verlassene Stadt bei Vollmond mit Nebel, Lichtstreuung und Pfützen.
 - [x] Fahrende Trams mit Haltestellen, Ein- und Aussteigen, begehbaren Wagen und flackernden Lichtern.
 - [x] Neun Infizierte mit individuellen Gesichtern, Verfolgung, drei Angriffsmustern und Blutspritzern bei Treffern.
 - [x] Lebensanzeige oben rechts, 25 Punkte Schaden pro Treffer und Wiedererwachen in der Kapsel.

@@ -33,7 +33,7 @@ import { mist } from './fog'
 import { sky, lunar } from './sky'
 import { roofDetails } from './roofs'
 import { Movement } from './motion'
-import { weather } from './rain'
+import { vapour } from './vapour'
 import { waterPass } from './water'
 import { streets } from './streets'
 import { quarters } from './quarters'
@@ -107,7 +107,7 @@ async function run() {
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const updateImpacts = impacts(scene, land, game, player)
-  const rain = weather(scene, land, streetLights.bulbs)
+  const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
   const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
@@ -206,7 +206,7 @@ async function run() {
     if (!indoor) neighbourhood(p, t)
     streetLights(camera, indoor, t, bore)
     haze(player, camera, t, indoor)
-    rain(p, t, indoor || !!player.ride || air?.cover)
+    drift(p, t, indoor || !!player.ride || air?.cover)
     sound.shelter(indoor || !!player.ride || air?.cover || player.story.locked,player.story.locked)
     sound.rail(player)
     puddles.trains(player.trains.visible)

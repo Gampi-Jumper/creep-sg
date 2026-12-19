@@ -25,7 +25,7 @@ export function waterPass(renderer, scene, land, quality) {
     mirrored: { value: rt.texture },
     mirrorVP: { value: vp },
     surfaceY: { value: 0 },
-    rainTime: { value: 0 },
+    flowTime: { value: 0 },
     lunar: { value: lunar },
   })
   const forward = vec()
@@ -50,7 +50,7 @@ export function waterPass(renderer, scene, land, quality) {
     plane.position.set(p.x, surface, p.z)
     plane.updateMatrixWorld()
     values.surfaceY.value = surface
-    values.rainTime.value = t
+    values.flowTime.value = t
     if (forward.y > 0.83) return
     land.material.visible = false
     try {
@@ -77,7 +77,7 @@ export function waterPass(renderer, scene, land, quality) {
 export const wetPrelude = `
   uniform sampler2D mirrored;
   uniform mat4 mirrorVP;
-  uniform float rainTime,surfaceY;
+  uniform float flowTime,surfaceY;
   uniform vec3 lunar,impact;
   uniform vec2 trainAxes[14];
   float hash21(vec2 p) {
@@ -90,19 +90,6 @@ export const wetPrelude = `
     f=f*f*(3.-2.*f);
     return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
   }
-  // Randomised impact points. Keep the expanding rings inside each cell.
-  vec2 disturbance(vec2 point, float t){
-    vec2 id=floor(point);
-    float seed=hash21(id+2.);
-    float cycle=t*(.78+.51*seed)+seed*3.;
-    float age=fract(cycle);
-    vec2 center=.28+.44*vec2(hash21(id+floor(cycle)),hash21(id.yx+23.+floor(cycle)));
-    vec2 v=fract(point)-center;
-    float d=length(v);
-    float phase=d-age*.285;
-    float ripple=cos(phase*189.)*exp(-abs(phase)*36.)*smoothstep(.0,.075,age)*(1.-age);
-    return v/max(d,.001)*ripple*smoothstep(.19,.61,hash21(id+floor(cycle)*.753));
-  }
 `
 export const wetGround = `
   // Puddle outlines have a low-frequency basin and a stone-scale waterline.
@@ -113,7 +100,7 @@ export const wetGround = `
   float low=fieldNoise(wetPos*.68)*.63+fieldNoise(wetPos*1.66)*.26+fieldNoise(wetPos*4.76)*.11;
   vec2 nrm=micro;
   low+=.073*channel+.061*wallRun-.051*foot-.089*asphalt-.122*curb;
-  // Recessed areas stay damp but sheltered from direct rainfall.
+  // Recessed areas stay damp but drier than the open street.
   vec2 bohlRoof=mat2(.9971,.0762,-.0762,.9971)*(world-vec2(18.4,-245.2));
   float covered=min(16.1-abs(bohlRoof.x),min(bohlRoof.y+3.8,3.79-.0128*bohlRoof.x*bohlRoof.x-bohlRoof.y));
   if(world.x< -350.){
@@ -141,16 +128,16 @@ export const wetGround = `
   water=max(water,pond);
   float damp=smoothstep(.28,.58,low);
   if(stoneMask>.004){
-    vec2 rings=disturbance(world*2.02,rainTime*1.33)+disturbance(world.yx*1.47+.611,rainTime*1.15).yx;
-    float age=rainTime-impact.z;
+    // Only footsteps disturb the still water.
+    float age=flowTime-impact.z;
     vec2 dr=world-impact.xy;
     float radius=length(dr);
     float pulse=radius-age*.78;
-    rings+=dr/max(.001,radius)*1.72*cos(pulse*153.)*exp(-abs(pulse)*27.)*(1.-smoothstep(.0,.72,age));
+    vec2 rings=dr/max(.001,radius)*1.72*cos(pulse*153.)*exp(-abs(pulse)*27.)*(1.-smoothstep(.0,.72,age));
     rings*=1.-smoothstep(5.,17.,dist);
-    vec2 flow=texture2D(stoneN,world*.238+vec2(.013,.011)*rainTime).rg*2.-1.;
+    vec2 flow=texture2D(stoneN,world*.238+vec2(.013,.011)*flowTime).rg*2.-1.;
     vec2 scatter=(nrm*.116+flow*.025)*(1.-.96*water)+water*(.022*rings+.008*flow);
-    vec2 waves=texture2D(stoneN,world*.086+vec2(.009,-.015)*rainTime).rg*2.-1.;
+    vec2 waves=texture2D(stoneN,world*.086+vec2(.009,-.015)*flowTime).rg*2.-1.;
     scatter=mix(scatter,waves*.012+flow*.006+rings*.033,pond);
     vec4 ref=mirrorVP*vec4(pos.x,surfaceY,pos.z,1.);
     vec2 uv=ref.xy/max(.0001,ref.w)*.5+.5;

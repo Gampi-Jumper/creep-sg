@@ -2,6 +2,14 @@
 
 **19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Stimmen der Infizierten und Ende des Regens am 19. Dezember 2026
+
+`src/groan.js` erzeugt jeden Laut mit Web Audio aus drei rauen Sägezähnen, Atemgeräusch und drei wandernden Formanten. Eine weiche Begrenzung verhindert Übersteuern, wenn mehrere gleichzeitig stöhnen. Jede der neun Arten hat eine eigene Tonlage.
+
+`voices()` in `src/encounters.js` löst die Laute aus. Die Lautstärke ist `(1 − d / 32)²`, die Pause reicht von rund 1,5 s in der Nähe bis 10 s an der Hörgrenze. Verfolger melden sich fast doppelt so oft. Hinter Wänden und hinter dem Rücken klingen die Laute dumpfer. Im Haus, im Tram und in Passagen bleibt es still, weil die Infizierten nicht hineinkommen.
+
+Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenstern der GBS sind entfernt. `src/vapour.js` (früher `rain.js`) zeichnet nur noch die Nebelschwaden. Schritte werfen in Pfützen weiter Ringe. Statt des Regens weht ein leiser Wind.
+
 ## Bratwurst-Alarm und Automaten am 19. Dezember 2026
 
 | Datei | Aufgabe |
@@ -218,7 +226,7 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 
 **M** öffnet die Stadtkarte in einem Fenster mit 95 % der verfügbaren Breite und Höhe. Die Übersicht zeigt das ganze Stadtgebiet und passt sich beim Ändern der Fenstergrösse an. Mit dem Mausrad am Mauszeiger zoomen, durch Ziehen verschieben und zum Teleportieren in ein entdecktes Gebiet klicken. Die Rahmentaste unter **+ / −** passt die Karte wieder ein. Bei Gebäuden sucht das Spiel in der Nähe einen freien Standort. Unter **Schnellziele & Trameinfahrten** findest du 21 Startorte und beide Fahrtrichtungen.
 
-Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehst du am Ende der Gasse den Turm von St. Laurenzen. Regen, Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
+Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehst du am Ende der Gasse den Turm von St. Laurenzen. Wolken und Nebel bewegen sich auch im Stand. Die Umgebung ist offen, ohne vorgegebenes Ziel oder Zeitlimit.
 
 ## Start
 
@@ -246,7 +254,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Ausstieg am nächsten Halt vormerken oder abbrechen | E während der Fahrt |
 | Umsehen | Maus bewegen oder Pfeiltasten |
 | Taschenlampe | F |
-| Regen, Schritte und Zuggeräusche ein- oder ausschalten | T oder Lautsprechersymbol |
+| Wind, Schritte, Infizierte und Zuggeräusche ein- oder ausschalten | T oder Lautsprechersymbol |
 | Unbegrenzte Drehung aktivieren | Klick ins Spiel oder L |
 | Karte öffnen und Ort auswählen | M |
 | Zum letzten Startort zurückkehren | R |
@@ -290,7 +298,7 @@ Geprüft am 16. Dezember 2026 mit beiden Builds, `npm test` und Brave offline. F
 - `src/passenger.js` ermittelt die nächstgelegene offene Tür auf der Perronseite. Der Einstieg ist aus bis zu 3,85 m Entfernung möglich. Die Position der Kamera folgt der Transformation des Wagenkastens. Eine gemeinsame Längskoordinate verbindet die sechs Gänge. Über 1,44 m pro Gelenk werden Position und Orientierung der benachbarten Wagen interpoliert. Der Ausstieg führt zuerst zur Gangmitte und dann zur nächstgelegenen Tür. Die Dauer berücksichtigt die verbleibende Haltezeit. Beim Ausstieg sucht das Spiel einen freien Punkt neben der Tür und prüft den Abstand zum Gleis. Schnellreise und Zurücksetzen beenden die Fahrt.
 - `src/cabin.js` baut die sechs Wagenteile mit Sitzschalen, Stoffbezügen, Tastern, Griffen, Lichtleisten, Linienplan und dynamischen Haltestellenanzeigen. Die Gestaltung und die Gebrauchsspuren sind eigene Entwürfe. Die kurzen Wagenteile haben getrennte Materialien. `src/tango.js` moduliert ihre Leuchtstreifen und die Innenraumhelligkeit anhand der Fahrzeit. Anzeigen bleiben unabhängig. Bei `prefers-reduced-motion: reduce` entfällt das Flackern. Es gibt keine Sitzplatzwahl.
 - `check.mjs` prüft alle fünf Wagenübergänge auf einem Bogen in beide Richtungen. Offline-Sichtprobe in Brave mit Wechsel in einen türlosen Wagen und automatischem Ausstieg am Spisertor.
-- `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Regen gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Beim Gehen in der Röhre werden vorbeifahrende Züge eingeblendet. Von der Hügeloberfläche aus bleiben sie verborgen.
+- `src/sound.js` erzeugt Rollgeräusch, Motor und Türwarnton über Web Audio. Die Lautstärke und Stereoposition hängen vom nächsten Wagen ab. **T** aktiviert den Ton. An Bord wird der Wind gedämpft und das Rollgeräusch bleibt hörbar. Während der Mitfahrt bleibt der eigene Zug im Ruckhaldetunnel sichtbar. Die Tunnelverkleidung folgt dem angenäherten Höhenprofil in `src/line.js`. Beim Gehen in der Röhre werden vorbeifahrende Züge eingeblendet. Von der Hügeloberfläche aus bleiben sie verborgen.
 
 ## Marktplatz und Bahnhof
 
@@ -318,9 +326,9 @@ Für bis zu acht nahe Lichtquellen berechnet der Shader die Streuung zwischen Ka
 - `src/remnants.js` verteilt eigene 3D-Modelle von Zeitungen, Getränkedosen, Kartons, Abfallsäcken und beschädigten Schirmen. Ein Teil steht an gezielt gewählten Orten, weitere Positionen werden mit einem festen Zufallsstartwert erzeugt. Im Freien werden Gefälle, Gleisabstand und Dachflächen geprüft. Grössere Kartons und Säcke im Freien haben vereinfachte Kollisionskörper. Kleinteile und Gegenstände in den Unterführungen sind dekorativ.
 - Alle neuen Texturen, Plakate und Gegenstände entstehen lokal im Spielcode. Für die Alterung und den Nebel sind keine zusätzlichen externen Dateien oder Dienste nötig. Der verlassene Zustand ist fiktiv.
 
-### Strasse und Regen
+### Strasse und Nässe
 
-Die Strassenbeleuchtung folgt den modellierten Hausfronten und Trottoirkanten. Stadtmöbel und Ladenschilder konzentrieren sich auf die Altstadt. Die Beleuchtung der Fenster ist pro Gebäude und Stockwerk festgelegt. Die Regen- und Schrittgeräusche werden mit Web Audio erzeugt.
+Die Strassenbeleuchtung folgt den modellierten Hausfronten und Trottoirkanten. Stadtmöbel und Ladenschilder konzentrieren sich auf die Altstadt. Die Beleuchtung der Fenster ist pro Gebäude und Stockwerk festgelegt. Die Wind- und Schrittgeräusche werden mit Web Audio erzeugt.
 
 Eine gespiegelte Kamera zeichnet die Umgebung für das nasse Pflaster. Der Boden kombiniert diese Ansicht mit der Pflasterstruktur, der Blickrichtung und dem Glanz der Laternen. Tropfen und Schritte stören das Spiegelbild. Die Pfützen teilen sich eine örtliche horizontale Spiegelebene. An Steigungen kann sich die Spiegelung leicht verschieben. Die Verteilung des Wassers ist gestalterisch festgelegt. Es gibt keine hydrologische Simulation. Die Wolken und die Nebeldichte sind inszeniert. Der Vollmond erscheint bewusst grösser als am echten Himmel.
 

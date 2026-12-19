@@ -1160,3 +1160,30 @@ import { grill, machines } from './src/questSites.js'
     for (const b of machines.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 60, 'Automaten in der ganzen Stadt')
   console.log('Bratwurst-Alarm · Regeln, Niederlagen, Belohnung, ' + machines.length + ' Automaten und Spielstand')
 }
+import { hearing, loudness, pause } from './src/groan.js'
+{
+  for (let d = 1; d <= hearing; d++) {
+    assert.ok(loudness(d) < loudness(d - 1), 'Näher heisst lauter')
+    assert.ok(pause(d, true, () => 0.5) > pause(d - 1, true, () => 0.5), 'Näher heisst öfter')
+  }
+  assert.equal(loudness(hearing + 5), 0)
+  const story = awakening(false)
+  const player = { p: new Vector3(0, 0, -200), yaw: 0, pitch: 0, story, clear() {}, reset(q) { this.p.set(q.x, 0, q.z) } }
+  // Nobody moves, so distance and side stay known.
+  const nav = { spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => false, walk: () => true, release() {}, move: () => false, *route() { return [] } }
+  const heard = []
+  const game = encounters(player, inventory(), { effect() {}, groan: (v) => heard.push(v) }, nav, [{ x: 10, z: -200 }, { x: -22, z: -200 }, { x: 45, z: -200 }])
+  game.begin({})
+  story.travel()
+  player.reset({ x: 0, z: -200 })
+  for (let i = 0; i < 1800; i++) game.step(1 / 60)
+  const right = heard.filter((v) => v.pan > 0.5), left = heard.filter((v) => v.pan < -0.5)
+  assert.equal(right.length + left.length, heard.length, 'Wer zu weit weg ist, bleibt stumm')
+  assert.ok(right.length > left.length && left.length > 1)
+  assert.ok(right[0].near > left[0].near * 3 && right[0].hidden)
+  heard.length = 0
+  for (const a of game.actors) if (a) a.health = 0
+  for (let i = 0; i < 900; i++) game.step(1 / 60)
+  assert.equal(heard.length, 0, 'Besiegte schweigen')
+  console.log('Stimmen · Lautstärke, Häufigkeit, Richtung und Stille')
+}

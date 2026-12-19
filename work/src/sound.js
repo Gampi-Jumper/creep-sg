@@ -1,9 +1,10 @@
 import { times } from './timetable.js'
-// Procedural stereo rain and shoe impacts. An explicit user gesture starts audio.
+import { groan } from './groan.js'
+// Procedural wind, voices and shoe impacts. An explicit user gesture starts audio.
 export function soundEngine() {
   let ctx,
     bed,
-    rainVolume,
+    windVolume,
     indoors = false,
     school = false,
     hum,
@@ -39,18 +40,17 @@ export function soundEngine() {
     bed = ctx.createBufferSource()
     bed.buffer = noise
     bed.loop = true
-    rainVolume = ctx.createGain()
-    rainVolume.gain.value = indoors ? 0.089 : 1
-    bed.connect(rainVolume)
-    filtered(rainVolume, 'lowpass', 410, 0.45, 0.163)
-    filtered(rainVolume, 'bandpass', 1770, 0.67, 0.065)
-    const high = filtered(rainVolume, 'highpass', 4380, 0.62, 0.014)
+    windVolume = ctx.createGain()
+    windVolume.gain.value = indoors ? 0.089 : 1
+    bed.connect(windVolume)
+    // A faint wind between the houses, quiet enough to hear who is coming.
+    const gusts = filtered(windVolume, 'lowpass', 230, 0.5, 0.05)
     const wind = ctx.createOscillator()
     wind.frequency.value = 0.084
     const depth = ctx.createGain()
-    depth.gain.value = 0.003
+    depth.gain.value = 0.022
     wind.connect(depth)
-    depth.connect(high)
+    depth.connect(gusts)
     wind.start()
     bed.start()
     const ballast = ctx.createOscillator()
@@ -258,6 +258,9 @@ export function soundEngine() {
   return {
     effect,
     chime,
+    groan(voice) {
+      if (enabled && !paused) groan(ctx, out, noise, voice)
+    },
     step,
     hatch(){
       if (!enabled || paused)return
@@ -313,7 +316,7 @@ export function soundEngine() {
       }
       if (indoors === value) return
       indoors = value
-      if (ctx) rainVolume.gain.setTargetAtTime(value ? 0.089 : 1, ctx.currentTime, 0.28)
+      if (ctx) windVolume.gain.setTargetAtTime(value ? 0.089 : 1, ctx.currentTime, 0.28)
     },
     toggle() {
       if (!ctx) init()
