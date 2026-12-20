@@ -32,10 +32,12 @@ export function beginAttack(a, p, d, nav) {
 // daze is the time of the weapon's swing.
 export function interrupt(a, daze = 0) {
   if (!a.health) {
-    a.stagger = a.cooldown = a.attack = 0
+    a.stagger = a.cooldown = a.attack = a.shocked = 0
     a.action = null
     return
   }
+  // Paralysed already. A lighter blow must not end it early.
+  if (a.shocked > 0) return
   // Late interruptions used to cancel every attack, even during its recovery.
   // Let the committed part finish; only an early hit stops the wind-up.
   if (a.action && a.attack >= a.action.lock && a.attack < a.action.contact) return
@@ -46,6 +48,12 @@ export function interrupt(a, daze = 0) {
   a.startled = false
   a.cooldown = a.stagger + 0.035
   a.counter = true
+}
+
+// Nobody moves with the current in their body, not even in the middle of a blow.
+export function paralyse(a, time) {
+  if (!time) return
+  Object.assign(a, { shocked: time, stagger: time, recoilTime: time, action: null, attack: 0, cooldown: time + 0.25, counter: true, startled: false, route: [], search: null, pace: 0 })
 }
 
 function movePart(a, dt, nav, p, forward, across) {

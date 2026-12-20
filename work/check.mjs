@@ -592,7 +592,8 @@ import {awakening,pod} from './src/awakening.js'
   console.log('Erwachen · Haube, Seitenwand, Ausgang und reduzierte Bewegung')
 }
 
-import { inventory, pickup, slotAt, slots } from './src/inventory.js'
+import { current, inventory, pickup, slotAt, slots, vigour, weapons } from './src/inventory.js'
+import { parse, problems } from './src/balance.js'
 {
   const bag = inventory()
   const walker = { p: pickup, story: { phase: 'exit' } }
@@ -1535,10 +1536,10 @@ import { depot } from './src/questSites.js'
     assert.equal(pair.filter((a) => a.health < 2).length, hit, id)
     game.dismiss()
   }
-  // Its reach beats the bat by far, but it is no gun.
-  for (const [id, far, hit] of [['bat', 2.8, 0], ['case', 3.8, 1], ['case', 4.2, 0]]) {
+  // Every weapon reaches exactly as far as waffen.json says.
+  for (const [id, far, hit] of Object.keys(weapons).flatMap((id) => [[id, weapons[id].reach - 0.1, 1], [id, weapons[id].reach + 0.1, 0]])) {
     player.reset({ x: 900, z: 900 })
-    bag.restore(['bat', 'case'], id)
+    bag.restore(Object.keys(weapons), id)
     for (let i = 0; i < 30; i++) game.step(0.05)
     const a = game.summon({ x: 900, z: 900 - far }, 0)
     Object.assign(a, { health: 2, cooldown: 9, stagger: 9 })
@@ -1547,6 +1548,67 @@ import { depot } from './src/questSites.js'
     assert.equal(a.health < 2 ? 1 : 0, hit, id + ' auf ' + far + ' m')
     game.dismiss()
   }
+  // A fresh fight: the player looks north, everybody else stands still.
+  const ring = (id, places) => {
+    game.dismiss()
+    player.reset({ x: 900, z: 900 })
+    player.yaw = 0
+    bag.restore(Object.keys(weapons), id)
+    for (let i = 0; i < 30; i++) game.step(0.05)
+    return places.map(([x, z]) => Object.assign(game.summon({ x: 900 + x, z: 900 - z }, 0), { health: 50, cooldown: 99, stagger: 0.8 }))
+  }
+  const blow = () => {
+    const before = game.guests.map((a) => a.health)
+    game.strike()
+    for (let i = 0; i < 100 && game.swing; i++) game.step(0.02)
+    return game.guests.map((a, i) => +(before[i] - a.health).toFixed(3))
+  }
+  // The ruler goes through two in a row, but not round the corner.
+  const { damage: scratch, targets: row } = weapons.ruler
+  ring('ruler', [[0, 1.5], [0.1, 2.6], [1.5, 1.9]])
+  assert.deepEqual(blow(), [scratch, row > 1 ? scratch : 0, 0])
+  // The hammer paralyses. The current jumps to the closest ones and does no harm there.
+  const bolts = []
+  game.onShock = (a, others) => bolts.push([a, others])
+  const crowd = ring('hammer', [[0, 1.4], [1, 2.1], [-1, 2.1], [0, 2.9], [0.6, 3.2], [0, 1.4 + current.radius + 1]])
+  crowd[1].chief = true
+  assert.equal(game.charge, 1)
+  game.strike()
+  while (game.charge === 1) game.step(0.02)
+  assert.deepEqual(crowd.map((a) => 50 - a.health), [weapons.hammer.damage, 0, 0, 0, 0, 0])
+  assert.deepEqual([bolts.length, bolts[0][0], bolts[0][1].length], [1, crowd[0], Math.min(4, current.jumps)])
+  assert.ok(bolts[0][1].includes(crowd[1]) && !bolts[0][1].includes(crowd[5]) && !crowd[5].shocked)
+  assert.ok(Math.abs(crowd[0].shocked - current.stun) < 0.05 && crowd[1].shocked <= Math.min(current.chief, current.others))
+  // Nobody moves or attacks meanwhile, and a second blow finds the battery empty.
+  for (const a of crowd) a.cooldown = 0
+  const stood = crowd[0].p.clone()
+  while (game.swing) game.step(0.02)
+  assert.equal(blow()[0], weapons.hammer.damage)
+  assert.ok(bolts.length === 1 && crowd[0].shocked > 0 && !crowd[0].action && gap(crowd[0].p, stood) < 1e-6)
+  while (crowd[0].shocked) game.step(0.02)
+  assert.ok(game.charge < 1)
+  for (let i = 0; i < current.reload * 50; i++) game.step(0.02)
+  assert.equal(game.charge, 1)
+  // Other weapons leave the battery alone.
+  ring('bat', [[0, 1.4]])
+  blow()
+  assert.equal(game.charge, 1)
+  game.dismiss()
+  // What somebody might get wrong while editing the values.
+  const text = readFileSync('waffen.json', 'utf8'), values = JSON.parse(text)
+  assert.deepEqual(problems(values), [])
+  assert.throws(() => parse(text.replace('"waffen": {', '"waffen" {')), /nicht lesbar/)
+  const spoil = (change) => {
+    const copy = structuredClone(values)
+    change(copy)
+    return problems(copy).join()
+  }
+  assert.match(spoil((v) => (v.waffen.nothammer.reichweite = -1)), /nothammer → reichweite: -1 liegt nicht/)
+  assert.match(spoil((v) => (v.waffen.massstab.schaden = '2')), /keine Zahl/)
+  assert.match(spoil((v) => (v.waffen.massstab.ziele = 1.5)), /ganze Zahl/)
+  assert.match(spoil((v) => delete v.leben.lehrer), /leben → lehrer: Der Wert fehlt/)
+  assert.match(spoil((v) => (v.stromschlag.ladezeitt = 2)), /kennt das Spiel nicht/)
+  console.log('Waffen · Reichweite, zwei in einer Reihe, Stromschlag, Ladezeit und Wertedatei')
   console.log('Anschluss verpasst · Regeln, Treppen, Wege, Verfolgung, Kofferklau, Belohnung und Kofferhieb')
 }
 
@@ -2045,5 +2107,5 @@ import { schoolXY } from './src/venuePlan.js'
   pass(4.2)
   assert.ok(q.run === null && q.banner.text.includes('geschwänzt'))
   assert.equal(aisles.length, 3)
-  console.log('Ruhe im Schulzimmer · Regeln, Wege, Klasse, Folien, Eintrag, Pause, Kampf, zweiter Anlauf und Reissschiene')
+  console.log('Ruhe im Schulzimmer · Regeln, Wege, Klasse, Folien, Eintrag, Pause, Kampf, zweiter Anlauf und Massstab')
 }

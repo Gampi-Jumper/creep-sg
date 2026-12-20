@@ -1,3 +1,4 @@
+import { vigour } from './inventory.js'
 import { angleDelta, clamp, heading, vec } from './utils.js'
 import { allowed, control, reason, sections, today, zone } from './kontrolle.js'
 import { deck as deckOf } from './deck.js'
@@ -37,7 +38,7 @@ export function tramMission({ player, game, show, tell, chime, random }) {
       }
     }
     // The last one stands at the empty driver's cab with his back to everybody.
-    boss = game.board(deck, front, 0, 5, { yaw: deck.facing(front, -1), health: 4, tag: 'SG/02' })
+    boss = game.board(deck, front, 0, 5, { yaw: deck.facing(front, -1), health: vigour.sg02, chief: true, tag: 'SG/02' })
     game.aboard = deck
   }
   const standing = () => game.guests.filter((a) => a.health && !a.calm)

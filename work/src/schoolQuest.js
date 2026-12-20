@@ -1,3 +1,4 @@
+import { vigour } from './inventory.js'
 import { angleDelta, clamp, vec } from './utils.js'
 import { gap } from './streetNavigation.js'
 import { schoolXY } from './venuePlan.js'
@@ -10,7 +11,7 @@ const feet = ['KeyW', 'KeyA', 'KeyS', 'KeyD']
 // Letters per second on the board, and how many fit on one line.
 const pen = 11
 export const wide = 62
-const strength = 6
+const strength = vigour.teacher
 export const entrance = world(place.entrance)
 export const field = { ...world(place.field), r: place.field.r }
 export const reward = { ...world(place.reward), yaw: 0.5, indoors: true }
@@ -38,7 +39,7 @@ export function schoolMission({ player, game, sound, show, tell, chime, random, 
       i++
     }
     const { x, z } = place.teacher
-    teacher = game.board(floor, x, z, 0, { y: stage, tutor: true, yaw: floor.facing(0, -1), health: strength, reach: 0.14, stare: 0, writes: 1, points: 0 })
+    teacher = game.board(floor, x, z, 0, { y: stage, tutor: true, yaw: floor.facing(0, -1), health: strength, chief: true, reach: 0.14, stare: 0, writes: 1, points: 0 })
     letters = 0
     written = sentence(0)
     gone = act = flick = cue = 0
@@ -127,7 +128,7 @@ export function schoolMission({ player, game, sound, show, tell, chime, random, 
     }
     if (act > 5.6 && teacher.hop == null && teacher.calm) rouse(teacher, 0.55)
     // Twice he calls for help.
-    const calls = teacher.health <= 1.5 ? 2 : teacher.health <= 3.5 ? 1 : 0
+    const calls = teacher.health <= strength * 0.25 ? 2 : teacher.health <= strength * 0.59 ? 1 : 0
     if (teacher.health && cue < calls && standing().length < 3) {
       cue++
       shout('«Streber, nach vorn!»', cue === 1 ? 'Zwei stehen auf. Freiwillig.' : 'Der Letzte wollte eigentlich nur gute Noten.')

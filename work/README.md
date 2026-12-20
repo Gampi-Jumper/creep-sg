@@ -30,7 +30,7 @@ Die Boosts setzen `player.boost`, `game.haste`, `game.power`, `game.scent` und `
 | `src/schulstunde.js` | Regeln ohne Grafik und Eingabe: Schreiben, Warnung, Blick, Täuschung, Handy, Einträge, Medaille. Zahlen zum Abstimmen stehen in `lessons`, `allowed` und `period` |
 | `src/schulzimmer.js` | Aula mit Sitzreihen, Gängen und Bühne. `classroom(level)` ist der Boden für Infizierte, mit derselben Schnittstelle wie `deck.js` und eigener Wegsuche über die Gänge. `place.field` ist das Leuchtfeld rechts neben der Tür, `place.door` der Platz hinter der Tür |
 | `src/schoolQuest.js` | Verbindet Regeln, Klasse, Lehrer, Licht, Pause und Schlusskampf |
-| `src/schoolModels.js`, `src/schoolPlanSheet.js`, `src/ruler.js` | Wandtafel, Projektor, Folien, Pfeile und Leuchtfeld, Bauplan auf der Leinwand, Reissschiene |
+| `src/schoolModels.js`, `src/schoolPlanSheet.js`, `src/ruler.js` | Wandtafel, Projektor, Folien, Pfeile und Leuchtfeld, Bauplan auf der Leinwand, Massstab |
 
 Ablauf: `brief`, `lesson`, `boss`. Im Unterricht wechselt `mood` zwischen `write`, `warn`, `look` und `punish`. Vor jedem Blick kommt immer eine Warnung von 0,92 s, 0,72 s und 0,58 s bei der ersten, zweiten und dritten Folie. Erst 0,24 s nach der Drehung sieht er etwas, und als Gehen zählt nur Bewegung über eigene Tasten ab 0,42 m/s. Wer geschoben wird, gilt als ruhig. Das Handy klingelt nur, während er schreibt.
 
@@ -84,7 +84,7 @@ Ablauf: `brief`, `plaza`, `hall`, `changed`, `platform`. Der Gleiswechsel kommt,
 
 Gehen 1,75 m/s, Rennen 3,1 m/s. Das Rütteln steigt auf Treppen ab 1,3 m/s, in Kurven bei Tempo mal Drehrate über 1,5, beim Anprall, beim Loslassen in Fahrt, beim Rammen und bei Treffern. Bei 1 fällt ein Koffer. Rammen ab 2,2 m/s macht einen Schaden, ab 2,85 m/s zwei. Ein Infizierter stiehlt nach 1,7 s am unbeaufsichtigten Wagen. Gleichzeitig sind höchstens zwei unterwegs, Lärm verkürzt die Pausen.
 
-Der Hartschalenkoffer reicht seit dem 20. Dezember 2026 4 m weit (vorher 2 m, Schläger 2,13 m). Ein Schlag dauert 1,5 s statt 1,02 s und trifft nach 0,62 s. Die Bewegung steht als `sweep` in `glove.js`, die Zeiten dort müssen zu `weapons.case` passen. `lunge` schiebt die Kamera beim Treffer 22 cm nach vorne, bei reduzierter Bewegung nicht. Er trifft damit, bevor der Vorstoss der Infizierten ab 2,61 m beginnt.
+Der Hartschalenkoffer reicht 2,3 m weit und macht 2 Schaden (bis zum 20. Dezember 2026 4 m und 1). Die Bewegung steht als `sweep` in `glove.js` für 1,5 s und wird auf die Schlagdauer aus `waffen.json` gestreckt. `lunge` schiebt die Kamera beim Treffer 11 cm nach vorne.
 
 `game.besiege(true)` lässt Gäste in die Passage. `a.tunnel` hält ihre Ebene fest, an den Treppenmündungen wechseln sie. Ohne Mission bleibt die Unterführung frei. `player.barrier` macht Wagen und Zug zu beweglichen Hindernissen, `player.cart` ersetzt beim Schieben die normale Bewegung. Auf der Treppe nach oben rückt die Kamera neben die Ladung. Das herumliegende Gepäck in der Unterführung Ost steht in `tunnels[0].clutter` und hat eigene Kollision.
 
@@ -120,7 +120,7 @@ Die Mission wartet, bis der Grill mit E angefeuert ist. In der ersten Welle komm
 
 `encounters.js` führt die Angreifer als Gäste (`summon`, `besiege`, `dismiss`). Sie zählen nicht zu den besiegten Infizierten im Spielstand. Mit `lure` läuft eine Figur zum Grill und frisst dort 1,7 s, ausser du stehst näher als 2,4 m. `game.onDefeat` fängt den Tod in der Mission ab. Der Spielstand behält in dieser Zeit die Lebenspunkte von vorher. Das Feld startet erst nach einem Eintritt von aussen, also nicht direkt nach dem Laden.
 
-Die Werte der Waffen stehen in `weapons` in `inventory.js`. Nach einem Treffer mit dem Schläger kommt der Gegenschlag, bevor die Deckung oben ist. Dagegen hilft ein Schritt zurück. Mit der Zange reicht die Zeit zum Blocken, jeder Block kostet dafür 25 % mehr Deckung.
+Die Werte der Waffen stehen in `waffen.json`. `balance.js` prüft Namen und Grenzen, `build.mjs` bricht bei Fehlern mit Code 1 ab. `inventory.js` macht daraus `weapons`, `current` (Stromschlag) und `vigour` (Leben). Der Zeitpunkt des Treffers ist ein fester Anteil der Schlagdauer. `line` beim Massstab verlangt, dass weitere Ziele in derselben Richtung stehen wie das erste. `discharge()` in `encounters.js` verteilt den Strom, `paralyse()` in `infectedAttack.js` bricht auch begonnene Angriffe ab. Sitzende und ruhige Fahrgäste oder Schüler bleiben verschont. `shock.js` zeichnet die Blitze, `wiring()` in `inventoryModel.js` Akku, Kabel und Lämpchen. Nach einem Treffer mit dem Schläger kommt der Gegenschlag, bevor die Deckung oben ist. Dagegen hilft ein Schritt zurück. Mit der Zange reicht die Zeit zum Blocken, jeder Block kostet dafür 25 % mehr Deckung.
 
 Die Standorte der Automaten stammen aus einer Suche nach ebenen, befestigten Stellen an geraden Wänden mit mindestens 60 m Abstand. Alle Automaten teilen sich zwei InstancedMeshes.
 

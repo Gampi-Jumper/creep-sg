@@ -19,7 +19,7 @@ const icons = {
   hammer: `<g transform="rotate(38)" stroke-width="2">
     <path fill="currentColor" fill-opacity=".16" d="M-3 -14H3L4 27Q0 30 -4 27Z"/>
     <path fill="currentColor" fill-opacity=".16" d="M-11 -24H11L19 -19L11 -14H-11L-15 -17V-21Z"/>
-    <path d="M-3 10H3M-3 15H3M-3 20H3"/>
+    <path d="M-3 10H3M-3 15H3M-3 20H3M15 -4L9 6H15L10 16"/>
   </g>`,
   ruler: `<g transform="rotate(40)" stroke-width="2">
     <path fill="currentColor" fill-opacity=".16" d="M-3.500 -22H3.500V28H-3.500Z"/>

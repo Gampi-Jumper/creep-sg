@@ -220,7 +220,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     if (!honour('tram', run, `Alle Billette kontrolliert, ${run.errors} Fehler.`)) return
     bag.drop('hammer', tramway.reward)
-    tell('Neue Waffe', 'In Riethüsli liegt ein Nothammer auf dem Perron, ein paar Schritte hinter der vordersten Tür.', 8)
+    tell('Neue Waffe', 'In Riethüsli liegt ein Nothammer auf dem Perron, ein paar Schritte hinter der vordersten Tür. Jemand hat ihn an einen Akku angeschlossen.', 8)
     queue.push(
       ['Am Handgelenk', 'Ein Anhänger: «SG/02». Derselbe Verschluss und dieselbe Schrift wie bei dir.', 8],
       ['Funkgerät im Führerstand', '«… krrz … SG-02 fährt seit Wochen im Kreis. Er wollte nur nach Hause.»', 8],
@@ -239,7 +239,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     if (!honour('school', run, `Bauplan komplett, ${run.errors} ${run.errors === 1 ? 'Eintrag' : 'Einträge'}.`)) return
     bag.drop('ruler', square)
-    tell('Neue Waffe', 'Neben dem Projektor liegt die Reissschiene des Lehrers.', 7)
+    tell('Neue Waffe', 'Neben dem Projektor liegt der Massstab des Lehrers.', 7)
     queue.push(
       ['Auf der Leinwand', 'Drei Kapseln: SG/01, SG/02, SG/03. Eine Abschlussarbeit der GBS. Note 5,5.', 9],
       ['Unten rechts', 'Da steht deine eigene Unterschrift. Das Datum ist von gestern. Gestern lagst du noch in der Kapsel.', 10],

@@ -1,4 +1,6 @@
 import { pod } from './awakening.js'
+import { parse } from './balance.js'
+import data from '../waffen.json' with { type: 'json' }
 
 // One session owns its inventory. Movement.reset also runs on map travel.
 const { x, z, yaw } = pod
@@ -8,21 +10,37 @@ export const pickup = {
   yaw: yaw + 0.32,
 }
 export const slots = ['bat', 'tongs', 'case', 'hands', 'hammer', 'ruler']
-export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hammer: 'Nothammer', ruler: 'Reissschiene', hands: 'Leere Hände' }
+export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hammer: 'Nothammer', ruler: 'Massstab', hands: 'Leere Hände' }
 
-// Seconds of one swing and of its contact frame, reach in metres, damage, and
-// what a blocked hit costs. The tongs are quick, but short and poor at blocking.
-// The suitcase is slow, blocks best, reaches farthest and sweeps up everybody in
-// front of it. It outreaches the lunge of the infected, which starts at 2.61 m.
-// The emergency hammer hits hard, but needs a brave step closer. The T-square is
-// fast and long, yet only a thin piece of wood.
+// Everything that can be tuned stands in waffen.json, with German names for editing
+// by hand. balance.js checks it during the build. Reach in metres, damage, seconds of
+// one swing, the most targets of a blow, and what a blocked hit costs.
+const { waffen, stromschlag, leben } = parse(JSON.stringify(data))
+// contact is the share of the swing before the blow lands, fixed by the animation.
+const weapon = (w, contact, more) => ({
+  time: w.schlagdauer, contact: w.schlagdauer * contact, reach: w.reichweite, damage: w.schaden, targets: w.ziele, block: w.blockkosten, ...more,
+})
 export const weapons = {
-  bat: { time: 0.72, contact: 0.27, reach: 2.13, damage: 1, block: 1 },
-  tongs: { time: 0.4, contact: 0.15, reach: 1.78, damage: 0.75, block: 1.25 },
-  case: { time: 1.5, contact: 0.62, reach: 4, damage: 1, block: 0.6, sweep: 1.15 },
-  hammer: { time: 0.62, contact: 0.24, reach: 1.9, damage: 1.5, block: 1.4 },
-  ruler: { time: 0.56, contact: 0.21, reach: 2.8, damage: 0.8, block: 1.35 },
+  bat: weapon(waffen.baseballschlaeger, 0.375),
+  // Quick, but short and poor at blocking.
+  tongs: weapon(waffen.grillzange, 0.375),
+  // Slow and heavy. Sweeps up everybody in an arc and blocks best.
+  case: weapon(waffen.hartschalenkoffer, 0.413, { sweep: 1.15 }),
+  // Wired to a battery. A charged hit paralyses, and the current jumps over.
+  hammer: weapon(waffen.nothammer, 0.387, { shock: true }),
+  // The T-square of the teacher, called Massstab. Outreaches the lunge of the
+  // infected, which starts at 2.61 m, and goes through two in a row.
+  ruler: weapon(waffen.massstab, 0.375, { line: 0.34 }),
 }
+export const current = {
+  stun: stromschlag.laehmung,
+  chief: stromschlag.laehmungAnfuehrer,
+  radius: stromschlag.sprungweite,
+  jumps: stromschlag.sprungziele,
+  others: stromschlag.laehmungSprung,
+  reload: stromschlag.ladezeit,
+}
+export const vigour = { infected: leben.infizierte, sg02: leben.sg02, teacher: leben.lehrer }
 // Rewards stay with the player after a death. The bat returns to the capsule.
 const rewards = new Set(['tongs', 'case', 'hammer', 'ruler'])
 

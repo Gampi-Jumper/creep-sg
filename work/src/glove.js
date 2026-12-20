@@ -177,12 +177,13 @@ export function glove(layer, hand) {
   stitch(sleeve)
   const down = vec(0, -1, 0),
     axis = vec()
-  return function fitArm(narrow) {
+  // The sleeve carries the battery of the hammer.
+  return Object.assign(function fitArm(narrow) {
     sleeve.position.set(0.045, -0.037, 0.021).applyQuaternion(hand.quaternion).add(hand.position)
     axis.set(0.34 * narrow, -0.395, -0.035).sub(sleeve.position)
     sleeve.scale.y = axis.length()
     sleeve.quaternion.setFromUnitVectors(down, axis.normalize())
-  }
+  }, { sleeve })
 }
 
 // Pose keys: seconds, local hand displacement and wrist rotations.
@@ -209,28 +210,36 @@ export function guardPose(hand, raise, jolt, narrow, reduced) {
   hand.rotation.y = mix(hand.rotation.y, 0.12, t)
   hand.rotation.z = mix(hand.rotation.z, 1.31 - 0.12 * kick, t)
 }
-// The suitcase swings on a stretched arm: far back on the right, out to its full
-// length at the contact frame in weapons.case, then through to the left.
+// The suitcase swings heavily from far back on the right, meets its target close in
+// front at the contact frame, then goes through to the left. Keys for 1.5 s.
 const sweep = [
   [0, 0, 0, 0, 0, 0, 0],
   [0.22, 0.07, 0.03, 0.05, 0.8, -0.5, 0.15],
   [0.43, 0.12, 0.07, 0.04, 1.65, -1.05, 0.3],
-  [0.54, 0.06, 0.07, -0.34, 2.05, -0.62, 0.36],
-  [0.62, -0.13, 0.08, -0.72, 2.2, 0.06, 0.395],
-  [0.74, -0.4, 0.05, -0.62, 2.15, 0.75, 0.4],
+  [0.54, 0.06, 0.08, -0.2, 2, -0.62, 0.36],
+  [0.62, -0.13, 0.08, -0.42, 2.1, 0.06, 0.395],
+  [0.74, -0.4, 0.02, -0.4, 2.05, 0.75, 0.4],
   [0.92, -0.55, -0.05, -0.22, 1.8, 1.2, 0.3],
   [1.2, -0.27, -0.15, 0.04, 0.65, 0.45, 0.1],
   [1.5, 0, 0, 0, 0, 0, 0],
 ]
 // Metres the head goes along with that blow.
-const step = [[0, 0], [0.43, -0.07], [0.62, 0.22], [0.8, 0.2], [1.3, 0], [1.5, 0]]
-export function lunge(time) {
+const full = 1.5
+const step = [[0, 0], [0.43, -0.07], [0.62, 0.11], [0.8, 0.1], [1.3, 0], [full, 0]]
+export function lunge(swing, length = full) {
+  const time = (swing * full) / length
   const i = step.findIndex(([at]) => at >= time)
   if (i < 1) return 0
   const [[a, from], [b, to]] = [step[i - 1], step[i]], t = (time - a) / (b - a)
   return mix(from, to, t * t * (3 - 2 * t))
 }
-export const sweepPose = (hand, time, narrow, reduced) => swingPose(hand, time, narrow, reduced, sweep)
+export const sweepPose = (hand, swing, length, narrow, reduced) => swingPose(hand, (swing * full) / length, narrow, reduced, sweep)
+// The long ruler goes out on a stretched arm, farthest at the contact frame.
+export function thrust(hand, swing, { time, contact }, reduced) {
+  if (!swing) return
+  const k = swing < contact ? swing / contact : Math.max(0, 1 - (swing - contact) / (time - contact))
+  hand.position.z -= (reduced ? 0.08 : 0.24) * k * k * (3 - 2 * k)
+}
 export function swingPose(hand, time, narrow, reduced, poses = blows) {
   if (!time) return
   const i = poses.findIndex((row) => row[0] >= time)

@@ -1,12 +1,12 @@
 import { hearing, loudness, pause } from './groan.js'
-import { advanceAttack, beginAttack, interrupt } from './infectedAttack.js'
+import { advanceAttack, beginAttack, interrupt, paralyse } from './infectedAttack.js'
 import { pod } from './awakening.js'
 import { gap, streetNavigation } from './streetNavigation.js'
 import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
 import { world } from './hub.js'
 import { venues } from './venuePlan.js'
 import { newSeed } from './patrols.js'
-import { weapons } from './inventory.js'
+import { current, vigour, weapons } from './inventory.js'
 import { mouths, underNavigation } from './underNavigation.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
@@ -39,7 +39,7 @@ function actor(home, id, kind) {
     home,
     p: home.clone(),
     yaw: direction(home, pod),
-    health: 3,
+    health: vigour.infected,
     stride: id,
     pace: 0,
     wait: 1.25 + id * 0.23,
@@ -55,6 +55,8 @@ function actor(home, id, kind) {
     side: 0,
     recoilTime: 0.2,
     stagger: 0,
+    // Seconds left with the current of the hammer in the body.
+    shocked: 0,
     fall: 0,
     fallSide: 1,
     foot: 0,
@@ -110,6 +112,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     raise: 0,
     jolt: 0,
     spent: false,
+    // Battery of the emergency hammer, 1 is ready.
+    charge: 1,
     threat: false,
     // Both hands on something else.
     busy: false,
@@ -190,7 +194,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     shove: (a, dx, dz) => navOf(a).move(a.p, dx, dz),
     knock(a, amount) {
       hurt(a, amount)
-      if (a.health) a.stagger = a.recoilTime = 0.85
+      if (a.health) a.stagger = a.recoilTime = Math.max(0.85, a.shocked)
     },
     stand: (place) => nav.spawn(place),
     besiege(under = false) {
@@ -272,6 +276,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       raise: 0,
       jolt: 0,
       spent: false,
+      charge: 1,
       health,
       dying: 0,
       hurt: 0,
@@ -311,7 +316,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       game.swing = game.raise = 0
     }
   }
-  // Resolve one target at the contact frame, after the wind-up. Check visibility
+  // Resolve the targets at the contact frame, after the wind-up. Check visibility
   // again here, as either side may have rounded a corner or stepped away.
   function contact() {
     if (!reached()) return
@@ -323,13 +328,28 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (!a?.health) continue
       const d = gap(a.p, p)
       if (d > blow.reach || Math.abs(p.y - a.p.y) > 1 || a.calm || a.sit > 0.5) continue
-      const delta = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
+      const bearing = Math.atan2(a.p.x - p.x, p.z - a.p.z), delta = Math.abs(angleDelta(yaw, bearing))
       const aim = Math.atan2(a.p.y + 1.35 - (p.y + 1.66), Math.max(0.6, d))
       if (delta > arc || Math.abs(pitch - aim) > 0.84 || !level(a) || !navOf(a).sight(p, a.p)) continue
-      targets.push({ a, score: d + delta * 1.5 })
+      targets.push({ a, bearing, score: d + delta * 1.5 })
     }
     targets.sort((a, b) => a.score - b.score)
-    for (const { a } of blow.sweep ? targets.slice(0, 3) : targets.slice(0, 1)) hurt(a, blow.damage * (game.power || 1))
+    // A thrust goes on in a straight line, behind the first one.
+    const struck = targets.filter((t) => !blow.line || Math.abs(angleDelta(targets[0].bearing, t.bearing)) < blow.line).slice(0, blow.targets)
+    for (const { a } of struck) hurt(a, blow.damage * (game.power || 1))
+    if (blow.shock && struck.length && game.charge >= 1) discharge(struck[0].a)
+  }
+  // The first one gets the full current, the closest ones around him the rest of it.
+  function discharge(a) {
+    game.charge = 0
+    const others = actors
+      .filter((b) => b?.health && b !== a && !b.calm && !(b.sit > 0.5) && b.deck === a.deck && b.tunnel === a.tunnel && Math.abs(b.p.y - a.p.y) < 1.2 && gap(a.p, b.p) < current.radius && navOf(a).sight(a.p, b.p))
+      .sort((b, c) => gap(a.p, b.p) - gap(a.p, c.p))
+      .slice(0, current.jumps)
+    if (a.health) paralyse(a, a.chief ? current.chief : current.stun)
+    for (const b of others) paralyse(b, b.chief ? Math.min(current.chief, current.others) : current.others)
+    game.onShock?.(a, others)
+    sound.chime?.('zap')
   }
   function hurt(a, amount) {
     const { p } = player
@@ -473,6 +493,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     a.think -= dt
     a.wait -= dt
     a.stagger = Math.max(0, a.stagger - dt)
+    a.shocked = Math.max(0, a.shocked - dt)
     a.age += dt
     if (a.stagger > 0) return
     if (a.action) {
@@ -553,6 +574,10 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     player.guarding = game.raise > 0.3
     const boost = game.recovery || 1
     rest -= dt
+    if (game.charge < 1) {
+      game.charge = current.reload ? Math.min(1, game.charge + dt / current.reload) : 1
+      if (game.charge === 1 && bag.equipped === 'hammer') sound.chime?.('charged')
+    }
     // Strength only returns while the bat is down.
     if (want || rest > 0) return
     game.guard = Math.min(1, game.guard + dt * 0.3 * boost)

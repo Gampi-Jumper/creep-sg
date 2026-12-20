@@ -2,13 +2,15 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch 2,3 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht 3,5 m weit und trifft zwei hintereinander. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
+
 **20. Dezember 2026 · GBS aufgeräumt.** Vor der Schule für Gestaltung steht keine Treppe mehr, die ins Nichts führt. Der Windfang an beiden Ausgängen ist rundum geschlossen, und hinter der Glastür siehst du den Vorplatz mit seinen Laternen statt einer fremden Skyline. Das Leuchtfeld für «Ruhe im Schulzimmer!» liegt jetzt in der Aula gleich rechts neben der Tür. Du kannst die Aula verlassen, ohne die Mission nochmals zu starten.
 
 **20. Dezember 2026 · Automaten auf der Mini-Map, kleinerer Beutel.** Die Mini-Map zeigt jetzt jeden Selectod-Automaten in der Nähe, ausverkaufte dunkel. In der Eingangshalle der GBS erscheint der Automat auf dem Innenplan. Der Proviantbeutel hat noch vier Plätze für je drei gleiche Artikel und die Tasten **1** bis **4**. Überlege dir also, was du mitnimmst.
 
 **20. Dezember 2026 · Einkaufen mit der Maus und Proviantbeutel.** Mit **E** trittst du direkt vor einen Selectod-Automaten, und das Spiel hält an. Hinter dem Glas liegen die Artikel in ihren Spiralen. Fahr mit der Maus über die 20 Fächer: Daneben stehen Artikel, Wirkung, Preis und Vorrat. Ein Klick kauft, die Spirale dreht sich, und die Packung fällt in die Ausgabe. Die meisten Fächer sind leer, und was du herausnimmst, bleibt weg. Das Essen landet im neuen Proviantbeutel. Dort isst du es, wann du willst: mit **I** und einem Klick oder unterwegs mit **1** bis **4**. Neu stehen 54 statt 39 Automaten in der Stadt, bei jeder Mission mindestens einer. Auf dem aufgedeckten Teil der Stadtkarte sind sie eingezeichnet.
 
-**20. Dezember 2026 · Ruhe im Schulzimmer!** Die vierte Mission führt nach der «Billettkontrolle» in die Aula der GBS beim Riethüsli. Vorn schreibt ein infizierter Lehrer an die Tafel, in den Reihen sitzt sein Abendkurs. Schreibt er, darfst du gehen. Dreht er sich um, stehst du still. Hol drei Folien eines Bauplans nach vorn auf den Projektor und überlebe die Pause. Der Plan trägt deine eigene Unterschrift. Als Belohnung gibt es Franken und die Reissschiene als fünfte Waffe. Hinter den Fenstern der GBS regnet es nicht mehr.
+**20. Dezember 2026 · Ruhe im Schulzimmer!** Die vierte Mission führt nach der «Billettkontrolle» in die Aula der GBS beim Riethüsli. Vorn schreibt ein infizierter Lehrer an die Tafel, in den Reihen sitzt sein Abendkurs. Schreibt er, darfst du gehen. Dreht er sich um, stehst du still. Hol drei Folien eines Bauplans nach vorn auf den Projektor und überlebe die Pause. Der Plan trägt deine eigene Unterschrift. Als Belohnung gibt es Franken und den Massstab als fünfte Waffe. Hinter den Fenstern der GBS regnet es nicht mehr.
 
 **20. Dezember 2026 · Freie Fahrt unter den Brücken.** Zwischen Bahnhof und Riethüsli endeten zwei Strassenbrücken mitten auf dem Tramgleis. Eine lag nur 2,4 m über den Schienen, und die Böschungen beider Auffahrten ragten wie Felsen durch den Wagen. Beide Brücken reichen jetzt über das Gleis bis zur Strasse dahinter und lassen Tram und Fahrleitung Platz. Auch Äste ragen kaum mehr in den Wagen.
 
@@ -104,7 +106,7 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem
 
 ### Ruhe im Schulzimmer!
 
-[Aula mit Leuchtfeld](outputs/Nachtfall-Schulzimmer.jpg) · [Er dreht sich um](outputs/Nachtfall-Schulzimmer-Blick.jpg) · [Der Bauplan](outputs/Nachtfall-Schulzimmer-Plan.jpg) · [Reissschiene](outputs/Nachtfall-Reissschiene.jpg)
+[Aula mit Leuchtfeld](outputs/Nachtfall-Schulzimmer.jpg) · [Er dreht sich um](outputs/Nachtfall-Schulzimmer-Blick.jpg) · [Der Bauplan](outputs/Nachtfall-Schulzimmer-Plan.jpg) · [Massstab](outputs/Nachtfall-Reissschiene.jpg)
 
 Nach der «Billettkontrolle» zeigt der Pfeil zur GBS. Geh mit **E** hinein, den Pfeilen am Boden nach zur Aula und dort gleich rechts neben der Tür ins Leuchtfeld. Solange die Kreide kratzt, darfst du gehen. Wird es still, dreht sich der Lehrer gleich um, und du bleibst stehen. Umsehen und Schlagen sind immer erlaubt. Unten in der Mitte steht in Grün oder Rot, ob du gehen darfst. Rennen hört er sofort.
 
@@ -112,7 +114,7 @@ Nimm die leuchtende Folie mit **E** und leg sie vorn auf den Projektor. Bei der 
 
 Nach der dritten Folie läutet die Pause. Die Klasse drängt hinaus, der Lehrer springt von der Bühne und holt sich zweimal Hilfe. Beim vierten Eintrag, nach 140 Sekunden, bei null Leben oder ausserhalb der Aula ist Schluss. Wer erst in der Pause scheitert, holt nur die letzte Folie nochmals. Sitzplätze und Folien liegen jedes Mal anders. Gold gibt es ohne Eintrag, mit höchstens einem Treffer und im ersten Anlauf.
 
-Neben dem Projektor liegt danach die Reissschiene. Sie schlägt schneller als der Baseballschläger und reicht weiter, trifft aber schwächer.
+Neben dem Projektor liegt danach der Massstab. Er reicht mit 3,5 m am weitesten und trifft zwei Infizierte hintereinander, jeder Treffer ist aber schwach.
 
 ### Billettkontrolle
 
@@ -124,7 +126,7 @@ Steig in das wartende Tram und verlange bei jedem Fahrgast mit **E** das Billett
 
 Zwei Fehler sind erlaubt, beim dritten ist Schluss. Auch null Leben oder Aussteigen beendet den Versuch, danach stehst du wieder beim Leuchtfeld. Fahrgäste, Billette und Sitzplätze sind jedes Mal anders. Gold gibt es ohne Fehler und mit höchstens zwei Treffern. Mit **Umschalt** gehst du im Tram neu schneller.
 
-Nach dem Sieg fährt das Tram schneller nach Riethüsli. Auf dem Perron liegt der Nothammer. Er schlägt rasch und stark zu, reicht aber weniger weit als der Schläger.
+Nach dem Sieg fährt das Tram schneller nach Riethüsli. Auf dem Perron liegt der Nothammer. Er schlägt rasch und stark zu, reicht aber weniger weit als der Schläger. Leuchten die vier Lämpchen am Kopf grün, lähmt der nächste Treffer den Infizierten für 1,5 s und bis zu drei weitere im Umkreis von 2,5 m für 1 s. Danach lädt der Akku 3 s. [Stromschlag](outputs/Nachtfall-Stromschlag.jpg)
 
 ### Anschluss verpasst
 
@@ -134,7 +136,7 @@ Löse am Wagen mit **E** die Bremse. Ab dann hast du drei Minuten. **W** schiebt
 
 Mit den Händen am Wagen kannst du nicht zuschlagen. Ein Klick lässt ihn los und schlägt zu. Solange er allein steht, klauen Infizierte Koffer, und auf der Treppe rollt er zurück. Mit Schwung kannst du Infizierte auch umfahren. Mehr als vier fehlende Koffer, null Leben, ein verpasster Zug oder ein verlassener Wagen beenden den Versuch. Danach stehst du wieder beim Leuchtfeld. Das neue Gleis wechselt bei jedem Versuch. Gold gibt es ohne verlorenen Koffer und mit höchstens zwei Treffern.
 
-Der Hartschalenkoffer ist langsam, trifft aber bis auf 4 m bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
+Der Hartschalenkoffer ist langsam, macht aber am meisten Schaden, trifft bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Du musst dafür bis auf 2,3 m heran. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
 
 ### Automaten und Proviantbeutel
 
@@ -360,7 +362,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
-| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Reissschiene. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, reicht am weitesten und trifft mehrere auf einmal. Der Nothammer schlägt rasch und stark, aber nur aus der Nähe. Die Reissschiene ist schnell und reicht weit, trifft aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten und trifft zwei hintereinander, aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
@@ -386,6 +388,15 @@ An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verla
 
 Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Zum Umsehen die Maus bewegen oder die Pfeiltasten verwenden. **M** öffnet die Karte, **R** setzt dich zurück, **F** schaltet die Taschenlampe, **T** den Ton und **H** die Anzeigen. Mit **Esc** pausierst du und stellst die Bildqualität ein.
 
+## Waffen selbst einstellen
+
+Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers und die Leben der Infizierten, von SG/02 und vom Lehrer. Infizierte haben 3 Leben.
+
+1. Datei auf [GitHub](https://github.com/Gampi-Jumper/creep-sg/edit/main/work/waffen.json) öffnen, nur die Zahlen ändern, Kommastellen mit Punkt schreiben.
+2. Mit «Commit changes» auf `main` speichern. Cloudflare baut das Spiel neu, nach etwa einer Minute gilt der neue Wert online.
+
+Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online bleibt die vorherige Version. Die Offline-Datei übernimmt neue Werte erst mit `npm run build` und `python3 release.py`.
+
 ## Bekannte Grenzen
 
 - Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
@@ -401,7 +412,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Von den neuen Details in den Quartieren stammen nur Lage und Umriss aus der Vermessung. Höhen, Materialien, Zaunarten und Treppenstufen sind geschätzt. Welche Unterstände Bushaltestellen sind, leitet das Spiel aus Grösse und Lage am Trottoir ab. Autos, Balkone, Kamine, Anschläge und alle Spuren der Flucht sind erfunden. An schmalen Wegen bleibt eine Seite ohne Zaun.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen, Zufahrten, Pfeilerabstände, Farben und das Aussehen der Tunnelportale sind angenähert. Kleine Stege und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert. An vier verzweigten Übergängen endet der gerade Weg an einem Geländer. Die Portale der Mühleggbahn fehlen.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Reissschiene. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
@@ -413,6 +424,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Waffen. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Reichweite aller fünf Waffen gegen die Wertedatei, zwei Treffer hintereinander mit dem Massstab, Lähmung, Überspringen und Ladezeit beim Nothammer sowie Fehlermeldungen bei falschen Werten. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Schläge mit Koffer, Nothammer und Massstab, Kabel, Lämpchen, Funken, der Fund auf dem Perron und das Inventar angeschaut. Keine Browserfehler. Die Töne des Stromschlags sind nicht angehört, die Missionen mit den neuen Werten nicht von Hand durchgespielt.
 
 20. Dezember 2026 · Anpassungen an der GBS. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen, dass beide Windfänge seitlich geschlossen sind und der Weg aus der Aula und die drei Gänge die Mission nicht starten. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind der Vorplatz, beide Windfänge von innen und aussen, das Betreten und Verlassen und das neue Leuchtfeld angeschaut. Keine Browserfehler.
 
@@ -504,7 +517,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit der Reissschiene, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

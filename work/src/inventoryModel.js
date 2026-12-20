@@ -1,10 +1,11 @@
-import { glove, guardPose, swingPose, sweepPose } from './glove.js'
+import { glove, guardPose, swingPose, sweepPose, thrust } from './glove.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup, weapons } from './inventory.js'
 import { tongsModel } from './tongs.js'
 import { suitcaseModel } from './luggage.js'
-import { hammerModel } from './hammer.js'
+import { batteryModel, hammerModel, plug, tail } from './hammer.js'
+import { bolts } from './shock.js'
 import { rulerModel, length as ruler } from './ruler.js'
 import { schoolOrigin } from './venuePlan.js'
 
@@ -154,11 +155,66 @@ function floorItem(scene, land, bat, place, length = 0.848, flat = 0) {
   return root
 }
 
+// The battery sits on the sleeve. Its cable follows every movement of the hand.
+function wiring(layer, mallet, sleeve) {
+  const pack = group(layer), box = batteryModel()
+  pack.add(box)
+  const lamps = Array.from({ length: 4 }, (_, i) => mesh(mallet, new T.BoxGeometry(0.0062, 0.0105, 0.004), new T.MeshBasicMaterial(), -0.0135 + i * 0.009, 0.345, 0.0262))
+  const rings = 22, sides = 7
+  const cable = new T.Mesh(new T.CylinderGeometry(1, 1, 1, sides, rings - 1, true), matte(0xb07a12, { emissive: 0x080500 }))
+  cable.frustumCulled = false
+  layer.add(cable)
+  const sparks = bolts(layer, 24)
+  const curve = new T.CubicBezierCurve3(vec(), vec(), vec(), vec())
+  const p = vec(), along = vec(), u = vec(), v = vec(), from = vec(), to = vec(), origin = vec()
+  let wait = 0
+  return (on, charge, dt, reduced) => {
+    pack.visible = cable.visible = on
+    if (!on) return sparks.clear()
+    pack.quaternion.copy(sleeve.quaternion)
+    pack.position.set(-0.012, -0.135, 0.069).applyQuaternion(sleeve.quaternion).add(sleeve.position)
+    layer.updateMatrixWorld()
+    const { v0, v1, v2, v3 } = curve
+    box.localToWorld(v0.set(...plug))
+    box.localToWorld(v1.set(plug[0] + 0.01, plug[1] + 0.07, 0.035))
+    mallet.localToWorld(v3.set(...tail))
+    mallet.localToWorld(v2.set(tail[0] + 0.03, tail[1] - 0.045, tail[2] + 0.075))
+    const { position, normal } = cable.geometry.attributes
+    for (let i = 0; i < rings; i++) {
+      const k = i / (rings - 1)
+      curve.getPoint(k, p)
+      curve.getTangent(k, along)
+      u.set(1, 0, 0).cross(along).normalize()
+      v.crossVectors(along, u)
+      for (let j = 0; j <= sides; j++) {
+        const w = (j / sides) * Math.PI * 2, c = Math.cos(w), s = Math.sin(w), n = i * (sides + 1) + j
+        normal.setXYZ(n, u.x * c + v.x * s, u.y * c + v.y * s, u.z * c + v.z * s)
+        position.setXYZ(n, p.x + normal.getX(n) * 0.0038, p.y + normal.getY(n) * 0.0038, p.z + normal.getZ(n) * 0.0038)
+      }
+    }
+    position.needsUpdate = normal.needsUpdate = true
+    // Four lamps on the head: amber while loading, green when the next hit carries the current.
+    lamps.forEach((l, i) => l.material.color.setHex(charge >= 1 ? 0x62ff8a : charge * 4 > i + 0.5 ? 0xffab2e : 0x2a1c10))
+    if (charge < 1 || reduced) return sparks.clear()
+    wait -= dt
+    if (wait > 0) return
+    wait = 0.05 + sparks.random() * 0.09
+    sparks.clear()
+    for (let i = sparks.random() < 0.75 ? 2 : 0; i--; ) {
+      const s = sparks.random() < 0.5 ? -1 : 1
+      mallet.localToWorld(from.set(s * 0.088, 0.345, 0))
+      mallet.localToWorld(to.set(s * (0.02 + 0.03 * sparks.random()), 0.345 + (sparks.random() - 0.5) * 0.06, 0.028))
+      sparks.strike(from, to, origin, { steps: 5, jag: 0.009, width: 0.011 })
+    }
+    sparks.show()
+  }
+}
+
 // A separate camera keeps the carried item at a consistent scale in buildings and on the tram.
 export function inventoryModel(scene, land, bag, indoors) {
   const item = batModel()
   const dropped = { bat: floorItem(scene, land, item, pickup) }
-  const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel(), square = rulerModel()
+  const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel(true), square = rulerModel()
   const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01] }
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
@@ -178,7 +234,7 @@ export function inventoryModel(scene, land, bag, indoors) {
   trunk.material.emissive.setHex(0x060504)
   hand.add(trunk)
   trunk.position.y = 0.035
-  const mallet = new T.Mesh(breaker.geometry, breaker.material.clone())
+  const mallet = hammerModel()
   mallet.material.emissive.setHex(0x040101)
   hand.add(mallet)
   mallet.position.y = -0.07
@@ -191,6 +247,7 @@ export function inventoryModel(scene, land, bag, indoors) {
   const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat }
   let shown = 'bat'
   const fitArm = glove(layer, hand)
+  const battery = wiring(layer, mallet, fitArm.sleeve)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
   key.position.set(-2, 3, 1)
   const rim = new T.DirectionalLight(0x8accff, 2.05)
@@ -211,7 +268,8 @@ export function inventoryModel(scene, land, bag, indoors) {
         dropped[id].visible = !!place && !bag.has(id) && Math.hypot(player.p.x - place.x, player.p.z - place.z) < 48
       }
     },
-    draw(renderer, camera, player, t, dt, { swing, raise, jolt, busy }) {
+    draw(renderer, camera, player, t, dt, { swing, raise, jolt, busy, charge }) {
+      const beat = swing
       const weapon = weapons[bag.equipped]
       const wanted = weapon && !busy ? 1 : 0
       if (weapon && !busy) shown = bag.equipped
@@ -234,10 +292,12 @@ export function inventoryModel(scene, land, bag, indoors) {
         : 0.004 * Math.sin(t * 1.7) + player.lean * 0.012 * Math.sin(player.phase * Math.PI)
       hand.position.set(0.175 * narrow, -0.197 + bob - (1 - visible) * 0.95, -0.44 - (1 - narrow) * 0.095)
       hand.rotation.set(-0.8 + bob, -0.09 * narrow, -(0.3 + 0.095 * narrow) * narrow, 'YXZ')
-      if (wide) sweepPose(hand, swing, narrow, reduced)
+      if (wide) sweepPose(hand, swing, weapon.time, narrow, reduced)
       else swingPose(hand, swing, narrow, reduced)
+      if (weapon?.line) thrust(hand, beat, weapon, reduced)
       guardPose(hand, raise, jolt, narrow, reduced)
       fitArm(narrow)
+      battery(shown === 'hammer', charge, dt, reduced)
       const clear = renderer.autoClear
       renderer.autoClear = false
       renderer.clearDepth()

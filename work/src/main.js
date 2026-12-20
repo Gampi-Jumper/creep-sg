@@ -10,6 +10,7 @@ import { schoolModels } from './schoolModels.js'
 import { grillLabels } from './grillLabels.js'
 import { ticketView } from './ticketView.js'
 import { impacts } from './impacts.js'
+import { shocks } from './shock.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
 import names from '../assets/names.json'
@@ -117,6 +118,7 @@ async function run() {
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
   const tickets = ticketView(document.getElementById('sausages'))
   const updateImpacts = impacts(scene, land, game, player, school.stage)
+  const updateShocks = shocks(scene, game, player, school.stage)
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
@@ -188,14 +190,15 @@ async function run() {
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     quest.tick(elapsed)
     animateInfected(game, player, t)
-    updateImpacts(elapsed)
     journey.tick(elapsed)
     const p = player.p
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
-    player.lunge = still || !weapons[bag.equipped]?.sweep ? 0 : lunge(game.swing)
+    player.lunge = still || !weapons[bag.equipped]?.sweep ? 0 : lunge(game.swing, weapons[bag.equipped].time)
     player.frame(camera)
+    updateImpacts(elapsed)
+    updateShocks(elapsed, camera)
     vending.update(camera, dt)
     gear.update(player, haze.attach)
     if (player.school || player.mall) {

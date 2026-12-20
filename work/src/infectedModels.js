@@ -467,7 +467,7 @@ function pose(model, a, t, ground, eye) {
   const gait = clamp(a.pace * 1.6, 0, 1) * (1 - fall)
   const chase = clamp((a.pace - 0.68) / 1.79, 0, 1)
   const drag = a.id % 2 ? 1 : -1
-  const reel = a.fall ? 0 : Math.sin((a.stagger / a.recoilTime) * Math.PI)
+  const reel = a.fall || a.shocked > 0 ? 0 : Math.sin((a.stagger / a.recoilTime) * Math.PI)
   const action = a.action
   const sideOfAttack = a.side || drag
   const wind = action ? smooth(0, action.wind, attack) - smooth(action.wind, action.contact, attack) : 0
@@ -603,6 +603,20 @@ function pose(model, a, t, ground, eye) {
     skull.rotation.y = mix(skull.rotation.y, to * 0.92, a.stare)
     skull.rotation.x = mix(skull.rotation.x, 0.04 - lean * 0.5, a.stare)
     skull.rotation.z = mix(skull.rotation.z, 0.2 * Math.sin(a.id * 2.1), a.stare)
+  }
+  // The current bends the arms, throws the head back and lets nothing rest.
+  if (a.shocked > 0 && !a.fall) {
+    const k = Math.min(1, a.shocked * 5), buzz = (n) => Math.sin(t * (63 + n * 9) + a.id + n) * 0.5 + Math.sin(t * (97 - n * 5) + n) * 0.5
+    chest.rotation.x = mix(chest.rotation.x, -0.2 + 0.09 * buzz(1), k)
+    chest.rotation.z += 0.07 * k * buzz(2)
+    skull.rotation.x = mix(skull.rotation.x, -0.42 + 0.14 * buzz(3), k)
+    skull.rotation.z += 0.16 * k * buzz(4)
+    for (const { s: side, shoulder, elbow, hand } of arms) {
+      shoulder.rotation.x = mix(shoulder.rotation.x, -0.5 + 0.12 * buzz(side + 5), k)
+      shoulder.rotation.z = mix(shoulder.rotation.z, side * (0.42 + 0.08 * buzz(side + 2)), k)
+      elbow.rotation.x = mix(elbow.rotation.x, -1.5 + 0.2 * buzz(side + 7), k)
+      hand.rotation.x = mix(hand.rotation.x, 0.9 + 0.3 * buzz(side + 3), k)
+    }
   }
   if (a.tutor) {
     model.chalk.visible = !a.armed

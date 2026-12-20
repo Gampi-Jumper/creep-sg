@@ -21,17 +21,19 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
 | Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Reissschiene nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Dafür braucht das Inventar mehr Platz. |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Massstab nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Dafür braucht das Inventar mehr Platz. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Waffen mit eigenen Stärken und Schwächen: Koffer kürzer und stärker, Nothammer mit Kabel und Stromschlag, Reissschiene als Massstab mit mehr Reichweite (20. Dezember 2026).
+- [x] Waffenwerte selbst ändern in `work/waffen.json` (20. Dezember 2026).
 - [x] GBS: Treppe ins Nichts auf dem Vorplatz entfernt, Windfang am Ausgang geschlossen, Leuchtfeld aus der Tür der Aula versetzt, auf Wunsch gleich rechts daneben (20. Dezember 2026).
 - [x] Selectod-Automaten mit Fächern: direkt am 3D-Automaten mit der Maus ansehen und per Klick kaufen, ohne eigene UI-Ansicht. Die meisten Fächer sind leer. 15 neue Standorte, mindestens einer bei jeder Mission (20. Dezember 2026).
 - [x] Proviantbeutel: Gekaufte Nahrung und Boosts werden erst beim Essen verbraucht, jederzeit im Inventar oder mit 1 bis 4. Auf Wunsch vier Plätze für je drei Artikel (20. Dezember 2026).
 - [x] Automaten auch auf der Mini-Map (20. Dezember 2026).
 - [x] Automaten auf dem aufgedeckten Teil der Stadtkarte, ausverkaufte dunkel (20. Dezember 2026).
-- [x] Ruhe im Schulzimmer! in der Aula der GBS: Lehrer an der Tafel, stillstehen und gehen, drei Folien, klingelndes Handy, flackerndes Licht, Pausenkampf, Reissschiene und Fortsetzung der Geschichte (20. Dezember 2026).
+- [x] Ruhe im Schulzimmer! in der Aula der GBS: Lehrer an der Tafel, stillstehen und gehen, drei Folien, klingelndes Handy, flackerndes Licht, Pausenkampf, Massstab (früher Reissschiene) und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Zu tiefe Brücke und Felsen im fahrenden Tram behoben. Beide Brücken zwischen Bahnhof und Riethüsli führen jetzt über das Gleis (20. Dezember 2026).
 - [x] Billettkontrolle im fahrenden Tram: Fahrgäste mit zufälligen Billetten, Schwarzfahrer, Stromausfall im Tunnel, SG/02, Nothammer und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Alle Infizierten als Punkte auf der Mini-Map (20. Dezember 2026).

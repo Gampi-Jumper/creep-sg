@@ -10,14 +10,14 @@ out.mkdir(exist_ok=True)
 html = here / 'Nachtfall.html'
 source = sorted((here / 'src').rglob('*'))
 assets = sorted(f for f in (here / 'assets').iterdir() if f.name != 'shadow.bin')
-files = [here / f for f in ('build.mjs','portraitAtlas.mjs','voices.mjs','check.mjs','cityObjects.mjs','package.json','package-lock.json','wrangler.jsonc')]
+files = [here / f for f in ('build.mjs','portraitAtlas.mjs','voices.mjs','check.mjs','cityObjects.mjs','package.json','package-lock.json','wrangler.jsonc','waffen.json')]
 files += [f for f in source + assets if f.is_file() and not f.name.startswith('.')]
 if any(f.stat().st_mtime > html.stat().st_mtime for f in files if f.name not in ('check.mjs', 'cityObjects.mjs')):
     raise SystemExit('Bitte zuerst die aktuelle Offline-Datei bauen und prüfen.')
 
 # Resolve links for the separately downloadable archive.
 notes = (root / 'README.md').read_text().replace('work/README.md','TECHNIK.md')
-notes = notes.replace('work/src/', 'src/').replace('work/assets/', 'assets/')
+notes = notes.replace('work/waffen.json', 'waffen.json').replace('work/src/', 'src/').replace('work/assets/', 'assets/')
 notes = '\n'.join(line for line in notes.splitlines() if '(outputs/' not in line and '(HANDOVER.md)' not in line)
 notes = notes.replace('## Neu in dieser Ausgabe',
     'Zum Bauen im entpackten Ordner `npm ci` und `npm run build` ausführen. Danach `Nachtfall.html` öffnen. [Technik und Quellen](TECHNIK.md)\n\n## Neu in dieser Ausgabe')

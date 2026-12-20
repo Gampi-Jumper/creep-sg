@@ -1,6 +1,15 @@
 import esbuild from 'esbuild'
 import fs from 'node:fs'
 import path from 'node:path'
+import { parse } from './src/balance.js'
+
+// Hand-edited values first, with a message that says what to correct.
+try {
+  parse(fs.readFileSync('waffen.json', 'utf8'))
+} catch (error) {
+  console.error('\n' + error.message + '\n')
+  process.exit(1)
+}
 
 const web = process.argv.includes('--web')
 if (web) fs.mkdirSync('dist/assets', { recursive: true })
