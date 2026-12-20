@@ -9,6 +9,7 @@ import { sites } from './sites'
 import { canvas, clamp } from './utils'
 import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
+import { machines } from './questSites.js'
 import border from '../assets/edge.json'
 function pin(ctx, x, y, size, rotation = 0) {
   ctx.save()
@@ -72,6 +73,29 @@ function railway() {
     c.strokeStyle = '#e9b76a'
     c.stroke(path)
   }
+}
+
+// A small Selectod on the map: red box, lit glass, dark once it is sold out.
+function vendor(c, x, y, size, bare) {
+  const w = size * 0.72
+  c.save()
+  c.shadowColor = '#020a12'
+  c.shadowBlur = 5
+  c.fillStyle = bare ? '#54423f' : '#c22f26'
+  c.strokeStyle = bare ? '#a59c90' : '#fff0d6'
+  c.lineWidth = Math.max(1.5, size * 0.09)
+  c.beginPath()
+  c.roundRect(x - w / 2, y - size / 2, w, size, size * 0.13)
+  c.fill()
+  c.shadowBlur = 0
+  c.stroke()
+  c.fillStyle = bare ? '#2b2726' : '#bff0dd'
+  c.fillRect(x - w * 0.3, y - size * 0.34, w * 0.42, size * 0.46)
+  c.fillStyle = bare ? '#2b2726' : '#ffe19a'
+  c.fillRect(x + w * 0.2, y - size * 0.34, w * 0.13, size * 0.16)
+  c.fillStyle = '#180b09'
+  c.fillRect(x - w * 0.3, y + size * 0.22, w * 0.42, size * 0.13)
+  c.restore()
 }
 
 // The way to the current mission, a cold light on the rim that turns with the view.
@@ -438,6 +462,13 @@ export function mapDisplay(player, land, explored, game, quest) {
       return true
     }
     const zoom = m.k / minScale
+    const size = clamp(13 + 7 * Math.log2(zoom), 13, 36), { bare } = quest
+    for (const spot of machines) {
+      const x = sx(spot.x), y = sz(spot.z)
+      if (x < 0 || y < 0 || x > width || y > height || !explored.known(spot.x, spot.z)) continue
+      vendor(c, x, y, size, bare.includes(spot))
+      occupied.push([x, y, size * 0.4, size * 0.5])
+    }
     c.save()
     if (zoom >= 1.45) {
       c.font = '700 26px barlow,sans-serif'

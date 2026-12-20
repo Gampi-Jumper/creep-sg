@@ -1,7 +1,8 @@
 import { gap } from './streetNavigation.js'
 import { angleDelta, heading } from './utils.js'
 import { bratwurst, waves, relief } from './bratwurst.js'
-import { consume, goods, jams, useless } from './vending.js'
+import { boosts, consume, goods, jams, stock, useless } from './vending.js'
+import { satchel } from './satchel.js'
 import { depot, grill, machines, tramway } from './questSites.js'
 import { stationMission } from './stationQuest.js'
 import { tramMission } from './tramQuest.js'
@@ -11,6 +12,8 @@ export const medalNames = ['', 'Bronze', 'Silber', 'Gold']
 const prize = [0, 5, 10, 20]
 const outside = (p) => p.story.phase === 'explore' && !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
 const front = (m, d = 0.95) => ({ x: m.x + Math.sin(m.yaw) * d, z: m.z + Math.cos(m.yaw) * d })
+// Seconds until something is eaten. Both hands are busy for so long.
+export const bite = 1
 const clean = (n, max) => (Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0)
 
 // The thread through the city: missions, what they pay, and where it is spent.
@@ -18,7 +21,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const q = {
     coins: 0,
     medals: {},
-    boosts: { energy: 0, coffee: 0, heavy: 0 },
+    boosts: Object.fromEntries(Object.keys(boosts).map((key) => [key, 0])),
+    food: satchel(),
+    // What is being eaten right now: { id, i, left }.
+    meal: null,
     run: null,
     shop: null,
     note: null,
@@ -51,6 +57,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.run.kind === 'school') return school.target
       return grill
     },
+    get danger() {
+      return !!game.threat || !!q.run
+    },
+    // For the map: which machines have nothing left.
+    get bare() {
+      return machines.filter((m, i) => sold[i] && stock(i).every((item, cell) => !item || !left(i, cell, item.n)))
+    },
     get atGrill() {
       return nearGrill()
     },
@@ -66,7 +79,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     get school() {
       return school
     },
-    prompt, action, buy, tick, load, save,
+    prompt, action, shelf, buy, eat, tick, load, save,
   }
   // One instruction at a time, always the next thing to do.
   function step(run) {
@@ -85,8 +98,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const missions = [['grill', grill.field], ['train', depot.field], ['tram', tramway.field], ['school', classField]]
   let before = 100, hits = 0
   let lures = []
-  // The machine that holds an article back, and which one.
+  // The machine that holds an article back: { m, cell, id }.
   let stuck = null
+  // Articles sold so far, by machine and compartment.
+  let sold = {}
   const queue = []
   const chime = (kind) => sound.chime?.(kind)
 
@@ -160,7 +175,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     queue.push(
       ['Funkgerät am Grill', '«… krrz … SG-01? Du bist wach? Das kann nicht sein.»', 7],
       ['Funkgerät am Grill', '«Hör zu. Du bist nicht allein aus einer Kapsel gekommen. Sprich mit nieman… krrz …»', 8],
-      ['Selectod-Automaten', 'In der Stadt stehen Automaten, die noch Strom haben. Dort kannst du deine Franken ausgeben.', 8],
+      ['Selectod-Automaten', 'In der Stadt stehen Automaten, die noch Strom haben. Auf der Stadtkarte siehst du jene, die du schon entdeckt hast.', 9],
     )
   }
   // Returns true for the first medal of a mission.
@@ -307,8 +322,9 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const nearGrill = () => gap(player.p, grill) < 2.45
   const nearMustard = () => gap(player.p, grill.mustard) < 1.35
   const machine = () => {
-    if (!outside(player)) return null
-    return machines.find((m) => gap(player.p, front(m)) < 1.25 && Math.abs(player.p.y - (m.y ?? player.p.y)) < 2) || null
+    const hall = player.school?.floor === 0
+    if (!hall && !outside(player)) return null
+    return machines.find((m) => !!m.indoors === hall && gap(player.p, front(m)) < 1.25 && (hall || Math.abs(player.p.y - (m.y ?? player.p.y)) < 2)) || null
   }
   function prompt() {
     const { run } = q
@@ -327,7 +343,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       const info = run.plan.burnt - s.heat < 1.8 ? 'Verbrennt gleich!' : 'Goldbraun'
       return { line: 'Grill', info, verb: s.side ? 'Servieren' : 'Wenden' }
     }
-    if (q.shop) return { line: 'Selectod', info: 'Wähle mit 1 bis 5', verb: 'Schliessen' }
+    if (q.shop) return { line: 'Selectod', info: 'Klick kauft', verb: 'Weggehen' }
     const m = machine()
     if (!m) return null
     return stuck?.m === m
@@ -353,10 +369,6 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       }
       return true
     }
-    if (q.shop) {
-      q.shop = null
-      return true
-    }
     const m = machine()
     if (!m) return false
     if (stuck?.m === m) bang(0.5)
@@ -364,38 +376,86 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     return true
   }
   function bang(chance) {
+    if (!q.food.room(stuck.id)) {
+      chime('deny')
+      tell('Beutel voll', 'Iss zuerst etwas. Dein Artikel hängt sicher noch eine Weile dort.', 4)
+      return
+    }
     chime('bang')
     const heard = game.alarm(player.p, 24)
     if (random() > chance) {
       tell('Rums', heard ? 'Es klemmt weiter. Das hat jemand gehört.' : 'Es klemmt weiter.', 3)
       return
     }
-    const { index } = stuck
+    const { id } = stuck
     stuck = null
-    hand(index)
-  }
-  function hand(index) {
-    const result = consume(index, game, q.boosts, random)
-    if (result.coins) q.coins += result.coins
     chime('drop')
-    tell(goods[index].name, result.text || result, 4)
+    tell(goods[id].name, `Im Beutel auf Platz ${q.food.add(id) + 1}.`, 4)
   }
-  function buy(index) {
-    const item = goods[index], m = q.shop
-    if (!m || !item) return false
-    if (useless(index, game)) tell('Nicht nötig', 'Du hast schon volles Leben.', 3)
-    else if (q.coins < item.price) tell('Zu wenig Münzen', `${item.name} kostet ${item.price} Franken.`, 3)
-    else {
-      q.coins -= item.price
-      chime('coin')
-      if (!jams(index, random)) return hand(index), true
-      stuck = { m, index }
-      q.shop = null
-      tell('Es klemmt', 'Schlag gegen den Automaten. Leise ist das nicht.', 5)
-      return true
+  const left = (index, cell, n) => Math.max(0, n - (sold[index]?.[cell] || 0))
+  // The compartments of a machine as they are now, with the article that hangs.
+  function shelf(m = q.shop) {
+    const index = machines.indexOf(m)
+    return stock(index).map((item, cell) => {
+      const hangs = stuck?.m === m && stuck.cell === cell, n = item ? left(index, cell, item.n) : 0
+      return n || hangs ? { id: item.id, n, hangs } : null
+    })
+  }
+  // Returns what happened: sold, stuck, empty, hangs, full or poor.
+  function buy(cell) {
+    const m = q.shop, item = m && shelf(m)[cell]
+    const refuse = (why) => (chime('deny'), why)
+    if (!item) return refuse('empty')
+    if (item.hangs) return refuse('hangs')
+    const { id } = item
+    if (!q.food.room(id)) return refuse('full')
+    if (q.coins < goods[id].price) return refuse('poor')
+    q.coins -= goods[id].price
+    const index = machines.indexOf(m)
+    sold[index] = { ...sold[index], [cell]: (sold[index]?.[cell] || 0) + 1 }
+    chime('coin')
+    // One at a time, or the first one would be forgotten.
+    if (!stuck && jams(id, random)) {
+      stuck = { m, cell, id }
+      return 'stuck'
     }
-    chime('deny')
-    return false
+    q.food.add(id)
+    return 'sold'
+  }
+  // Starts a meal. `calm` finishes it at once, for the quiet look into the bag.
+  function eat(i, calm = false) {
+    const item = q.food.cells[i]
+    if (!item || q.meal || game.dying || player.story.phase !== 'explore') return false
+    if (useless(item.id, game)) {
+      chime('deny')
+      tell('Nicht nötig', 'Du hast schon volles Leben.', 3)
+      return false
+    }
+    if (game.busy) {
+      tell('Keine Hand frei', 'Lass zuerst den Wagen los.', 3)
+      return false
+    }
+    q.meal = { id: item.id, i, left: calm ? 0 : bite }
+    if (calm) swallow()
+    else chime(['energy', 'coffee'].includes(item.id) ? 'drink' : 'eat')
+    return true
+  }
+  function swallow() {
+    const { i } = q.meal, id = q.food.take(i)
+    q.meal = null
+    const result = consume(id, game, q.boosts, random)
+    if (result.coins) q.coins += result.coins
+    q.taste = result.text || result
+    tell(goods[id].name, q.taste, 4)
+    refresh()
+  }
+  function refresh() {
+    player.boost = (q.boosts.energy ? 1.25 : 1) * (q.boosts.heavy ? 0.8 : 1)
+    game.recovery = q.boosts.coffee ? 2 : 1
+    game.haste = q.boosts.sugar ? 1.25 : 1
+    game.power = q.boosts.nuts ? 1.5 : 1
+    game.scent = q.boosts.mint ? 0.5 : 1
+    game.eating = !!q.meal
   }
   game.onSwing = () => {
     if (stuck && gap(player.p, front(stuck.m)) < 1.5 && Math.abs(angleDelta(player.yaw, heading(player.p, stuck.m))) < 0.8) bang(0.85)
@@ -421,13 +481,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.note.title.startsWith('Funk')) chime('radio')
     }
     for (const key in q.boosts) q.boosts[key] = Math.max(0, q.boosts[key] - dt)
+    if (q.meal && (q.meal.left -= dt) <= 0) swallow()
     if (game.dying) {
-      q.shop = null
+      q.shop = q.meal = null
       for (const key in q.boosts) q.boosts[key] = 0
     }
-    player.boost = (q.boosts.energy ? 1.25 : 1) * (q.boosts.heavy ? 0.8 : 1)
-    game.recovery = q.boosts.coffee ? 2 : 1
-    if (q.shop && (!outside(player) || gap(player.p, front(q.shop)) > 1.6)) q.shop = null
+    refresh()
     if (q.run?.kind !== 'train') station.idle(dt)
     if (q.run?.kind !== 'tram') tram.idle(dt)
     if (q.run?.kind !== 'school') school.idle(dt)
@@ -443,9 +502,20 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   }
   function load(state) {
     if (q.run) game.dismiss()
-    Object.assign(q, { run: null, shop: null, note: null, banner: null, strayed: 0 })
+    Object.assign(q, { run: null, shop: null, meal: null, note: null, banner: null, strayed: 0 })
     queue.length = 0
-    stuck = null
+    q.food.load(state?.food)
+    sold = {}
+    for (const index in state?.sold || {}) {
+      if (!machines[index]) continue
+      for (const [cell, item] of stock(+index).entries()) {
+        const n = Math.floor(clean(state.sold[index]?.[cell], item?.n || 0))
+        if (n) sold[index] = { ...sold[index], [cell]: n }
+      }
+    }
+    const [at, cell] = Array.isArray(state?.stuck) ? state.stuck : []
+    const hung = machines[at] && stock(at)[cell]
+    stuck = hung ? { m: machines[at], cell, id: hung.id } : null
     // A game saved inside the field must not start the mission by itself.
     armed.grill = armed.train = armed.tram = armed.school = false
     station.reset()
@@ -468,7 +538,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
   }
   function save() {
-    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts }, ...(q.medals.train && { found: q.found }) }
+    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts }, food: q.food.save(), sold, ...(stuck && { stuck: [machines.indexOf(stuck.m), stuck.cell] }), ...(q.medals.train && { found: q.found }) }
   }
   // While a mission runs, a save keeps the health from before it.
   Object.defineProperty(q, 'health', { get: () => (q.run ? before : game.health) })

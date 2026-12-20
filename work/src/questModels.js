@@ -3,6 +3,7 @@ import { asTexture, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { block, dark, part, rod, steel, transitKit, white, wood } from './transitKit.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grill, machines } from './questSites.js'
+import { machineParts } from './machineModel.js'
 import { stationModels } from './stationModels.js'
 import { tramModels } from './tramModels.js'
 import { entrance } from './schoolQuest.js'
@@ -119,86 +120,13 @@ function smoke(scene) {
   })
 }
 
-// Front of a „Selectod“: spirals, faded packets, one shelf already dark.
-function machineFront() {
-  const c = canvas(512, 1024), r = rng(90)
-  c.fillStyle = '#641b18'
-  c.fillRect(0, 0, 512, 1024)
-  c.fillStyle = '#e9dfc8'
-  c.font = 'bold 74px Arial'
-  c.textAlign = 'center'
-  c.fillText('SELECTOD', 256, 96)
-  c.font = '25px Arial'
-  c.fillText('Snacks · Kaffee · Hoffnung', 256, 136)
-  c.fillStyle = '#b9d3cf'
-  c.fillRect(34, 170, 346, 640)
-  for (let row = 0; row < 5; row++) {
-    const y = 184 + row * 125
-    c.fillStyle = row === 3 ? '#3f4f50' : '#dcebe2'
-    c.fillRect(42, y, 330, 112)
-    for (let i = 0; i < 5; i++) {
-      if (r() < 0.22) continue
-      const hue = [18, 46, 205, 350, 95][(i + row) % 5]
-      c.fillStyle = `hsl(${hue} ${row === 3 ? 16 : 48}% ${row === 3 ? 22 : 40}%)`
-      const h = 58 + r() * 26
-      c.fillRect(50 + i * 64, y + 98 - h, 50, h)
-      c.fillStyle = '#f1ead9aa'
-      c.fillRect(56 + i * 64, y + 98 - h * 0.66, 38, h * 0.22)
-    }
-    c.fillStyle = '#5c666a'
-    c.fillRect(42, y + 98, 330, 14)
-    c.fillStyle = '#f3e7bf'
-    for (let i = 0; i < 5; i++) c.fillRect(62 + i * 64, y + 100, 26, 10)
-  }
-  c.fillStyle = '#2a1211'
-  c.fillRect(398, 170, 84, 640)
-  c.fillStyle = '#7fe6c9'
-  c.fillRect(408, 196, 64, 44)
-  c.fillStyle = '#143b33'
-  c.font = 'bold 24px monospace'
-  c.fillText('1–5', 440, 227)
-  c.fillStyle = '#c9c3b4'
-  for (let i = 0; i < 9; i++) c.fillRect(410 + (i % 3) * 21, 270 + Math.floor(i / 3) * 28, 17, 22)
-  c.fillRect(430, 400, 20, 70)
-  c.fillStyle = '#140c0b'
-  c.fillRect(48, 846, 330, 112)
-  c.fillStyle = '#8c8478'
-  c.fillRect(48, 846, 330, 9)
-  c.fillStyle = '#e9dfc8'
-  c.font = '19px Arial'
-  c.fillText('Geld zurück? Nein.', 214, 985)
-  // Grime, scratches and a hand that slid down the glass
-  for (let i = 0; i < 2600; i++) {
-    c.fillStyle = i % 4 ? '#17100c55' : '#e8ddc833'
-    const y = 1024 * r() ** 0.6
-    c.fillRect(r() * 512, y, 1 + r() * 3, 1 + r() ** 5 * 44)
-  }
-  c.strokeStyle = '#4b0c0c9c'
-  c.lineCap = 'round'
-  for (let i = 0; i < 4; i++) {
-    c.lineWidth = 11 - i
-    c.beginPath()
-    c.moveTo(196 + i * 21, 420 + Math.abs(i - 1.5) * 14)
-    c.quadraticCurveTo(206 + i * 22, 540, 190 + i * 25, 640 + i * 19)
-    c.stroke()
-  }
-  return asTexture(c)
-}
 function vendingMachines(scene, land, city, bulbs) {
-  const metal = matte(0x4d1a18)
-  const body = mergeGeometries([
-    new T.BoxGeometry(0.94, 1.84, 0.76).translate(0, 0.98, -0.02),
-    new T.BoxGeometry(0.98, 0.07, 0.82).translate(0, 1.93, 0),
-    ...[-1, 1].map((s) => new T.BoxGeometry(0.05, 1.84, 0.06).translate(s * 0.465, 0.98, 0.375)),
-    new T.BoxGeometry(0.86, 0.12, 0.66).translate(0, 0.03, -0.02),
-  ])
-  const front = new T.PlaneGeometry(0.88, 1.8).translate(0, 0.98, 0.366)
-  // Lit from within, yet dim enough for a city without people.
-  const glass = new T.MeshBasicMaterial({ map: machineFront(), color: 0x9aa7a2 })
-  const boxes = new T.InstancedMesh(body, metal, machines.length)
-  const panes = new T.InstancedMesh(front, glass, machines.length)
+  const { metal, body, front, glass } = machineParts()
+  const street = machines.filter((m) => !m.indoors)
+  const boxes = new T.InstancedMesh(body, metal, street.length)
+  const panes = new T.InstancedMesh(front, glass, street.length)
   const o = new T.Object3D()
-  machines.forEach((m, i) => {
+  street.forEach((m, i) => {
     const y = land.ground(m.x, m.z)
     m.y = y
     o.position.set(m.x, y, m.z)
@@ -206,6 +134,12 @@ function vendingMachines(scene, land, city, bulbs) {
     o.updateMatrix()
     boxes.setMatrixAt(i, o.matrix)
     panes.setMatrixAt(i, o.matrix)
+    // Up close the painted glass makes way for the real inside, see vendingView.js.
+    const here = o.matrix.clone(), nowhere = new T.Matrix4().makeScale(0, 0, 0)
+    m.pane = (shown) => {
+      panes.setMatrixAt(i, shown ? here : nowhere)
+      panes.instanceMatrix.needsUpdate = true
+    }
     const s = Math.sin(m.yaw), c = Math.cos(m.yaw)
     for (const u of [-0.28, 0.28]) city.obstacle(m.x + c * u, m.z - s * u, 0.4)
     bulbs.push({ position: vec(m.x + s * 0.75, y + 1.5, m.z + c * 0.75), level: 13, axis: vec(), tint: 0xbfe9dc, scale: 0.01, fadePhase: i * 1.7 })

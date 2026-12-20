@@ -23,6 +23,8 @@ export const place = {
   landing: { x: centre - 1.5, z: -47.5 },
   reward: { x: centre + 2.2, z: -47.55 },
   entrance: { x: 11.6, z: -18.94 },
+  // Selectod on the wall of the hall, on the way to the Aula.
+  machine: { x: 8.06, z: -27 },
 }
 export const world = ({ x, z }, look = 0) => {
   const at = viewpoint(gbs, x, z, look, 0)

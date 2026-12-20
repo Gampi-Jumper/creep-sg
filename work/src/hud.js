@@ -14,7 +14,9 @@ import { stopNames, routes } from './timetable'
 import { local } from './hub'
 import { places } from './motion'
 import { mapDisplay } from './map'
-import { goods } from './vending.js'
+import { boosts } from './vending.js'
+import { packet } from './packets.js'
+import { bite } from './quest.js'
 import { allowed, waves } from './bratwurst.js'
 import { allowed as slips } from './kontrolle.js'
 import { allowed as entries } from './schulstunde.js'
@@ -39,7 +41,7 @@ function district({ x, z }) {
   if (Math.hypot(x + 92, z + 35) < 297) return 'Altstadt'
   return address(x,z)?.name || 'St. Gallen'
 }
-export function createHud(player, land, sound, bag, game, quest, explored, onMenu, saveStatus) {
+export function createHud(player, land, sound, bag, game, quest, explored, onMenu, saveStatus, vending) {
   for (const icon of document.querySelectorAll('svg:not([viewBox])'))
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
@@ -58,12 +60,28 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     game.hold(false)
   }
   let noteUntil = 0
-  const wheel = inventoryWheel(bag, () => !mode && !story.locked && !game.dying, (active) => {
+  const wheel = inventoryWheel(bag, quest, () => !mode && !story.locked && !game.dying, (active, back) => {
     release()
     noteUntil = 0
     sound.pause(active || document.hidden)
+    if (back) lockMouse()
   })
   let resumeLock = false
+  // The machine needs the cursor too. Its own noises go on while the city waits.
+  function leave() {
+    mode = null
+    vending.close()
+    view.focus({ preventScroll: true })
+    if (resumeLock) lockMouse()
+    resumeLock = false
+  }
+  function shopping() {
+    release()
+    resumeLock = document.pointerLockElement === view
+    if (resumeLock) document.exitPointerLock()
+    mode = 'shop'
+    vending.open()
+  }
   let cursorReleased = false
   function lockMouse() {
     // A denied lock still leaves ordinary mouse movement available.
@@ -230,6 +248,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     'ArrowDown',
   ])
   function rideAction() {
+    if (mode === 'shop') return leave()
     if (mode || wheel.active || game.dying) return
     if(story.locked){
       if(story.open())sound.hatch()
@@ -237,7 +256,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       view.focus({preventScroll:true})
       return
     }
-    const shopping = mallDoor(player)
+    const mall = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
     const found = !quest.run && bag.near(player)
     if (quest.action()) ;
@@ -246,10 +265,11 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('noteTitle', names[found] + ' aufgehoben')
       set('noteText', 'Zum Ausrüsten die mittlere Maustaste halten oder I drücken.')
     }
-    else if (shopping) enterMall(player,shopping,player.shopping)
+    else if (mall) enterMall(player,mall,player.shopping)
     else if (door) useDoor(player, door, player.interior.load())
     else if (!player.school && !player.mall) interact(player)
     // Both hands stay on the trolley, and the keys stay pressed.
+    if (quest.shop) return shopping()
     if (!game.busy) release()
     view.focus({ preventScroll: true })
   }
@@ -353,14 +373,18 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (game.dying || wheel.key(e)) return
     const k = e.code
-    if (quest.shop && !mode) {
-      const digit = /^(?:Digit|Numpad)([1-5])$/.exec(k)
-      if (digit || k === 'Escape') {
+    if (mode === 'shop') {
+      if (k === 'KeyE' || k === 'Escape') {
         e.preventDefault()
-        if (digit && !e.repeat) quest.buy(digit[1] - 1)
-        else if (!digit) quest.shop = null
-        return
-      }
+        if (!e.repeat) leave()
+      } else if (vending.key(k, e.repeat)) e.preventDefault()
+      return
+    }
+    const digit = !mode && /^(?:Digit|Numpad)([1-6])$/.exec(k)
+    if (digit) {
+      e.preventDefault()
+      if (!e.repeat) quest.eat(digit[1] - 1)
+      return
     }
     if (k === 'Escape' || k === 'KeyM') {
       e.preventDefault()
@@ -382,10 +406,10 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     release()
     sound.pause(true)
   })
-  window.addEventListener('focus', () => sound.pause(!!mode || wheel.active || document.hidden))
+  window.addEventListener('focus', () => sound.pause((!!mode && mode !== 'shop') || wheel.active || document.hidden))
   document.addEventListener('visibilitychange', () => {
     release()
-    sound.pause(!!mode || document.hidden)
+    sound.pause((!!mode && mode !== 'shop') || document.hidden)
   })
   let blackout = false, wasReady = false
   function vitals() {
@@ -419,17 +443,28 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     guard.style.setProperty('--guard', Math.round(game.guard * 100) + '%')
     set('guardText', game.spent ? 'Deckung gebrochen' : 'Deckung')
     $('reticle').classList.toggle('guarding', game.blocking)
-    $('reticle').hidden = !game.ready && !game.hit
+    $('reticle').hidden = mode === 'shop' || (!game.ready && !game.hit)
     $('reticle').classList.toggle('landed', game.hit > 0)
     $('injury').style.opacity = String(Math.min(1, game.hurt * 2 + (health <= 25 ? .17 : 0)))
     $('signal').hidden = !dead
     if (dead) $('signal').style.opacity = String(Math.min(1, game.dying * 1.8))
   }
   // Panels of the mission, the purse and the machine. Text only changes when needed.
-  $('shopList').innerHTML = goods
-    .map((g) => `<li><kbd>${goods.indexOf(g) + 1}</kbd><span><b>${g.name}</b>${g.info}</span><em>${g.price} Fr.</em></li>`)
-    .join('')
-  const boostNames = { energy: 'Energy', coffee: 'Kaffee', heavy: 'Schwer im Magen' }
+  let packed = ''
+  function provisions() {
+    const { food, meal } = quest, key = JSON.stringify(food.save())
+    if (key !== packed) {
+      packed = key
+      $('provisions').innerHTML = food.cells
+        .map((c, i) => (c ? `<li><kbd>${i + 1}</kbd>${packet(c.id)}${c.n > 1 ? `<b>${c.n}</b>` : ''}</li>` : ''))
+        .join('')
+    }
+    $('provisions').hidden = food.empty || story.phase !== 'explore'
+    $('meal').hidden = !meal
+    if (!meal) return
+    $('meal').firstElementChild.textContent = ['energy', 'coffee'].includes(meal.id) ? 'Trinken …' : 'Essen …'
+    $('meal').style.setProperty('--done', (1 - meal.left / bite) * 100 + '%')
+  }
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many)
   function warn(text) {
     $('grillWarning').hidden = !text
@@ -497,7 +532,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     )
   }
   function missionPanels(unseen) {
-    const { run, shop, banner, note } = quest
+    const { run, banner, note } = quest
+    provisions()
     if (note) {
       set('noteTitle', note.title)
       set('noteText', note.text)
@@ -509,14 +545,9 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length && !shop)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length)
     set('coins', quest.coins + ' Fr.')
-    set('boosts', active.map(([key, left]) => boostNames[key] + ' ' + Math.ceil(left) + ' s').join(' · '))
-    $('shop').hidden = !shop
-    if (shop) {
-      set('shopCoins', quest.coins + ' Fr. im Sack')
-      ;[...$('shopList').children].forEach((li, i) => li.classList.toggle('dear', quest.coins < goods[i].price))
-    }
+    set('boosts', active.map(([key, left]) => boosts[key].name + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('grill').hidden = !run
     if (run?.kind !== 'school') $('gaze').hidden = true
     if (!run) return
@@ -551,7 +582,11 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       return area.textContent
     },
     get paused() {
-      return !!mode || wheel.active || document.hidden
+      return (!!mode && mode !== 'shop') || wheel.active || document.hidden
+    },
+    // At the machine the picture goes on, but nothing in it moves.
+    get frozen() {
+      return mode === 'shop'
     },
     paint(time, unseen = false) {
       t = time

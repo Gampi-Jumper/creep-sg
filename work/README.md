@@ -2,6 +2,27 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Automaten und Proviantbeutel am 20. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/vending.js` | Artikel, Preise, Wirkung, Dauer der Boosts, Vorrat je Automat, Wahrscheinlichkeit fürs Klemmen |
+| `src/satchel.js` | Proviantbeutel: sechs Plätze, je drei gleiche Artikel |
+| `src/vendingView.js` | Nahansicht: Kamerafahrt, Fach unter der Maus, Kauf, fallende Packung, Beschriftung |
+| `src/machineModel.js` | Gehäuse, gemalte Front, Innenraum mit Spiralen, Preisschildern und Packungen als Körper |
+| `src/packets.js` | Zeichnung jeder Packung, für den Beutel als SVG und als Textur auf den Körpern |
+| `src/questSites.js` | 54 Standorte |
+
+Der Vorrat folgt aus dem Platz des Automaten in der Liste `machines`. Auch der Spielstand merkt sich Verkauftes unter dieser Nummer. Neue Automaten gehören deshalb ans Ende der Liste. Von 20 Fächern sind 5 bis 7 gefüllt, immer mit mindestens einer Nahrung und einem Boost.
+
+Im Spielstand stehen neu `food` (Beutel), `sold` (Automat, Fach, Anzahl) und `stuck` (klemmender Artikel). Ältere Spielstände laden mit leerem Beutel und vollen Automaten.
+
+Von weitem zeigt jeder Automat eine gemalte Front aus zwei InstancedMeshes. Der nächste im Umkreis von 14 m bekommt stattdessen den einen echten Innenraum mit seinem wirklichen Vorrat (`m.pane` blendet die Malerei aus). Die Beleuchtung steckt in den Eckenfarben, deshalb sieht er auf der Strasse und in der Schule gleich aus.
+
+Mit E fährt die Kamera in 0,45 s vor das Glas. `hud.frozen` hält die Zeit im Spiel an, das Bild läuft weiter, und die Maus ist frei. Auch der Ton läuft weiter, sonst wären Ausgabe und Klemmen nicht zu hören. Das Fach unter der Maus ergibt sich aus dem Strahl der Kamera auf die Ebene der Packungen (`cellAt`). Im Inventar wird ohne Verfolger sofort gegessen. Mit Verfolger oder während einer Mission schliesst es sich, und das Essen dauert eine Sekunde (`bite` in `quest.js`). Bei gehaltener mittlerer Maustaste bleibt die Maus gebunden, dann wählt das Rad nur Waffen.
+
+Die Boosts setzen `player.boost`, `game.haste`, `game.power`, `game.scent` und `game.recovery`. Der Automat in der Eingangshalle der GBS trägt `indoors: true` und lässt sich nur im Erdgeschoss der Schule benutzen. Die Karte zeigt jeden Automaten, dessen Standort `explored.known` meldet.
+
 ## Ruhe im Schulzimmer am 20. Dezember 2026
 
 | Datei | Aufgabe |
@@ -84,9 +105,8 @@ Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenste
 | Datei | Aufgabe |
 | --- | --- |
 | `src/bratwurst.js` | Regeln der Mission ohne Grafik und Eingabe: Wellen, Garzeiten, Verluste, Medaille |
-| `src/vending.js` | Artikel, Preise, Wirkung und Wahrscheinlichkeit einer klemmenden Ausgabe |
 | `src/quest.js` | Auftrag, Leuchtfeld, Mission, Franken, Boosts, Automaten, Spielstand |
-| `src/questSites.js` | Standorte von Grill, Feld, Senf, Belohnung, Einstiegen und 39 Automaten |
+| `src/questSites.js` | Standorte von Grill, Feld, Senf, Belohnung, Einstiegen und Automaten |
 | `src/grillLabels.js` | Anzeige über jeder Wurst als HTML, auf die Lage im Bild projiziert und gestapelt, wenn sie sich überdecken |
 | `src/questModels.js`, `src/tongs.js` | Grill, Rauch, Leuchtfeld, Würste, Automaten und Grillzange |
 
@@ -312,9 +332,10 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Waffe am Boden | E oder **Aufheben** |
 | Am Grill wenden und servieren | E |
 | Automat öffnen und schliessen | E, schliessen auch mit Esc |
+| Proviant essen | 1 bis 6 oder Klick im Inventar |
 | Billett verlangen und für gültig erklären | E |
 | Schwarzfahrer melden | Linksklick oder Q bei offenem Billett |
-| Am Automaten kaufen | 1 bis 5 |
+| Am Automaten kaufen | Fach anklicken oder Pfeiltasten und Enter |
 | Klemmenden Automaten lösen | Schlagen oder E |
 | Ausrüsten und Verstauen | Mittlere Maustaste halten, Fach wählen und loslassen |
 | Inventar per Klick oder Tastatur | I, kurzer Mittelklick oder Rucksack. Fach anklicken oder mit ← / → und Enter wählen. Esc bricht ab. |

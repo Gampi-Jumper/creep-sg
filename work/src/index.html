@@ -130,11 +130,9 @@
         <footer id="ticketVerdict" hidden><strong></strong><span></span></footer>
       </section>
       <div id="banner" role="status" hidden><strong id="bannerTitle"></strong><span id="bannerText"></span></div>
-      <section id="shop" hidden aria-label="Selectod-Automat">
-        <header><strong>Selectod</strong><span id="shopCoins"></span></header>
-        <ol id="shopList"></ol>
-        <p>Das Spiel läuft weiter. Schau dich um.</p>
-      </section>
+      <ol id="provisions" aria-label="Proviant" hidden></ol>
+      <div id="shopLabel" aria-live="polite" hidden><strong></strong><span></span><b></b><em></em></div>
+      <div id="meal" hidden><span></span><i></i></div>
       <button id="minimap" title="Stadtkarte (M)" aria-label="Mini-Map – Stadtkarte öffnen">
         <canvas id="radar" width="400" height="400"></canvas>
       </button>
@@ -169,8 +167,13 @@
     </div>
     <section id="inventoryWheel" role="dialog" aria-modal="true" aria-label="Inventar" tabindex="-1" hidden>
       <svg viewBox="-228 -228 456 456" aria-hidden="true"></svg>
-      <div aria-live="polite">Inventar<strong></strong><span></span></div>
+      <div class="hub" aria-live="polite">Inventar<strong></strong><span></span></div>
       <p></p>
+      <aside id="satchel" aria-label="Proviantbeutel">
+        <h2>Proviant</h2>
+        <div id="satchelCells"></div>
+        <div id="satchelText" aria-live="polite"><b></b><span></span></div>
+      </aside>
     </section>
     <small id="source">© swisstopo · © Amtliche Vermessung</small>
     <dialog id="menu" aria-labelledby="menuTitle">
@@ -189,7 +192,7 @@
           <span><kbd>Leertaste</kbd> Springen</span><span><kbd>F</kbd> Taschenlampe</span>
           <span><kbd>Linksklick</kbd> Schlagen</span><span><kbd>Q</kbd> Schlagen per Tastatur</span>
           <span><kbd>E</kbd> Aufheben</span><span><kbd>I</kbd> Inventar</span>
-          <span><kbd>1–5</kbd> Am Automaten kaufen</span>
+          <span><kbd>1–6</kbd> Proviant essen</span>
           <span><kbd>E</kbd> GBS betreten / verlassen</span><span><kbd>E</kbd> Ein- oder aussteigen</span><span><kbd>E</kbd> Ausstieg vormerken</span>
           <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Zurück zum Startort</span>
           <span><kbd>M</kbd> Stadtkarte</span><span><kbd>H</kbd> Anzeigen ein / aus</span>
@@ -197,7 +200,7 @@
         <p>
           Bewege die Maus oder nutze die Pfeiltasten zum Umsehen. Klicke einmal ins Spiel für freie 360°-Drehungen. Mit L oder Esc gibst du die Maus frei.
           Halte die mittlere Maustaste, bewege die Maus zum gewünschten Fach und lass los.
-          Alternativ öffnest du das Inventar mit I und wählst mit den Pfeiltasten und Enter.
+          Alternativ öffnest du das Inventar mit I und klickst auf eine Waffe oder auf deinen Proviant.
         </p>
         <label class="row"
           >Bildqualität<select id="quality">
@@ -249,6 +252,7 @@
             height="900"
             aria-label="Stadtplan und eigener Standort"
           ></canvas>
+          <p id="mapKey"><i></i>Selectod<i class="bare"></i>Ausverkauft</p>
           <div id="zoomControls">
             <button id="zoomIn" aria-label="Vergrössern">+</button>
             <button id="zoomOut" aria-label="Verkleinern">−</button>

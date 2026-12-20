@@ -26,6 +26,9 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 
 ## Bereits umgesetzt
 
+- [x] Selectod-Automaten mit Fächern: direkt am 3D-Automaten mit der Maus ansehen und per Klick kaufen, ohne eigene UI-Ansicht. Die meisten Fächer sind leer. 15 neue Standorte, mindestens einer bei jeder Mission (20. Dezember 2026).
+- [x] Proviantbeutel: Gekaufte Nahrung und Boosts werden erst beim Essen verbraucht, jederzeit im Inventar oder mit 1 bis 6 (20. Dezember 2026).
+- [x] Automaten auf dem aufgedeckten Teil der Stadtkarte, ausverkaufte dunkel (20. Dezember 2026).
 - [x] Ruhe im Schulzimmer! in der Aula der GBS: Lehrer an der Tafel, stillstehen und gehen, drei Folien, klingelndes Handy, flackerndes Licht, Pausenkampf, Reissschiene und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Zu tiefe Brücke und Felsen im fahrenden Tram behoben. Beide Brücken zwischen Bahnhof und Riethüsli führen jetzt über das Gleis (20. Dezember 2026).
 - [x] Billettkontrolle im fahrenden Tram: Fahrgäste mit zufälligen Billetten, Schwarzfahrer, Stromausfall im Tunnel, SG/02, Nothammer und Fortsetzung der Geschichte (20. Dezember 2026).

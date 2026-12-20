@@ -1,4 +1,6 @@
 import { names, slots, slotAt } from './inventory.js'
+import { goods } from './vending.js'
+import { packet } from './packets.js'
 
 const icons = {
   bat: `<g transform="rotate(42)" stroke-width="2">
@@ -48,12 +50,15 @@ function ring() {
     .join('')
 }
 
-export function inventoryWheel(bag, canOpen, onPause) {
+export function inventoryWheel(bag, quest, canOpen, onPause) {
   const panel = document.getElementById('inventoryWheel')
   const button = document.getElementById('backpack')
   const dial = panel.querySelector('svg')
-  const label = panel.querySelector('strong')
-  const status = panel.querySelector('span')
+  const label = panel.querySelector('.hub strong')
+  const status = panel.querySelector('.hub span')
+  const pouch = document.getElementById('satchel')
+  const places = document.getElementById('satchelCells')
+  const words = document.getElementById('satchelText')
   const hint = panel.querySelector('p')
   dial.innerHTML = `<circle r="218" stroke="#e7c78b55" stroke-width=".75"/>
     <circle r="214" stroke="#ebe8dc70" stroke-width="3" stroke-dasharray=".75 6.72"/>
@@ -65,7 +70,9 @@ export function inventoryWheel(bag, canOpen, onPause) {
     start = 0,
     x = 0,
     y = 0,
-    index = -1
+    index = -1,
+    freed = false,
+    touched = null
   const locked = () => !!document.pointerLockElement
   function highlight(i) {
     index = i
@@ -83,8 +90,34 @@ export function inventoryWheel(bag, canOpen, onPause) {
   function instructions() {
     hint.textContent = holding
       ? 'Maus bewegen · Zum Auswählen loslassen'
-      : 'Klick oder Enter zum Auswählen · Esc zurück'
+      : 'Klick zum Auswählen oder Essen · Esc zurück'
     panel.classList.toggle('relative', holding || locked())
+  }
+  // The provisions next to the weapons.
+  function fill() {
+    places.innerHTML = quest.food.cells
+      .map((c, i) => `<button type="button" data-place="${i}"${c ? ` aria-label="${goods[c.id].name}, ${c.n} Stück"` : ' disabled'}><kbd>${i + 1}</kbd>${c ? packet(c.id) + `<b>×${c.n}</b>` : ''}</button>`)
+      .join('')
+  }
+  function tell(title, text) {
+    words.firstElementChild.textContent = title
+    words.lastElementChild.textContent = text
+  }
+  function inspect(i) {
+    if (i === touched) return
+    touched = i
+    const cell = quest.food.cells[i]
+    if (cell) tell(goods[cell.id].name, goods[cell.id].info)
+    else tell(quest.food.empty ? 'Nichts zu essen' : 'Was brauchst du?', quest.food.empty ? 'Selectod-Automaten haben noch Vorräte.' : 'Klick zum Essen. Unterwegs mit 1 bis 6.')
+  }
+  // Nobody snacks in peace while somebody is after them.
+  function eat(i, calm) {
+    if (!calm) close()
+    if (!quest.eat(i, calm) && calm) return tell(quest.note?.title || '', quest.note?.text || '')
+    if (!calm) return
+    fill()
+    touched = null
+    tell('Guten Appetit', quest.taste)
   }
   function open(hold) {
     if (!canOpen()) return
@@ -92,8 +125,16 @@ export function inventoryWheel(bag, canOpen, onPause) {
     directed = false
     start = performance.now()
     x = y = 0
+    fill()
+    touched = null
+    inspect(-1)
     onPause(true)
     panel.hidden = false
+    // The bag needs a cursor. Held down, the wheel follows the direction instead.
+    if (!hold && locked()) {
+      freed = true
+      document.exitPointerLock()
+    }
     button.setAttribute('aria-expanded', 'true')
     document.body.classList.add('choosing')
     instructions()
@@ -108,7 +149,9 @@ export function inventoryWheel(bag, canOpen, onPause) {
     button.classList.toggle('equipped', bag.equipped !== 'hands')
     button.setAttribute('aria-expanded', 'false')
     document.body.classList.remove('choosing')
-    onPause(false)
+    const back = freed
+    freed = false
+    onPause(false, back)
     document.getElementById('view').focus({ preventScroll: true })
   }
   function point(e) {
@@ -130,6 +173,10 @@ export function inventoryWheel(bag, canOpen, onPause) {
   })
   window.addEventListener('mousemove', (e) => {
     if (panel.hidden) return
+    if (!holding && !locked() && pouch.contains(e.target)) {
+      if (index >= 0) highlight(-1)
+      return inspect(+(e.target.closest('[data-place]')?.dataset.place ?? -1))
+    }
     let i
     if (holding || locked()) {
       x += e.movementX
@@ -158,6 +205,11 @@ export function inventoryWheel(bag, canOpen, onPause) {
       e.preventDefault()
       e.stopPropagation()
       if (holding) return
+      if (!locked() && pouch.contains(e.target)) {
+        const cell = e.target.closest('[data-place]:not([disabled])')
+        if (cell) eat(+cell.dataset.place, !quest.danger)
+        return
+      }
       if (!locked()) highlight(point(e))
       close(true)
     },
@@ -168,7 +220,8 @@ export function inventoryWheel(bag, canOpen, onPause) {
     if (document.hidden) close()
   })
   document.addEventListener('pointerlockchange', () => {
-    if (!locked()) close()
+    if (!locked() && !freed) close()
+    instructions()
   })
   return {
     get active() {
@@ -180,6 +233,7 @@ export function inventoryWheel(bag, canOpen, onPause) {
       if (e.repeat) return true
       if (panel.hidden) open(false)
       else if (e.code === 'Escape' || e.code === 'KeyI') close()
+      else if (/^(Digit|Numpad)[1-6]$/.test(e.code)) eat(+e.code.at(-1) - 1, !quest.danger)
       else if (e.code === 'Enter' || e.code === 'Space') close(true)
       else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
         const owned = slots.flatMap((id, i) => (id && bag.has(id) ? i : []))

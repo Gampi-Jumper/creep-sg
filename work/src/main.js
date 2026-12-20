@@ -26,6 +26,7 @@ import { schoolInterior } from './school.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
+import { vendingView } from './vendingView.js'
 import { exploration } from './exploration.js'
 import { deckHeight } from './districts'
 import { soundEngine } from './sound'
@@ -127,10 +128,11 @@ async function run() {
   const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room)
   const drawSchool = schoolModels(school, glowField)
   const explored = exploration()
+  const vending = vendingView(quest, player, sound, scene, school.stage)
   const hud = createHud(player, land, sound, bag, game, quest, explored, () => {
     journey.stop()
     launcher.show()
-  }, () => journey.status)
+  }, () => journey.status, vending)
   const journey = session({
     player, bag, game, explored, quest, store, stopNames, tunnels, arrivalView,
     where: () => hud.place,
@@ -171,7 +173,7 @@ async function run() {
       requestAnimationFrame(render)
       return
     }
-    const elapsed = paused || !prepared ? 0 : dt
+    const elapsed = paused || !prepared || hud.frozen ? 0 : dt
     prepared = true
     remaining += elapsed
     paused = false
@@ -194,6 +196,7 @@ async function run() {
     roofs.details.visible = nearby < 810
     player.lunge = still || !weapons[bag.equipped]?.sweep ? 0 : lunge(game.swing)
     player.frame(camera)
+    vending.update(camera, dt)
     gear.update(player, haze.attach)
     if (player.school || player.mall) {
       sound.shelter(true, true)
@@ -204,7 +207,7 @@ async function run() {
       }
       const interior = player.mall ? player.shopping : school
       interior.render(renderer, camera, player, t)
-      gear.draw(renderer, camera, player, t, elapsed, game)
+      if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -227,7 +230,7 @@ async function run() {
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
-    gear.draw(renderer, camera, player, t, elapsed, game)
+    if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game)
     tickets(quest, camera)
     hud.paint(t, labels(quest, camera))
     requestAnimationFrame(render)

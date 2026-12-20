@@ -3,7 +3,7 @@ import { schoolDoors } from './venuePlan.js'
 import { rng } from './utils.js'
 import { place } from './schulzimmer.js'
 
-const { projector } = place
+const { machine, projector } = place
 
 // Floor plates use the grid of the 1973–75 school. The public drawings
 // show EG, 1. OG and 1. UG. Use the regular bay spacing above them.
@@ -421,6 +421,7 @@ export function schoolLevel(n) {
     solid(-1.98, -50.18, 14.87, 3.41)
     sign('GBS', -1.98, 3.42, -51.81, 8.29, 4.733, 'projection')
     box('oak', 1.05, 0.814, -49.32, 0.64, 1.22, 0.732)
+    solid(machine.x, machine.z, 0.8, 1.14)
     // Trolley of the overhead projector, see schoolModels.js.
     solid(projector.x, projector.z, projector.w, projector.d)
     for (const s of [-1, 1]) {

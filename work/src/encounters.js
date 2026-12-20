@@ -129,7 +129,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       // With a ticket in view the click is a verdict, not a blow.
       if (game.onStrike?.()) return
       if (game.busy) game.letGo?.()
-      if (!game.ready || game.swing || game.raise > 0.3) return
+      if (!game.ready || game.swing || game.raise > 0.3 || game.eating) return
       game.swing = 0.0001
       blow = weapons[bag.equipped]
     },
@@ -329,7 +329,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       targets.push({ a, score: d + delta * 1.5 })
     }
     targets.sort((a, b) => a.score - b.score)
-    for (const { a } of blow.sweep ? targets.slice(0, 3) : targets.slice(0, 1)) hurt(a, blow.damage)
+    for (const { a } of blow.sweep ? targets.slice(0, 3) : targets.slice(0, 1)) hurt(a, blow.damage * (game.power || 1))
   }
   function hurt(a, amount) {
     const { p } = player
@@ -364,7 +364,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       return
     }
     const was = a.alert
-    const radius = was ? 23 : player.speed > 3 ? 18 : 14
+    // Peppermint hides the smell of a living person until it is too late for both.
+    const radius = was ? 23 : (player.speed > 3 ? 18 : 14) * (game.scent || 1)
     if (a.lure && d > 2.4) {
       a.alert = true
       a.goal = a.lure
@@ -546,7 +547,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
   }
   function defend(dt) {
-    const want = held && game.ready && !game.swing && !game.spent
+    const want = held && game.ready && !game.swing && !game.spent && !game.eating
     game.raise = clamp(game.raise + (want ? dt / 0.16 : -dt / 0.13), 0, 1)
     game.jolt = Math.max(0, game.jolt - dt * 4.5)
     player.guarding = game.raise > 0.3
@@ -611,7 +612,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     defend(dt)
     if (game.swing) {
       const before = game.swing
-      game.swing += dt
+      game.swing += dt * (game.haste || 1)
       const whoosh = blow.contact * 0.667
       if (before < whoosh && game.swing >= whoosh) sound.effect('swing')
       if (before < blow.contact && game.swing >= blow.contact) contact()

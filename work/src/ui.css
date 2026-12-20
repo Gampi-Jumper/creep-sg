@@ -467,6 +467,23 @@ a {
 #mapHint {
   margin: 10px 0;
 }
+#mapFrame { position: relative }
+#mapKey {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  font-size: 14px;
+  background: #0a1625d9;
+  border-radius: 8px;
+  pointer-events: none;
+}
+#mapKey i { width: 11px; height: 15px; background: linear-gradient(#bff0dd, #bff0dd) 2px 3px / 5px 6px no-repeat #c22f26; border: 1px solid #fff0d6; border-radius: 2px }
+#mapKey .bare { margin-left: 8px; background: linear-gradient(#2b2726, #2b2726) 2px 3px / 5px 6px no-repeat #54423f; border-color: #a59c90 }
 #places {
   display: flex;
   flex-wrap: wrap;
@@ -573,7 +590,7 @@ a {
   outline:none;
 }
 #inventoryWheel.relative {cursor:none}
-#inventoryWheel svg {
+#inventoryWheel > svg {
   width:var(--diameter);height:var(--diameter);
   filter:drop-shadow(0 4px 18px #02070e88);
 }
@@ -589,21 +606,21 @@ a {
 .worn,.symbol,.available .vacant {display:none}
 .current .worn {display:block;fill:var(--gold);stroke:none}
 .available .symbol {display:block}
-#inventoryWheel div {
+#inventoryWheel .hub {
   position:absolute;
   font-size:calc(var(--diameter)*.027);
   text-transform:uppercase; letter-spacing:.22em; font-weight:700;color:var(--gold)
 }
-#inventoryWheel strong {
+#inventoryWheel .hub strong {
   display:block;margin:.32em 0 .42em;
   font:400 1.64em Georgia,serif;
   text-transform:none;color:#fff9ed;letter-spacing:0
 }
-#inventoryWheel span {letter-spacing:.1em;color:#bfd0d6;font-weight:500}
-#inventoryWheel span:before {
+#inventoryWheel .hub span {letter-spacing:.1em;color:#bfd0d6;font-weight:500}
+#inventoryWheel .hub span:before {
   content:"";display:block;width:2.4em;margin:0 auto .65em;border-top:1px solid #e7c78b99
 }
-#inventoryWheel p {
+#inventoryWheel > p {
   position:absolute;top:calc(50% + var(--diameter)*.5);
   margin:0; max-width:94vw;
   font-size:clamp(13px,2.5vh,16px); text-shadow:0 1px 7px #000;
@@ -762,27 +779,98 @@ a {
 #purse b { font-size: 15px; font-variant-numeric: tabular-nums }
 #boosts { color: #9fe9ee }
 #boosts:empty { display: none }
-#shop {
+/* Provisions: the small row while walking, the bag next to the weapons */
+svg.packet { display: block; width: auto; overflow: visible; stroke: none }
+svg.packet { fill: none }
+#provisions {
   position: fixed;
-  right: max(var(--edge), 12vw);
+  right: var(--edge);
+  bottom: 48px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#provisions li {
+  position: relative;
+  width: 46px;
+  height: 56px;
+  padding: 10px 0 5px;
+  background: #091420b8;
+  border: 1px solid #ffe7b737;
+  border-radius: 9px;
+}
+#provisions .packet { height: 100%; margin: auto }
+#provisions kbd { position: absolute; top: -8px; left: -5px; z-index: 1 }
+#provisions b, #satchelCells b { position: absolute; right: 5px; bottom: 2px; font-size: 13px; color: #fff6e0; text-shadow: 0 0 4px #000, 0 0 2px #000 }
+#meal {
+  position: fixed;
+  left: 50%;
+  top: 56%;
+  width: 150px;
+  transform: translateX(-50%);
+  text-align: center;
+  font: 700 15px barlow, sans-serif;
+  color: #fff3da;
+  text-shadow: 0 1px 6px #000;
+}
+#meal i { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--gold) var(--done), #0a1520c0 0) }
+#satchel {
+  position: absolute;
+  left: min(calc(50% + var(--diameter) * 0.5 + 34px), calc(100% - 262px));
   top: 50%;
   transform: translateY(-50%);
-  width: 340px;
-  padding: 16px 18px 12px;
-  background: linear-gradient(150deg, #3b1513ee, #120b0df2);
-  border: 1px solid #bfe9dc55;
-  border-radius: 12px;
-  box-shadow: 0 8px 40px #000a;
+  width: 236px;
+  padding: 16px 18px;
+  text-align: left;
+  background: #0b1824e8;
+  border: 1px solid #e7c78b55;
+  border-radius: 14px;
 }
-#shop header { display: flex; justify-content: space-between; align-items: baseline; color: #bfe9dc }
-#shop header strong { font: 22px Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f3e7cf }
-#shop ol { list-style: none; margin: 12px 0 0; padding: 0 }
-#shop li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #ffffff1c; font-size: 13px; color: #cfd6d3 }
-#shop li span { flex: 1 }
-#shop li b { display: block; font-size: 15px; color: #fff6e6 }
-#shop li em { font-style: normal; font-weight: 700; color: var(--gold); white-space: nowrap }
-#shop li.dear { opacity: 0.45 }
-#shop p { margin: 8px 0 0; font-size: 12px; color: #d9a79c }
+#inventoryWheel.relative #satchel { opacity: 0.45 }
+#satchel h2 { margin: 0 0 12px; font: 700 14px barlow, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold) }
+#satchelCells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px }
+#satchelCells button {
+  position: relative;
+  height: 92px;
+  padding: 12px 0 8px;
+  background: #102330e8;
+  border: 1px solid #b2c9d555;
+  border-radius: 9px;
+  cursor: pointer;
+}
+#satchelCells button:disabled { opacity: 0.4; cursor: default }
+#satchelCells button:not(:disabled):hover { background: #836133e8; border-color: var(--gold) }
+#satchelCells .packet { height: 100%; margin: auto }
+#satchelCells kbd { position: absolute; left: 6px; top: 6px }
+#satchelText { min-height: 66px; margin-top: 13px; font-size: 14px; line-height: 1.35; color: #c9d6da }
+#satchelText b { display: block; font: 17px Georgia, serif; color: #fff9ed }
+
+/* What the mouse points at, next to the machine */
+#shopLabel {
+  position: fixed;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 16px 14px;
+  line-height: 1.35;
+  color: #d3dedb;
+  background: #0b1824e8;
+  border-left: 3px solid var(--gold);
+  border-radius: 3px 10px 10px 3px;
+  pointer-events: none;
+}
+#shopLabel strong { font: 21px/1.2 Georgia, serif; color: #fff9ed }
+#shopLabel b { color: #ffe19a }
+#shopLabel em { font: italic 14px/1.35 Georgia, serif; color: #9fb4b3 }
+#shopLabel :empty { display: none }
+#shopLabel.bare { border-color: #7e8f93; background: #0b1824c4 }
+#shopLabel.good { border-color: #8fe0a4 }
+#shopLabel.good b { color: #a8f0b8 }
+#shopLabel.bad { border-color: #f08a6e }
+#shopLabel.bad strong, #shopLabel.bad b { color: #ffc4b2 }
 #grill {
   position: fixed;
   top: 27px;

@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Einkaufen mit der Maus und Proviantbeutel.** Mit **E** trittst du direkt vor einen Selectod-Automaten, und das Spiel hält an. Hinter dem Glas liegen die Artikel in ihren Spiralen. Fahr mit der Maus über die 20 Fächer: Daneben stehen Artikel, Wirkung, Preis und Vorrat. Ein Klick kauft, die Spirale dreht sich, und die Packung fällt in die Ausgabe. Die meisten Fächer sind leer, und was du herausnimmst, bleibt weg. Das Essen landet im neuen Proviantbeutel. Dort isst du es, wann du willst: mit **I** und einem Klick oder unterwegs mit **1** bis **6**. Neu stehen 54 statt 39 Automaten in der Stadt, bei jeder Mission mindestens einer. Auf dem aufgedeckten Teil der Stadtkarte sind sie eingezeichnet.
+
 **20. Dezember 2026 · Ruhe im Schulzimmer!** Die vierte Mission führt nach der «Billettkontrolle» in die Aula der GBS beim Riethüsli. Vorn schreibt ein infizierter Lehrer an die Tafel, in den Reihen sitzt sein Abendkurs. Schreibt er, darfst du gehen. Dreht er sich um, stehst du still. Hol drei Folien eines Bauplans nach vorn auf den Projektor und überlebe die Pause. Der Plan trägt deine eigene Unterschrift. Als Belohnung gibt es Franken und die Reissschiene als fünfte Waffe. Hinter den Fenstern der GBS regnet es nicht mehr.
 
 **20. Dezember 2026 · Freie Fahrt unter den Brücken.** Zwischen Bahnhof und Riethüsli endeten zwei Strassenbrücken mitten auf dem Tramgleis. Eine lag nur 2,4 m über den Schienen, und die Böschungen beider Auffahrten ragten wie Felsen durch den Wagen. Beide Brücken reichen jetzt über das Gleis bis zur Strasse dahinter und lassen Tram und Fahrleitung Platz. Auch Äste ragen kaum mehr in den Wagen.
@@ -130,13 +132,21 @@ Mit den Händen am Wagen kannst du nicht zuschlagen. Ein Klick lässt ihn los un
 
 Der Hartschalenkoffer ist langsam, trifft aber bis auf 4 m bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
 
-### Bratwurst-Alarm und Automaten
+### Automaten und Proviantbeutel
 
-[Leuchtfeld](outputs/Nachtfall-Leuchtfeld.jpg) · [Bratwurst-Alarm](outputs/Nachtfall-Bratwurst-Alarm.jpg) · [Selectod-Automat](outputs/Nachtfall-Selectod.jpg)
+[Automat am Bahnhof AB](outputs/Nachtfall-Selectod.jpg) · [Fächer](outputs/Nachtfall-Selectod-Faecher.jpg) · [Proviantbeutel](outputs/Nachtfall-Proviantbeutel.jpg) · [Automaten auf der Karte](outputs/Nachtfall-Selectod-Karte.jpg)
+
+Schoggistängel, Biberli und Sandwich geben Leben zurück. Energydrink macht schneller, Kaffee stärkt die Deckung, Traubenzucker beschleunigt deine Schläge, Chili-Nüssli machen sie härter, und mit Pfefferminz bemerken dich Infizierte später. Was im Überraschungsfach steckt, merkst du erst beim Essen. Jeder Automat hat einen anderen Vorrat, immer mit mindestens einer Nahrung und einem Boost.
+
+Der Beutel hat sechs Plätze für je drei gleiche Artikel. Er bleibt nach dem Tod erhalten. Essen dauert unterwegs eine Sekunde, und so lange kannst du weder schlagen noch blocken. Manchmal klemmt ein bezahlter Artikel. Dann hilft ein Schlag gegen den Automaten, und der Lärm lockt Infizierte an. Ausverkaufte Automaten sind auf der Karte dunkel.
+
+### Bratwurst-Alarm
+
+[Leuchtfeld](outputs/Nachtfall-Leuchtfeld.jpg) · [Bratwurst-Alarm](outputs/Nachtfall-Bratwurst-Alarm.jpg)
 
 Feuere den Grill mit **E** an. Über jeder Wurst zeigt ein Balken, wie weit die Seite ist. Wird er golden, drückst du am Grill **E**. Jede Wurst braucht zwei goldene Seiten. Zu früh gewendet kühlt sie ab, zu spät verbrennt sie. Hungrige Infizierte gehen direkt zum Grill und stehlen. Mehr als vier verlorene Würste, null Leben oder ein verlassener Grill beenden den Versuch. Du verlierst dabei keinen Fortschritt und kannst gleich nochmals ins Feld treten. Bronze bringt 5, Silber 10 und Gold 20 Franken, eine bessere Medaille zahlt später die Differenz. Und niemals Senf.
 
-Besiegte Infizierte in der Stadt haben manchmal Kleingeld dabei. An den Automaten gibt es Schoggistängel, Sandwich, Energydrink, Kaffee und ein Überraschungsfach. Das Spiel läuft beim Einkaufen weiter. Manchmal klemmt ein Artikel. Dann hilft ein Schlag, und der Lärm lockt Infizierte an.
+Besiegte Infizierte in der Stadt haben manchmal Kleingeld dabei.
 
 ### Brücken und Tunnelportale
 
@@ -342,9 +352,10 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Missionen | Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
-| Münzen und Automaten | Franken aus Missionen und von Infizierten. 39 Automaten mit fünf Artikeln, Heilung, zwei Boosts und klemmender Ausgabe. |
+| Münzen und Automaten | Franken aus Missionen und von Infizierten. 54 Automaten mit je 20 Fächern, davon 5 bis 7 gefüllt, neun Artikeln und klemmender Ausgabe. Gekauftes bleibt auch nach dem Laden weg. |
+| Proviantbeutel | Sechs Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
-| Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Franken, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
+| Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
 | Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Reissschiene. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, reicht am weitesten und trifft mehrere auf einmal. Der Nothammer schlägt rasch und stark, aber nur aus der Nähe. Die Reissschiene ist schnell und reicht weit, trifft aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
@@ -361,10 +372,11 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 ## Steuerung
 
-- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten öffnet es die Auswahl. Gekauft wird mit **1** bis **5**.
+- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
+- **1** bis **6** isst den Artikel vom jeweiligen Platz im Proviantbeutel.
 - **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
-- **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
+- **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 
 An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
 
@@ -394,9 +406,11 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
-- Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
+- Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Automaten und Proviantbeutel. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen den Vorrat aller 54 Automaten, Kauf, leere Fächer, zu wenig Geld, vollen Beutel, klemmende Artikel, Essen und Abbruch des Schlagens, alle Boosts, Ausverkauf, den Spielstand mit beschädigten Daten und einen Automaten bei jeder Mission. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind alle 15 neuen Standorte angeschaut und benutzt, dazu die Nahansicht auf der Strasse und in der Schule, Kauf mit der Maus und der Tastatur, Essen im Beutel und im Kampf, das Klemmen, die Karte und ein Fenster von 1180 × 680 Pixeln. Keine Browserfehler. Die freie Sicht der Kamera ist an allen Standorten im Freien gerechnet. Zwei ältere Automaten an der Landhausstrasse und der Vogelherdstrasse standen hinter Hecken und sind versetzt. Die neuen Essgeräusche sind nicht angehört.
 
 20. Dezember 2026 · Ruhe im Schulzimmer. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Regeln, die Wege von den Sitzreihen in die ganze Aula, einen fehlerfreien Durchgang mit allen Folien, Eintrag und Wurfkreide, Pause, Schlusskampf, Niederlage mit zweitem Anlauf, Belohnung, Spielstand und das Verlassen der Aula. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln spielten Testspieler die ganze Stunde zehnmal und gewannen fünfmal, der Schlusskampf allein gelang in sieben von zehn Versuchen. Dazu geprüft sind Wiederholung nach der Niederlage, Aufheben der Reissschiene und der Weg hinaus. Keine Browserfehler. Die neuen Töne sind nicht angehört.
 
@@ -482,7 +496,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Ruhe im Schulzimmer!» mit der Reissschiene, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit der Reissschiene, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

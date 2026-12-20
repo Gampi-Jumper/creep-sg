@@ -1,5 +1,7 @@
 import { turn, world } from './hub.js'
 import { platformSide, routes, times } from './timetable.js'
+import { gbs } from './venuePlan.js'
+import { place, world as hall } from './schulzimmer.js'
 
 // Places of the missions and machines in local LV95 metres.
 export const grill = {
@@ -81,6 +83,7 @@ export const tramway = {
   reward: { ...beside(0, -12, 3.3), yaw: 0.7 },
 }
 // Each machine stands flat against a wall on paved, level ground. yaw points away from it.
+// Saves count the articles sold by position in this list, so new ones belong at the end.
 export const machines = [
   { x: -55.87, z: -70.25, yaw: 0.544 }, // Hinterlauben
   { x: -224.18, z: -23.19, yaw: -1.228 }, // Waisenhausstrasse
@@ -111,14 +114,32 @@ export const machines = [
   { x: -635.39, z: 1518.89, yaw: 1.417 }, // Riethüslistrasse
   { x: 1145.06, z: -1469.09, yaw: 2.382 }, // Pelikanstrasse
   { x: 1704.11, z: -1070.12, yaw: -0.799 }, // Völkinplatz
-  { x: -1775.54, z: 1296.48, yaw: -2.805 }, // Landhausstrasse
+  { x: -1769.26, z: 1285.51, yaw: 0.339 }, // Landhausstrasse
   { x: -2366.02, z: 972.16, yaw: -3.102 }, // Zürcher Strasse
   { x: 2206.01, z: -1445.08, yaw: 3.015 }, // Martinsbruggstrasse
   { x: -2724.96, z: 1879.03, yaw: 2.245 }, // Ginsterweg
   { x: -3303.49, z: 1090.44, yaw: 0.36 }, // Rechenwaldstrasse
-  { x: 3241.7, z: -1388.32, yaw: -2.617 }, // Vogelherdstrasse
+  { x: 3223.58, z: -1397.64, yaw: 0.525 }, // Vogelherdstrasse
   { x: 2771, z: -2219.43, yaw: 3.134 }, // Remishuebstrasse
   { x: -3376.42, z: 1720.16, yaw: -2.119 }, // Zürcher Strasse
   { x: 4416.82, z: -158.35, yaw: 2.278 }, // Bernhardsweg
   { x: -5873.42, z: 2721.79, yaw: -2.773 }, // Lilienthalstrasse
+  // One within sight of every mission
+  { x: -14.06, z: -216.89, yaw: -1.364 }, // Marktplatz
+  { x: -477.52, z: 111.22, yaw: 1.175 }, // Hauptbahnhof
+  { x: -577.68, z: 225.9, yaw: 0.886 }, // Bahnhof AB
+  { x: -659.55, z: 1449.66, yaw: 2.022 }, // Haltestelle Riethüsli
+  { ...hall(place.machine), yaw: gbs.angle - Math.PI / 2, indoors: true }, // Eingangshalle der GBS
+  // Known places
+  { x: 459.28, z: -345.53, yaw: 2.498 }, // Stadtpark
+  { x: 597.1, z: 464.16, yaw: -2.858 }, // Drei Weieren
+  { x: -967.25, z: 722.8, yaw: -2.269 }, // Güterhalle
+  { x: 721.36, z: -284.5, yaw: 2.26 }, // Linsenbühlkirche
+  { x: -65.71, z: -915.56, yaw: -2.238 }, // HSG
+  { x: -751.34, z: 308.61, yaw: -1.779 }, // Lokremise
+  { x: -5384.37, z: 1994.96, yaw: 2.856 }, // Berit Sitterstadion
+  { x: -5248.3, z: 1961.16, yaw: -1.148 }, // Shopping Arena
+  { x: 832.81, z: -115.46, yaw: 0.424 }, // Schülerhaus
+  { x: 2086.75, z: -182.32, yaw: 0.095 }, // Notkersegg
 ]
+machines.forEach((m, i) => (m.index = i))

@@ -4,6 +4,8 @@ import { schoolDoors } from './venuePlan.js'
 import { centre, place, stage } from './schulzimmer.js'
 import { wide } from './schoolQuest.js'
 import { cases } from './schoolPlanSheet.js'
+import { machineParts } from './machineModel.js'
+import { machines } from './questSites.js'
 
 const chalkFont = '"Chalkboard SE","Segoe Print","Comic Sans MS",cursive'
 const board = { w: 4.4, h: 1.3, y: 1.63, z: -51.3 }
@@ -182,6 +184,15 @@ export function schoolModels({ scene, stage: city, gloom }, glowField) {
   const foil = foilModel(root)
   const field = glowField(root, null, place.field, 0.012)
   const marks = trail(root)
+  const { body, front, glass } = machineParts()
+  const machine = group(root, place.machine.x, 0, place.machine.z)
+  machine.rotation.y = -Math.PI / 2
+  mesh(machine, body, new T.MeshLambertMaterial({ color: 0x8a2d27, emissive: 0x1a0605 }))
+  const painted = mesh(machine, front, glass)
+  machines.find((m) => m.indoors).pane = (shown) => (painted.visible = shown)
+  const shine = new T.PointLight(0xbfe9dc, 3, 5, 1.6)
+  shine.position.set(0, 1.4, 1)
+  machine.add(shine)
   const sheet = cases()
   const picture = mesh(root, new T.PlaneGeometry(screen.w, screen.h), new T.MeshBasicMaterial({ map: sheet.texture }), centre, screen.y, screen.z)
   const bullet = mesh(root, new T.CylinderGeometry(0.011, 0.011, 0.055, 10), new T.MeshBasicMaterial({ color: 0xfffdf2 }))

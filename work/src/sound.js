@@ -244,11 +244,12 @@ export function soundEngine(recordings) {
     crash: [[92, 0, 0.3, 0.12, 'triangle']],
     ram: [[74, 0, 0.34, 0.16, 'triangle']],
     coin: [[1568, 0, 0.09, 0.04, 'sine'], [2093, 0.06, 0.35, 0.045, 'sine']],
+    drink: [[310, 0.12, 0.1, 0.05, 'sine'], [350, 0.3, 0.1, 0.05, 'sine'], [390, 0.48, 0.12, 0.05, 'sine']],
     deny: [[196, 0, 0.14, 0.05, 'square'], [196, 0.18, 0.2, 0.05, 'square']],
     radio: [[1180, 0, 0.07, 0.02, 'square'], [880, 0.11, 0.05, 0.02, 'square'], [1320, 0.2, 0.09, 0.02, 'square']],
   }
   // Noise bursts: [filter Hz, length, level].
-  const rustle = { ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], radio: [2100, 1.6, 0.3], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3] }
+  const rustle = { eat: [2900, 0.5, 0.8], drink: [520, 0.55, 0.9], ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], radio: [2100, 1.6, 0.3], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3] }
   function chime(kind) {
     if (!enabled || paused) return
     const t = ctx.currentTime

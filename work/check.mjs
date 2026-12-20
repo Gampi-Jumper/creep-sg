@@ -1038,7 +1038,10 @@ import { routes as tramRoutes, platformSide as sideOf } from './src/timetable.js
 }
 import { bratwurst, waves, allowed, relief } from './src/bratwurst.js'
 import { advice } from './src/grillLabels.js'
-import { consume, goods } from './src/vending.js'
+import { boosts as effects, consume, goods, food, stock } from './src/vending.js'
+import { satchel } from './src/satchel.js'
+import { packet } from './src/packets.js'
+import { cellAt, slot } from './src/machineModel.js'
 import { quest } from './src/quest.js'
 import { grill, machines } from './src/questSites.js'
 {
@@ -1144,39 +1147,123 @@ import { grill, machines } from './src/questSites.js'
   win()
   assert.equal(q.coins, 20, 'Dieselbe Medaille zahlt nur einmal')
 
-  // Shopping: no charge without effect, a stuck article comes out eventually.
-  const m = machines[2]
+  // Every machine is mostly empty, but always feeds somebody and helps in a fight.
+  for (const i of machines.keys()) {
+    const held = stock(i).filter(Boolean)
+    assert.deepEqual(stock(i), stock(i))
+    assert.ok(stock(i).length === 20 && held.length >= 5 && held.length <= 7)
+    assert.ok(held.some((c) => food.includes(c.id)) && held.some((c) => effects[c.id]))
+    assert.ok(held.every((c) => c.n >= 1 && c.n <= 3))
+  }
+  for (const id in goods) {
+    assert.ok(machines.some((m, i) => stock(i).some((c) => c?.id === id)), id + ' gibt es irgendwo')
+    assert.ok(packet(id).includes('<svg') && !packet(id).includes('undefined'))
+  }
+
+  // The mouse finds every compartment, and nothing next to the glass.
+  for (let i = 0; i < 20; i++) assert.equal(cellAt(slot(i).x, slot(i).y + 0.08), i)
+  for (const [x, y] of [[-0.5, 1], [0.3, 1], [0, 0.6], [0, 1.7]]) assert.equal(cellAt(x, y), -1)
+
+  // Shopping: money becomes provisions, nothing is eaten at the machine.
+  const m = machines[2], shelf = () => q.shelf(m)
+  const has = (id) => shelf().findIndex((c) => c?.id === id)
   at(m, Math.sin(m.yaw), Math.cos(m.yaw))
+  q.coins = 60
   assert.equal(q.prompt().verb, 'Einkaufen')
+  assert.equal(q.buy(0), 'empty', 'Ohne geöffneten Automaten geht nichts')
   q.action()
-  game.health = 100
-  assert.equal(q.buy(0), false)
-  assert.equal(q.coins, 20)
   game.health = 50
-  assert.equal(q.buy(0), true)
-  assert.deepEqual([q.coins, game.health], [17, 75])
+  const bar = has('bar'), price = goods.bar.price
+  assert.equal(q.buy(shelf().findIndex((c) => !c)), 'empty')
+  assert.equal(q.coins, 60)
+  const before = shelf()[bar].n
+  assert.equal(q.buy(bar), 'sold')
+  assert.deepEqual([q.coins, game.health, q.food.cells[0], shelf()[bar]?.n || 0], [60 - price, 50, { id: 'bar', n: 1 }, before - 1])
+  q.coins = 1
+  const mint = has('mint')
+  assert.equal(q.buy(mint), 'poor')
+  // A stuck article is paid for and comes out with a blow, not twice.
+  q.coins = 30
   dice = 0.05
-  assert.equal(q.buy(2), true)
-  assert.deepEqual([q.coins, q.shop, q.boosts.energy], [12, null, 0])
-  assert.equal(q.prompt().verb, 'Dagegenschlagen')
+  assert.equal(q.buy(mint), 'stuck')
+  assert.deepEqual([q.coins, q.buy(mint), q.coins, has('mint')], [26, 'hangs', 26, mint])
+  const hung = JSON.parse(JSON.stringify(q.save()))
+  q.load(hung)
+  assert.equal(q.prompt().verb, 'Dagegenschlagen', 'Auch nach dem Laden hängt der Artikel noch')
   q.action()
-  assert.equal(q.boosts.energy, 60)
-  q.tick(0.1)
-  assert.equal(player.boost, 1.25)
+  assert.deepEqual([q.food.cells[1], q.prompt().verb], [{ id: 'mint', n: 1 }, 'Einkaufen'])
+  q.action()
+  dice = 0.9
+  assert.equal(q.buy(mint), 'sold')
+  q.shop = null
+
+  // Eating takes a second with both hands busy, then it works.
+  assert.equal(q.eat(5), false)
+  assert.equal(q.eat(0), true)
+  q.tick(0.5)
+  assert.deepEqual([game.health, game.eating, q.eat(1)], [50, true, false])
+  game.swing = 0
+  game.strike()
+  assert.equal(game.swing, 0, 'Mit vollem Mund schlägt niemand zu')
+  q.tick(0.6)
+  assert.deepEqual([game.health, game.eating, q.food.cells[0]], [75, false, null])
+  assert.equal(q.eat(1, true), true)
+  assert.deepEqual([q.boosts.mint, game.scent, q.food.cells[1]], [60, 0.5, { id: 'mint', n: 1 }])
+  q.food.add('bar')
+  game.health = 100
+  assert.deepEqual([q.eat(0), q.food.cells[0].n], [false, 1], 'Satt wird nichts verschwendet')
+  for (const [id, key, factor] of [['energy', 'boost', 1.25], ['sugar', 'haste', 1.25], ['nuts', 'power', 1.5], ['coffee', 'recovery', 2]]) {
+    assert.equal(q.eat(q.food.add(id), true), true)
+    assert.equal((key === 'boost' ? player : game)[key], factor)
+  }
+  q.tick(91)
+  assert.deepEqual([player.boost, game.haste, game.power, game.scent, game.recovery], [1, 1, 1, 1, 1])
+  // Six places, three of a kind. Dying costs the boosts, not the bag.
+  const bag6 = satchel()
+  for (const id of ['bar', 'bar', 'bar', 'bar', 'nuts', 'mint', 'sugar', 'energy']) assert.ok(bag6.add(id) >= 0)
+  assert.deepEqual([bag6.cells[0].n, bag6.cells[1].n, bag6.room('coffee'), bag6.room('bar'), bag6.add('coffee')], [3, 1, false, true, -1])
+  assert.deepEqual([bag6.take(2), bag6.cells[2], bag6.add('coffee')], ['nuts', null, 2], 'Die Plätze bleiben an ihrer Taste')
+  q.food.load(bag6.save())
+  dice = 0.9
+  q.action()
+  assert.equal(q.buy(mint) === 'sold' || q.buy(mint) === 'empty', true)
+  for (const c of q.food.cells) if (c) c.n = 3
+  const other = shelf().findIndex((c) => c)
+  q.coins = 60
+  assert.deepEqual([q.buy(other), q.coins], ['full', 60], 'Ein voller Beutel kostet nichts')
+  // Bought out completely: gone for good, and dark on the map.
+  for (let i = 0; i < 20; i++)
+    while (shelf()[i]) {
+      q.food.load()
+      q.coins = 60
+      assert.equal(q.buy(i), 'sold')
+    }
+  assert.deepEqual(q.bare, [m])
+  q.shop = null
+  q.coins = 12
   const copy = JSON.parse(JSON.stringify(q.save()))
   q.load()
-  assert.deepEqual([q.coins, q.medals.grill], [0, undefined])
+  assert.deepEqual([q.coins, q.medals.grill, q.food.empty, q.bare.length], [0, undefined, true, 0])
   q.load(copy)
-  assert.deepEqual([q.coins, q.medals.grill], [12, 3])
-  q.load({ coins: 'viele', medals: { grill: -4 }, boosts: { energy: 1e9 } })
-  assert.deepEqual([q.coins, q.boosts.energy], [0, 90])
+  assert.deepEqual([q.coins, q.medals.grill, q.bare.length, shelf().every((c) => !c)], [12, 3, 1, true])
+  q.load({ coins: 'viele', medals: { grill: -4 }, boosts: { energy: 1e9 }, food: [['gold', 2], ['bar', 99], 7, ['bar', -1]], sold: { 2: { [bar]: 1e9, 99: 4 }, 900: { 1: 1 }, 3: 'x' }, stuck: [2, 99] })
+  assert.deepEqual([q.coins, q.boosts.energy, q.food.cells], [0, 90, [null, { id: 'bar', n: 3 }, null, null, null, null]])
+  assert.equal(q.prompt().verb, 'Einkaufen')
   for (let i = 0; i < 100; i++) {
     const body = { health: 5 }
-    consume(4, body, {}, () => i / 100)
-    assert.ok(body.health >= 1, 'Das Überraschungsfach tötet nicht')
+    consume('surprise', body, {}, () => i / 100)
+    assert.ok(body.health >= 1, 'Die Überraschung tötet nicht')
   }
-  assert.equal(goods.length, 5)
-  assert.ok(machines.length > 30 && relief.serve > 0)
+  // In sight of every mission, and the one in the school only from inside.
+  for (const [name, o] of [['Marktplatz', grill], ['Hauptbahnhof', trainSite.field], ['Bahnhof AB', tramway.field], ['Riethüsli', tramway.reward], ['GBS', classField]])
+    assert.ok(machines.some((v) => Math.hypot(v.x - o.x, v.z - o.z) < 25), 'Automat bei ' + name)
+  const hall = machines.find((v) => v.indoors)
+  at(hall, Math.sin(hall.yaw), Math.cos(hall.yaw))
+  assert.equal(q.prompt(), null)
+  player.school = { floor: 0 }
+  assert.equal(q.prompt().verb, 'Einkaufen')
+  player.school = null
+  assert.ok(machines.length > 50 && relief.serve > 0)
   for (const [i, a] of machines.entries())
     for (const b of machines.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 60, 'Automaten in der ganzen Stadt')
   console.log('Bratwurst-Alarm · Regeln, Niederlagen, Belohnung, ' + machines.length + ' Automaten und Spielstand')
