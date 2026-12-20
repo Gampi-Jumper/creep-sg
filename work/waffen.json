@@ -8,7 +8,7 @@
     "massstab": { "reichweite": 3.6, "schaden": 0.6, "schlagdauer": 0.5, "ziele": 1, "blockkosten": 1.35 }
   },
   "stromschlag": {
-    "laehmung": 1.5,
+    "laehmung": 2,
     "laehmungAnfuehrer": 0.7,
     "sprungweite": 2.5,
     "sprungziele": 5,
