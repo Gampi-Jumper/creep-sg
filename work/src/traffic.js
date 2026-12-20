@@ -1,5 +1,5 @@
 import { entry } from './passenger'
-import { ends, routes, period, services, times, stopNames, platformSide } from './timetable.js'
+import { ends, routes, period, remaining, services, times, stopNames, platformSide } from './timetable.js'
 import { tango, tangent } from './tango'
 import { heading } from './utils'
 
@@ -57,8 +57,13 @@ export function traffic(scene, kit, lamps) {
     now = time + span * Math.ceil((now - time - 0.001) / span)
     active = services(now)
   }
+  // Ends a stop early. The tram does not move while the clock jumps.
+  function hurry(run, left = 3) {
+    if (run.stop >= 0) now += Math.max(0, remaining(run) - left)
+  }
   function tick(dt, player) {
-    now += dt
+    // A mission can keep the Appenzell tram waiting, and everybody else with it.
+    if (!self.hold?.(visible[1])) now += dt * self.pace
     active = services(now)
     bodies.length = 0
     const p = player.p
@@ -107,13 +112,19 @@ export function traffic(scene, kit, lamps) {
     }
     if (hit && !player.bore) player.city.collide(p, player.v)
   }
-  return {
+  const self = {
     tick,
     skip,
+    hurry,
+    hold: null,
+    // Nobody is driving. After the mission the tram hurries to the terminus.
+    pace: 1,
+    cars: (side) => draw[side].cars,
     visible,
     bodies,
     get active() {
       return active
     },
   }
+  return self
 }

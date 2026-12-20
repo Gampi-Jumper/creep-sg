@@ -74,7 +74,32 @@ function railway() {
   }
 }
 
-function miniMap(player, land, stops, drawRails) {
+// The way to the current mission, a cold light on the rim that turns with the view.
+function bearing(c, { p, yaw }, target, time) {
+  const dx = target.x - p.x, dz = target.z - p.z
+  if (Math.hypot(dx, dz) < 3) return
+  c.save()
+  c.translate(200, 200)
+  c.rotate(Math.atan2(dx, -dz) - yaw)
+  c.translate(0, -172)
+  c.shadowColor = '#5fe9f5'
+  c.shadowBlur = 16 + 7 * Math.sin(time * 3)
+  c.beginPath()
+  c.moveTo(0, -25)
+  c.lineTo(24, 18)
+  c.lineTo(0, 7)
+  c.lineTo(-24, 18)
+  c.closePath()
+  c.fillStyle = '#8ff4ff'
+  c.fill()
+  c.shadowBlur = 0
+  c.lineWidth = 3
+  c.strokeStyle = '#06222b'
+  c.stroke()
+  c.restore()
+}
+
+function miniMap(player, land, stops, drawRails, game, quest) {
   const c = document.querySelector('#radar').getContext('2d')
   const tile = canvas(768)
   const scale = 1.48
@@ -167,6 +192,7 @@ function miniMap(player, land, stops, drawRails) {
       c.fillStyle=shade
       c.fillRect(0,0,400,400)
       pin(c,200,200,26)
+      if (quest.target) bearing(c, player, quest.target, time)
       return
     }
     const updateTile = !origin || Math.hypot(p.x - origin.x, p.z - origin.z) > 48
@@ -182,10 +208,31 @@ function miniMap(player, land, stops, drawRails) {
       if ((train.s > 591 && train.s < 1313) || player.ride?.matches(train)) continue
       c.beginPath()
       c.arc(train.x - p.x, train.z - p.z, 6, 0, 2 * Math.PI)
-      c.fillStyle = '#d44239'
+      // Gold like the line, as red belongs to the infected.
+      c.fillStyle = '#e8b04a'
       c.fill()
-      c.strokeStyle = '#ffdfa9'
+      c.strokeStyle = '#2b1d08'
       c.lineWidth = 1.5
+      c.stroke()
+    }
+    // The infected, brighter once they are after somebody.
+    for (const one of game.marks(p, 140)) {
+      c.beginPath()
+      c.arc(one.x - p.x, one.z - p.z, one.alert ? 6.6 : 5.2, 0, 2 * Math.PI)
+      c.fillStyle = one.alert ? '#ff4a35' : '#d3232d'
+      c.fill()
+      c.strokeStyle = one.alert ? '#fff0e8' : '#2a0508'
+      c.lineWidth = 1.4
+      c.stroke()
+    }
+    const { target } = quest
+    if (target && Math.hypot(target.x - p.x, target.z - p.z) < 140) {
+      c.beginPath()
+      c.arc(target.x - p.x, target.z - p.z, 6.5, 0, 2 * Math.PI)
+      c.fillStyle = '#5fe9f55c'
+      c.fill()
+      c.strokeStyle = '#b8fbff'
+      c.lineWidth = 2.4
       c.stroke()
     }
     c.restore()
@@ -205,11 +252,12 @@ function miniMap(player, land, stops, drawRails) {
     c.fillStyle = '#ffe2ab'
     c.fillText('N', 0, 10)
     c.restore()
+    if (target) bearing(c, player, target, time)
     pin(c, 200, 200, 26)
   }
 }
 
-export function mapDisplay(player, land, explored) {
+export function mapDisplay(player, land, explored, game, quest) {
   const unexplored = veil(explored)
   const drawRails = railway()
   const chart = document.querySelector('#mapCanvas')
@@ -528,7 +576,7 @@ export function mapDisplay(player, land, explored) {
     chart.classList.remove('dragging')
   }
   return {
-    mini: miniMap(player, land, stops, drawRails),
+    mini: miniMap(player, land, stops, drawRails, game, quest),
     draw: reset,
     get dragged() { return dragged },
     target(event) {

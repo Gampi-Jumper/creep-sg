@@ -7,20 +7,22 @@ export const pickup = {
   z: z - 3.5 * Math.cos(yaw) + 0.32 * Math.sin(yaw),
   yaw: yaw + 0.32,
 }
-export const slots = ['bat', 'tongs', 'case', 'hands', null, null]
-export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hands: 'Leere Hände' }
+export const slots = ['bat', 'tongs', 'case', 'hands', 'hammer', null]
+export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hammer: 'Nothammer', hands: 'Leere Hände' }
 
 // Seconds of one swing and of its contact frame, reach in metres, damage, and
 // what a blocked hit costs. The tongs are quick, but short and poor at blocking.
 // The suitcase is slow, blocks best, reaches farthest and sweeps up everybody in
 // front of it. It outreaches the lunge of the infected, which starts at 2.61 m.
+// The emergency hammer hits hard, but needs a brave step closer.
 export const weapons = {
   bat: { time: 0.72, contact: 0.27, reach: 2.13, damage: 1, block: 1 },
   tongs: { time: 0.4, contact: 0.15, reach: 1.78, damage: 0.75, block: 1.25 },
   case: { time: 1.5, contact: 0.62, reach: 4, damage: 1, block: 0.6, sweep: 1.15 },
+  hammer: { time: 0.62, contact: 0.24, reach: 1.9, damage: 1.5, block: 1.4 },
 }
 // Rewards stay with the player after a death. The bat returns to the capsule.
-const rewards = new Set(['tongs', 'case'])
+const rewards = new Set(['tongs', 'case', 'hammer'])
 
 export function inventory() {
   const owned = new Set(['hands'])

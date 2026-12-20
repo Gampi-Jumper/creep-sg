@@ -4,6 +4,7 @@ import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.j
 import { pickup, weapons } from './inventory.js'
 import { tongsModel } from './tongs.js'
 import { suitcaseModel } from './luggage.js'
+import { hammerModel } from './hammer.js'
 
 // The same maple grain, chipped enamel and cloth tape are seen up close and on the pavement.
 function finish() {
@@ -89,7 +90,7 @@ function batModel() {
   return new T.Mesh(geo, matte(0xffffff, { map: finish(), emissive: 0x533417 }))
 }
 
-// Flat things lie on their broad side and hang from the origin.
+// Flat things lie on their broad side. Those with a positive value hang from the origin.
 function floorItem(scene, land, bat, place, length = 0.848, flat = 0) {
   const { x, z, yaw } = place
   const dx = Math.cos(yaw),
@@ -107,7 +108,7 @@ function floorItem(scene, land, bat, place, length = 0.848, flat = 0) {
   if (flat) {
     const up = vec(0, 1, 0).addScaledVector(axis, -axis.y).normalize()
     bat.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(axis.clone().cross(up), axis, up))
-    bat.position.copy(center).addScaledVector(axis, length / 2).addScaledVector(up, flat)
+    bat.position.copy(center).addScaledVector(axis, (Math.sign(flat) * length) / 2).addScaledVector(up, Math.abs(flat))
   }
   bat.receiveShadow = true
 
@@ -155,8 +156,8 @@ function floorItem(scene, land, bat, place, length = 0.848, flat = 0) {
 export function inventoryModel(scene, land, bag) {
   const item = batModel()
   const dropped = { bat: floorItem(scene, land, item, pickup) }
-  const tongs = tongsModel(), luggage = suitcaseModel()
-  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045] }
+  const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel()
+  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024] }
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
   const hand = group(layer)
@@ -175,7 +176,12 @@ export function inventoryModel(scene, land, bag) {
   trunk.material.emissive.setHex(0x060504)
   hand.add(trunk)
   trunk.position.y = 0.035
-  const grips = { bat: held, tongs: pliers, case: trunk }
+  const mallet = new T.Mesh(breaker.geometry, breaker.material.clone())
+  mallet.material.emissive.setHex(0x040101)
+  hand.add(mallet)
+  mallet.position.y = -0.07
+  mallet.rotation.y = 0.35
+  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet }
   let shown = 'bat'
   const fitArm = glove(layer, hand)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
@@ -202,7 +208,7 @@ export function inventoryModel(scene, land, bag) {
       const wanted = weapon && !busy ? 1 : 0
       if (weapon && !busy) shown = bag.equipped
       for (const id in grips) grips[id].visible = id === shown
-      // Bat and tongs share the poses, stretched to their own contact frame.
+      // Bat, tongs and hammer share the poses, stretched to their own contact frame.
       const wide = !!weapon?.sweep
       if (swing && weapon && !wide)
         swing = swing < weapon.contact

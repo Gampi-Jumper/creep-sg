@@ -279,6 +279,9 @@ export const attenuate = `
  {
   float reach=max(.01,length(airRay));
   vec3 beam=airRay/reach;
+  #ifdef IN_CABIN
+    reach*=haze;
+  #endif
   #if defined(LAMBERT) || defined(MIST_SURFACE)
     float jitter=mistJitter();
     vec4 air=airColumn(beam,reach,fogDensity,jitter);

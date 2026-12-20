@@ -4,23 +4,34 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { vec, canvas, asTexture, rng } from './utils'
 import { ends, doorAt, stopNames, dest } from './timetable'
 import { wearSheet } from './wear'
+import { benches, offsets, saloon } from './seats.js'
 
 // Baked local lighting keeps the pool of each ceiling diffuser on the correct
 // seat, including when the train goes below the terrain.
 const lining = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })
+// The ceiling lights of all trams from 0 to 1, and the torch, as no lamp reaches baked light.
+const mains = { value: 1 }, torch = { value: 0 }
+// Other unlit materials on the same circuit.
+export const fixtures = []
+export function power(level, lamp) {
+  mains.value = 0.035 + 0.965 * level
+  torch.value = lamp ? 1 : 0
+  for (const m of fixtures) m.color.setScalar(0.1 + 0.9 * level)
+}
 lining.onBeforeCompile = (s) => {
-  s.uniforms.wear = { value: wearSheet() }
+  Object.assign(s.uniforms, { wear: { value: wearSheet() }, mains, torch })
   s.vertexShader =
-    'attribute float finish; varying vec3 site,face; varying float kind;\n' +
+    'attribute float finish; varying vec3 site,face,beam; varying float kind;\n' +
     s.vertexShader.replace(
       '#include <begin_vertex>',
       `
    #include <begin_vertex>
    site=position;face=normal;kind=finish;
+   beam=(modelViewMatrix*vec4(position,1.)).xyz;
  `,
     )
   s.fragmentShader =
-    'uniform sampler2D wear; varying vec3 site,face; varying float kind;\n' +
+    'uniform sampler2D wear; uniform float mains,torch; varying vec3 site,face,beam; varying float kind;\n' +
     s.fragmentShader.replace(
       '#include <color_fragment>',
       `
@@ -68,7 +79,8 @@ lining.onBeforeCompile = (s) => {
      light=.69+.25*wash;
      dirt+=.20*grime+.24*runs;
    }
-   diffuseColor.rgb*=light*max(.17,1.-dirt)*vec3(.77,.835,.805);
+   float cone=torch*smoothstep(.86,.985,-normalize(beam).z)/(1.+.07*dot(beam,beam));
+   diffuseColor.rgb*=(light*mains+cone*vec3(1.25,1.1,.86))*max(.17,1.-dirt)*vec3(.77,.835,.805);
  `,
     )
 }
@@ -81,11 +93,7 @@ const gray = 0x787976,
   bone = 0xb5b6a9
 function build(i) {
   const parts = []
-  const half = (ends[i + 1] - ends[i]) / 2
-  const end = i === 0 ? -1 : i === 5 ? 1 : 0,
-    door = doorAt[i]
-  const lo = -half + (end === -1 ? 1.23 : 0.235),
-    hi = half - (end === 1 ? 1.23 : 0.235)
+  const { half, end, door, lo, hi, runs } = saloon(i)
   const length = hi - lo,
     mid = (lo + hi) / 2
   function add(shape, col, k, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -143,13 +151,6 @@ function build(i) {
   }
   for (const s of [-1, 1]) {
     const z = s * 1.116
-    const runs =
-      door == null
-        ? [[lo, hi]]
-        : [
-            [lo, door - 0.724],
-            [door + 0.724, hi],
-          ]
     for (const [a, b] of runs) {
       const w = b - a,
         center = (a + b) / 2
@@ -166,13 +167,10 @@ function build(i) {
         box(gray, 2, x + 0.113, 1.91, s * 1.114, 0.018, 1.54, 0.029)
       }
       // Facing pairs around a clear central aisle, moulded shells and separate cushions.
-      const rows = Math.floor((w - 0.26) / 1.005)
-      for (let j = 0; j < rows; j++) {
-        const dir = j % 2 ? -1 : 1
-        const x = center + (j - (rows - 1) * 0.5) * 1.005
+      for (const { x, dir } of benches([a, b])) {
         box(coal, 3, x, 0.64, s * 0.848, 0.253, 0.39, 0.375, 0.043)
         box(gray, 2, x, 0.771, s * 0.749, 0.48, 0.08, 0.767)
-        for (const off of [0.542, 0.924]) {
+        for (const off of offsets) {
           const color = random() < 0.16 ? 0x4f5f63 : teal
           box(coal, 3, x, 0.807, s * off, 0.49, 0.083, 0.371, 0.029)
           box(color, 1, x + dir * 0.018, 0.882, s * off, 0.479, 0.117, 0.363, 0.051)

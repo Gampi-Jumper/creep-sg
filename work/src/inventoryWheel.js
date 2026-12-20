@@ -14,6 +14,11 @@ const icons = {
     <path fill="currentColor" fill-opacity=".16" d="M-25 -13Q-25 -17 -21 -17H21Q25 -17 25 -13V18Q25 22 21 22H-21Q-25 22 -25 18Z"/>
     <path d="M-8 -17V-24H8V-17M-14 -17V22M14 -17V22M-5 -17V22M5 -17V22"/>
   </g>`,
+  hammer: `<g transform="rotate(38)" stroke-width="2">
+    <path fill="currentColor" fill-opacity=".16" d="M-3 -14H3L4 27Q0 30 -4 27Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M-11 -24H11L19 -19L11 -14H-11L-15 -17V-21Z"/>
+    <path d="M-3 10H3M-3 15H3M-3 20H3"/>
+  </g>`,
   hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
     <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
     <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>

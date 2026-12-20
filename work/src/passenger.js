@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { vec, clamp, angleDelta } from './utils.js'
 import { ends, times, doorAt, doorReady, routes, stopNames, dest } from './timetable.js'
+import { centres } from './seats.js'
 import { nearRail } from './railBed.js'
 
 export const serviceName = (r) => 'S2' + (r.line + 1) + ' · ' + dest(r.side, r.line)
@@ -68,8 +69,13 @@ const ease = (t) => {
   return t * t * (3 - 2 * t)
 }
 // One continuous aisle coordinate measured from the middle coupling.
-const centres = doorAt.map((_, i) => (ends[i] + ends[i + 1]) / 2)
 const doors = doorAt.flatMap((x, i) => x == null ? [] : [{ i, s: centres[i] + x }])
+// Half the width to walk in. It opens up in front of the doors.
+export function aisle(s) {
+  const i = ends.findIndex((x) => x > s) - 1
+  const offset = Math.abs(s - centres[i] - (doorAt[i] ?? Infinity))
+  return 0.195 + 0.655 * ease((0.55 - offset) / 0.5)
+}
 export class Passenger {
   constructor(player, { car, cars, run, i }) {
     this.cars = cars
@@ -200,12 +206,13 @@ export class Passenger {
       const forward = Number(k.has('KeyW')) - Number(k.has('KeyS'))
       const right = Number(k.has('KeyD')) - Number(k.has('KeyA'))
       const a = player.yaw + body.rotation.y,
-        f = (dt * 1.26) / Math.max(1, Math.hypot(forward, right))
+        f = (dt * (k.has('ShiftLeft') || k.has('ShiftRight') ? 2.35 : 1.26)) / Math.max(1, Math.hypot(forward, right))
       const dx = (Math.sin(a) * forward + Math.cos(a) * right) * f
       const dz = (-Math.cos(a) * forward + Math.sin(a) * right) * f
-      const s = clamp(this.distance + dx, ends[0] + 1.55, ends.at(-1) - 1.55)
-      const offset = Math.abs(s - centres[this.index] - (doorAt[this.index] ?? Infinity))
-      const width = 0.195 + 0.655 * ease((0.55 - offset) / 0.5)
+      const to = clamp(this.distance + dx, ends[0] + 1.55, ends.at(-1) - 1.55)
+      // Nobody walks through somebody who stands in the aisle.
+      const s = player.squeeze?.(this.distance, to) ?? to
+      const width = aisle(s)
       // Guide sideways steps back into the aisle as the vestibule narrows.
       this.moveTo(player, s, clamp(this.local.z + dz, -width, width))
     }

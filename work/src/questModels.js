@@ -4,6 +4,7 @@ import { block, dark, part, rod, steel, transitKit, white, wood } from './transi
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grill, machines } from './questSites.js'
 import { stationModels } from './stationModels.js'
+import { tramModels } from './tramModels.js'
 
 // The field shares the cold light of capsule SG/01. Segments follow the pavement.
 function glowField(scene, land, site, flat) {
@@ -223,6 +224,7 @@ export function questModels(scene, land, city, bulbs) {
   const meat = sausages(rack)
   const field = glowField(scene, land, grill.field)
   const drawStation = stationModels(scene, land, city, bulbs, glowField)
+  const drawTram = tramModels(scene, land, bulbs, glowField)
   const puffs = smoke(scene)
   vendingMachines(scene, land, city, bulbs)
   const beacon = { position: vec(grill.field.x, land.ground(grill.field.x, grill.field.z) + 0.5, grill.field.z), level: 20, axis: vec(), tint: 0x63e6f2, scale: 0.01 }
@@ -230,12 +232,14 @@ export function questModels(scene, land, city, bulbs) {
   const height = beacon.position.y
   const top = land.ground(grill.x, grill.z) + 1.05
   const tone = new T.Color()
-  const draw = (q, eye, t) => {
+  const draw = (q, player, t) => {
+    const eye = player.p
     drawStation(q, eye, t)
+    drawTram(q, player, t)
     const d = Math.hypot(eye.x - grill.x, eye.z - grill.z)
     const near = d < 130
     set.visible = rack.visible = near
-    const run = q.run?.kind === 'train' ? null : q.run
+    const run = q.run?.kind ? null : q.run
     field.visible = near && !q.run
     // Lights far below the ground never reach the pool of visible lamps.
     beacon.position.y = q.run ? -4000 : height

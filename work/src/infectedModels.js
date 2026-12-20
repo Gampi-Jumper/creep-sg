@@ -414,15 +414,19 @@ function character(scene, faces, id, dirt, shadow) {
   skull.scale.x /= chest.scale.x
   const legs = [-1, 1].map((s) => leg(pelvis, m, s))
   const arms = [-1, 1].map((s) => arm(chest, m, s))
+  // Wrist tag of somebody from a capsule, in the cold light of SG/01.
+  const tag = mesh(arms[1].elbow, new T.CylinderGeometry(0.048, 0.044, 0.026, 16), new T.MeshBasicMaterial({ color: 0x62c9d6 }), 0, -0.278, 0.001)
+  tag.castShadow = false
   const pool = mesh(root, new T.PlaneGeometry(1.43, 1.09), shadow, 0, 0.018, 0)
   pool.rotation.x = -Math.PI / 2
   pool.castShadow = false
-  return { root, pelvis, chest, skull, legs, arms, pool, scale }
+  return { root, pelvis, chest, skull, legs, arms, pool, tag, scale }
 }
 
 const smooth = (lo, hi, v) => T.MathUtils.smoothstep(v, lo, hi)
 function pose(model, a, t, ground) {
   const { root, pelvis, chest, skull, legs, arms, scale, pool } = model
+  model.tag.visible = !!a.tag
   const { yaw, p, attack, stride } = a
   root.position.copy(p)
   root.rotation.y = yaw
@@ -446,7 +450,10 @@ function pose(model, a, t, ground) {
   const stepOut = hook ? sideOfAttack * 0.092 * wind : 0
   const brace = rush ? 0.129 * wind : 0
   const breath = Math.sin(t * 2.87 + a.id)
-  const tremor = Math.sin(17 * t + a.id) * Math.max(0, Math.sin(2 * t + a.id) - 0.61)
+  // On a tram bench, dozing. Somebody about to wake up twitches all over.
+  const seat = a.sit ? smooth(0, 1, a.sit) : 0
+  const jerk = a.restless ? Math.max(0, Math.sin(t * 5.3 + a.id)) ** 3 : 0
+  const tremor = Math.sin(17 * t + a.id) * Math.max(0, Math.sin(2 * t + a.id) - 0.61) + 3.4 * jerk * Math.sin(t * 31)
   const limp = twist * drag
   const height =
     0.92 -
@@ -460,7 +467,7 @@ function pose(model, a, t, ground) {
   const collapse = lower * (1 - fall)
   pelvis.position.set(
     0.038 * twist * gait + stepOut,
-    mix(height - 0.265 * collapse, a.fallSide ? 0.144 : 0.31, fall),
+    mix(mix(height, 0.585 / scale, seat) - 0.265 * collapse, a.fallSide ? 0.144 : 0.31, fall),
     lunge * (rush ? 0.187 : 0.12) - 0.052 * wind - 0.104 * reel,
   )
   pelvis.rotation.set(-fall * 1.57 * a.fallSide, 0.085 * twist * gait, 0.038 * limp * gait + 0.078 * collapse)
@@ -468,7 +475,7 @@ function pose(model, a, t, ground) {
   const lean =
     0.12 + 0.14 * chase + (rush ? 0.39 : 0.245) * lunge + (rush ? 0.15 : -0.13) * wind - 0.31 * reel
   chest.rotation.set(
-    lean * (1 - fall) + 0.023 * breath + (!a.fallSide ? fall * 1.15 : 0),
+    mix(lean, 0.09 + 0.05 * Math.sin(a.id) - 0.12 * jerk, seat) * (1 - fall) + 0.023 * breath + (!a.fallSide ? fall * 1.15 : 0),
     -0.24 * twist * gait + twistAttack + 0.16 * reel,
     drag * (0.048 + 0.078 * reel) + 0.056 * twist * gait + 0.21 * fall - stepOut * 1.9,
   )
@@ -477,7 +484,8 @@ function pose(model, a, t, ground) {
       (a.alert ? 0.082 : 0) +
       0.068 * Math.sin(t * 1.07 + a.id) +
       0.11 * tremor +
-      0.095 * wind -
+      0.095 * wind +
+      (0.42 + 0.07 * Math.sin(t * 0.6 + a.id * 2) - 0.5 * jerk) * seat -
       0.22 * reel +
       0.28 * fall,
     -0.74 * twistAttack +
@@ -510,9 +518,13 @@ function pose(model, a, t, ground) {
     thigh.rotation.set(
       mix(-Math.atan2(z, dy) - hip, -0.14 - sit * 1.22, fall) - collapse * 0.75,
       0,
-      side * (0.036 + 0.182 * fall) + (side === sideOfAttack ? stepOut * 1.8 : -stepOut),
+      side * (0.036 + 0.182 * fall + 0.05 * seat) + (side === sideOfAttack ? stepOut * 1.8 : -stepOut),
     )
     shin.rotation.x = mix(knee, 0.21 + sit * 0.53, fall) + collapse * 1.17
+    if (seat) {
+      thigh.rotation.x = mix(thigh.rotation.x, -1.5, seat)
+      shin.rotation.x = mix(shin.rotation.x, 1.46 - 0.12 * side * Math.sin(a.id), seat)
+    }
     foot.rotation.set(
       -(thigh.rotation.x + shin.rotation.x) * (1 - fall) + 0.32 * lift + 0.13 * fall,
       0.076 * side,
@@ -542,14 +554,21 @@ function pose(model, a, t, ground) {
         lunge,
       ) +
       0.14 * fall
+    if (seat) {
+      shoulder.rotation.x = mix(shoulder.rotation.x, -0.44 - 0.3 * jerk, seat)
+      elbow.rotation.x = mix(elbow.rotation.x, -0.98 + 0.4 * jerk * Math.sin(t * 27 + side), seat)
+    }
     hand.rotation.set(0.3 * reach + 0.05 * breath - 0.26 * lunge, -side * 0.45, 0.12 * side)
   }
 }
 
 // Limit the incident light, not the printed colours of fabric and skin.
 // This keeps detail under the player's very close, high-intensity torch.
+// Inside a tram there is hardly any of the fog from outside.
+const haze = { value: 1 }
 function expose(shader) {
-  shader.fragmentShader = shader.fragmentShader.replace(
+  shader.uniforms.haze = haze
+  shader.fragmentShader = '#define IN_CABIN\nuniform float haze;\n' + shader.fragmentShader.replace(
     '#include <opaque_fragment>',
     `vec3 incident = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.001));
      float peak = max(incident.r, max(incident.g, incident.b));
@@ -571,13 +590,16 @@ export function infectedModels(scene, land, faces, attach) {
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   const floors = new Map()
   return (game, player, t) => {
-    const visible = (a) => gap(player.p, a.p) < 47 && a.fall < 15 && (!player.tunnel || game.under) && !player.bore
+    haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
+    // Far down the tram the seats hide whoever sits there.
+    const visible = (a) => gap(player.p, a.p) < (a.deck && a.sit === 1 ? 17 : 47) && a.fall < 15 && (!player.tunnel || game.under) && !player.bore
     for (const [a, model] of models) {
       if (game.actors[a.id] === a && visible(a)) continue
       model.root.visible = false
       idle[a.kind].push(model)
       models.delete(a)
     }
+    let built = false
     for (const a of game.actors) {
       if (!a || !visible(a)) continue
       let model = models.get(a)
@@ -586,16 +608,26 @@ export function infectedModels(scene, land, faces, attach) {
         if (model) models.set(a, model)
       }
       if (!model) {
+        // One new body per frame, or a full tram would stop the picture.
+        if (built) continue
+        built = true
         model = character(scene, faces, a.kind, dirt, shadow)
         models.set(a, model)
+        model.casters = []
         model.root.traverse((part) => {
+          if (part.castShadow) model.casters.push(part)
           if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
         })
         attach(model.root)
       }
       model.root.visible = true
+      // The painted cabin shows no shadows, so a full tram does without them.
+      if (model.aboard !== !!a.deck) {
+        model.aboard = !!a.deck
+        for (const part of model.casters) part.castShadow = !a.deck
+      }
       if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
-      pose(model, a, t, a.tunnel ? floors.get(a.tunnel) : land.ground)
+      pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground)
     }
   }
 }

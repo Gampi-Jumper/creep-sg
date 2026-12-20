@@ -2,6 +2,10 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Billettkontrolle im Tram.** Die dritte Mission beginnt im Leuchtfeld am Bahnhof AB, sobald du «Anschluss verpasst» geschafft hast. Ein Tram ohne Fahrer wartet auf dich, und es sitzen Leute drin. Wer ein gültiges Billett hat, bleibt friedlich sitzen. Schwarzfahrer beissen. Ganz vorne steht ein Fahrgast mit dem Anhänger «SG/02», und die Geschichte geht weiter. Als Belohnung gibt es Franken und den Nothammer als vierte Waffe.
+
+**20. Dezember 2026 · Infizierte und Auftrag auf der Mini-Map.** Alle Infizierten in der Umgebung erscheinen als rote Punkte. Wer dich verfolgt, leuchtet heller. Am Rand zeigt ein hellblauer Pfeil immer in die Richtung des aktuellen Auftrags und dreht sich mit deinem Blick. In der Nähe ist der Ort zusätzlich als hellblauer Punkt markiert. Andere Trams sind neu golden statt rot.
+
 **20. Dezember 2026 · Stärkerer Hartschalenkoffer.** Der Koffer trifft jetzt bis auf 4 m statt 2 m und reicht damit fast doppelt so weit wie der Schläger. Dafür dauert ein Schlag 1,5 s. Der Koffer schwingt jetzt am gestreckten Arm in einem weiten Bogen von rechts nach links, und der Oberkörper geht mit nach vorne.
 
 **19. Dezember 2026 · Anschluss verpasst.** Die zweite Mission beginnt im Leuchtfeld vor dem Hauptbahnhof. Schiebe einen Gepäckwagen mit acht Koffern durch die Unterführung Ost zum Sonderzug, der nie wartet. Unterwegs ändern die Durchsagen das Gleis und den Sektor, Infizierte kommen dir auch unter Tag entgegen und klauen Koffer. Als Belohnung gibt es Franken, den Hartschalenkoffer als dritte Waffe und die Fortsetzung der Geschichte.
@@ -60,7 +64,7 @@
 
 **16. Dezember 2026 · Fünf neue Schauplätze** · Drücke **M → Schnellziele & Trameinfahrten**. Wähle **Stadtpark**, **Drei Weieren**, **Güterhalle**, **Linsenbühlkirche** oder **Rosenberg · HSG**. Mit **T** schaltest du den Ton aus und ein. Im Stadtpark ist das Abendkonzert abgesagt. Am Mannenweier führt der Steg bis in den Nebel. Du kannst die Orte frei erkunden. Missionen und Easter Eggs folgen später.
 
-**16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und rote Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ **M** drücken. **H** blendet das gesamte HUD ein und aus.
+**16. Dezember 2026 · Mini-Map** · Die kleine runde Karte unten links folgt dir zu Fuss und im Tram. Der goldene Pfeil zeigt nach vorne, das N weist nach Norden. Goldene Linien markieren die Gleise, helle Punkte die Haltestellen und goldene Punkte andere Trams in der Nähe. Bei freier Maus öffnet ein Klick auf die Mini-Map die grosse Stadtkarte. Alternativ **M** drücken. **H** blendet das gesamte HUD ein und aus.
 
 **16. Dezember 2026 · Maussteuerung** · Ein Klick ins Spiel bindet die Maus für freie 360°-Drehungen. Die Karte und die Pause geben den Zeiger frei. War die Maus zuvor gebunden, wird sie beim Weiterspielen oder nach der Schnellreise wieder eingefangen. L oder Esc gibt sie frei. Der Browser kann beim Einfangen einen kurzen Esc-Hinweis anzeigen. Falls er die erneute Bindung ablehnt, noch einmal ins Spiel klicken.
 
@@ -87,6 +91,18 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Billettkontrolle
+
+[Billett im vorderen Wagen](outputs/Nachtfall-Billettkontrolle.jpg) · [Stromausfall im Tunnel](outputs/Nachtfall-Billettkontrolle-Tunnel.jpg) · [Der letzte Fahrgast](outputs/Nachtfall-Billettkontrolle-SG02.jpg) · [Pfeil auf der Mini-Map](outputs/Nachtfall-Minimap-Auftrag.jpg)
+
+Steig in das wartende Tram und verlange bei jedem Fahrgast mit **E** das Billett. Oben stehen die Regeln: Zone, Datum, Uhrzeit und Stempel. Stimmt alles, drückst du nochmals **E** für «Gültig». Stimmt etwas nicht, klickst du für «Schwarzfahrer». Der Fahrgast steht dann auf und greift im Gang an. Wer richtig kontrolliert und sofort zuschlägt, überrascht ihn. Hundebillett, Parkbusse und Badi-Eintritt gelten nie.
+
+Über den Köpfen steht **?** für nicht kontrolliert, **✓** für in Ordnung und ein rotes **!** für jemanden, der gleich von selbst zubeisst. Der hintere Wagen muss vor dem Güterbahnhof kontrolliert sein, der vordere vor Riethüsli. Dort gilt zusätzlich der Nachtzuschlag. Im Ruckhaldetunnel fällt der Strom aus, **F** schaltet die Taschenlampe ein. Zum Schluss wartet vorne beim Führerstand SG/02.
+
+Zwei Fehler sind erlaubt, beim dritten ist Schluss. Auch null Leben oder Aussteigen beendet den Versuch, danach stehst du wieder beim Leuchtfeld. Fahrgäste, Billette und Sitzplätze sind jedes Mal anders. Gold gibt es ohne Fehler und mit höchstens zwei Treffern. Mit **Umschalt** gehst du im Tram neu schneller.
+
+Nach dem Sieg fährt das Tram schneller nach Riethüsli. Auf dem Perron liegt der Nothammer. Er schlägt rasch und stark zu, reicht aber weniger weit als der Schläger.
 
 ### Anschluss verpasst
 
@@ -309,11 +325,12 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
-| Missionen | Bratwurst-Alarm auf dem Marktplatz und Anschluss verpasst am Hauptbahnhof, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
+| Missionen | Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof und Billettkontrolle im fahrenden Tram, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 39 Automaten mit fünf Artikeln, Heilung, zwei Boosts und klemmender Ausgabe. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Franken, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
-| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer und zwei weitere Plätze. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, reicht am weitesten und trifft mehrere auf einmal. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und einen weiteren Platz. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, reicht am weitesten und trifft mehrere auf einmal. Der Nothammer schlägt rasch und stark, aber nur aus der Nähe. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
@@ -328,8 +345,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 ## Steuerung
 
-- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, am Automaten öffnet es die Auswahl. Gekauft wird mit **1** bis **5**.
-- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus.
+- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten öffnet es die Auswahl. Gekauft wird mit **1** bis **5**.
+- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 
@@ -339,7 +356,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Bekannte Grenzen
 
-- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
+- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
@@ -352,18 +369,20 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Von den neuen Details in den Quartieren stammen nur Lage und Umriss aus der Vermessung. Höhen, Materialien, Zaunarten und Treppenstufen sind geschätzt. Welche Unterstände Bushaltestellen sind, leitet das Spiel aus Grösse und Lage am Trottoir ab. Autos, Balkone, Kamine, Anschläge und alle Spuren der Flucht sind erfunden. An schmalen Wegen bleibt eine Seite ohne Zaun.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen, Zufahrten, Pfeilerabstände, Farben und das Aussehen der Tunnelportale sind angenähert. Kleine Stege und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert. An vier verzweigten Übergängen endet der gerade Weg an einem Geländer. Die Portale der Mühleggbahn fehlen.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange und Hartschalenkoffer. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer und Nothammer. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
 - Der Marktplatz orientiert sich am Luftbild von 2025. Die Innenräume der Unterführungen, ihre Tiefe und einzelne Treppenverläufe sind Annäherungen. Lifte und Rolltreppen sind nicht simuliert.
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
-- Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl oder weiteren Fahrgäste.
+- Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
-- Die meisten Gebäude sind nur von aussen zu sehen. Nach «Anschluss verpasst» endet die Geschichte vorerst mit der Abfahrt des Sonderzugs. Er ist erfunden und nur während der Mission zu sehen. Die Mission im Tram ist noch offen.
-- Die Schwierigkeit beider Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
+- Die meisten Gebäude sind nur von aussen zu sehen. Nach der «Billettkontrolle» endet die Geschichte vorerst mit dem Funkspruch über SG/02. Wer die Kapseln geöffnet hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden.
+- Die Schwierigkeit der drei Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Billettkontrolle und Mini-Map. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen Billette und Fehlerarten, Urteile, Zeitdruck, Sitzplätze, Mitfahren, den Kampf im Gang, Aussteigen, Belohnung, Spielstand, die Punkte und das Ziel des Pfeils. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln fuhr ein Testspieler die ganze Mission dreimal bis nach Riethüsli, dazu Niederlage mit Neustart, Stromausfall im Tunnel, eine normale Fahrt ohne Mission und das Aufheben des Nothammers. Keine Browserfehler. Je 150 simulierte Versuche pro Spielstärke ergaben 18 % Siege für Anfänger, 57 % für mittlere, 91 % für gute und 100 % für sehr gute Spieler. Mit vollem Tram sank die Bildrate auf dem Testgerät von rund 35 auf 23 bis 31 Bilder pro Sekunde. Die neuen Töne sind nicht angehört.
 
 20. Dezember 2026 · Stärkerer Hartschalenkoffer. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft, dass der Koffer auf 3,8 m trifft, auf 4,2 m nicht mehr und der Schläger schon auf 2,8 m nicht. In einer lokalen Prüfkopie in Brave mit echten Mausklicks bestätigt, die neue Schlagbewegung in sieben Phasen angesehen, ohne Browserfehler.
 
@@ -443,7 +462,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
@@ -453,9 +472,9 @@ Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, 
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Eine Mission in einem fahrenden Tram, siehe [FEATURES.md](FEATURES.md).
+- Weitere Missionen und der Abschluss der Geschichte, siehe [FEATURES.md](FEATURES.md).
 
-Noch offen sind Sichtprüfungen der kleineren Brückenanschlüsse, der verzweigten Übergänge und der Weichen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen. Missionen und Easter Eggs am Bahnhof, am Marktplatz oder im Zug sind für später vorgemerkt und noch nicht umgesetzt.
+Noch offen sind Sichtprüfungen der kleineren Brückenanschlüsse, der verzweigten Übergänge und der Weichen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen.
 
 ## Weiterentwicklung
 

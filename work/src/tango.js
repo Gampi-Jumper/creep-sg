@@ -1,4 +1,4 @@
-import { cabin, displays } from './cabin'
+import { cabin, displays, fixtures } from './cabin'
 import { worn } from './wear'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -23,6 +23,7 @@ const tail = new T.MeshBasicMaterial({ color: 0xff2420 })
 const lining = new T.MeshBasicMaterial({ color: 0x8e8b71 })
 const poles = new T.MeshBasicMaterial({ color: 0xe1ac51 })
 const illuminated = new T.MeshBasicMaterial({ vertexColors: true })
+fixtures.push(illuminated)
 const exterior = matte(0xffffff, { vertexColors: true, emissive: 0x0b0d11, side: T.DoubleSide })
 
 worn(exterior, 'vehicle', { moving: true })

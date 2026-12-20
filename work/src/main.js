@@ -7,6 +7,7 @@ import { tunnels } from './hub.js'
 import { quest as createQuest } from './quest.js'
 import { questModels } from './questModels.js'
 import { grillLabels } from './grillLabels.js'
+import { ticketView } from './ticketView.js'
 import { impacts } from './impacts.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
@@ -111,6 +112,7 @@ async function run() {
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
+  const tickets = ticketView(document.getElementById('sausages'))
   const updateImpacts = impacts(scene, land, game, player)
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
@@ -201,7 +203,7 @@ async function run() {
       return
     }
     updateCapsule(p)
-    drawQuest(quest, p, t)
+    drawQuest(quest, player, t)
     tracks(p)
     arena(p)
     const air = arenaAir(p)
@@ -219,6 +221,7 @@ async function run() {
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
     gear.draw(renderer, camera, player, t, elapsed, game)
+    tickets(quest, camera)
     hud.paint(t, labels(quest, camera))
     requestAnimationFrame(render)
   }

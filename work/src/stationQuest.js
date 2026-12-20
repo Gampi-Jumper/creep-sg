@@ -168,6 +168,11 @@ export function stationMission({ player, game, sound, show, tell, chime, random 
         ? { key: 0, points: depot.way, deep: depot.deep }
         : { key: run.track, points: depot.tracks[run.track].way, deep: depot.tracks[run.track].deep }
     },
+    // For the mini-map: the trolley if it stands somewhere, else the carriage.
+    get target() {
+      if (!run) return null
+      return cart.held ? self.door : cart.p
+    },
     get door() {
       return run && (run.phase === 'changed' || run.phase === 'platform') ? door() : null
     },

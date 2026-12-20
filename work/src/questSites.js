@@ -1,4 +1,5 @@
 import { turn, world } from './hub.js'
+import { platformSide, routes, times } from './timetable.js'
 
 // Places of the missions and machines in local LV95 metres.
 export const grill = {
@@ -61,6 +62,23 @@ export const depot = {
       hint: 'Geradeaus weiter, dann links.',
     },
   },
+}
+// „Billettkontrolle“ on the Appenzell track, from the station through the Ruckhalde
+// tunnel to Riethüsli. A spot is measured along the track and away from it.
+const beside = (stop, along, off) => {
+  const route = routes[1], s = route.stops[stop] + along, a = route.at(s), b = route.at(s + 1)
+  const o = (off * platformSide(stop, 1)) / Math.hypot(b.x - a.x, b.z - a.z)
+  return { x: a.x - (b.z - a.z) * o, z: a.z + (b.x - a.x) * o }
+}
+export const tramway = {
+  side: 1, from: 2, via: 1, to: 0,
+  // Timetable seconds of both arrivals, and where the power fails.
+  due: [-times[1][1], -times[0][1]],
+  bore: [1290, 640],
+  field: { ...beside(2, 9, 7), r: 1.9 },
+  retry: beside(2, 9, 11),
+  // On the platform itself, as a wall follows right behind it.
+  reward: { ...beside(0, -12, 3.3), yaw: 0.7 },
 }
 // Each machine stands flat against a wall on paved, level ground. yaw points away from it.
 export const machines = [

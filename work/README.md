@@ -1,6 +1,29 @@
 # creep-sg · St. Gallen
 
-**19. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+
+## Billettkontrolle und Mini-Map am 20. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/kontrolle.js` | Regeln ohne Grafik und Eingabe: Fahrgäste, Billette, Fehlerarten, Urteile, Zünder, Medaille. Zahlen zum Abstimmen stehen in `sections`, `allowed` und `warning` |
+| `src/tramQuest.js` | Verbindet Regeln, Fahrplan, Sitze, Infizierte, Billettkarte und Stromausfall |
+| `src/deck.js` | Bewegter Boden im Tram mit derselben Schnittstelle wie `streetNavigation.js`. Jede Figur hat einen Platz `p.at = { s, z }` entlang des Trams |
+| `src/seats.js` | Sitzreihen der sechs Wagenteile für Modell (`cabin.js`) und Fahrgäste |
+| `src/tramModels.js`, `src/ticketView.js`, `src/hammer.js` | Leuchtfeld und Licht, Billett und Zeichen über den Köpfen, Nothammer |
+| `src/questSites.js` | `tramway` mit Feld, Haltestellen, Tunnelabschnitt und Fundort |
+
+Ablauf: `brief`, `rear`, `front`, `boss`. Die Mission fährt immer auf der Seite 1 von St. Gallen über Güterbahnhof nach Riethüsli. `trains.hold` hält das Tram vor dem Einsteigen und an der Endstation an, `trains.hurry` kürzt einen Halt ab, `trains.pace` beschleunigt nach dem Sieg auf das 2,6-Fache. Alle drei wirken auf den gemeinsamen Takt, also auch auf die anderen Trams.
+
+Pro Wagen gibt es drei Schwarzfahrer mit verschiedenen Fehlern, im vorderen immer einen ohne Nachtzuschlag. Ihre Zünder laufen ab 32 s im Abstand von 20 und 21 s ab, 10 s vorher zucken sie. Ein richtiges Urteil setzt `startled`: Der erste Treffer lähmt dann mindestens 0,8 s, lange genug für einen zweiten. Wer übersehen, durchgelassen oder zu Unrecht beschuldigt wird, greift ohne diesen Vorteil an. SG/02 hält vier Treffer des Schlägers aus.
+
+`game.aboard` erlaubt den Kampf im Tram, `game.board` setzt Fahrgäste, `game.rouse` weckt sie, `game.settle` beendet den Kampf und lässt die übrigen sitzen. `a.sit` läuft beim Aufstehen von 1 auf 0. Aufstehende schieben die Spielfigur im Gang bis auf 1,08 m zurück. Figuren im Tram werfen keine Schatten, und Sitzende sind ab 17 m ausgeblendet.
+
+Das gebackene Licht der Kabine hängt neu an `power(level, lamp)` in `cabin.js`. Der Shader rechnet den Kegel der Taschenlampe selbst, weil keine Lampe das gebackene Licht erreicht.
+
+Für die Mini-Map liefert `game.marks(p, r)` alle stehenden Infizierten, auch jene, die noch an ihrem Ort warten. `quest.target` nennt den Ort des aktuellen Auftrags: zuerst das nächste Leuchtfeld in der Reihenfolge der Geschichte, während der Missionen Grill, Gepäckwagen, Zugtür oder die nächste offene Tramtür. Im Tram und nach der letzten Mission ist es leer.
+
+Simulierte Testspieler mit je 150 Versuchen gewannen zu 18, 57, 91 und 100 Prozent, von Anfänger bis sehr gut. Sie laufen immer zum nächsten Fahrgast, lesen 2,5 bis 7 s und irren sich bei 0 bis 15 Prozent der Billette.
 
 ## Anschluss verpasst am 19. Dezember 2026
 
@@ -29,7 +52,7 @@ Die 24 Aufnahmen stammen aus dem [Zombies Sound Pack](https://opengameart.org/co
 
 `groan.js` wählt je nach Stimmung (`idle`, `hunting`, `attack`, `hurt`, `fall`) eine Aufnahme, nie zweimal dieselbe hintereinander. Jede der neun Arten hat eine eigene Tonlage. Ein kurzer Hall aus den Gassen liegt auf fernen Lauten stärker. Ein Kompressor in `src/sound.js` verhindert Übersteuern, wenn mehrere gleichzeitig stöhnen.
 
-`voices()` und `speak()` in `src/encounters.js` lösen die Laute aus. Die Lautstärke ist `(1 − d / 32)²`, die Pause reicht von rund 2 s in der Nähe bis 13 s an der Hörgrenze. Verfolger melden sich fast doppelt so oft. Hinter Wänden und hinter dem Rücken klingen die Laute dumpfer. Im Haus, im Tram und in Passagen bleibt es still, weil die Infizierten nicht hineinkommen.
+`voices()` und `speak()` in `src/encounters.js` lösen die Laute aus. Die Lautstärke ist `(1 − d / 32)²`, die Pause reicht von rund 2 s in der Nähe bis 13 s an der Hörgrenze. Verfolger melden sich fast doppelt so oft. Hinter Wänden und hinter dem Rücken klingen die Laute dumpfer. Im Haus, im Tram und in Passagen bleibt es ausserhalb der Missionen still, weil die Infizierten nicht hineinkommen.
 
 Regentropfen, Regenringe, Regengeräusch und die laufenden Tropfen an den Fenstern der GBS sind entfernt. `src/vapour.js` (früher `rain.js`) zeichnet nur noch die Nebelschwaden. Schritte werfen in Pfützen weiter Ringe. Statt des Regens weht ein leiser Wind.
 
@@ -266,6 +289,8 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Waffe am Boden | E oder **Aufheben** |
 | Am Grill wenden und servieren | E |
 | Automat öffnen und schliessen | E, schliessen auch mit Esc |
+| Billett verlangen und für gültig erklären | E |
+| Schwarzfahrer melden | Linksklick oder Q bei offenem Billett |
 | Am Automaten kaufen | 1 bis 5 |
 | Klemmenden Automaten lösen | Schlagen oder E |
 | Ausrüsten und Verstauen | Mittlere Maustaste halten, Fach wählen und loslassen |

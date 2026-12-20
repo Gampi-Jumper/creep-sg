@@ -103,7 +103,24 @@
           <li>Ein <b>Klick</b> lässt den Wagen los und schlägt zu. Dann klauen sie aber Koffer.</li>
           <li>Verliere höchstens vier Koffer und achte auf die <b>Durchsagen</b>.</li>
         </ol>
+        <ol id="tramSteps" hidden>
+          <li>Das Tram wartet. <b>Steig ein</b> und geh zu einem Fahrgast.</li>
+          <li>Verlange mit <kbd>E</kbd> das Billett und <b>vergleiche es mit den Regeln</b> oben.</li>
+          <li>Stimmt alles? Drücke <kbd>E</kbd> für <b>Gültig</b>.</li>
+          <li>Stimmt etwas nicht? <b>Klick: Schwarzfahrer!</b> Er steht auf und greift an.</li>
+          <li><b>Zuckt einer</b>, kontrolliere ihn zuerst. Sonst beisst er von selbst.</li>
+          <li>Hund, Velo und Badi zählen nicht. Höchstens zwei Fehler sind erlaubt.</li>
+        </ol>
+        <ul id="tramRules" hidden></ul>
         <p id="grillWarning" role="alert" hidden></p>
+      </section>
+      <section id="ticket" hidden aria-label="Billett" aria-live="polite">
+        <header><b id="ticketKind"></b><span id="ticketName"></span></header>
+        <dl id="ticketRows"></dl>
+        <i id="ticketStamp">Entwertet</i>
+        <q id="ticketWords"></q>
+        <footer id="ticketKeys"><span><kbd>E</kbd> Gültig</span><span><kbd>Klick</kbd> Schwarzfahrer</span></footer>
+        <footer id="ticketVerdict" hidden><strong></strong><span></span></footer>
       </section>
       <div id="banner" role="status" hidden><strong id="bannerTitle"></strong><span id="bannerText"></span></div>
       <section id="shop" hidden aria-label="Selectod-Automat">

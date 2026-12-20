@@ -18,10 +18,13 @@ export const dest = (side, line) => (side ? (line ? 'Teufen' : 'Appenzell') : 'T
 export function nextStop(side, time) {
   return side ? times.findLastIndex(([a, b]) => time < -b) : times.findIndex(([a]) => time < a)
 }
-export function doorReady(run) {
-  if (run.stop < 0 || run.speed > 0 || run.doors < 0.98) return false
+// Seconds until a waiting tram leaves the stop.
+export function remaining(run) {
   const [a, b] = times[run.stop]
-  return (run.side ? -a : b) - run.time > 3
+  return (run.side ? -a : b) - run.time
+}
+export function doorReady(run) {
+  return run.stop >= 0 && !(run.speed > 0) && run.doors >= 0.98 && remaining(run) > 3
 }
 // Eastbound arrival/departure in seconds relative to the crossing at Güterbahnhof.
 // Westbound trains follow the mirrored timings on their own track.

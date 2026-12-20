@@ -29,7 +29,8 @@ export function beginAttack(a, p, d, nav) {
   return true
 }
 
-export function interrupt(a) {
+// daze is the time of the weapon's swing.
+export function interrupt(a, daze = 0) {
   if (!a.health) {
     a.stagger = a.cooldown = a.attack = 0
     a.action = null
@@ -40,7 +41,9 @@ export function interrupt(a) {
   if (a.action && a.attack >= a.action.lock && a.attack < a.action.contact) return
   a.attack = 0
   a.action = null
-  a.stagger = a.recoilTime = a.health === 2 ? 0.205 : 0.138
+  // Somebody who has just been caught without a ticket leaves time for a second blow.
+  a.stagger = a.recoilTime = a.startled ? Math.max(0.8, daze) : a.health === 2 ? 0.205 : 0.138
+  a.startled = false
   a.cooldown = a.stagger + 0.035
   a.counter = true
 }

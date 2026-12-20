@@ -16,6 +16,7 @@ import { places } from './motion'
 import { mapDisplay } from './map'
 import { goods } from './vending.js'
 import { allowed, waves } from './bratwurst.js'
+import { allowed as slips } from './kontrolle.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -42,7 +43,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     icon.setAttribute('viewBox', '0 0 24 24')
   const story=player.story
   let lastPhase, lastGoal
-  const chart = mapDisplay(player, land, explored)
+  const chart = mapDisplay(player, land, explored, game, quest)
   const menu = $('menu'),
     view = $('view'),
     hint = $('hint'),
@@ -450,6 +451,23 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
             : '',
     )
   }
+  // Rules of the day, what is left to do and the time until the next stop.
+  let listed = ''
+  function tramPanel(run, brief) {
+    const { tram } = quest, left = tram.left
+    set('grillWave', brief ? 'So geht es' : run.phase === 'boss' ? 'Endstation' : run.plan.name)
+    set('grillLeft', brief ? '' : (run.checking ? 'Noch ' + count(run.open, 'Fahrgast', 'Fahrgäste') + ' · ' : '') + 'Fehler ' + run.errors + ' von ' + slips)
+    set('grillScore', left == null ? '' : Math.floor(left / 60) + ':' + String(Math.ceil(left) % 60).padStart(2, '0'))
+    $('grillScore').classList.toggle('tight', left != null && left <= 20)
+    const rules = brief || !run.checking ? [] : tram.rules
+    const key = rules.join()
+    if (key !== listed) {
+      $('tramRules').innerHTML = rules.map(([name, value], i) => `<li${i > 3 ? ' class="fresh"' : ''}>${name}<b>${value}</b></li>`).join('')
+      listed = key
+    }
+    $('tramRules').hidden = !rules.length
+    warn(run.errors >= slips && !brief ? 'Kein Fehler mehr erlaubt!' : '')
+  }
   function missionPanels(unseen) {
     const { run, shop, banner, note } = quest
     if (note) {
@@ -463,7 +481,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !active.length && !shop)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !active.length && !shop)
     set('coins', quest.coins + ' Fr.')
     set('boosts', active.map(([key, left]) => boostNames[key] + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('shop').hidden = !shop
@@ -473,11 +491,14 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     }
     $('grill').hidden = !run
     if (!run) return
-    const brief = run.phase === 'brief', train = run.kind === 'train'
-    $('grillSteps').hidden = !brief || train
+    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram'
+    $('grillSteps').hidden = !brief || train || tram
     $('trainSteps').hidden = !brief || !train
-    $('grill').classList.toggle('board', train && !brief)
+    $('tramSteps').hidden = !brief || !tram
+    $('grill').classList.toggle('board', (train || tram) && !brief)
+    if (!tram) $('tramRules').hidden = true
     if (train) return stationPanel(run, brief)
+    if (tram) return tramPanel(run, brief)
     set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
     const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
     const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length

@@ -1442,3 +1442,223 @@ import { depot } from './src/questSites.js'
   }
   console.log('Anschluss verpasst · Regeln, Treppen, Wege, Verfolgung, Kofferklau, Belohnung und Kofferhieb')
 }
+
+import { absurdities, allowed as slips, control, flawOf, sections as halves, warning } from './src/kontrolle.js'
+import { deck as deckOf } from './src/deck.js'
+import { offsets, places } from './src/seats.js'
+import { aisle } from './src/passenger.js'
+import { remaining } from './src/timetable.js'
+import { depot as trainSite, tramway } from './src/questSites.js'
+{
+  // Rules: exactly one flaw per fare dodger and none on a valid ticket.
+  const kinds = new Set()
+  for (let seed = 1; seed < 160; seed++) {
+    const { passengers } = control(voiceDice(seed))
+    assert.equal(new Set(passengers.map((p) => p.name)).size, passengers.length)
+    for (const [k, section] of halves.entries()) {
+      const list = passengers.filter((p) => p.section === k)
+      assert.deepEqual([list.length, list.filter((p) => p.flaw).length], [section.count, section.bad])
+      for (const p of list) {
+        assert.equal(flawOf(p.ticket, section), p.flaw, JSON.stringify(p.ticket))
+        assert.ok(p.flaw ? p.fuse > warning + 15 : p.fuse === Infinity)
+        if (p.flaw) kinds.add(p.flaw)
+      }
+    }
+    assert.ok(passengers.some((p) => p.section === 1 && p.flaw === 'night'), 'Der Nachttarif spielt immer eine Rolle')
+  }
+  assert.equal(kinds.size, 6)
+  assert.ok(absurdities.every((kind) => flawOf({ kind }, halves[0]) === 'kind'))
+  {
+    const run = control(voiceDice(3)), who = (bad) => run.passengers.find((p) => p.section === 0 && p.state === 'seated' && !!p.flaw === bad)
+    assert.equal(run.approve(run.passengers[0]), null, 'Vor dem Einsteigen gibt es nichts zu kontrollieren')
+    run.start()
+    assert.equal(run.approve(run.passengers.find((p) => p.section === 1)), null, 'Zuerst der hintere Wagen')
+    assert.ok(run.approve(who(false)) && run.accuse(who(true)) && !run.errors)
+    const passed = who(true)
+    assert.equal(run.approve(passed), false)
+    assert.equal(passed.state, 'fine')
+    assert.ok(run.tick(2).some(([what, p]) => what === 'slipped' && p === passed))
+    assert.deepEqual([run.errors, run.medal(0), run.finish()], [1, 2, false])
+    const last = who(true), seen = []
+    for (let t = 0; t < 90 && last.state === 'seated'; t += 0.5) seen.push(...run.tick(0.5).filter(([, p]) => p === last).map(([what]) => what))
+    assert.deepEqual(seen, ['restless', 'missed'], 'Wer nicht kontrolliert wird, zuckt zuerst')
+    run.arrive()
+    assert.deepEqual([run.phase, run.errors, run.medal(0), run.over], ['front', slips, 1, false])
+    run.accuse(run.passengers.find((p) => p.section === 1 && !p.flaw))
+    assert.equal(run.phase, 'lost')
+  }
+
+  // Seats are inside the bodies, on both sides and never in the aisle.
+  assert.equal(places.filter((p) => p.side === 1).length, places.length / 2)
+  for (const { s } of places) assert.ok(Math.abs(s) < ends.at(-1) - 1.2 && ends.every((e) => Math.abs(e - s) > 0.2))
+  assert.ok(offsets[0] > aisle(5) + 0.3)
+
+  // The mission with a tram on a straight track and a driver who follows the timetable.
+  const cars = ends.slice(1).map((end, i) => ({ body: new Object3D(), half: (end - ends[i]) / 2, mid: (end + ends[i]) / 2 }))
+  let now = 0
+  const tram = { side: 1, service: 1, platform: 1, next: 1 }
+  const trains = {
+    visible: [null, tram], entry: null, pace: 1, cars: () => cars,
+    place() {
+      tram.time = now
+      tram.stop = times.findIndex(([a, b]) => now >= -b && now <= -a)
+      const [a, b] = times[tram.stop] || []
+      tram.doors = tram.stop < 0 || now < 1 - b || now > -a - 1 ? 0 : 1
+      tram.speed = tram.stop < 0 ? 12 : 0
+      tram.s = 2466 - 12 * Math.max(0, now + 92)
+      for (const c of cars) {
+        c.body.position.set(c.mid - 5 * now, 40, 0)
+        c.body.updateMatrixWorld(true)
+      }
+    },
+    skip: () => ((now = -121), trains.place()),
+    hurry: (run, left = 3) => (now += Math.max(0, remaining(run) - left)),
+    tick(dt) {
+      if (!trains.hold?.(tram)) now += dt * trains.pace
+      trains.place()
+    },
+  }
+  const story = awakening(false)
+  story.travel()
+  const flat = { update() {}, ground: () => 0 }
+  const player = {
+    p: new Vector3(), v: new Vector3(), last: new Vector3(), yaw: 0, pitch: 0, story, keys: new Set(), clear() {}, tunnel: null, ride: null, trains, city: flat, land: flat,
+    reset(q) {
+      this.p.set(q.x, 0, q.z)
+      this.ride = null
+    },
+  }
+  const open = {
+    spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => true, walk: () => true, release() {},
+    move: (p, x, z) => ((p.x += x), (p.z += z), true),
+    *route(a, b) { return [b] },
+  }
+  const bag = inventory()
+  const anchors = [{ x: 5000, z: 5000 }, { x: 5070, z: 5000 }, { x: 5200, z: 5000 }]
+  const game = encounters(player, bag, { effect() {} }, open, anchors)
+  game.begin({})
+  story.travel()
+  // Dots: those on their feet and those still waiting at their place, but nobody far away or fallen.
+  player.reset({ x: 5000, z: 5010 })
+  game.step(0.01)
+  assert.deepEqual(game.marks(player.p, 140).map((m) => Math.round(m.x)), [5000, 5070])
+  game.actors[0].health = 0
+  assert.equal(game.marks(player.p, 140).length, 1)
+
+  bag.restore(['bat'], 'bat')
+  const q = quest({ player, bag, game, sound: {}, random: voiceDice(11) })
+  // The arrow follows the story.
+  for (const [medals, target] of [[{}, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, null]]) {
+    q.load({ medals })
+    assert.equal(q.target, target)
+  }
+  q.load({ medals: { grill: 1 } })
+  const enter = () => {
+    player.reset(tramway.retry)
+    q.tick(0.01)
+    player.reset(tramway.field)
+    q.tick(0.01)
+  }
+  enter()
+  assert.equal(q.run, null, 'Das Tram kommt erst nach dem Hauptbahnhof')
+  q.load({ medals: { grill: 1, train: 1 } })
+  const pass = (seconds, dt = 1 / 30) => {
+    for (let t = 0; t < seconds && q.run; t += dt) {
+      trains.tick(dt)
+      player.ride?.update(player, tram, dt)
+      game.step(dt)
+      q.tick(dt)
+    }
+  }
+  const board = () => {
+    enter()
+    assert.equal(q.run?.kind, 'tram')
+    pass(40)
+    assert.deepEqual([tram.stop, q.run.phase, doorReady(tram)], [2, 'brief', true], 'Das Tram wartet auf die Kontrolle')
+    assert.ok(gap(q.target, { x: cars[0].body.position.x, z: 0 }) < 60)
+    player.ride = new Passenger(player, { car: cars[3], cars, run: tram, i: 3 })
+    pass(3)
+    assert.deepEqual([q.run.phase, q.target, game.ready], ['rear', null, true])
+  }
+  // Getting off early ends it, next to the field and not inside.
+  board()
+  game.health = 25
+  player.ride = null
+  pass(0.1)
+  assert.ok(q.run === null && q.banner.text.includes('ausgestiegen'))
+  assert.deepEqual([game.health >= 50, game.guests.length, trains.hold, game.aboard], [true, 0, null, null])
+  assert.ok(gap(player.p, tramway.field) > tramway.field.r)
+
+  // The whole way: ask, compare, decide, and the last one at the front.
+  board()
+  const { run } = q, floor = q.tram.deck, guests = game.guests
+  assert.equal(guests.length, run.passengers.length + 1)
+  const to = (a) => {
+    player.ride.moveTo(player, a.p.at.s + (a.tag ? 1.6 : 0.4), 0)
+    pass(0.05)
+    player.yaw = Math.atan2(a.p.x - player.p.x, player.p.z - a.p.z)
+  }
+  let before = guests[0].p.x
+  pass(1)
+  assert.ok(Math.abs(guests[0].p.x - before) > 1 && Math.abs(floor.local(guests[0].p).s - guests[0].p.at.s) < 1e-6, 'Die Fahrgäste fahren mit')
+  for (const [i, p] of run.passengers.entries()) {
+    const a = guests[i]
+    to(a)
+    assert.equal(q.prompt().verb, 'Billett verlangen')
+    q.action()
+    assert.equal(q.tram.card.name, p.name)
+    if (!p.flaw) {
+      q.action()
+      assert.ok(a.calm && q.tram.card.verdict.right)
+      continue
+    }
+    // With a ticket in view the click is the verdict, afterwards it is a blow.
+    game.strike()
+    pass(1 / 60)
+    assert.ok(!a.calm && a.startled && !game.swing && q.tram.card.verdict.right)
+    for (let k = 0; k < 200 && a.health; k++) {
+      player.yaw = Math.atan2(a.p.x - player.p.x, player.p.z - a.p.z)
+      if (a.sit < 0.35) game.strike()
+      pass(1 / 30)
+      const { s, z } = floor.local(a.p)
+      assert.ok(Math.abs(z) < 1 && Math.abs(player.ride.distance - s) > 0.3)
+    }
+    assert.equal(a.health, 0)
+    assert.equal(game.hits, 0, 'Wer richtig kontrolliert und sofort zuschlägt, bleibt unverletzt')
+    pass(0.8)
+  }
+  pass(0.1)
+  assert.deepEqual([run.phase, run.errors], ['boss', 0])
+  const last = guests.at(-1)
+  to(last)
+  q.action()
+  assert.ok(q.tram.card.boss && last.calm && last.tag === 'SG/02')
+  q.action()
+  pass(0.5)
+  assert.ok(!last.calm && q.tram.dark > 0.9)
+  // The tram waits at the terminus until it is over.
+  now = -times[0][1] - 0.5
+  player.keys.clear()
+  for (let k = 0; k < 60; k++) {
+    game.health = 100
+    pass(0.5)
+  }
+  assert.deepEqual([tram.stop, run.phase], [0, 'boss'])
+  game.hits = 0
+  last.health = 0
+  pass(0.1)
+  assert.deepEqual([q.run, run.phase, q.medals.tram > 0, q.coins > 0], [null, 'won', true, true])
+  assert.deepEqual([trains.hold, game.siege, game.guests.length, bag.has('hammer')], [null, false, guests.length, false])
+  assert.equal(bag.floor.hammer, tramway.reward)
+  // The others ride on and are gone with the tram.
+  player.reset(tramway.reward)
+  q.tick(0.01)
+  assert.equal(game.guests.length, 0)
+  assert.equal(bag.near(player), 'hammer')
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.equal(q.medals.tram, undefined)
+  q.load(copy)
+  assert.ok(q.medals.tram && bag.floor.hammer)
+  console.log('Billettkontrolle · Regeln, Sitze, Mitfahren, Urteil, Kampf im Gang, Belohnung, Pfeil und Punkte')
+}

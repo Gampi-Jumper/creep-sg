@@ -11,7 +11,7 @@ import { mouths, underNavigation } from './underNavigation.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
 // Fixed patrols, one of each kind. The random ones follow in patrols.js.
-// No markers on either map.
+// The mini-map shows everybody nearby, see marks().
 export const origins = [
   along(pod, 23),
   { x: -27, z: -241 },
@@ -65,6 +65,12 @@ function actor(home, id, kind) {
     // A lure is a spot that attracts more than the player does.
     lure: null,
     chew: 0,
+    // On board of a tram, see deck.js. sit falls from 1 to 0 while getting up.
+    deck: null,
+    sit: 0,
+    calm: false,
+    restless: false,
+    turning: 0,
     // Seconds until the next groan. Staggered, or a whole group would start at once.
     breath: 0.4 + (id % 7) * 0.6,
     age: 0,
@@ -81,12 +87,13 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   // Only a mission brings anybody below the platforms.
   const below = new Map()
   const navOf = (a) => {
+    if (a.deck) return a.deck
     if (!a.tunnel) return nav
     if (!below.has(a.tunnel)) below.set(a.tunnel, { ...underNavigation(a.tunnel), mouths: mouths(a.tunnel) })
     return below.get(a.tunnel)
   }
-  const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride)
-  const level = (a) => a.tunnel === (player.tunnel || null)
+  const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride) || (!!game.aboard && !!player.ride)
+  const level = (a) => (a.deck ? !!player.ride : a.tunnel === (player.tunnel || null))
   const game = {
     actors,
     fallen,
@@ -115,9 +122,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       held = on
     },
     get ready() {
-      return bag.armed && !game.busy && !player.story.locked && !game.dying && !player.ride
+      return bag.armed && !game.busy && !player.story.locked && !game.dying && (!player.ride || !!game.aboard)
     },
     strike() {
+      // With a ticket in view the click is a verdict, not a blow.
+      if (game.onStrike?.()) return
       if (game.busy) game.letGo?.()
       if (!game.ready || game.swing || game.raise > 0.3) return
       game.swing = 0.0001
@@ -127,6 +136,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     // Hunted by a mission: the ordinary patrols step aside until dismiss().
     siege: false,
     under: false,
+    // The deck of the tram on which the player can fight.
+    aboard: null,
     get guests() {
       return actors.slice(base).filter(Boolean)
     },
@@ -137,6 +148,29 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       a.tunnel = tunnel
       actors.push(a)
       return a
+    },
+    // A passenger at place s, z of a tram. They stay calm until somebody rouses them.
+    board(deck, s, z, kind, more) {
+      const a = actor(vec(), actors.length, kind)
+      deck.put(a.p, s, z)
+      Object.assign(a, { deck, calm: true }, more)
+      actors.push(a)
+      return a
+    },
+    rouse(a, cooldown, turning = 0) {
+      Object.assign(a, { calm: false, restless: false, alert: true, think: 0, cooldown, turning })
+      speak(a, 'hunting')
+    },
+    // Everybody on their feet within r metres, also those who still wait at their place.
+    marks(p, r) {
+      const list = []
+      for (let i = game.siege ? base : 0; i < actors.length; i++) {
+        const a = actors[i]
+        if (a ? !a.health : a === false || fallen.has(i)) continue
+        const at = a ? a.p : anchors[i], d = gap(at, p)
+        if (d < r && (a || d >= 54)) list.push({ x: at.x, z: at.z, alert: !!a?.alert })
+      }
+      return list
     },
     // Puts a guest somewhere else, when it has lost the way.
     bring(a, place, tunnel = null) {
@@ -158,13 +192,20 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     besiege(under = false) {
       game.siege = true
       game.under = under
+      game.aboard = null
       actors.length = base
       actors.fill(null)
     },
     dismiss() {
       game.siege = game.under = false
+      game.aboard = null
       actors.length = base
       invincible = 2
+    },
+    // The fight is over, but the calm ones stay where they are.
+    settle() {
+      game.siege = game.under = false
+      game.aboard = null
     },
     // Noise draws everybody nearby to a point.
     alarm(p, radius = 24) {
@@ -197,6 +238,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       }
     }
   }
+  player.squeeze = (from, to) => (game.aboard ? game.aboard.blocked(game.guests, from, to) : to)
   let invincible = 0
   let held = false
   let rest = 0
@@ -208,6 +250,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     anchors = scatter ? [...fixed, ...scatter(game.seed)] : fixed
     actors.length = base = anchors.length
     game.siege = game.under = game.busy = false
+    game.aboard = null
     actors.fill(null)
     fallen.clear()
     for (const i of gone) fallen.add(i)
@@ -269,7 +312,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     for (const a of actors) {
       if (!a?.health) continue
       const d = gap(a.p, p)
-      if (d > blow.reach || Math.abs(p.y - a.p.y) > 1) continue
+      if (d > blow.reach || Math.abs(p.y - a.p.y) > 1 || a.calm || a.sit > 0.5) continue
       const delta = Math.abs(angleDelta(yaw, Math.atan2(a.p.x - p.x, p.z - a.p.z)))
       const aim = Math.atan2(a.p.y + 1.35 - (p.y + 1.66), Math.max(0.6, d))
       if (delta > arc || Math.abs(pitch - aim) > 0.84 || !level(a) || !navOf(a).sight(p, a.p)) continue
@@ -285,7 +328,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     sound.effect('impact')
     a.health = a.health - amount < 0.01 ? 0 : a.health - amount
     a.lure = null
-    interrupt(a)
+    interrupt(a, blow.time)
     a.pace = 0
     a.last = p.clone()
     a.forget = 4
@@ -304,6 +347,12 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   function plan(a, d, safe) {
     const { p } = player
     a.think = (a.alert ? 0.13 : 0.28) + a.random() * 0.07
+    if (a.deck) {
+      // One aisle, one way. The goal moves along with the tram.
+      a.alert = true
+      a.route = [player.p]
+      return
+    }
     const was = a.alert
     const radius = was ? 23 : player.speed > 3 ? 18 : 14
     if (a.lure && d > 2.4) {
@@ -400,6 +449,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
   }
   function update(a, dt, safe) {
+    if (a.deck?.settle(a, dt)) return
     if (!a.health) {
       a.fall += dt
       return
@@ -459,7 +509,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       return
     }
     const walking = next && !inReach && Math.abs(angleDelta(a.yaw, direction(a.p, next))) < 1.24
-    const speed = walking ? (a.alert ? 2.91 : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
+    const speed = walking ? (a.alert ? (a.deck ? 2.2 : 2.91) : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
     a.pace += (speed - a.pace) * (1 - Math.exp(-dt * 12))
     if (!walking) return
     const l = gap(a.p, next)
@@ -501,7 +551,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
   function separate(dt) {
     for (const a of active)
       for (const b of active) {
-        if (a === b || !a.health || a.action || !b.health) continue
+        if (a === b || !a.health || a.action || !b.health || a.calm || b.calm || a.sit || b.sit) continue
         const d = gap(a.p, b.p)
         if (d >= 0.95 || Math.abs(a.p.y - b.p.y) > 1.1) continue
         const angle = d > 0.01 ? Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) : a.id
@@ -514,7 +564,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     hush -= dt
     if (!reached()) return
     for (const a of active) {
-      if (!a.health) continue
+      if (!a.health || (a.calm && !a.restless)) continue
       const d = Math.hypot(a.p.x - player.p.x, a.p.y - player.p.y, a.p.z - player.p.z)
       // Somebody who comes close does not wait for the long pause of a distant one.
       a.breath = Math.min(a.breath - dt, pause(d, a.alert, () => 1))
@@ -569,7 +619,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         if (home) actors[i] = a = actor(home, i, anchors[i].kind ?? i % 9)
         else actors[i] = false
       }
-      if (!a || gap(a.p, player.p) > 62) continue
+      if (!a || (!a.deck && gap(a.p, player.p) > 62)) continue
       if (player.story.phase === 'explore') update(a, dt, safe)
       active.push(a)
       if (a.alert && !safe) game.threat = true
