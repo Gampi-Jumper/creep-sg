@@ -11,21 +11,26 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
   - [x] Auf dem Marktplatz: Bratwurst-Alarm (19. Dezember 2026)
   - [x] In einem fahrenden Tram: Billettkontrolle (20. Dezember 2026)
   - [x] In der Aula der GBS: Ruhe im Schulzimmer! (20. Dezember 2026)
-  - [ ] Abschluss der Geschichte mit SG/03. Der Ort ist noch nicht festgelegt.
-- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Bei allen vier Missionen umgesetzt. Alle sechs Fächer des Inventars sind belegt, eine weitere Waffe braucht mehr Platz oder einen Tausch. (20. Dezember 2026)
+  - [x] In der Kathedrale als erste Mission überhaupt: Letzte Messe, mit Orgel, sieben Kerzen, Gemeinde, Mesmer und verschlossener Krypta (20. Dezember 2026)
+  - [ ] Idee, nicht beauftragt: Im Stadion «Nachspielzeit», erreichbar mit einem Extrabus ab der GBS, Belohnung Megafon (20. Dezember 2026)
+  - [ ] Idee, nicht beauftragt: Abschluss der Geschichte mit SG/03 in der Krypta der Kathedrale, «Rückfahrt nicht vorgesehen» (20. Dezember 2026)
+- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Bei allen fünf Missionen umgesetzt. Das Inventarrad hat acht Plätze, der achte ist für das Megafon aus dem Stadion vorgesehen. (20. Dezember 2026)
 
-Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Im Sonderzug standen die leeren Kapseln SG/02 und SG/03. SG/02 fuhr im Tram im Kreis und war vor dir wach. Der Bauplan der drei Kapseln war eine Abschlussarbeit an der GBS und trägt deine Unterschrift, mit einem Datum, an dem du schon geschlafen hast. SG/03 ist die Stimme am Funkgerät. Offen sind, wer die Kapseln von aussen geschlossen hat, wer unterschrieben hat und warum nur SG/01 gesund ist.
+Reihenfolge der Ideen: Kathedrale (umgesetzt), dann Stadion mit Extrabus, dann Finale in der Krypta. Rahmen der Geschichte: Im Sonderzug standen die leeren Kapseln SG/02 und SG/03. SG/02 fuhr im Tram im Kreis und war vor dir wach. Der Bauplan der drei Kapseln war eine Abschlussarbeit an der GBS und trägt deine Unterschrift, mit einem Datum, an dem du schon geschlafen hast. SG/03 ist die Stimme am Funkgerät. Offen sind, wer die Kapseln von aussen geschlossen hat, wer unterschrieben hat und warum nur SG/01 gesund ist.
 
 ## Teilweise umgesetzt
 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
-| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Massstab nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Dafür braucht das Inventar mehr Platz. |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Letzte Messe in der Kathedrale, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Weihrauchfass nach der Letzten Messe, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Massstab nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Ein Platz im Rad ist noch frei. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Weihrauchfass als Waffe: trifft bis zu sechs rundherum schwach, Rauch verlangsamt sie (20. Dezember 2026).
+- [x] Inventarrad mit acht Plätzen (20. Dezember 2026).
+- [x] Begehbarer Innenraum der Kathedrale mit Rotunde, Langhaus, Chor, Orgelempore und eigener Orgelmusik (20. Dezember 2026).
 - [x] Schlagbewegungen passend zur Reichweite: Koffer kurz und wuchtig, Massstab weit nach vorne. Sie folgen Änderungen in `work/waffen.json` von selbst (20. Dezember 2026).
 - [x] Natürlicheres Fallen und Liegen der besiegten Infizierten mit Körperphysik statt fester Bewegung (20. Dezember 2026).
 - [x] Flüssigere Bewegungen der Infizierten beim Laufen, Schlagen, Getroffenwerden und Sterben, weiterhin schlurfend und unheimlich (20. Dezember 2026).

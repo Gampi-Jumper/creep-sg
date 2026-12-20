@@ -1,4 +1,5 @@
-import { glove, guardPose, swingPose } from './glove.js'
+import { glove, guardPose, phaseOf, swingPose } from './glove.js'
+import { censerModel, heldCenser } from './censer.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup, weapons } from './inventory.js'
@@ -8,6 +9,7 @@ import { batteryModel, hammerModel, plug, tail } from './hammer.js'
 import { bolts } from './shock.js'
 import { rulerModel, length as ruler } from './ruler.js'
 import { schoolOrigin } from './venuePlan.js'
+import { churchFloor } from './cathedralPlan.js'
 
 // The same maple grain, chipped enamel and cloth tape are seen up close and on the pavement.
 function finish() {
@@ -211,11 +213,12 @@ function wiring(layer, mallet, sleeve) {
 }
 
 // A separate camera keeps the carried item at a consistent scale in buildings and on the tram.
+// indoors: the stage of a room by the name a floor item carries, true for the school.
 export function inventoryModel(scene, land, bag, indoors) {
   const item = batModel()
   const dropped = { bat: floorItem(scene, land, item, pickup) }
   const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel(true), square = rulerModel()
-  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01] }
+  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01], censer: [censerModel(), 0.42, 0.06] }
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
   const hand = group(layer)
@@ -244,7 +247,11 @@ export function inventoryModel(scene, land, bag, indoors) {
   hand.add(slat)
   slat.position.y = -0.07
   slat.rotation.y = 0.62
-  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat }
+  const thurible = new T.Group()
+  hand.add(thurible)
+  thurible.position.set(0, 0.06, 0)
+  const swingCenser = heldCenser(thurible)
+  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat, censer: thurible }
   let shown = 'bat'
   const fitArm = glove(layer, hand)
   const battery = wiring(layer, mallet, fitArm.sleeve)
@@ -260,7 +267,8 @@ export function inventoryModel(scene, land, bag, indoors) {
       for (const id in bag.floor)
         if (!dropped[id] && finds[id]) {
           const inside = bag.floor[id].indoors
-          dropped[id] = floorItem(inside ? indoors : scene, inside ? { ground: () => schoolOrigin } : land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
+          const floor = inside === 'church' ? churchFloor : schoolOrigin
+          dropped[id] = floorItem(inside ? indoors(inside) : scene, inside ? { ground: () => floor } : land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
           if (!inside) attach(dropped[id])
         }
       for (const id in dropped) {
@@ -289,6 +297,11 @@ export function inventoryModel(scene, land, bag, indoors) {
       guardPose(hand, raise, jolt, narrow, reduced)
       fitArm(narrow)
       battery(shown === 'hammer', charge, dt, reduced)
+      if (shown === 'censer') {
+        hand.position.y += 0.17
+        hand.position.x -= 0.03
+      }
+      swingCenser(shown === 'censer', reduced ? 0 : phaseOf(swing, weapon), t, dt)
       const clear = renderer.autoClear
       renderer.autoClear = false
       renderer.clearDepth()

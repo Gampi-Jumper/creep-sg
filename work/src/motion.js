@@ -2,6 +2,7 @@ import { awakening,pod,localPod } from './awakening.js'
 import { deckAt, stadiumWalk } from './arenaPlan.js'
 import { mallStep } from './mallPlan.js'
 import { schoolStep } from './schoolPlan.js'
+import { churchStep } from './cathedralPlan.js'
 import { designCourt } from './venuePlan.js'
 import { walkBore, portalStarts } from './ruckhalde.js'
 import { sites } from './sites'
@@ -54,7 +55,7 @@ export class Movement {
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
     if(place!==pod)this.story.travel()
-    this.school = this.mall = null
+    this.school = this.mall = this.church = null
     this.cart?.release()
     this.ride = null
     this.bore = false
@@ -113,7 +114,7 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || this.school || this.mall || this.cart?.held || !this.grounded || this.story.locked) return
+    if (this.ride || this.school || this.mall || this.church || this.cart?.held || !this.grounded || this.story.locked) return
     const {u,v}=localPod(this.p.x,this.p.z)
     if(Math.abs(u)<1.24 && v> -3.5 && v<1.2)return
     this.grounded = false
@@ -139,7 +140,7 @@ export class Movement {
       .clampLength(0, 1)
       .multiplyScalar(speed * boost)
     const length = walk.length()
-    if (!this.school && !this.mall && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
+    if (!this.school && !this.mall && !this.church && length > 0.01 && this.grounded && !this.tunnel && !this.bore) {
       const foot = (x, z) => {
         const terrace = deckAt(x,z)
         if (terrace != null) return Number.isFinite(terrace) ? terrace : p.y
@@ -154,9 +155,12 @@ export class Movement {
     const k = 1 - Math.exp(-dt * (this.grounded ? (length > 0.1 ? 10.8 : 14.7) : 2.35))
     v.x = mix(v.x, walk.x, k)
     v.z = mix(v.z, walk.z, k)
-    if (this.school || this.mall) {
+    if (this.school || this.mall || this.church) {
       if (this.mall) mallStep(this, dt)
-      else {
+      else if (this.church) {
+        this.avoidContact?.(p, v, dt)
+        churchStep(this, dt)
+      } else {
         this.avoidContact?.(p, v, dt)
         schoolStep(this, dt)
       }

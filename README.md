@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Letzte Messe in der Kathedrale.** Die Geschichte beginnt jetzt in der Kathedrale. Wer aus der Kapsel steigt, hört die Orgel spielen, und das Nordportal steht offen. Drinnen sitzt eine infizierte Gemeinde in den Bänken. Du holst am Ewigen Licht eine Flamme und zündest sieben Kerzen an, bis alle gleichzeitig brennen. Feuer hält die Gemeinde fern, im Dunkeln kommt sie näher. Wer rennt, verliert die Flamme, bei Durchzug schützt die rechte Maustaste sie. Ein infizierter Mesmer löscht jede Kerze, die er erreicht. Ein Schlag jagt ihn in die Sakristei zurück. Als Belohnung gibt es das Weihrauchfass: Es trifft alle rundherum schwach, und sein Rauch macht sie langsam. Das Inventarrad hat jetzt acht Plätze, einer bleibt für eine spätere Waffe frei.
+
 **20. Dezember 2026 · Schläge passen zur Reichweite.** Der Hartschalenkoffer schwingt nicht mehr weit nach vorne, sondern kurz und wuchtig vor dem Körper und sinkt danach schwer ab. Der Massstab kommt von oben über die Schulter und schiesst am gestreckten Arm nach vorne, dazu machst du einen kleinen Ausfallschritt. Beide Bewegungen richten sich nach der Reichweite in [work/waffen.json](work/waffen.json). Zurzeit sind das 2,2 m beim Koffer und 3,6 m beim Massstab.
 
 **20. Dezember 2026 · Infizierte fallen mit echtem Gewicht.** Besiegte Infizierte spielen keine feste Bewegung mehr ab. Der Körper wird schlaff, gibt in den Gelenken nach und fällt mit dem Schwung des letzten Schritts und deines Schlags. Manche kippen nach hinten, andere sacken zusammen oder fallen aufs Gesicht. Danach liegen sie so, wie sie gelandet sind, jeder anders. Wände, Randsteine, der Gang im Tram und Platzmangel beeinflussen den Fall.
@@ -111,6 +113,18 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Letzte Messe
+
+[Nordportal](outputs/Nachtfall-Nordportal.jpg) · [Kerzen in der Rotunde](outputs/Nachtfall-Kathedrale.jpg) · [Der Mesmer](outputs/Nachtfall-Mesmer.jpg) · [Orgelempore](outputs/Nachtfall-Orgelempore.jpg) · [Weihrauchfass](outputs/Nachtfall-Weihrauchfass.jpg)
+
+Die erste Mission. Vom Klosterplatz zeigt der Pfeil zum Nordportal der Kathedrale. Geh mit **E** hinein. Gleich hinter dem Portal liegt das Leuchtfeld. Drinnen ist der Raum nachgebaut: Rotunde mit Kuppel, Langhaus mit Seitenschiffen, Chor mit Gitter, Chorgestühl und Hochaltar, im Westen die Orgelempore. Licht kommt nur vom Mond durch die Südfenster, vom roten Ewigen Licht und von den Kerzen, die du anzündest.
+
+Hol mit **E** am Ewigen Licht unter der Kuppel eine Flamme und zünde damit die sieben Kerzen an. Am Ende müssen alle gleichzeitig brennen, bevor die Orgel nach 4 Minuten 45 Sekunden verstummt. An jeder brennenden Kerze holst du die Flamme neu. Nach der ersten Kerze kommt der Mesmer aus der Sakristei und löscht jede Kerze, die er erreicht. Ein Schlag jagt ihn zurück in die Sakristei, nach einer kurzen Pause kommt er wieder. Kommt er dir zu nahe, löscht er auch deine Flamme, ausser du blockst in seine Richtung.
+
+Rennen bläst die Flamme aus. Ab drei Kerzen zieht es, kurz nachdem die Orgel anschwillt: Dann die rechte Maustaste halten. Feuer hält die Gemeinde fern, an jeder brennenden Kerze bist du sicher. Ohne Flamme greift sie an. Bei fünf Kerzen steht die ganze Gemeinde auf. Brennen alle sieben, verstummt die Orgel, und der Mesmer kämpft selbst. Verlässt du die Kirche oder verstummt die Orgel, versuchst du es im Leuchtfeld erneut.
+
+Danach liegt unter der Kuppel das Weihrauchfass. Es trifft bis zu sechs Infizierte rundherum mit halber Kraft, und sein Rauch macht sie vier Sekunden lang langsamer. Die Krypta hinter dem Hochaltar bleibt verschlossen, unter der Tür dringt kaltes blaues Licht hervor. Spielstände von früher spielen erst die anderen Missionen weiter und führen danach in die Kathedrale.
 
 ### Ruhe im Schulzimmer!
 
@@ -366,14 +380,15 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen, Reaktion auf Treffer und berechnetem Fallen, bei dem jeder anders liegen bleibt. |
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
-| Missionen | Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
+| Missionen | Letzte Messe in der Kathedrale, Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 54 Automaten mit je 20 Fächern, davon 5 bis 7 gefüllt, neun Artikeln und klemmender Ausgabe. Gekauftes bleibt auch nach dem Laden weg. |
 | Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
-| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Inventar | Acht Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass, eines bleibt frei. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Das Weihrauchfass trifft rundherum schwach und bremst mit Rauch. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
-| Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
+| Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zur Orgel in der Kathedrale und weiter zum Rauch über dem Marktplatz. |
+| Kathedrale innen | Rotunde mit Kuppel und Fresken, Langhaus, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Orgelempore mit Pfeifen, Beichtstühle, 16 Bankreihen, Kerzen, Ewiges Licht, verschlossene Krypta. Eigene Orgelmusik. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
 | Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
@@ -393,13 +408,13 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 
-An den Aussentüren der Shopping Arena und der GBS **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
+An den Aussentüren der Shopping Arena, der GBS und am Nordportal der Kathedrale **E** oder **Betreten / Verlassen** verwenden. Im Gebäude sind Gehen und Rennen möglich. Treppen und Rollbänder lassen sich ohne Sprung begehen.
 
 Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Zum Umsehen die Maus bewegen oder die Pfeiltasten verwenden. **M** öffnet die Karte, **R** setzt dich zurück, **F** schaltet die Taschenlampe, **T** den Ton und **H** die Anzeigen. Mit **Esc** pausierst du und stellst die Bildqualität ein.
 
 ## Waffen selbst einstellen
 
-Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers und die Leben der Infizierten, von SG/02 und vom Lehrer. Infizierte haben 3 Leben.
+Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers, der Rauch des Weihrauchfasses (Dauer in Sekunden und Anteil des Tempos) und die Leben der Infizierten, von SG/02, vom Lehrer und vom Mesmer. Infizierte haben 3 Leben.
 
 1. Datei auf [GitHub](https://github.com/Gampi-Jumper/creep-sg/edit/main/work/waffen.json) öffnen, nur die Zahlen ändern, Kommastellen mit Punkt schreiben.
 2. Mit «Commit changes» auf `main` speichern. Cloudflare baut das Spiel neu, nach etwa einer Minute gilt der neue Wert online.
@@ -410,7 +425,7 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 
 - Die Stimmen sind vorab synthetisiert. Gewöhnliche Meldungen, Aufgaben und Einblendungen in der Bildmitte bleiben Text. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
 
-- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
+- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in die Kathedrale nur bis zur «Letzten Messe». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
@@ -423,7 +438,7 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Von den neuen Details in den Quartieren stammen nur Lage und Umriss aus der Vermessung. Höhen, Materialien, Zaunarten und Treppenstufen sind geschätzt. Welche Unterstände Bushaltestellen sind, leitet das Spiel aus Grösse und Lage am Trottoir ab. Autos, Balkone, Kamine, Anschläge und alle Spuren der Flucht sind erfunden. An schmalen Wegen bleibt eine Seite ohne Zaun.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen, Zufahrten, Pfeilerabstände, Farben und das Aussehen der Tunnelportale sind angenähert. Kleine Stege und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert. An vier verzweigten Übergängen endet der gerade Weg an einem Geländer. Die Portale der Mühleggbahn fehlen.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
@@ -432,9 +447,12 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
-- Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
+- Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Masse der Pfeiler, Gewölbe, Fresken, Altäre, Orgel und Ausstattung sind vereinfacht nachgebildet. Die Fresken sind nur angedeutet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Mesmer, Gemeinde und Orgelmusik sind erfunden.
+- Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Letzte Messe. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Regeln der Messe, die Wege zu allen Kerzen, das Rad mit acht Plätzen, die sitzende Gemeinde, Flamme, Rennen, Durchzug, Mesmer mit Flucht in die Sakristei, sieben Kerzen, Belohnung, Spielstand, das Verlassen der Kirche und die Treffer des Weihrauchfasses rundherum mit Rauch. Ältere Tests laufen mit der neuen Reihenfolge. Simulierte Testspieler gewinnen mit guter Route und Gegenwehr in 117 bis 190 Sekunden, mit schlechter Route oder ohne Gegenwehr verlieren sie. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Portal, Innenraum, Kuppel, Orgelempore, Chor, Gemeinde, Mesmer, Flamme in der Hand und das Weihrauchfass angeschaut, drinnen und draussen mit 60 Bildern pro Sekunde. Keine Browserfehler. Die Orgel ist nicht angehört, Safari nicht geprüft.
 
 20. Dezember 2026 · Fallen und Liegen der Infizierten. Beide Builds, `npm test` und `git diff --check` bestanden. Der Bewegungstest lässt 14 Körper fallen: Nichts springt, kein Gelenk gerät in den Boden oder weit durch eine Wand, alle kommen am Boden zur Ruhe, auf dem Rücken und auf dem Bauch, keine zwei gleich. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind einzelne Fälle Bild für Bild, zwölf Liegende nebeneinander, ein Kampf gegen vier Infizierte, die Aula und ein Treffer im fahrenden Tram angeschaut. Keine Browserfehler. Ganze Missionen sind nicht von Hand durchgespielt.
 
@@ -536,7 +554,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Letzte Messe» in der Kathedrale mit dem Weihrauchfass und dem Inventarrad mit acht Plätzen, die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
@@ -546,7 +564,7 @@ Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, 
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Der Abschluss der Geschichte mit SG/03 und eine Waffe dafür. Das Inventar ist voll, siehe [FEATURES.md](FEATURES.md).
+- Eine Mission im Stadion mit Extrabus ab der GBS und dem Megafon als Waffe für den freien achten Platz, danach der Abschluss der Geschichte in der Krypta. Siehe [FEATURES.md](FEATURES.md).
 
 Noch offen sind Sichtprüfungen der kleineren Brückenanschlüsse, der verzweigten Übergänge und der Weichen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen.
 

@@ -4,6 +4,8 @@ import {objectives,pod} from './awakening.js'
 import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
+import { churchDoor, churchLabel, useChurch } from './cathedralPlan.js'
+import { total as candleCount } from './messe.js'
 import { address } from './address'
 import { schoolXY } from './venuePlan.js'
 import { sites } from './sites'
@@ -258,6 +260,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     }
     const mall = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
+    const nave = !player.mall && !player.school && churchDoor(player)
     const found = !quest.run && bag.near(player)
     if (quest.action()) ;
     else if (found && bag.take(player)) {
@@ -267,7 +270,10 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     }
     else if (mall) enterMall(player,mall,player.shopping)
     else if (door) useDoor(player, door, player.interior.load())
-    else if (!player.school && !player.mall) interact(player)
+    else if (nave) {
+      player.cathedral.load()
+      useChurch(player)
+    } else if (!player.school && !player.mall && !player.church) interact(player)
     // Both hands stay on the trolley, and the keys stay pressed.
     if (quest.shop) return shopping()
     if (!game.busy) release()
@@ -289,6 +295,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       entry = player.trains.entry
     const shopping = mallDoor(player)
     const door = player.mall ? null : schoolDoor(player)
+    const nave = !player.mall && !player.school && churchDoor(player)
     const offer = quest.prompt()
     if (offer || quest.run) {
       $('rideBar').hidden = !offer
@@ -314,6 +321,13 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('rideVerb',player.mall ? 'Verlassen' : 'Betreten')
       return true
     }
+    if (nave) {
+      $('rideBar').hidden = $('rideAction').hidden = false
+      set('rideLine', 'Kathedrale')
+      set('rideInfo', 'Nordportal')
+      set('rideVerb', player.church ? 'Verlassen' : 'Betreten')
+      return true
+    }
     if(door){
       $('rideBar').hidden = $('rideAction').hidden = false
       set('rideLine',door.name)
@@ -321,7 +335,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('rideVerb',player.school ? 'Verlassen' : 'Betreten')
       return true
     }
-    const run = player.school || player.mall ? null : ride?.run || entry?.run
+    const run = player.school || player.mall || player.church ? null : ride?.run || entry?.run
     $('rideBar').hidden = !run || !!ride?.transition
     if ($('rideBar').hidden) return false
     const next = stopNames[run.next]
@@ -531,6 +545,24 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
           : '',
     )
   }
+  // The flame in words, because the eyes are busy with the dark.
+  function massPanel(run, brief) {
+    const left = Math.ceil(run.clock), boss = run.phase === 'boss', errand = quest.mass.errand
+    set('grillWave', brief ? 'So geht es' : boss ? 'Der Mesmer' : 'Kerzen ' + run.count + '/' + candleCount)
+    set('grillLeft', brief || boss ? '' : errand || (run.flame ? 'Flamme brennt' : 'Keine Flamme'))
+    set('grillScore', brief || boss ? '' : 'Orgel ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'))
+    $('grillScore').classList.toggle('tight', !brief && left <= 45)
+    const mood = brief || boss || !run.flame ? null
+      : run.draught === 'blow' ? ['stop', 'Durchzug! Rechte Maustaste halten']
+        : run.draught === 'warn' ? ['wait', 'Die Orgel schwillt an … gleich zieht es']
+          : run.unsteady ? ['wait', 'Langsam! Die Flamme flackert'] : null
+    $('gaze').hidden = !mood
+    if (mood) {
+      if ($('gaze').className !== mood[0]) $('gaze').className = mood[0]
+      set('gaze', mood[1])
+    }
+    warn(quest.strayed ? 'Zurück in die Kirche!' : !brief && !boss && left <= 30 ? 'Die Orgel verstummt bald!' : '')
+  }
   function missionPanels(unseen) {
     const { run, banner } = quest
     const note = quest.broadcast || quest.note
@@ -546,22 +578,24 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.mass && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length)
     set('coins', quest.coins + ' Fr.')
     set('boosts', active.map(([key, left]) => boosts[key].name + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('grill').hidden = !run
-    if (run?.kind !== 'school') $('gaze').hidden = true
+    if (run?.kind !== 'school' && run?.kind !== 'mass') $('gaze').hidden = true
     if (!run) return
-    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram', school = run.kind === 'school'
-    $('grillSteps').hidden = !brief || train || tram || school
+    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram', school = run.kind === 'school', mass = run.kind === 'mass'
+    $('grillSteps').hidden = !brief || train || tram || school || mass
     $('schoolSteps').hidden = !brief || !school
+    $('massSteps').hidden = !brief || !mass
     $('trainSteps').hidden = !brief || !train
     $('tramSteps').hidden = !brief || !tram
-    $('grill').classList.toggle('board', (train || tram || school) && !brief)
+    $('grill').classList.toggle('board', (train || tram || school || mass) && !brief)
     if (!tram) $('tramRules').hidden = true
     if (train) return stationPanel(run, brief)
     if (tram) return tramPanel(run, brief)
     if (school) return schoolPanel(run, brief)
+    if (mass) return massPanel(run, brief)
     set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
     const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
     const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length
@@ -610,6 +644,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         (Math.hypot(player.p.x-pod.x,player.p.z-pod.z)<20?'Klosterplatz':null) ||
         (player.mall && mallLabel(player.mall)) ||
         (player.school && schoolLabel(player.school)) ||
+        (player.church && churchLabel(player.church)) ||
         (player.ride ? 'Im Tram' : null) ||
         (player.bore ? 'Ruckhaldetunnel' : null) ||
         player.tunnel?.name ||

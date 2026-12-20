@@ -2,6 +2,28 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Letzte Messe in der Kathedrale am 20. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/cathedralPlan.js` | Grundriss im eigenen Rahmen der Kirche, Kerzen, Bänke, Hindernisse, Bewegung, Türen, Wegsuche, Sichtlinien |
+| `src/messe.js` | Regeln ohne Darstellung: Flamme, Kerzen, Durchzug, Orgelzeit, Stufen, Medaillen |
+| `src/massQuest.js` | Mission: Gemeinde, Mesmer, Licht, Ablauf, Hinweise, Ziel für den Pfeil |
+| `src/nave.js` | Innenraum als eigene Szene mit eigenem Shader, gebackenen Schatten und zehn Lichtquellen |
+| `src/naveModels.js` | Flammen, Ewiges Licht, Kryptalicht, Flamme in der Hand, Licht für die Figuren, Nordportal draussen |
+| `src/censer.js` | Weihrauchfass als Fund, in der Hand und als Rauch um getroffene Infizierte |
+| `src/organ.js` | Orgel mit Web Audio: eigener Choral in d-Moll, vier Register, Tremulant, Hall. Mit der Abnutzung fallen Töne aus |
+
+**Rahmen.** Die Kirche hat ein eigenes Koordinatensystem: Ursprung unter der Kuppel, x nach Osten zum Chor, z nach Süden, gedreht um `church.angle` (0,31). `churchXY` rechnet Stadt in Kirche um, `inCity` zurück. `player.p` bleibt in Stadtkoordinaten, `player.church` hält die Lage im Raum. Die Bühne der Szene ist um `−church.angle` gedreht und um die Bodenhöhe 24,72 m gesenkt, damit die Figuren in Stadtkoordinaten bleiben können.
+
+**Licht.** Draussen sichtbare Modelle, die nach `mist()` entstehen, brauchen `haze.attach(root)`, sonst bleiben Lambert-Materialien unsichtbar. Das Nordportal hängt deshalb über `drawPortal(..., haze.attach)`. Die Figuren drinnen bekommen ein Halbkugellicht, die drei nächsten Flammen, die Flamme in der Hand und die Taschenlampe.
+
+**Schwierigkeit.** Simulierte Testspieler mit guter Route, Gegenwehr und Schutz vor Durchzug gewinnen in 117 bis 190 Sekunden. Mit schlechter Route oder ohne Gegenwehr verstummt die Orgel nach 285 Sekunden. Die Stellgrössen stehen in `messe.js` (Zeit, Durchzug, Stufen) und `massQuest.js` (`glare`, `busy`, `daze`, Tempo des Mesmers). Ein Schlag schickt den Mesmer in die Sakristei, weitere Schläge unterwegs zählen nicht.
+
+**Reihenfolge.** Die Messe steht vor dem Bratwurst-Alarm. Spielstände mit Grill-Medaille überspringen sie zunächst und führen nach der GBS in die Kathedrale. Das Leuchtfeld auf dem Marktplatz bleibt dunkel, solange weder Messe noch Grill geschafft sind.
+
+**Waffe und Rad.** `waffen.json` hat neu `weihrauchfass`, `rauch` (Dauer, Anteil des Tempos) und `leben.mesmer`. Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte bleibt leer.
+
 ## Funk und Durchsagen am 20. Dezember 2026
 
 Die neun Zeilen von SG/03 stammen aus `src/quest.js`, die beiden Zeitansagen aus `src/stationQuest.js`. Nur diese Nachrichten im Feld unter dem Auftrag haben eine Clip-Kennung. `quest.broadcast` hält Text und Kennung zusammen. Gewöhnliche Hinweise warten bis zum Ende der Einblendung. Wird eine neue Mission betreten, kommt der unterbrochene Funkspruch wieder an den Anfang der Warteschlange.

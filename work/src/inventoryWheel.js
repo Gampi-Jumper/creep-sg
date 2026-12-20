@@ -26,6 +26,12 @@ const icons = {
     <path fill="currentColor" fill-opacity=".16" d="M-15 -29H15V-22H-15Z"/>
     <path d="M-3.500 -14H0M-3.500 -7H1M-3.500 0H0M-3.500 7H1M-3.500 14H0M-3.500 21H1"/>
   </g>`,
+  censer: `<g stroke-width="2">
+    <path d="M0 -30V-22M-2 -24L-11 -5M2 -24L11 -5M0 -24V-15"/>
+    <path fill="currentColor" fill-opacity=".16" d="M-11 -5Q-8 -15 0 -16Q8 -15 11 -5Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M-13 -5H13Q13 6 6 11H-6Q-13 6 -13 -5Z"/>
+    <path d="M-4 11V15H4V11M-8 17H8M15 -14q4 -4 0 -8t0 -8M20 -3q3 -3 0 -6"/>
+  </g>`,
   hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
     <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
     <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>
@@ -38,8 +44,8 @@ function ring() {
       const angle = (i * 360) / slots.length
       // Leave a narrow gutter between sectors, rotate artwork back upright.
       return `<g class="sector" transform="rotate(${angle})">
-      <path class="wedge" d="M182 -102A209 209 0 0 1 182 102L96 53A110 110 0 0 0 96 -53Z"/>
-      <path class="rim" d="M179 -99A205 205 0 0 1 179 99"/>
+      <path class="wedge" d="M194.06 -77.51A209 209 0 0 1 194.06 77.51L102.44 40.08A110 110 0 0 0 102.44 -40.08Z"/>
+      <path class="rim" d="M190.9 -74.8A205 205 0 0 1 190.9 74.8"/>
       <g transform="translate(157 0) rotate(${-angle})">
         <path class="vacant" d="M-5 0H5"/>
         ${id ? `<g class="symbol">${icons[id]}</g>` : ''}

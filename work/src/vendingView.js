@@ -59,7 +59,7 @@ export function vendingView(quest, player, sound, scene, stage) {
   }
   function closest() {
     const { x, z } = player.p, floor = player.school?.floor
-    const visible = (m) => (m.indoors ? floor === 0 : !player.school && !player.mall)
+    const visible = (m) => (m.indoors ? floor === 0 : !player.school && !player.mall && !player.church)
     return machines.find((m) => Math.hypot(m.x - x, m.z - z) < 14 && visible(m)) || null
   }
   function say(title, info, price = '', word = '', tone = '') {

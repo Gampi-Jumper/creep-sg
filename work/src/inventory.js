@@ -9,13 +9,14 @@ export const pickup = {
   z: z - 3.5 * Math.cos(yaw) + 0.32 * Math.sin(yaw),
   yaw: yaw + 0.32,
 }
-export const slots = ['bat', 'tongs', 'case', 'hands', 'hammer', 'ruler']
-export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hammer: 'Nothammer', ruler: 'Massstab', hands: 'Leere Hände' }
+// Eight places, the first one to the right and then clockwise. The last one waits for a later mission.
+export const slots = ['bat', 'tongs', 'case', 'hammer', 'hands', 'ruler', 'censer', null]
+export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Hartschalenkoffer', hammer: 'Nothammer', ruler: 'Massstab', censer: 'Weihrauchfass', hands: 'Leere Hände' }
 
 // Everything that can be tuned stands in waffen.json, with German names for editing
 // by hand. balance.js checks it during the build. Reach in metres, damage, seconds of
 // one swing, the most targets of a blow, and what a blocked hit costs.
-const { waffen, stromschlag, leben } = parse(JSON.stringify(data))
+const { waffen, stromschlag, rauch, leben } = parse(JSON.stringify(data))
 // contact is the share of the swing before the blow lands, fixed by the animation.
 const weapon = (w, contact, more) => ({
   time: w.schlagdauer, contact: w.schlagdauer * contact, reach: w.reichweite, damage: w.schaden, targets: w.ziele, block: w.blockkosten, ...more,
@@ -31,7 +32,10 @@ export const weapons = {
   // The T-square of the teacher, called Massstab. Outreaches the lunge of the
   // infected, which starts at 2.61 m. With more than one target it goes on in a line.
   ruler: weapon(waffen.massstab, 0.375, { line: 0.34 }),
+  // Swung round on its chain: everybody all around, weakly, and the smoke slows them down.
+  censer: weapon(waffen.weihrauchfass, 0.5, { sweep: Math.PI, whirl: true, smoke: true }),
 }
+export const smoke = { time: rauch.dauer, pace: rauch.tempo }
 export const current = {
   stun: stromschlag.laehmung,
   chief: stromschlag.laehmungAnfuehrer,
@@ -40,9 +44,9 @@ export const current = {
   others: stromschlag.laehmungSprung,
   reload: stromschlag.ladezeit,
 }
-export const vigour = { infected: leben.infizierte, sg02: leben.sg02, teacher: leben.lehrer }
+export const vigour = { infected: leben.infizierte, sg02: leben.sg02, teacher: leben.lehrer, sexton: leben.mesmer }
 // Rewards stay with the player after a death. The bat returns to the capsule.
-const rewards = new Set(['tongs', 'case', 'hammer', 'ruler'])
+const rewards = new Set(['tongs', 'case', 'hammer', 'ruler', 'censer'])
 
 export function inventory() {
   const owned = new Set(['hands'])
@@ -55,9 +59,10 @@ export function inventory() {
       player.ride || player.mall || player.tunnel || player.bore || player.school?.floor
     )
       return false
+    const room = player.church ? 'church' : player.school ? true : undefined
     for (const id in floor)
       // A wall between two things that are close on the map.
-      if (!owned.has(id) && !floor[id].indoors === !player.school && Math.hypot(player.p.x - floor[id].x, player.p.z - floor[id].z) <= 2.35) return id
+      if (!owned.has(id) && floor[id].indoors === room && Math.hypot(player.p.x - floor[id].x, player.p.z - floor[id].z) <= 2.35) return id
     return false
   }
   return {

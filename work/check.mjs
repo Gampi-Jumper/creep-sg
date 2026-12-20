@@ -1213,6 +1213,10 @@ import { grill, machines } from './src/questSites.js'
   let dice = 0.9
   const q = quest({ player, bag, game, sound: {}, random: () => dice })
   q.load()
+  at(grill.field)
+  q.tick(0.01)
+  assert.equal(q.run, null, 'Ohne die Kathedrale bleibt der Marktplatz dunkel')
+  q.load({ medals: { mass: 1 } })
   const enter = () => {
     at(grill.field, 9)
     q.tick(0.01)
@@ -1849,7 +1853,8 @@ import { depot as trainSite, tramway } from './src/questSites.js'
   bag.restore(['bat'], 'bat')
   const q = quest({ player, bag, game, sound: {}, random: voiceDice(11) })
   // The arrow follows the story.
-  for (const [medals, target] of [[{}, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, entrance], [{ grill: 1, train: 1, tram: 1, school: 1 }, null]]) {
+  // Games from before the cathedral was built find it once everything else is done.
+  for (const [medals, target] of [[{}, doorstep], [{ mass: 1 }, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, entrance], [{ grill: 1, train: 1, tram: 1, school: 1 }, doorstep], [{ mass: 1, grill: 1, train: 1, tram: 1, school: 1 }, null]]) {
     q.load({ medals })
     assert.equal(q.target, target)
   }
@@ -2209,7 +2214,7 @@ import { schoolXY } from './src/venuePlan.js'
     tick()
     for (const a of game.guests) if (!a.calm && a.health && n % 20 === 0) a.health = Math.max(0, a.health - 1)
   }
-  assert.deepEqual([q.run, boss.health, q.medals.school > 0, q.coins > 0, q.target], [null, 0, true, true, null])
+  assert.deepEqual([q.run, boss.health, q.medals.school > 0, q.coins > 0, q.target], [null, 0, true, true, doorstep], 'Ohne Kathedrale führt der Pfeil danach dorthin')
   assert.deepEqual([bag.floor.ruler, game.siege, game.aboard], [squareSpot, false, null])
   pass(16)
   assert.ok(game.guests.every((a) => !a.health || a.gone), 'Am Schluss ist die Aula leer')
@@ -2242,4 +2247,195 @@ import { schoolXY } from './src/venuePlan.js'
   assert.ok(q.run === null && q.banner.text.includes('geschwänzt'))
   assert.equal(aisles.length, 3)
   console.log('Ruhe im Schulzimmer · Regeln, Wege, Klasse, Folien, Eintrag, Pause, Kampf, zweiter Anlauf und Massstab')
+}
+
+import { messe, total as candleTotal, stages as massStages, draught as massDraught } from './src/messe.js'
+import { candles, churchStep, churchXY, doorstep, free as churchFree, inCity, place as nave, standInChurch, wayTo } from './src/cathedralPlan.js'
+import { glare } from './src/massQuest.js'
+import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as stamina, smoke as incenseSmoke } from './src/inventory.js'
+{
+  // Rules: seven at once, the sexton at the first, draughts from the third.
+  const run = messe(voiceDice(5))
+  assert.deepEqual([run.kindle(), run.light(0)], [false, []], 'Vor dem Start brennt nichts')
+  run.start()
+  assert.deepEqual([run.light(0), run.kindle()], [[], true], 'Ohne Flamme kein Licht')
+  assert.deepEqual(run.light(0), ['lit', 'sexton'])
+  assert.deepEqual([run.snuff(0), run.count, run.best, run.light(0)], [true, 0, 1, ['lit']], 'Der Rekord zählt, nicht die erste Kerze')
+  const ran = []
+  for (let t = 0; t < 0.3; t += 0.02) ran.push(...run.tick(0.02, { pace: 4.8 }))
+  assert.equal(run.flame, true, 'Ein kurzer Sprint geht noch')
+  for (let t = 0; t < 0.3; t += 0.02) ran.push(...run.tick(0.02, { pace: 4.8 }))
+  assert.deepEqual([run.flame, ran], [false, ['flicker', 'ran']])
+  run.kindle()
+  for (let i = 1; i < candleTotal - 1; i++) run.light(i)
+  const gusts = []
+  for (let t = 0; t < 60 && run.flame; t += 0.05) gusts.push(...run.tick(0.05, { pace: 1.7, shielded: run.draught === 'warn' }))
+  assert.deepEqual(gusts.slice(0, 3), ['draught', 'gust', 'blown'], 'Wer im Durchzug nicht schützt, verliert die Flamme')
+  run.kindle()
+  for (let t = 0; t < 60; t += 0.05) run.tick(0.05, { pace: 1.7, shielded: true })
+  assert.equal(run.flame, true, 'Mit der Hand davor hält sie')
+  assert.deepEqual(run.light(candleTotal - 1), ['lit', 'complete'])
+  assert.deepEqual([run.phase, run.finish(), run.medal(0), run.medal(3)], ['boss', true, 3, 2])
+  const late = messe(voiceDice(2))
+  late.start()
+  for (let t = 0; t < 400 && !late.over; t += 0.5) late.tick(0.5)
+  assert.ok(late.phase === 'lost' && late.reason.includes('Orgel'))
+  assert.ok(Object.values(massStages).every((n) => n < candleTotal) && massDraught.bare < massDraught.blow)
+
+  // Every candle can be reached from the portal, and back.
+  for (const c of [nave.source, ...candles]) {
+    // wayTo gives the next corners only, so walk along them.
+    const at = { ...nave.field }
+    for (let i = 0; i < 600 && Math.hypot(at.x - c.x, at.z - c.z) > 1.2; i++) {
+      const [next] = wayTo(at, c), d = Math.hypot(next.x - at.x, next.z - at.z), k = Math.min(1, 0.3 / (d || 1))
+      at.x += (next.x - at.x) * k
+      at.z += (next.z - at.z) * k
+    }
+    assert.ok(Math.hypot(at.x - c.x, at.z - c.z) <= 1.2, c.name)
+    assert.ok(churchFree(c.x, c.z + 0.9) || churchFree(c.x + 0.9, c.z) || churchFree(c.x - 0.9, c.z) || churchFree(c.x, c.z - 0.9), c.name)
+  }
+  const there = inCity(nave.altar), back = churchXY(there.x, there.z)
+  assert.ok(Math.hypot(back.x - nave.altar.x, back.z - nave.altar.z) < 1e-9)
+
+  // The wheel has eight places. The censer is at the top, the last one stays free.
+  assert.deepEqual([wheelSlots.length, wheelSlots[wheelAt(0, -1, 0.1)], wheelSlots[wheelAt(1, 0, 0.1)], wheelSlots.at(-1)], [8, 'censer', 'bat', null])
+  assert.ok(arsenal.censer.sweep >= Math.PI && arsenal.censer.smoke && arsenal.censer.targets >= 5 && arsenal.censer.damage < arsenal.bat.damage)
+
+  // The mission with the real floor plan.
+  const story = awakening(false)
+  story.travel()
+  const flat = { update() {}, ground: () => 0 }
+  const player = {
+    p: new Vector3(), v: new Vector3(), yaw: 0, pitch: 0, story, keys: new Set(), clear() { this.keys.clear() }, tunnel: null, ride: null, school: null, church: null, city: flat, land: flat,
+    get speed() { return Math.hypot(this.v.x, this.v.z) },
+    reset(q) {
+      this.p.set(q.x, 0, q.z)
+      this.church = null
+    },
+  }
+  const open = { spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => true, walk: () => true, release() {}, move: () => true, *route(a, b) { return [b] } }
+  const bag = inventory(), chimes = []
+  const game = encounters(player, bag, { effect() {} }, open, [{ x: 5000, z: 5000 }])
+  game.begin({})
+  story.travel()
+  bag.restore(['bat'], 'bat')
+  const q = quest({ player, bag, game, sound: { chime: (kind) => chimes.push(kind) }, random: voiceDice(41) })
+  q.load()
+  const tick = (dt = 1 / 30) => {
+    player.v.set(0, 0, 0)
+    if (player.church) churchStep(player, dt)
+    game.step(dt)
+    q.tick(dt)
+  }
+  const pass = (seconds) => {
+    for (let t = 0; t < seconds; t += 1 / 30) tick()
+  }
+  const to = (spot) => {
+    standInChurch(player, spot)
+    tick(0.001)
+  }
+  assert.deepEqual([q.target, q.objective[0]], [doorstep, 'Wo sind alle hin?'], 'Die Geschichte beginnt in der Kathedrale')
+  to(nave.retry)
+  const seated = game.guests.length
+  assert.ok(seated >= 16 && game.guests.every((a) => a.calm && a.sit === 1), 'Die Gemeinde sitzt schon da')
+  to(nave.field)
+  assert.deepEqual([q.run?.kind, q.run.phase, q.prompt().verb], ['mass', 'brief', 'Anfangen'])
+  q.action()
+  to(nave.source)
+  assert.equal(q.prompt().verb, 'Flamme nehmen')
+  q.action()
+  assert.ok(q.mass.flame)
+  // The first candle wakes the sexton in the sacristy.
+  const spot = (c) => {
+    for (const [dx, dz] of [[0, -0.9], [0, 0.9], [0.9, 0], [-0.9, 0]]) if (churchFree(c.x + dx, c.z + dz)) return { x: c.x + dx, z: c.z + dz }
+  }
+  to(spot(candles[0]))
+  assert.deepEqual(q.prompt().verb, 'Anzünden')
+  q.action()
+  const sexton = q.mass.sexton
+  assert.ok(sexton && q.run.lit[0] && chimes.includes('kindle'))
+  assert.ok(Math.hypot(sexton.p.at.x - nave.sacristy.x, sexton.p.at.z - nave.sacristy.z) < 0.5)
+  // Awake ones back away from the candle and wait at the edge of the light.
+  const woken = game.guests.find((a) => !a.calm && !a.sexton)
+  assert.ok(woken, 'Die erste Kerze weckt jemanden')
+  const c0 = candles[0]
+  game.board(woken.deck, c0.x + 1.2, c0.z, 2, { health: 3 })
+  const shy = game.guests.at(-1)
+  shy.calm = false
+  for (let i = 0; i < 30; i++) shy.deck.settle(shy, 1 / 30)
+  assert.ok(Math.hypot(shy.p.at.x - c0.x, shy.p.at.z - c0.z) > 1.4, 'Feuer hält sie fern')
+  shy.health = 0
+  // The sexton puts out what he reaches. A blow keeps him away for a while.
+  sexton.p.set(0, 0, 0)
+  const next = spot(c0)
+  standInChurch(player, nave.altar)
+  Object.assign(sexton.p, inCity(next))
+  sexton.p.at = next
+  pass(2.5)
+  assert.deepEqual([q.run.lit[0], q.run.snuffed, chimes.includes('snuff')], [false, 1, true], 'Der Mesmer löscht die Kerze')
+  sexton.health = 1
+  tick()
+  assert.ok(sexton.fleeing && sexton.dazed > 1 && sexton.health > 100, 'Ein Schlag jagt ihn in die Sakristei')
+  sexton.dazed = 0
+  for (let t = 0; t < 120 && sexton.fleeing; t += 1 / 30) {
+    game.step(1 / 30)
+    q.tick(1 / 30)
+  }
+  assert.ok(!sexton.fleeing && sexton.dazed > 4 && Math.hypot(sexton.p.at.x - nave.sacristy.x, sexton.p.at.z - nave.sacristy.z) < 1.2, 'Dort verschnauft er')
+  // Running puts out the own flame.
+  player.keys.add('KeyW')
+  player.v.set(4.83, 0, 0)
+  for (let t = 0; t < 1 && q.mass.flame; t += 1 / 30) {
+    player.v.set(4.83, 0, 0)
+    game.step(1 / 30)
+    q.tick(1 / 30)
+  }
+  player.keys.clear()
+  assert.equal(q.mass.flame, false)
+  // All seven, one after another, then the sexton himself.
+  sexton.dazed = 1e9
+  for (let i = 0; i < candleTotal; i++) {
+    to(nave.source)
+    q.action()
+    to(spot(candles[i]))
+    q.action()
+  }
+  assert.deepEqual([q.run.phase, sexton.health, game.guests.filter((a) => !a.calm && a.health && !a.sexton).length], ['boss', stamina.sexton, 0])
+  sexton.health = 0
+  tick()
+  assert.ok(!q.run && q.medals.mass && bag.floor.censer?.indoors === 'church')
+  assert.ok(q.target === null || q.target !== doorstep)
+  to(nave.reward)
+  assert.equal(bag.near(player), 'censer')
+  player.church = null
+  player.p.set(5000, 0, 5000)
+  assert.ok(!bag.near(player), 'Im Freien liegt das Fass nicht')
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.equal(q.medals.mass, undefined)
+  q.load(copy)
+  assert.ok(q.medals.mass && bag.floor.censer)
+  // Leaving through the portal ends the mass.
+  q.load({})
+  to(nave.retry)
+  to(nave.field)
+  q.action()
+  assert.equal(q.run?.phase, 'mass')
+  player.church = null
+  player.p.set(doorstep.x, 0, doorstep.z)
+  q.tick(0.01)
+  assert.ok(q.run === null && q.banner.text.includes('verlassen'))
+  // The censer hits everybody around, weakly, and its smoke slows them down.
+  {
+    const near = encounters({ ...player, church: null, p: new Vector3(), yaw: 0, reset() {} }, bag, { effect() {} }, {
+      spawn: (p) => new Vector3(p.x, 0, p.z), sight: () => true, walk: () => true, move: (p, x, z) => ((p.x += x), (p.z += z), true),
+    }, [{ x: 0, z: -1.4 }, { x: 0, z: 1.4 }, { x: 1.4, z: 0 }])
+    bag.restore(['censer'], 'censer')
+    near.strike()
+    for (let i = 0; i < 40; i++) near.step(1 / 30)
+    const hit = near.actors.filter((a) => a && a.health < stamina.infected)
+    assert.equal(hit.length, 3, 'Vorne, hinten und daneben')
+    assert.ok(hit.every((a) => a.health === stamina.infected - arsenal.censer.damage && a.slowed > incenseSmoke.time - 1.5))
+  }
+  console.log('Letzte Messe · Regeln, Wege, Rad mit 8 Plätzen, Gemeinde, Flamme, Mesmer, sieben Kerzen, Weihrauchfass')
 }

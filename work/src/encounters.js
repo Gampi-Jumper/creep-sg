@@ -6,7 +6,7 @@ import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
 import { world } from './hub.js'
 import { venues } from './venuePlan.js'
 import { newSeed } from './patrols.js'
-import { current, vigour, weapons } from './inventory.js'
+import { current, smoke, vigour, weapons } from './inventory.js'
 import { mouths, underNavigation } from './underNavigation.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
@@ -24,7 +24,7 @@ export const origins = [
   { x: -953, z: 718 },
 ]
 const direction = (a, b) => Math.atan2(b.x - a.x, b.z - a.z)
-const outside = (p) => !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
+const outside = (p) => !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride
 
 // The raised bat stops every hit from the front, but two or three of them use up
 // the strength. A broken guard has to recover before it can be raised again.
@@ -55,8 +55,9 @@ function actor(home, id, kind) {
     side: 0,
     recoilTime: 0.2,
     stagger: 0,
-    // Seconds left with the current of the hammer in the body.
+    // Seconds left with the current of the hammer in the body, and in the smoke of the censer.
     shocked: 0,
+    slowed: 0,
     fall: 0,
     room: null,
     foot: 0,
@@ -94,7 +95,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (!below.has(a.tunnel)) below.set(a.tunnel, { ...underNavigation(a.tunnel), mouths: mouths(a.tunnel) })
     return below.get(a.tunnel)
   }
-  const on = (deck) => (deck.room ? !!player.school : !!player.ride)
+  const on = (deck) => (deck.inside ? deck.inside() : deck.room ? !!player.school : !!player.ride)
   const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride) || (!!game.aboard && on(game.aboard))
   const level = (a) => (a.deck ? on(a.deck) : a.tunnel === (player.tunnel || null))
   const game = {
@@ -338,6 +339,12 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     const struck = targets.filter((t) => !blow.line || Math.abs(angleDelta(targets[0].bearing, t.bearing)) < blow.line).slice(0, blow.targets)
     for (const { a } of struck) hurt(a, blow.damage * (game.power || 1))
     if (blow.shock && struck.length && game.charge >= 1) discharge(struck[0].a)
+    // The smoke reaches further than the censer, and also those it did not hit.
+    if (blow.smoke) {
+      const clouded = actors.filter((a) => a?.health && !a.calm && gap(a.p, p) < blow.reach + 0.6 && Math.abs(p.y - a.p.y) < 1 && level(a))
+      for (const a of clouded) a.slowed = smoke.time
+      game.onSmoke?.(clouded)
+    }
   }
   // The first one gets the full current, the closest ones around him the rest of it.
   function discharge(a) {
@@ -485,6 +492,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     }
   }
   function update(a, dt, safe) {
+    // In the smoke everything takes longer, walking, turning and striking.
+    if (a.slowed > 0) {
+      a.slowed = Math.max(0, a.slowed - dt)
+      dt *= smoke.pace
+    }
     if (a.deck?.settle(a, dt)) return
     if (!a.health) {
       a.fall += dt

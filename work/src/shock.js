@@ -53,7 +53,7 @@ export function bolts(parent, max = 160) {
 }
 
 // The current of the emergency hammer, seen on everybody it has caught.
-export function shocks(scene, game, player, indoors = scene) {
+export function shocks(scene, game, player, indoors = () => null) {
   const arcs = bolts(scene), { random } = arcs
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const from = vec(), to = vec()
@@ -78,7 +78,7 @@ export function shocks(scene, game, player, indoors = scene) {
     // A calmer flicker for everybody who asked for less motion.
     wait = reduced ? 0.25 : 0.045
     arcs.clear()
-    const home = player.school ? indoors : scene
+    const home = indoors(player) || scene
     if (arcs.mesh.parent !== home) home.add(arcs.mesh)
     for (const { a, b } of jumps) {
       from.set(a.p.x, a.p.y + 1.1, a.p.z)

@@ -11,6 +11,7 @@ import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
 import { machines } from './questSites.js'
 import { place } from './schulzimmer.js'
+import { candles, church, hall, rounds, solids } from './cathedralPlan.js'
 
 const hallSpot = place.machine
 import border from '../assets/edge.json'
@@ -200,6 +201,61 @@ function miniMap(player, land, stops, drawRails, game, quest) {
   shade.addColorStop(1, '#04131faa')
   return time => {
     const { p, yaw } = player
+    if (player.church) {
+      const { x, z } = player.church
+      c.fillStyle = '#0d1c23'
+      c.fillRect(0, 0, 400, 400)
+      c.save()
+      c.translate(200, 200)
+      c.rotate(-yaw - church.angle)
+      c.scale(8.5, 8.5)
+      c.translate(-x, -z)
+      c.fillStyle = '#526367'
+      c.fillRect(-hall.end, -hall.half, 2 * hall.end, 2 * hall.half)
+      c.beginPath()
+      c.arc(0, 0, hall.round, 0, 7)
+      c.fill()
+      c.fillStyle = '#17252b'
+      for (const [u, v, w, d] of solids) c.fillRect(u - w / 2, v - d / 2, w, d)
+      for (const [u, v, r] of rounds) {
+        c.beginPath()
+        c.arc(u, v, r, 0, 7)
+        c.fill()
+      }
+      // Burning candles in gold, the others grey. The eternal light is always red.
+      const lit = quest.mass.lit
+      candles.forEach((k, i) => {
+        c.beginPath()
+        c.arc(k.x, k.z, lit[i] ? 0.8 : 0.55, 0, 7)
+        c.fillStyle = lit[i] ? '#ffc65a' : '#7a776c'
+        c.fill()
+        c.strokeStyle = lit[i] ? '#fff3c8' : '#22282a'
+        c.lineWidth = 0.18
+        c.stroke()
+      })
+      c.beginPath()
+      c.arc(0, 0, 0.7, 0, 7)
+      c.fillStyle = '#e0352b'
+      c.fill()
+      for (const a of game.guests) {
+        if (!a.deck?.church || !a.health || a.gone || !a.p.at || (a.calm && !a.sexton)) continue
+        c.beginPath()
+        c.arc(a.p.at.x, a.p.at.z, a.sexton ? 0.7 : 0.45, 0, 7)
+        c.fillStyle = '#ff4a35'
+        c.fill()
+        if (a.sexton) {
+          c.strokeStyle = '#fff0e8'
+          c.lineWidth = 0.2
+          c.stroke()
+        }
+      }
+      c.restore()
+      c.fillStyle = shade
+      c.fillRect(0, 0, 400, 400)
+      pin(c, 200, 200, 26)
+      if (quest.target) bearing(c, player, quest.target, time)
+      return
+    }
     if (player.school || player.mall) {
       const {x,z,levels,floor}=player.school || player.mall
       c.fillStyle='#0d1c23'

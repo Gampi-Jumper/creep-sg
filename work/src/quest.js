@@ -7,10 +7,11 @@ import { depot, grill, machines, tramway } from './questSites.js'
 import { stationMission } from './stationQuest.js'
 import { tramMission } from './tramQuest.js'
 import { field as classField, reward as square, schoolMission } from './schoolQuest.js'
+import { field as massField, massMission, reward as censerSpot } from './massQuest.js'
 
 export const medalNames = ['', 'Bronze', 'Silber', 'Gold']
 const prize = [0, 5, 10, 20]
-const outside = (p) => p.story.phase === 'explore' && !p.school && !p.mall && !p.tunnel && !p.bore && !p.ride
+const outside = (p) => p.story.phase === 'explore' && !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride
 const front = (m, d = 0.95) => ({ x: m.x + Math.sin(m.yaw) * d, z: m.z + Math.cos(m.yaw) * d })
 // Seconds until something is eaten. Both hands are busy for so long.
 export const bite = 1
@@ -35,7 +36,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.run?.kind === 'train') return ['Anschluss verpasst', station.objective()]
       if (q.run?.kind === 'tram') return ['Billettkontrolle', tram.objective()]
       if (q.run?.kind === 'school') return ['Ruhe im Schulzimmer!', school.objective()]
+      if (q.run?.kind === 'mass') return ['Letzte Messe', mass.objective()]
       if (q.run) return ['Bratwurst-Alarm', step(q.run)]
+      if (upcoming() === 'mass')
+        return q.medals.school
+          ? ['Wer spielt da Orgel?', 'In der Kathedrale am Klosterplatz brennt noch keine Kerze.']
+          : ['Wo sind alle hin?', player.church ? 'Die Orgel spielt von selbst. Das Leuchtfeld liegt gleich hinter dem Portal.' : 'In der Kathedrale spielt jemand Orgel. Das Nordportal steht offen.']
       if (!q.medals.grill)
         return ['Was ist mit St. Gallen passiert?', 'Suche nach Lebenszeichen. Über dem Marktplatz steigt Rauch auf.']
       if (!q.medals.train)
@@ -50,9 +56,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     get target() {
       if (player.story.phase !== 'explore') return null
       if (!q.run) {
-        const [kind, field] = missions.find(([kind]) => !q.medals[kind]) || []
-        return kind === 'school' ? school.target : field || null
+        const kind = upcoming(), [, field] = missions.find(([k]) => k === kind) || []
+        return kind === 'school' ? school.target : kind === 'mass' ? mass.target : field || null
       }
+      if (q.run.kind === 'mass') return mass.target
       if (q.run.kind === 'train') return station.target
       if (q.run.kind === 'tram') return tram.target
       if (q.run.kind === 'school') return school.target
@@ -80,6 +87,9 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     get school() {
       return school
     },
+    get mass() {
+      return mass
+    },
     prompt, action, shelf, buy, eat, tick, load, save,
   }
   // One instruction at a time, always the next thing to do.
@@ -95,8 +105,11 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     return s.side ? 'Zweite Seite golden! Am Grill mit E servieren.' : 'Erste Seite golden! Am Grill mit E wenden.'
   }
   // A field starts its mission once per visit, not again while standing in it.
-  const armed = { grill: true, train: true, tram: true, school: true }
-  const missions = [['grill', grill.field], ['train', depot.field], ['tram', tramway.field], ['school', classField]]
+  const armed = { mass: true, grill: true, train: true, tram: true, school: true }
+  const missions = [['mass', massField], ['grill', grill.field], ['train', depot.field], ['tram', tramway.field], ['school', classField]]
+  // The cathedral comes first. Games from before it was built go on where they were
+  // and find it again once everything else is done.
+  const upcoming = () => (missions.find(([kind]) => !q.medals[kind] && (kind !== 'mass' || !q.medals.grill)) || missions.find(([kind]) => !q.medals[kind]) || [])[0]
   let before = 100, hits = 0
   let lures = []
   // The machine that holds an article back: { m, cell, id }.
@@ -118,10 +131,11 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const tram = tramMission({ player, game, show, tell, chime, random })
   // The class waits for somebody who comes from SG/02, until he has passed.
   const school = schoolMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.tram && !q.medals.school })
+  const mass = massMission({ player, game, show, tell, chime, random, open: () => !q.medals.mass, done: () => !!q.medals.mass })
   game.onStrike = () => q.run?.kind === 'tram' && tram.accuse()
   function start(kind) {
     armed[kind] = false
-    if (!bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case'].some((id) => bag.select(id))) {
+    if (!bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case', 'censer'].some((id) => bag.select(id))) {
       tell('Du brauchst eine Waffe', 'Der Baseballschläger liegt vor deiner Kapsel am Klosterplatz.')
       return
     }
@@ -149,6 +163,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       show('Billettkontrolle', 'Wer ein gültiges Billett hat, bleibt friedlich sitzen. Die anderen beissen.', 6)
       return
     }
+    if (kind === 'mass') {
+      q.run = mass.begin()
+      chime('start')
+      show('Letzte Messe', 'Die Orgel spielt, und in den Bänken sitzt jemand.', 5)
+      return
+    }
     if (kind === 'school') {
       q.run = school.begin()
       chime('start')
@@ -170,6 +190,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     q.run = null
     if (run.kind === 'tram') return alight(run)
     if (run.kind === 'school') return dismissed(run)
+    if (run.kind === 'mass') return ended(run)
     game.dismiss()
     if (run.kind === 'train') return depart(run)
     if (run.phase === 'lost') {
@@ -257,6 +278,23 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       ['Funkgerät im Lehrerpult', '«Frag nicht, wer die Kapseln gebaut hat, SG-01. Frag, wer sie von aussen geschloss… krrz …»', 10, 'sealed'],
     )
   }
+  function ended(run) {
+    mass.end()
+    if (run.phase === 'lost') {
+      game.health = Math.max(50, before)
+      chime('fail')
+      show('Die Messe ist aus', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
+      return
+    }
+    if (!honour('mass', run, `Sieben Kerzen brennen, ${run.snuffed} hat der Mesmer gelöscht.`)) return
+    bag.drop('censer', censerSpot)
+    tell('Neue Waffe', 'Unter der Kuppel liegt das Weihrauchfass des Mesmers. Es trifft alle rundherum, und sein Rauch macht sie langsam.', 8)
+    queue.push(
+      ['Im Messbuch', 'Der letzte Eintrag, krakelig: «Drei Kapseln gesegnet, wie gewünscht. Der Auftraggeber hat bar bezahlt und geweint.»', 9],
+      ['Vor der Krypta', 'Ein neues Schloss an der alten Tür. Darunter dringt kaltes, blaues Licht hervor. Dasselbe Licht wie in deiner Kapsel.', 9],
+      ['Durch das Portal', 'Draussen riecht es nach Bratwurst. Über dem Marktplatz steigt Rauch auf.', 7],
+    )
+  }
   const suitcase = () => {
     const { x, z } = depot.tracks[q.found].doors.D, { x: ax, z: az } = depot.tracks[q.found].doors.A
     const d = Math.hypot(ax - x, az - z)
@@ -286,6 +324,11 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     if (run.kind === 'school') {
       school.tick(dt)
+      if (run.over) finish()
+      return
+    }
+    if (run.kind === 'mass') {
+      mass.tick(dt)
       if (run.over) finish()
       return
     }
@@ -341,6 +384,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run?.kind === 'train') return station.prompt()
     if (run?.kind === 'tram') return tram.prompt()
     if (run?.kind === 'school') return school.prompt()
+    if (run?.kind === 'mass') return mass.prompt()
     if (run) {
       if (nearMustard() && !nearGrill()) return { line: 'Senftube', info: 'Einmal kräftig auf die Wurst?', verb: 'Senf dazu' }
       if (!nearGrill()) return null
@@ -355,7 +399,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     if (q.shop) return { line: 'Selectod', info: 'Klick kauft', verb: 'Weggehen' }
     const m = machine()
-    if (!m) return null
+    if (!m) return mass.idlePrompt()
     return stuck?.m === m
       ? { line: 'Selectod', info: 'Dein Artikel klemmt', verb: 'Dagegenschlagen' }
       : { line: 'Selectod', info: q.coins + ' Franken im Sack', verb: 'Einkaufen' }
@@ -369,6 +413,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     if (run?.kind === 'tram') return tram.action()
     if (run?.kind === 'school') return school.action()
+    if (run?.kind === 'mass') return mass.action()
     if (run) {
       if (nearMustard() && !nearGrill()) run.fail('Senf auf eine St. Galler Bratwurst? Niemals')
       else if (nearGrill()) {
@@ -499,14 +544,17 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (q.run?.kind !== 'train') station.idle(dt)
     if (q.run?.kind !== 'tram') tram.idle(dt)
     if (q.run?.kind !== 'school') school.idle(dt)
+    if (q.run?.kind !== 'mass') mass.idle(dt)
     if (q.run) return mission(dt)
     for (const [kind, field] of missions) {
+      // The very first mission waits in the cathedral, see upcoming().
+      if (kind === 'grill' && !q.medals.mass && !q.medals.grill) continue
       // The tram only comes for somebody who knows about the capsules.
       if (kind === 'tram' && !q.medals.train) continue
       if (kind === 'school' && !q.medals.tram) continue
       const d = gap(player.p, field)
       if (d > field.r + 0.8) armed[kind] = true
-      else if (armed[kind] && d < field.r && (kind === 'school' ? player.school?.floor === 0 : outside(player)) && !game.dying) return start(kind)
+      else if (armed[kind] && d < field.r && (kind === 'school' ? player.school?.floor === 0 : kind === 'mass' ? !!player.church : outside(player)) && !game.dying) return start(kind)
     }
   }
   function load(state) {
@@ -526,7 +574,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     const hung = machines[at] && stock(at)[cell]
     stuck = hung ? { m: machines[at], cell, id: hung.id } : null
     // A game saved inside the field must not start the mission by itself.
-    armed.grill = armed.train = armed.tram = armed.school = false
+    armed.mass = armed.grill = armed.train = armed.tram = armed.school = false
+    mass.reset()
     station.reset()
     tram.reset()
     school.reset()
@@ -538,6 +587,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     }
     q.found = depot.tracks[state?.found] ? +state.found : 1
     for (const key in q.boosts) q.boosts[key] = clean(state?.boosts?.[key], 90)
+    if (q.medals.mass) bag.drop('censer', censerSpot)
     if (q.medals.grill) bag.drop('tongs', grill.reward)
     if (q.medals.train) bag.drop('case', suitcase())
     if (q.medals.tram) bag.drop('hammer', tramway.reward)

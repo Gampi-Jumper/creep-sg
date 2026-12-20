@@ -209,7 +209,7 @@ export function stationMission({ player, game, sound, show, tell, chime, random 
       drive(dt)
       game.busy = cart.held
       if (!cart.held) cart.roll(dt)
-      else if (player.ride || player.school || player.mall || player.bore) game.letGo()
+      else if (player.ride || player.school || player.mall || player.church || player.bore) game.letGo()
       if (run.phase !== 'brief') ram(dt)
       // Whoever is hit at the bar jerks the whole load.
       if (game.hits > hits && cart.held) cart.bump(0.55)
@@ -241,7 +241,7 @@ export function stationMission({ player, game, sound, show, tell, chime, random 
           5,
         )
       }
-      strayed = run.phase !== 'brief' && (gap(player.p, cart.p) > 24 || player.ride || player.school || player.mall || player.bore) ? strayed + dt : 0
+      strayed = run.phase !== 'brief' && (gap(player.p, cart.p) > 24 || player.ride || player.school || player.mall || player.church || player.bore) ? strayed + dt : 0
       if (run.phase === 'brief' && gap(player.p, depot.cart) > 34) run.fail('Du hast das Gepäck stehen lassen')
       if (strayed > 6) run.fail('Du hast das Gepäck im Stich gelassen')
       thieves()

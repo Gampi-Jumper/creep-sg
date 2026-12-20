@@ -2,32 +2,45 @@
 
 **Claude Code · Abgeschlossen · 20. Dezember 2026**
 
-Aufgabe: Schlagbewegungen von Hartschalenkoffer und Massstab an die vom Nutzer geänderten Reichweiten anpassen.
+Aufgabe: Kathedrale mit Innenraum und «Letzte Messe» als erste Mission, Weihrauchfass als neue Waffe, Inventarrad mit 8 Plätzen.
 
-Ergebnis: `work/src/glove.js` hat eigene Bewegungen für den kurzen Koffer (`close`) und den Massstab (`lash`). Beide richten sich nach der Reichweite in `waffen.json`. Die Werte des Nutzers (Commits `4516f0c` und `bca5801`) sind unverändert übernommen.
+Ergebnis: Neue Dateien in `work/src/`: `cathedralPlan.js`, `messe.js`, `massQuest.js`, `nave.js`, `naveModels.js`, `censer.js`, `organ.js`. Die Messe steht vor dem Bratwurst-Alarm. Alte Spielstände mit Grill-Medaille führen nach der GBS in die Kathedrale. Ein Schlag schickt den Mesmer in die Sakristei. Der achte Platz im Rad ist leer.
 
-Geprüft: beide Builds, `npm test` mit neuem Test für alle fünf Schläge, `git diff --check`. In Brave beide Schläge Bild für Bild und im Kampf, ohne Browserfehler.
+Geprüft: `npm test` (alle Abschnitte), beide Builds, `git diff --check`, `release.py` und `cmp` der Offline-Datei. Simulierte Testspieler gewinnen mit guter Route in 117 bis 190 s und verlieren mit schlechter Route oder ohne Gegenwehr. In Brave bei 1440 × 860 angesehen: Portal, Innenraum, Gemeinde, Mesmer, Flamme, Weihrauchfass, jeweils 60 fps, keine Browserfehler.
 
-Offen: ganze Missionen nicht von Hand durchgespielt. Töne von Stromschlag und Essen nicht angehört.
+Offen: Die Orgelmusik ist nicht angehört, Safari nicht geprüft. Die Schwierigkeit ist nicht mit Menschen abgestimmt. In den Simulationen hat die Gemeinde den Spieler nie getroffen.
+
+Nächste Aktion: Auf Rückmeldung des Nutzers zur Messe warten. Ideen, nicht beauftragt: Stadion «Nachspielzeit» mit Extrabus ab der GBS und Megafon, danach das Finale in der Krypta.
+
+Ausgaben: Web-Build, `outputs/Nachtfall-St-Gallen.html` und Quellcode-ZIP haben denselben Stand.
 
 Wichtig: Der Nutzer ändert `work/waffen.json` direkt auf GitHub. Vor der Arbeit `git fetch` und bei Bedarf `git pull --ff-only`, seine Werte nicht zurücksetzen. Neue Automaten in `questSites.js` immer ans Ende der Liste setzen. Neue Funksprüche brauchen auch eine Sprachspur, siehe `src/radio.js`.
-
-Nächste Aktion: keine beauftragt. Der Abschluss der Geschichte mit SG/03 ist in FEATURES.md vorgemerkt.
-
-Ausgaben: Offline-Datei und Quellcode-Paket enthalten diesen Stand.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T19:57:27+01:00 · Ausgangscommit `bca5801`
+2026-12-20T21:32:53+01:00 · Ausgangscommit `c835ece`
 
-Geänderte Pfade ohne HANDOVER.md (8)
+Geänderte Pfade ohne HANDOVER.md (37)
 
 - `FEATURES.md`
 - `README.md`
+- `outputs/Nachtfall-Kathedrale.jpg`
+- `outputs/Nachtfall-Mesmer.jpg`
+- `outputs/Nachtfall-Nordportal.jpg`
+- `outputs/Nachtfall-Orgelempore.jpg`
+- `outputs/Nachtfall-Weihrauchfass.jpg`
 - `work/README.md`
 - `work/check.mjs`
+- `work/src/balance.js`
+- `work/src/cathedralPlan.js`
+- `work/src/censer.js`
+- `work/src/encounters.js`
 - `work/src/glove.js`
+- `work/src/hud.js`
+- `work/src/impacts.js`
+- `work/src/index.html`
+- `work/src/infectedModels.js`
 - `work/src/inventory.js`
 - `work/src/inventoryModel.js`
-- `work/src/main.js`
+- Weitere 17 Pfade über `git show --stat HEAD`

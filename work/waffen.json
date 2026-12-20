@@ -1,11 +1,12 @@
 {
-  "hinweis": "Werte der Waffen. Reichweite in Metern, Zeiten in Sekunden. Ziele: so viele Infizierte trifft ein Schlag höchstens. Blockkosten: 1 ist normal, kleiner hält die Deckung länger.",
+  "hinweis": "Werte der Waffen. Reichweite in Metern, Zeiten in Sekunden. Ziele: so viele Infizierte trifft ein Schlag höchstens. Blockkosten: 1 ist normal, kleiner hält die Deckung länger. Rauch des Weihrauchfasses: so viele Sekunden bewegen sich Getroffene mit diesem Anteil ihres Tempos.",
   "waffen": {
     "baseballschlaeger": { "reichweite": 2.3, "schaden": 1, "schlagdauer": 0.7, "ziele": 1, "blockkosten": 1 },
     "grillzange": { "reichweite": 1.8, "schaden": 0.75, "schlagdauer": 0.4, "ziele": 1, "blockkosten": 1.25 },
     "hartschalenkoffer": { "reichweite": 2.2, "schaden": 2, "schlagdauer": 1.5, "ziele": 3, "blockkosten": 0.6 },
     "nothammer": { "reichweite": 2, "schaden": 1, "schlagdauer": 0.62, "ziele": 1, "blockkosten": 1.4 },
-    "massstab": { "reichweite": 3.6, "schaden": 0.6, "schlagdauer": 0.5, "ziele": 1, "blockkosten": 1.35 }
+    "massstab": { "reichweite": 3.6, "schaden": 0.6, "schlagdauer": 0.5, "ziele": 1, "blockkosten": 1.35 },
+    "weihrauchfass": { "reichweite": 2.4, "schaden": 0.5, "schlagdauer": 1.1, "ziele": 6, "blockkosten": 1.3 }
   },
   "stromschlag": {
     "laehmung": 2,
@@ -15,5 +16,6 @@
     "laehmungSprung": 1,
     "ladezeit": 3
   },
-  "leben": { "infizierte": 3, "sg02": 5, "lehrer": 8 }
+  "rauch": { "dauer": 4, "tempo": 0.45 },
+  "leben": { "infizierte": 3, "sg02": 5, "lehrer": 8, "mesmer": 6 }
 }

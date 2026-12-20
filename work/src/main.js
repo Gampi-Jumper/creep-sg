@@ -24,6 +24,9 @@ import { stadium } from './arena'
 import { arenaAir } from './arenaPlan.js'
 import { mallInterior } from './mall.js'
 import { schoolInterior } from './school.js'
+import { churchInterior } from './nave.js'
+import { naveModels, portalModel } from './naveModels.js'
+import { incense } from './censer.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
@@ -112,24 +115,32 @@ async function run() {
   const bag = inventory()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const school = schoolInterior()
-  const gear = inventoryModel(scene, land, bag, school.stage)
+  const nave = churchInterior()
+  // The stage of the room the player is in, or nothing outside.
+  const room = (p) => (p.church ? nave.stage : p.school ? school.stage : null)
+  const gear = inventoryModel(scene, land, bag, (inside) => (inside === 'church' ? nave.stage : school.stage))
   const sound = soundEngine(voices, radio)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
   const tickets = ticketView(document.getElementById('sausages'))
-  const updateImpacts = impacts(scene, land, game, player, school.stage)
-  const updateShocks = shocks(scene, game, player, school.stage)
+  const updateImpacts = impacts(scene, land, game, player, room)
+  const updateShocks = shocks(scene, game, player, room)
+  const smoke = incense((a) => (a.deck?.church ? nave.stage : a.deck?.room ? school.stage : scene))
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
   const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
   const puddles = waterPass(renderer, scene, land, quality)
   player.interior = school
+  player.cathedral = nave
   player.shopping = mallInterior()
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
-  const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room)
+  const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room && !a.deck.church)
+  const animateNave = infectedModels(nave.stage, land, faces, () => {}, (a) => !!a.deck?.church)
   const drawSchool = schoolModels(school, glowField)
+  const drawNave = naveModels(nave, glowField)
+  const drawPortal = portalModel(scene, land, glowField, streetLights.bulbs, haze.attach)
   const explored = exploration()
   const vending = vendingView(quest, player, sound, scene, school.stage)
   const hud = createHud(player, land, sound, bag, game, quest, explored, () => {
@@ -149,7 +160,7 @@ async function run() {
     if (document.hidden) journey.save()
   })
   player.onStep = (speed) => {
-    if (player.school || player.mall) return sound.step(speed, 140, 255, false, true)
+    if (player.school || player.mall || player.church) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
     const inner = x >= -704 && x < 320 && Math.abs(z) < 384
     const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
@@ -191,6 +202,7 @@ async function run() {
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     quest.tick(elapsed)
     sound.broadcast(quest.broadcast, hud.frozen)
+    sound.organ(...quest.mass.organ)
     animateInfected(game, player, t)
     journey.tick(elapsed)
     const p = player.p
@@ -201,16 +213,21 @@ async function run() {
     player.frame(camera)
     updateImpacts(elapsed)
     updateShocks(elapsed, camera)
+    smoke(game, t)
     vending.update(camera, dt)
     gear.update(player, haze.attach)
-    if (player.school || player.mall) {
+    if (player.school || player.mall || player.church) {
       sound.shelter(true, true)
       sound.rail(player)
       if (player.school) {
         animateClass(game, player, t)
         drawSchool(quest, player, t)
       }
-      const interior = player.mall ? player.shopping : school
+      if (player.church) {
+        animateNave(game, player, t)
+        drawNave(quest, player, t, camera)
+      }
+      const interior = player.mall ? player.shopping : player.church ? nave : school
       interior.render(renderer, camera, player, t)
       if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game)
       hud.paint(t)
@@ -219,6 +236,7 @@ async function run() {
     }
     updateCapsule(p)
     drawQuest(quest, player, t)
+    drawPortal(quest, p, t)
     tracks(p)
     arena(p)
     const air = arenaAir(p)

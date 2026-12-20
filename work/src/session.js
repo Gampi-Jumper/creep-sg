@@ -14,7 +14,7 @@ export function session({ player, bag, game, explored, quest, store, where, stop
   function track() {
     tracked = 0
     // Neither rooms nor the Ruckhalde bore show anything of the streets outside.
-    const inside = player.school || player.mall || player.bore || (player.ride && inBore(player.p))
+    const inside = player.school || player.mall || player.church || player.bore || (player.ride && inBore(player.p))
     if (!inside) explored.visit(player.p.x, player.p.z)
     if (player.story.phase !== 'explore') {
       pose = null
@@ -28,7 +28,7 @@ export function session({ player, bag, game, explored, quest, store, where, stop
       place = stopNames[stop]
       return
     }
-    if (player.school || player.mall || player.bore || !player.grounded) return
+    if (player.school || player.mall || player.church || player.bore || !player.grounded) return
     pose = { x: round(p.x), y: round(p.y), z: round(p.z), yaw: round(yaw), pitch: round(pitch) }
     if (tunnel) pose.tunnel = tunnel.name
     place = where()

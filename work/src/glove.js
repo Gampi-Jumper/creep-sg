@@ -248,7 +248,18 @@ const lash = [
 ]
 // The strokes follow the reach in waffen.json. step: metres the head goes along,
 // always less than the distance the player keeps from a wall.
-function stroke({ sweep, line, reach }) {
+// The censer goes round once on its chain, at the height of the hips.
+const whirl = { hit: 0.55, end: 1.1, keys: [
+  [0, 0, 0, 0, 0, 0, 0],
+  [0.2, 0.1, 0.07, 0.02, 0.3, -0.55, 0.2],
+  [0.4, 0.03, 0.1, -0.08, 0.1, -0.2, 0.45],
+  [0.55, -0.18, 0.08, -0.16, -0.15, 0.45, 0.8],
+  [0.7, -0.3, 0.04, -0.08, -0.1, 0.8, 0.9],
+  [0.88, -0.14, -0.02, 0.04, 0.15, 0.45, 0.45],
+  [1.1, 0, 0, 0, 0, 0, 0],
+], step: 0.04 }
+function stroke({ sweep, line, reach, whirl: round2 }) {
+  if (round2) return whirl
   if (sweep) {
     const far = clamp((reach - 2) / 2, 0, 1)
     return { hit: 0.62, end: 1.5, keys: close.map((row, i) => row.map((v, k) => mix(v, round[i][k], far))), step: mix(0.05, 0.11, far) }
@@ -263,6 +274,12 @@ const strokeOf = (weapon) => strokes.get(weapon) || strokes.set(weapon, stroke(w
 const beat = (swing, { time, contact }, { hit, end }) =>
   swing < contact ? (swing * hit) / contact : hit + ((swing - contact) * (end - hit)) / (time - contact)
 
+// How far the current stroke has come, from 0 to 1, or 0 between strokes.
+export function phaseOf(swing, weapon) {
+  if (!swing || !weapon) return 0
+  const way = strokeOf(weapon)
+  return Math.min(1, beat(swing, weapon, way) / way.end)
+}
 export function lunge(swing, weapon) {
   const way = weapon && strokeOf(weapon)
   if (!swing || !way?.step) return 0

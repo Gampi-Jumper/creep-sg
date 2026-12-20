@@ -178,9 +178,11 @@ export function questModels(scene, land, city, bulbs) {
     const near = d < 130
     set.visible = rack.visible = near
     const run = q.run?.kind ? null : q.run
-    field.visible = near && !q.run
+    // Until the cathedral is done the market waits in the dark. Old games go on.
+    const waiting = !q.medals.mass && !q.medals.grill
+    field.visible = near && !q.run && !waiting
     // Lights far below the ground never reach the pool of visible lamps.
-    beacon.position.y = q.run ? -4000 : height
+    beacon.position.y = q.run || waiting ? -4000 : height
     // Once gold is won the field only glimmers.
     const calm = q.medals.grill === 3 ? 0.35 : 1
     field.material.opacity = calm * (0.72 + 0.28 * Math.sin(t * 2.1))
