@@ -2,7 +2,9 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**20. Dezember 2026 · Einkaufen mit der Maus und Proviantbeutel.** Mit **E** trittst du direkt vor einen Selectod-Automaten, und das Spiel hält an. Hinter dem Glas liegen die Artikel in ihren Spiralen. Fahr mit der Maus über die 20 Fächer: Daneben stehen Artikel, Wirkung, Preis und Vorrat. Ein Klick kauft, die Spirale dreht sich, und die Packung fällt in die Ausgabe. Die meisten Fächer sind leer, und was du herausnimmst, bleibt weg. Das Essen landet im neuen Proviantbeutel. Dort isst du es, wann du willst: mit **I** und einem Klick oder unterwegs mit **1** bis **6**. Neu stehen 54 statt 39 Automaten in der Stadt, bei jeder Mission mindestens einer. Auf dem aufgedeckten Teil der Stadtkarte sind sie eingezeichnet.
+**20. Dezember 2026 · Automaten auf der Mini-Map, kleinerer Beutel.** Die Mini-Map zeigt jetzt jeden Selectod-Automaten in der Nähe, ausverkaufte dunkel. In der Eingangshalle der GBS erscheint der Automat auf dem Innenplan. Der Proviantbeutel hat noch vier Plätze für je drei gleiche Artikel und die Tasten **1** bis **4**. Überlege dir also, was du mitnimmst.
+
+**20. Dezember 2026 · Einkaufen mit der Maus und Proviantbeutel.** Mit **E** trittst du direkt vor einen Selectod-Automaten, und das Spiel hält an. Hinter dem Glas liegen die Artikel in ihren Spiralen. Fahr mit der Maus über die 20 Fächer: Daneben stehen Artikel, Wirkung, Preis und Vorrat. Ein Klick kauft, die Spirale dreht sich, und die Packung fällt in die Ausgabe. Die meisten Fächer sind leer, und was du herausnimmst, bleibt weg. Das Essen landet im neuen Proviantbeutel. Dort isst du es, wann du willst: mit **I** und einem Klick oder unterwegs mit **1** bis **4**. Neu stehen 54 statt 39 Automaten in der Stadt, bei jeder Mission mindestens einer. Auf dem aufgedeckten Teil der Stadtkarte sind sie eingezeichnet.
 
 **20. Dezember 2026 · Ruhe im Schulzimmer!** Die vierte Mission führt nach der «Billettkontrolle» in die Aula der GBS beim Riethüsli. Vorn schreibt ein infizierter Lehrer an die Tafel, in den Reihen sitzt sein Abendkurs. Schreibt er, darfst du gehen. Dreht er sich um, stehst du still. Hol drei Folien eines Bauplans nach vorn auf den Projektor und überlebe die Pause. Der Plan trägt deine eigene Unterschrift. Als Belohnung gibt es Franken und die Reissschiene als fünfte Waffe. Hinter den Fenstern der GBS regnet es nicht mehr.
 
@@ -138,7 +140,7 @@ Der Hartschalenkoffer ist langsam, trifft aber bis auf 4 m bis zu drei Infiziert
 
 Schoggistängel, Biberli und Sandwich geben Leben zurück. Energydrink macht schneller, Kaffee stärkt die Deckung, Traubenzucker beschleunigt deine Schläge, Chili-Nüssli machen sie härter, und mit Pfefferminz bemerken dich Infizierte später. Was im Überraschungsfach steckt, merkst du erst beim Essen. Jeder Automat hat einen anderen Vorrat, immer mit mindestens einer Nahrung und einem Boost.
 
-Der Beutel hat sechs Plätze für je drei gleiche Artikel. Er bleibt nach dem Tod erhalten. Essen dauert unterwegs eine Sekunde, und so lange kannst du weder schlagen noch blocken. Manchmal klemmt ein bezahlter Artikel. Dann hilft ein Schlag gegen den Automaten, und der Lärm lockt Infizierte an. Ausverkaufte Automaten sind auf der Karte dunkel.
+Der Beutel hat vier Plätze für je drei gleiche Artikel. Er bleibt nach dem Tod erhalten. Essen dauert unterwegs eine Sekunde, und so lange kannst du weder schlagen noch blocken. Manchmal klemmt ein bezahlter Artikel. Dann hilft ein Schlag gegen den Automaten, und der Lärm lockt Infizierte an. Ausverkaufte Automaten sind auf der Karte dunkel.
 
 ### Bratwurst-Alarm
 
@@ -353,11 +355,11 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Missionen | Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 54 Automaten mit je 20 Fächern, davon 5 bis 7 gefüllt, neun Artikeln und klemmender Ausgabe. Gekauftes bleibt auch nach dem Laden weg. |
-| Proviantbeutel | Sechs Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
+| Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
 | Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Reissschiene. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, reicht am weitesten und trifft mehrere auf einmal. Der Nothammer schlägt rasch und stark, aber nur aus der Nähe. Die Reissschiene ist schnell und reicht weit, trifft aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
-| Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Gleise, Haltestellen und Trams. |
+| Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
@@ -373,7 +375,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 ## Steuerung
 
 - **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
-- **1** bis **6** isst den Artikel vom jeweiligen Platz im Proviantbeutel.
+- **1** bis **4** isst den Artikel vom jeweiligen Platz im Proviantbeutel.
 - **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
@@ -409,6 +411,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Beutel mit vier Plätzen und Automaten auf der Mini-Map. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen den kleineren Beutel und ältere Spielstände mit sechs Plätzen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Beutel, Tasten und die Mini-Map auf der Strasse und in der GBS angeschaut. Keine Browserfehler.
 
 20. Dezember 2026 · Automaten und Proviantbeutel. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen den Vorrat aller 54 Automaten, Kauf, leere Fächer, zu wenig Geld, vollen Beutel, klemmende Artikel, Essen und Abbruch des Schlagens, alle Boosts, Ausverkauf, den Spielstand mit beschädigten Daten und einen Automaten bei jeder Mission. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind alle 15 neuen Standorte angeschaut und benutzt, dazu die Nahansicht auf der Strasse und in der Schule, Kauf mit der Maus und der Tastatur, Essen im Beutel und im Kampf, das Klemmen, die Karte und ein Fenster von 1180 × 680 Pixeln. Keine Browserfehler. Die freie Sicht der Kamera ist an allen Standorten im Freien gerechnet. Zwei ältere Automaten an der Landhausstrasse und der Vogelherdstrasse standen hinter Hecken und sind versetzt. Die neuen Essgeräusche sind nicht angehört.
 

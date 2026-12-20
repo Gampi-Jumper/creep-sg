@@ -1218,12 +1218,15 @@ import { grill, machines } from './src/questSites.js'
   }
   q.tick(91)
   assert.deepEqual([player.boost, game.haste, game.power, game.scent, game.recovery], [1, 1, 1, 1, 1])
-  // Six places, three of a kind. Dying costs the boosts, not the bag.
-  const bag6 = satchel()
-  for (const id of ['bar', 'bar', 'bar', 'bar', 'nuts', 'mint', 'sugar', 'energy']) assert.ok(bag6.add(id) >= 0)
-  assert.deepEqual([bag6.cells[0].n, bag6.cells[1].n, bag6.room('coffee'), bag6.room('bar'), bag6.add('coffee')], [3, 1, false, true, -1])
-  assert.deepEqual([bag6.take(2), bag6.cells[2], bag6.add('coffee')], ['nuts', null, 2], 'Die Plätze bleiben an ihrer Taste')
-  q.food.load(bag6.save())
+  // Four places, three of a kind. Dying costs the boosts, not the bag.
+  const pouch = satchel()
+  for (const id of ['bar', 'bar', 'bar', 'bar', 'nuts', 'mint']) assert.ok(pouch.add(id) >= 0)
+  assert.deepEqual([pouch.cells[0].n, pouch.cells[1].n, pouch.room('coffee'), pouch.room('bar'), pouch.add('coffee')], [3, 1, false, true, -1])
+  assert.deepEqual([pouch.take(2), pouch.cells[2], pouch.add('coffee')], ['nuts', null, 2], 'Die Plätze bleiben an ihrer Taste')
+  q.food.load(pouch.save())
+  // Bags from the time of six places: the rest moves up as far as there is room.
+  pouch.load([['bar', 2], ['mint', 3], null, ['nuts', 1], ['bar', 2], ['coffee', 2]])
+  assert.deepEqual(pouch.save(), [['bar', 3], ['mint', 3], ['bar', 1], ['nuts', 1]])
   dice = 0.9
   q.action()
   assert.equal(q.buy(mint) === 'sold' || q.buy(mint) === 'empty', true)
@@ -1247,7 +1250,7 @@ import { grill, machines } from './src/questSites.js'
   q.load(copy)
   assert.deepEqual([q.coins, q.medals.grill, q.bare.length, shelf().every((c) => !c)], [12, 3, 1, true])
   q.load({ coins: 'viele', medals: { grill: -4 }, boosts: { energy: 1e9 }, food: [['gold', 2], ['bar', 99], 7, ['bar', -1]], sold: { 2: { [bar]: 1e9, 99: 4 }, 900: { 1: 1 }, 3: 'x' }, stuck: [2, 99] })
-  assert.deepEqual([q.coins, q.boosts.energy, q.food.cells], [0, 90, [null, { id: 'bar', n: 3 }, null, null, null, null]])
+  assert.deepEqual([q.coins, q.boosts.energy, q.food.cells], [0, 90, [null, { id: 'bar', n: 3 }, null, null]])
   assert.equal(q.prompt().verb, 'Einkaufen')
   for (let i = 0; i < 100; i++) {
     const body = { health: 5 }

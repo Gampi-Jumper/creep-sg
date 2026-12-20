@@ -2,9 +2,9 @@
 
 **Claude Code · Abgeschlossen · 20. Dezember 2026**
 
-Aufgabe: Selectod-Automaten mit Fächern in 3D, Proviantbeutel, mehr Standorten und Anzeige auf der aufgedeckten Karte.
+Aufgabe: Selectod-Automaten mit Fächern in 3D, Proviantbeutel, mehr Standorten und Anzeige auf der aufgedeckten Karte. Nachtrag: Beutel mit vier statt sechs Plätzen, Automaten auch auf der Mini-Map.
 
-Ergebnis: Mit E tritt die Kamera vor den echten Automaten. 20 Fächer werden mit der Maus angesehen und per Klick gekauft, eine UI-Ansicht der Fächer gibt es auf Wunsch des Nutzers nicht. 5 bis 7 Fächer sind gefüllt, Gekauftes bleibt weg. Artikel landen im Proviantbeutel mit sechs Plätzen und werden im Inventar oder mit 1 bis 6 gegessen. 54 statt 39 Automaten, bei jeder Mission einer, in der GBS in der Eingangshalle. Die Stadtkarte zeigt sie im aufgedeckten Gebiet, ausverkaufte dunkel.
+Ergebnis: Mit E tritt die Kamera vor den echten Automaten. 20 Fächer werden mit der Maus angesehen und per Klick gekauft, eine UI-Ansicht der Fächer gibt es auf Wunsch des Nutzers nicht. 5 bis 7 Fächer sind gefüllt, Gekauftes bleibt weg. Artikel landen im Proviantbeutel mit vier Plätzen für je drei Artikel und werden im Inventar oder mit 1 bis 4 gegessen. 54 statt 39 Automaten, bei jeder Mission einer, in der GBS in der Eingangshalle. Die Stadtkarte zeigt sie im aufgedeckten Gebiet, ausverkaufte dunkel. Die Mini-Map zeigt alle in der Nähe.
 
 Geprüft: beide Builds, `npm test`, `git diff --check`. Alle 15 neuen Standorte, Nahansicht, Kauf, Beutel, Essen im Kampf, Klemmen und Karte in Brave ohne Browserfehler. Einzelheiten in der README unter «Letzte Prüfung».
 
@@ -17,28 +17,17 @@ Ausgaben: Offline-Datei und Quellcode-Paket enthalten diesen Stand.
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T13:44:18+01:00 · Ausgangscommit `63ae43e`
+2026-12-20T13:59:40+01:00 · Ausgangscommit `6bc71f3`
 
-Geänderte Pfade ohne HANDOVER.md (27)
+Geänderte Pfade ohne HANDOVER.md (10)
 
 - `FEATURES.md`
 - `README.md`
 - `outputs/Nachtfall-Proviantbeutel.jpg`
-- `outputs/Nachtfall-Selectod-Faecher.jpg`
-- `outputs/Nachtfall-Selectod-Karte.jpg`
-- `outputs/Nachtfall-Selectod.jpg`
 - `work/README.md`
 - `work/check.mjs`
-- `work/src/encounters.js`
 - `work/src/hud.js`
 - `work/src/index.html`
 - `work/src/inventoryWheel.js`
-- `work/src/machineModel.js`
-- `work/src/main.js`
 - `work/src/map.js`
-- `work/src/packets.js`
-- `work/src/quest.js`
-- `work/src/questModels.js`
-- `work/src/questSites.js`
 - `work/src/satchel.js`
-- Weitere 7 Pfade über `git show --stat HEAD`

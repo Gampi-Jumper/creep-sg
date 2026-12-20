@@ -108,7 +108,7 @@ export function inventoryWheel(bag, quest, canOpen, onPause) {
     touched = i
     const cell = quest.food.cells[i]
     if (cell) tell(goods[cell.id].name, goods[cell.id].info)
-    else tell(quest.food.empty ? 'Nichts zu essen' : 'Was brauchst du?', quest.food.empty ? 'Selectod-Automaten haben noch Vorräte.' : 'Klick zum Essen. Unterwegs mit 1 bis 6.')
+    else tell(quest.food.empty ? 'Nichts zu essen' : 'Was brauchst du?', quest.food.empty ? 'Selectod-Automaten haben noch Vorräte.' : 'Klick zum Essen. Unterwegs mit 1 bis 4.')
   }
   // Nobody snacks in peace while somebody is after them.
   function eat(i, calm) {
@@ -233,7 +233,7 @@ export function inventoryWheel(bag, quest, canOpen, onPause) {
       if (e.repeat) return true
       if (panel.hidden) open(false)
       else if (e.code === 'Escape' || e.code === 'KeyI') close()
-      else if (/^(Digit|Numpad)[1-6]$/.test(e.code)) eat(+e.code.at(-1) - 1, !quest.danger)
+      else if (/^(Digit|Numpad)[1-4]$/.test(e.code)) eat(+e.code.at(-1) - 1, !quest.danger)
       else if (e.code === 'Enter' || e.code === 'Space') close(true)
       else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
         const owned = slots.flatMap((id, i) => (id && bag.has(id) ? i : []))

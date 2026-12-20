@@ -1,7 +1,7 @@
 import { goods } from './vending.js'
 
-// Provisions for later. Six places with up to three of the same kind.
-export const places = 6, stack = 3
+// Provisions for later. Four places with up to three of the same kind.
+export const places = 4, stack = 3
 
 export function satchel() {
   let cells = Array(places).fill(null)
@@ -31,10 +31,13 @@ export function satchel() {
       return cell.id
     },
     load(saved) {
-      cells = Array.from({ length: places }, (_, i) => {
+      const read = (_, i) => {
         const [id, n] = Array.isArray(saved?.[i]) ? saved[i] : []
         return Object.hasOwn(goods, id) && Number.isFinite(n) && n >= 1 ? { id, n: Math.min(stack, Math.floor(n)) } : null
-      })
+      }
+      cells = Array.from({ length: places }, read)
+      // The first bag had six places. What lay in the last two moves up where there is room.
+      for (const extra of [read(0, places), read(0, places + 1)]) for (let k = 0; k < (extra?.n || 0); k++) this.add(extra.id)
     },
     save: () => cells.map((c) => c && [c.id, c.n]),
   }

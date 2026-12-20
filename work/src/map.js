@@ -10,6 +10,9 @@ import { canvas, clamp } from './utils'
 import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
 import { machines } from './questSites.js'
+import { place } from './schulzimmer.js'
+
+const hallSpot = place.machine
 import border from '../assets/edge.json'
 function pin(ctx, x, y, size, rotation = 0) {
   ctx.save()
@@ -124,6 +127,15 @@ function bearing(c, { p, yaw }, target, time) {
 }
 
 function miniMap(player, land, stops, drawRails, game, quest) {
+  // Upright in every direction, whatever the map around it does
+  const stand = (c, m, x, z, turn, zoom) => {
+    c.save()
+    c.translate(x, z)
+    c.rotate(turn)
+    c.scale(1 / zoom, 1 / zoom)
+    vendor(c, 0, 0, 38, quest.shelf(m).every((item) => !item))
+    c.restore()
+  }
   const c = document.querySelector('#radar').getContext('2d')
   const tile = canvas(768)
   const scale = 1.48
@@ -212,6 +224,7 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       if(!floor && !player.mall)for(const door of schoolDoors)c.fillRect(door.x-door.width*door.dz/2,door.z-door.width*door.dx/2,door.dx*.4+door.dz*door.width,door.dz*.4+door.dx*door.width)
       c.fillStyle='#17252b'
       for(const [u,v,w,h] of levels[floor].solids)c.fillRect(u-w/2,v-h/2,w,h)
+      if(player.school && !floor)for(const m of machines)if(m.indoors)stand(c,m,hallSpot.x,hallSpot.z,yaw+gbs.angle,scale)
       if(player.school && !floor)for(const a of game.guests) {
         if(!a.deck?.room || !a.health || a.gone || !a.p.at)continue
         c.beginPath()
@@ -251,6 +264,7 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       c.lineWidth = 1.5
       c.stroke()
     }
+    for (const m of machines) if (!m.indoors && Math.hypot(m.x - p.x, m.z - p.z) < 150) stand(c, m, m.x - p.x, m.z - p.z, yaw, scale)
     // The infected, brighter once they are after somebody.
     for (const one of game.marks(p, 140)) {
       c.beginPath()

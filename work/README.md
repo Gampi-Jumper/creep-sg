@@ -7,7 +7,7 @@
 | Datei | Aufgabe |
 | --- | --- |
 | `src/vending.js` | Artikel, Preise, Wirkung, Dauer der Boosts, Vorrat je Automat, Wahrscheinlichkeit fürs Klemmen |
-| `src/satchel.js` | Proviantbeutel: sechs Plätze, je drei gleiche Artikel |
+| `src/satchel.js` | Proviantbeutel: vier Plätze, je drei gleiche Artikel |
 | `src/vendingView.js` | Nahansicht: Kamerafahrt, Fach unter der Maus, Kauf, fallende Packung, Beschriftung |
 | `src/machineModel.js` | Gehäuse, gemalte Front, Innenraum mit Spiralen, Preisschildern und Packungen als Körper |
 | `src/packets.js` | Zeichnung jeder Packung, für den Beutel als SVG und als Textur auf den Körpern |
@@ -21,7 +21,7 @@ Von weitem zeigt jeder Automat eine gemalte Front aus zwei InstancedMeshes. Der 
 
 Mit E fährt die Kamera in 0,45 s vor das Glas. `hud.frozen` hält die Zeit im Spiel an, das Bild läuft weiter, und die Maus ist frei. Auch der Ton läuft weiter, sonst wären Ausgabe und Klemmen nicht zu hören. Das Fach unter der Maus ergibt sich aus dem Strahl der Kamera auf die Ebene der Packungen (`cellAt`). Im Inventar wird ohne Verfolger sofort gegessen. Mit Verfolger oder während einer Mission schliesst es sich, und das Essen dauert eine Sekunde (`bite` in `quest.js`). Bei gehaltener mittlerer Maustaste bleibt die Maus gebunden, dann wählt das Rad nur Waffen.
 
-Die Boosts setzen `player.boost`, `game.haste`, `game.power`, `game.scent` und `game.recovery`. Der Automat in der Eingangshalle der GBS trägt `indoors: true` und lässt sich nur im Erdgeschoss der Schule benutzen. Die Karte zeigt jeden Automaten, dessen Standort `explored.known` meldet.
+Die Boosts setzen `player.boost`, `game.haste`, `game.power`, `game.scent` und `game.recovery`. Der Automat in der Eingangshalle der GBS trägt `indoors: true` und lässt sich nur im Erdgeschoss der Schule benutzen. Die Karte zeigt jeden Automaten, dessen Standort `explored.known` meldet. Die Mini-Map zeigt alle im Umkreis von 150 m, in der Schule den Automaten der Eingangshalle. Beutel aus Spielständen mit sechs Plätzen rücken beim Laden auf, was keinen Platz mehr hat, entfällt.
 
 ## Ruhe im Schulzimmer am 20. Dezember 2026
 
@@ -332,7 +332,7 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Waffe am Boden | E oder **Aufheben** |
 | Am Grill wenden und servieren | E |
 | Automat öffnen und schliessen | E, schliessen auch mit Esc |
-| Proviant essen | 1 bis 6 oder Klick im Inventar |
+| Proviant essen | 1 bis 4 oder Klick im Inventar |
 | Billett verlangen und für gültig erklären | E |
 | Schwarzfahrer melden | Linksklick oder Q bei offenem Billett |
 | Am Automaten kaufen | Fach anklicken oder Pfeiltasten und Enter |

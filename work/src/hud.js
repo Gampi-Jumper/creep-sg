@@ -380,7 +380,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       } else if (vending.key(k, e.repeat)) e.preventDefault()
       return
     }
-    const digit = !mode && /^(?:Digit|Numpad)([1-6])$/.exec(k)
+    const digit = !mode && /^(?:Digit|Numpad)([1-4])$/.exec(k)
     if (digit) {
       e.preventDefault()
       if (!e.repeat) quest.eat(digit[1] - 1)
