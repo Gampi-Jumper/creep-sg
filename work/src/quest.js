@@ -42,7 +42,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (!q.medals.tram)
         return ['Wohin fuhr der Sonderzug?', 'Am Bahnhof AB fährt ein Tram ohne Fahrer. Aber es sitzen Leute drin.']
       if (!q.medals.school)
-        return ['Was hast du in der Schule noch offen?', player.school ? 'In der Aula im Erdgeschoss kratzt Kreide über eine Tafel. Das Leuchtfeld liegt hinten links.' : 'SG/02 trug einen Schulausweis der GBS beim Riethüsli. In der Aula brennt noch Licht.']
+        return ['Was hast du in der Schule noch offen?', player.school ? 'In der Aula im Erdgeschoss kratzt Kreide über eine Tafel. Das Leuchtfeld liegt rechts neben der Tür.' : 'SG/02 trug einen Schulausweis der GBS beim Riethüsli. In der Aula brennt noch Licht.']
       return ['Wo ist SG/03?', 'Er ist wach, und er kennt dich. Erkunde die Stadt, bis er sich wieder meldet.']
     },
     // Where the current task takes place. The mini-map points there.
@@ -234,7 +234,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run.phase === 'lost') {
       game.health = Math.max(50, before)
       chime('fail')
-      show('Nachsitzen!', run.reason + '. Tritt in der Aula hinten links wieder ins Leuchtfeld, ' + (school.resumes ? 'zwei Folien liegen noch auf dem Projektor.' : 'um es nochmals zu versuchen.'), 7)
+      show('Nachsitzen!', run.reason + '. Tritt in der Aula rechts neben der Tür wieder ins Leuchtfeld, ' + (school.resumes ? 'zwei Folien liegen noch auf dem Projektor.' : 'um es nochmals zu versuchen.'), 7)
       return
     }
     if (!honour('school', run, `Bauplan komplett, ${run.errors} ${run.errors === 1 ? 'Eintrag' : 'Einträge'}.`)) return

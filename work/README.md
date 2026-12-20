@@ -28,7 +28,7 @@ Die Boosts setzen `player.boost`, `game.haste`, `game.power`, `game.scent` und `
 | Datei | Aufgabe |
 | --- | --- |
 | `src/schulstunde.js` | Regeln ohne Grafik und Eingabe: Schreiben, Warnung, Blick, Täuschung, Handy, Einträge, Medaille. Zahlen zum Abstimmen stehen in `lessons`, `allowed` und `period` |
-| `src/schulzimmer.js` | Aula mit Sitzreihen, Gängen und Bühne. `classroom(level)` ist der Boden für Infizierte, mit derselben Schnittstelle wie `deck.js` und eigener Wegsuche über die Gänge. `place.field` ist das Leuchtfeld in der Ecke hinten links, `place.door` der Platz hinter der Tür |
+| `src/schulzimmer.js` | Aula mit Sitzreihen, Gängen und Bühne. `classroom(level)` ist der Boden für Infizierte, mit derselben Schnittstelle wie `deck.js` und eigener Wegsuche über die Gänge. `place.field` ist das Leuchtfeld rechts neben der Tür, `place.door` der Platz hinter der Tür |
 | `src/schoolQuest.js` | Verbindet Regeln, Klasse, Lehrer, Licht, Pause und Schlusskampf |
 | `src/schoolModels.js`, `src/schoolPlanSheet.js`, `src/ruler.js` | Wandtafel, Projektor, Folien, Pfeile und Leuchtfeld, Bauplan auf der Leinwand, Reissschiene |
 

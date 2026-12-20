@@ -1933,9 +1933,11 @@ import { schoolXY } from './src/venuePlan.js'
     tick()
     assert.equal(q.run, null, 'Der Weg aus der Aula ist frei')
   }
-  into(aisles[1], -34.1)
-  tick()
-  assert.equal(q.run, null)
+  for (const x of aisles) {
+    into(x, -34.3)
+    tick()
+    assert.equal(q.run, null, 'Die Gänge sind frei')
+  }
   start()
   const teacher = q.school.teacher, pupils = game.guests.filter((a) => a !== teacher)
   const chairs = pupils.map(({ seat }) => [seat.i, seat.side, seat.j].join())
