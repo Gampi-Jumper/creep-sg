@@ -26,6 +26,7 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 
 ## Bereits umgesetzt
 
+- [x] GBS: Treppe ins Nichts auf dem Vorplatz entfernt, Windfang am Ausgang geschlossen, Leuchtfeld vom Eingang der Aula in die Ecke versetzt (20. Dezember 2026).
 - [x] Selectod-Automaten mit Fächern: direkt am 3D-Automaten mit der Maus ansehen und per Klick kaufen, ohne eigene UI-Ansicht. Die meisten Fächer sind leer. 15 neue Standorte, mindestens einer bei jeder Mission (20. Dezember 2026).
 - [x] Proviantbeutel: Gekaufte Nahrung und Boosts werden erst beim Essen verbraucht, jederzeit im Inventar oder mit 1 bis 4. Auf Wunsch vier Plätze für je drei Artikel (20. Dezember 2026).
 - [x] Automaten auch auf der Mini-Map (20. Dezember 2026).

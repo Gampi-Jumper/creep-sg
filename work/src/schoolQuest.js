@@ -33,7 +33,7 @@ export function schoolMission({ player, game, sound, show, tell, chime, random, 
     streber = []
     for (let i = 0, tries = 0; i < 12 && tries < 400; tries++) {
       const s = seatAt(dice(rows), random() < 0.5 ? 1 : -1, dice(9))
-      if (!fits(s) || dist(s, place.field) < 2.4) continue
+      if (!fits(s) || Math.min(dist(s, place.field), dist(s, place.door)) < 2.4) continue
       game.board(floor, s.x, s.z, dice(9), { sit: 1, yaw: floor.facing(0, -1), health: 2, seat: s, stare: 0 })
       i++
     }
@@ -107,7 +107,7 @@ export function schoolMission({ player, game, sound, show, tell, chime, random, 
   }
   // Out through the door and round the corner.
   function leave(a, wait) {
-    const { x, z } = place.field, { at } = a.p, row = floor.at(at.x, gapZ(gapOf(at.z - 0.3)))
+    const { x, z } = place.door, { at } = a.p, row = floor.at(at.x, gapZ(gapOf(at.z - 0.3)))
     a.leave = [...floor.path(row, floor.at(x, z)), floor.at(x, room.back + 1.6), floor.at(x - 3.5, room.back + 4)]
     a.wait = wait
     a.stare = 0

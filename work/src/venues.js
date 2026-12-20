@@ -193,15 +193,6 @@ export function school(kit, root, { foot, clock, board, lamp, ring }) {
   block(entry, ice, 0, 2.913, 1.45, 4.15, 0.054, 0.143)
   kit.bulb(entry, 0, 2.82, 1.45, 33, cold)
   kit.sign(entry, 0, 3.09, 3.12, 5.69, 0.33, 'Schule für Gestaltung', 0, '#203234')
-  // The broad stepped edge between the two windbreaks.
-  for (let i = 0; i < 6; i++) {
-    block(front, cement, 22.38, 0.055 + i * 0.079, -27.42 - i * 0.39, 10.1, 0.21 + i * 0.158, 0.41)
-    block(front, stone, 22.38, 0.165 + i * 0.158, -27.22 - i * 0.39, 10.1, 0.022, 0.032)
-  }
-  block(front, cement, 22.38, 0.375, -30.94, 10.1, 1.15, 2.76)
-  for (const u of [17.48, 27.28])
-    for (let z = -27.77; z >= -32.25; z -= 0.42) kit.solid(front, u, z, 0.23)
-  for (let u = 17.42; u < 27.5; u += 0.42) kit.solid(front, u, -27.36, 0.23)
   lamp(kit, front, 22.64, -23.56, amber, 4.1)
   for (let k = -1; k <= 1; k++) {
     const u = 6.8 + k * 1.52

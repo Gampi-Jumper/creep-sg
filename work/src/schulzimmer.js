@@ -15,7 +15,9 @@ export const gapOf = (z) => clamp(Math.ceil((z - rowZ(0) + 0.09) / 1.136), 0, ro
 export const aisles = [-8.82, centre, 4.86]
 export const stage = 0.224
 export const place = {
-  field: { x: 1.73, z: -33.36, r: 1.05 },
+  // In the far corner behind the last row, so nobody steps on it on the way out.
+  field: { x: -8.2, z: -33.35, r: 1.05 },
+  door: { x: 1.73, z: -33.36 },
   // After a failed attempt the player stands in the hall, in front of the open door.
   retry: { x: 1.73, z: -29.6 },
   projector: { x: centre, z: -47.72, w: 0.62, d: 0.5 },

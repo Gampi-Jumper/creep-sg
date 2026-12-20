@@ -296,15 +296,22 @@ export function schoolLevel(n) {
       rot = side ? Math.PI / 2 : 0
     const slab = (x, y, z, w, h, depth, m) =>
       box(m, d.x + x * d.dz + z * d.dx, y, d.z - x * d.dx + z * d.dz, w, h, depth, rot)
-    slab(0, 1.67, 0, d.width, 3.36, 0.083, 'window')
+    // As many panes as on the outside, one of them boarded up.
+    const panes = side ? 6 : 4, pane = d.width / panes
+    slab(0, 1.67, 0, d.width, 3.36, 0.083, 'entry')
+    slab(pane * (side ? -1.5 : -0.5), 1.22, -0.052, pane - 0.08, 2.3, 0.03, 'birch')
+    for (let k = -panes / 2; k <= panes / 2; k++) slab(k * pane, 1.681, -0.065, 0.082, 3.364, 0.087, 'trim')
     solid(d.x, d.z, side ? 0.145 : d.width, side ? d.width : 0.145)
     for (let k = -3; k <= 3; k++) {
-      slab((k * d.width) / 6, 1.681, -0.065, 0.082, 3.364, 0.087, 'trim')
       if (k !== 0) slab((k * d.width) / 6, 1.68, -3.14, 0.09, 3.36, 0.093, 'trim')
     }
     for (const h of [0.21, 1.04, 2.32]) slab(0, h, -0.09, d.width, 0.074, 0.069, 'steel')
     for (const s of [-1, 1]) {
-      slab(0.31 * s, 1.17, -0.165, 0.052, 0.612, 0.124, 'steel')
+      // Leaves of the double door in the middle.
+      slab(s * pane * 0.5, 0.2, -0.075, pane - 0.1, 0.34, 0.07, 'trim')
+      slab(s * pane * 0.5, 2.32, -0.08, pane - 0.06, 0.15, 0.08, 'trim')
+      slab(0.14 * s, 1.17, -0.165, 0.045, 0.62, 0.05, 'steel')
+      for (const h of [0.93, 1.41]) slab(0.14 * s, h, -0.12, 0.035, 0.035, 0.08, 'steel')
       const a = s * d.width * 0.337
       slab(a, 1.63, -3.14, d.width * 0.324, 3.26, 0.066, 'dark')
       solid(
@@ -315,6 +322,15 @@ export function schoolLevel(n) {
       )
       slab(a, 1.38, -3.182, d.width * 0.26, 1.54, 0.018, 'locker')
       slab(a, 1.38, -3.098, d.width * 0.26, 1.54, 0.018, 'locker')
+    }
+    // The two flanks close the lobby between the facade and the inner doors.
+    for (const s of [-1, 1]) {
+      const a = (s * d.width) / 2
+      slab(a, 1.68, -1.57, 0.066, 3.36, 3.14, 'dark')
+      for (const z of [-0.82, -2.32]) slab(a, 1.38, z, 0.102, 1.54, 1.2, 'locker')
+      for (const z of [-0.06, -1.57, -3.08]) slab(a, 1.68, z, 0.11, 3.36, 0.09, 'trim')
+      slab(a, 0.071, -1.57, 0.114, 0.143, 3.14, 'trim')
+      solid(d.x + a * d.dz - 1.57 * d.dx, d.z - a * d.dx - 1.57 * d.dz, side ? 3.14 : 0.11, side ? 0.11 : 3.14)
     }
     slab(0, 2.858, -3.14, d.width, 0.947, 0.124, 'trim')
     slab(0, 0.008, -1.622, d.width - 0.127, 0.015, 2.99, 'mat')

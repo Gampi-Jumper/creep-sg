@@ -12,6 +12,7 @@ const palette = {
   oak: 0xbf8951,
   chair: 0x302c29,
   window: 0x547485,
+  entry: 0x547485,
   blue: 0x23416b,
   navy: 0x111e37,
   red: 0xa82b16,
@@ -41,6 +42,7 @@ const finishes = [
   'birch',
   'label',
   'glow',
+  'entry',
 ]
 const vertexShader = `
 
@@ -138,6 +140,44 @@ void main(){
     col*=.12;
     gloss=.48;
   }
+  #ifndef MALL
+  if(m==13){
+    // The forecourt at ground level behind the dirty entrance doors.
+    vec3 ray=normalize(p-cameraPosition);
+    emit=mix(vec3(.034,.058,.074),vec3(.012,.026,.041),smoothstep(-.02,.42,ray.y));
+    float wet=0.;
+    if(ray.y<-.004){
+      float far=-cameraPosition.y/ray.y;
+      vec2 at=cameraPosition.xz+ray.xz*far;
+      wet=smoothstep(.36,.62,grit(at*.021)*.7+grit(at*.09)*.3);
+      vec3 paving=vec3(.019,.029,.037)*(.7+.9*grit(at*.31))*(1.-.45*seam(at*.8))*(1.-.4*wet);
+      float spill=min(length(at-vec2(11.4,-18.94)),length(at-vec2(35.6,-30.2)));
+      paving+=vec3(.05,.085,.1)*exp(-spill*.34);
+      emit=mix(emit,paving,exp(-far*.052));
+    }
+    for(int i=0;i<3;i++){
+      vec3 post=i==0?vec3(22.64,4.1,-23.56):vec3(i==1?41.:61.,4.1,-17.);
+      vec3 to=post-cameraPosition;
+      float miss=length(cross(ray,to));
+      float away=length(to);
+      float glow=dot(ray,to)>0.?.7*exp(-miss*3.2)+.16*exp(-miss*.52):0.;
+      // The same lamp once more in the puddles.
+      to.y=-4.1-cameraPosition.y;
+      vec3 down=cross(ray,to);
+      if(ray.y<0. && dot(ray,to)>0.)glow+=.34*wet*exp(-length(down*vec3(1.,1.6,1.))*.9);
+      emit+=vec3(1.,.57,.22)*glow*exp(-away*.028);
+      vec2 foot=post.xz-cameraPosition.xz;
+      float side=abs(ray.x*foot.y-ray.z*foot.x)/max(.01,length(ray.xz));
+      float high=cameraPosition.y+ray.y*length(foot)/max(.01,length(ray.xz));
+      if(dot(ray.xz,foot)>0. && high>0. && high<4.)emit*=.25+.75*smoothstep(.05,.09,side);
+    }
+    float film=grit(u*vec2(.043,.019))*.65+grit(u*.17)*.35;
+    emit*=.62+.5*smoothstep(.3,.62,film);
+    emit+=vec3(.012,.019,.022)*film*(1.+1.4*smoothstep(1.1,.0,y));
+    col*=.1;
+    gloss=.42;
+  }
+  #endif
   if(m==7) emit=vec3(.13,.34,.45)*(.86+.13*sin(u.y*345.+time*2.));
   if(m==11){
     vec2 coord=vec2(mod(kind.y,4.),floor(kind.y/4.));

@@ -418,6 +418,12 @@ function reach(a,x,z,rise=a.floor){
 }
 const guest=visitor(7.8,-18.94)
 assert.equal(schoolDoor({school:guest}),schoolDoors[0])
+for(const [k,d] of schoolDoors.entries())for(const side of [-1,1]){
+ // Both lobbies are closed at the sides, the only way leads through the middle.
+ const a=visitor(d.x-1.5*d.dx,d.z-1.5*d.dz)
+ for(let j=0;j<200;j++)walkSchool(a,side*.032*d.dz,side*.032*d.dx)
+ assert.ok(Math.abs(d.dx?a.z-d.z:a.x-d.x)<d.width/2,'GBS Windfang '+k)
+}
 reach(guest,1.7,-18.94)
 reach(guest,1.7,-33.2)
 assert.match(schoolLabel(guest),/Aula/)
@@ -1921,6 +1927,15 @@ import { schoolXY } from './src/venuePlan.js'
     q.action()
     assert.equal(q.run.phase, 'lesson')
   }
+  // In and out through the door without touching the field.
+  for (const z of [-30, -32, -34.1]) {
+    into(aula.door.x, z)
+    tick()
+    assert.equal(q.run, null, 'Der Weg aus der Aula ist frei')
+  }
+  into(aisles[1], -34.1)
+  tick()
+  assert.equal(q.run, null)
   start()
   const teacher = q.school.teacher, pupils = game.guests.filter((a) => a !== teacher)
   const chairs = pupils.map(({ seat }) => [seat.i, seat.side, seat.j].join())

@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · GBS aufgeräumt.** Vor der Schule für Gestaltung steht keine Treppe mehr, die ins Nichts führt. Der Windfang an beiden Ausgängen ist rundum geschlossen, und hinter der Glastür siehst du den Vorplatz mit seinen Laternen statt einer fremden Skyline. Das Leuchtfeld für «Ruhe im Schulzimmer!» liegt jetzt hinten links in der Ecke der Aula. Du kannst die Aula verlassen, ohne die Mission nochmals zu starten.
+
 **20. Dezember 2026 · Automaten auf der Mini-Map, kleinerer Beutel.** Die Mini-Map zeigt jetzt jeden Selectod-Automaten in der Nähe, ausverkaufte dunkel. In der Eingangshalle der GBS erscheint der Automat auf dem Innenplan. Der Proviantbeutel hat noch vier Plätze für je drei gleiche Artikel und die Tasten **1** bis **4**. Überlege dir also, was du mitnimmst.
 
 **20. Dezember 2026 · Einkaufen mit der Maus und Proviantbeutel.** Mit **E** trittst du direkt vor einen Selectod-Automaten, und das Spiel hält an. Hinter dem Glas liegen die Artikel in ihren Spiralen. Fahr mit der Maus über die 20 Fächer: Daneben stehen Artikel, Wirkung, Preis und Vorrat. Ein Klick kauft, die Spirale dreht sich, und die Packung fällt in die Ausgabe. Die meisten Fächer sind leer, und was du herausnimmst, bleibt weg. Das Essen landet im neuen Proviantbeutel. Dort isst du es, wann du willst: mit **I** und einem Klick oder unterwegs mit **1** bis **4**. Neu stehen 54 statt 39 Automaten in der Stadt, bei jeder Mission mindestens einer. Auf dem aufgedeckten Teil der Stadtkarte sind sie eingezeichnet.
@@ -104,7 +106,7 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem
 
 [Aula mit Leuchtfeld](outputs/Nachtfall-Schulzimmer.jpg) · [Er dreht sich um](outputs/Nachtfall-Schulzimmer-Blick.jpg) · [Der Bauplan](outputs/Nachtfall-Schulzimmer-Plan.jpg) · [Reissschiene](outputs/Nachtfall-Reissschiene.jpg)
 
-Nach der «Billettkontrolle» zeigt der Pfeil zur GBS. Geh mit **E** hinein, den Pfeilen am Boden nach zur Aula und ins Leuchtfeld. Solange die Kreide kratzt, darfst du gehen. Wird es still, dreht sich der Lehrer gleich um, und du bleibst stehen. Umsehen und Schlagen sind immer erlaubt. Unten in der Mitte steht in Grün oder Rot, ob du gehen darfst. Rennen hört er sofort.
+Nach der «Billettkontrolle» zeigt der Pfeil zur GBS. Geh mit **E** hinein, den Pfeilen am Boden nach zur Aula und dort hinten links ins Leuchtfeld. Solange die Kreide kratzt, darfst du gehen. Wird es still, dreht sich der Lehrer gleich um, und du bleibst stehen. Umsehen und Schlagen sind immer erlaubt. Unten in der Mitte steht in Grün oder Rot, ob du gehen darfst. Rennen hört er sofort.
 
 Nimm die leuchtende Folie mit **E** und leg sie vorn auf den Projektor. Bei der zweiten tut er manchmal nur so, als drehe er sich um, und dein Handy klingelt. Drücke dann schnell **E**. Bei der dritten flackert das Licht, und die Klasse sitzt danach näher bei dir. Wer erwischt wird, bekommt ein Stück Kreide ab (10 Punkte), einen Eintrag und Besuch aus den Reihen. Der Strafsatz an der Tafel wird mit jedem Eintrag länger.
 
@@ -411,6 +413,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Anpassungen an der GBS. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen, dass beide Windfänge seitlich geschlossen sind und der Weg aus der Aula die Mission nicht startet. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind der Vorplatz, beide Windfänge von innen und aussen, das Betreten und Verlassen und das neue Leuchtfeld angeschaut. Keine Browserfehler.
 
 20. Dezember 2026 · Beutel mit vier Plätzen und Automaten auf der Mini-Map. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen den kleineren Beutel und ältere Spielstände mit sechs Plätzen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Beutel, Tasten und die Mini-Map auf der Strasse und in der GBS angeschaut. Keine Browserfehler.
 
