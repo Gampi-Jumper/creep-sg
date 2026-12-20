@@ -5,7 +5,8 @@ import { arrivalView } from './traffic'
 import { stopNames } from './timetable.js'
 import { tunnels } from './hub.js'
 import { quest as createQuest } from './quest.js'
-import { questModels } from './questModels.js'
+import { glowField, questModels } from './questModels.js'
+import { schoolModels } from './schoolModels.js'
 import { grillLabels } from './grillLabels.js'
 import { ticketView } from './ticketView.js'
 import { impacts } from './impacts.js'
@@ -107,22 +108,24 @@ async function run() {
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const gear = inventoryModel(scene, land, bag)
+  const school = schoolInterior()
+  const gear = inventoryModel(scene, land, bag, school.stage)
   const sound = soundEngine(voices)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
   const tickets = ticketView(document.getElementById('sausages'))
-  const updateImpacts = impacts(scene, land, game, player)
+  const updateImpacts = impacts(scene, land, game, player, school.stage)
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
   const arena = stadium(scene, land, city, streetLights.bulbs, haze.attach)
   const puddles = waterPass(renderer, scene, land, quality)
-  const school = schoolInterior()
   player.interior = school
   player.shopping = mallInterior()
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
+  const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room)
+  const drawSchool = schoolModels(school, glowField)
   const explored = exploration()
   const hud = createHud(player, land, sound, bag, game, quest, explored, () => {
     journey.stop()
@@ -195,6 +198,10 @@ async function run() {
     if (player.school || player.mall) {
       sound.shelter(true, true)
       sound.rail(player)
+      if (player.school) {
+        animateClass(game, player, t)
+        drawSchool(quest, player, t)
+      }
       const interior = player.mall ? player.shopping : school
       interior.render(renderer, camera, player, t)
       gear.draw(renderer, camera, player, t, elapsed, game)

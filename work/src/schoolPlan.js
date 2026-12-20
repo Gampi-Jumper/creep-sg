@@ -50,6 +50,17 @@ export function useDoor(player, door, plans) {
   player.grounded = true
   player.clear()
 }
+// Puts somebody who is in the building somewhere else on the ground floor.
+export function standIn(player, x, z, look = 0) {
+  const at = viewpoint(gbs, x, z, look)
+  Object.assign(player.school, { x, z, floor: 0, rise: 0, stairBase: null })
+  player.yaw = at.yaw
+  player.pitch = -0.03
+  player.p.set(at.x, schoolOrigin + 0.018, at.z)
+  player.eyeY = player.p.y
+  player.v.setScalar(0)
+  player.clear()
+}
 export function schoolLabel({ x, z, floor, rise, levels }) {
   const name = levels[floor].rooms.find((r) => x > r.left && x < r.right && z > r.lo && z < r.hi)?.name
   const label =

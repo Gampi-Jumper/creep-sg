@@ -858,6 +858,22 @@ a {
 .guest.fine { background: #2f6b2dd0; border-color: #b8eaa9; opacity: 0.75 }
 .guest.restless { background: #c62f20f0; border-color: #ffd0c5; box-shadow: 0 0 14px #ff4a32b0; animation: urge 0.36s steps(2) infinite }
 .guest.chosen { border-color: #fff2cf; box-shadow: 0 0 0 3px #ffc95c }
+/* What the teacher is doing, right below the view. */
+#gaze {
+  position: fixed;
+  left: 50%;
+  bottom: 21%;
+  transform: translateX(-50%);
+  padding: 9px 26px 10px;
+  border: 2px solid;
+  border-radius: 30px;
+  font-size: 25px;
+  font-weight: 700;
+  color: #d9ffd2;
+  background: #143d1fd9;
+}
+#gaze.wait { color: #fff0c2; background: #6a4606e0; border-color: #ffc95c }
+#gaze.stop { color: #fff; background: #a51c14f0; border-color: #ffd0c5; font-size: 31px; box-shadow: 0 0 40px #ff4a32a0 }
 #ticket {
   position: fixed;
   right: 5vw;
@@ -904,6 +920,8 @@ a {
   width: min(520px, 80vw);
   text-align: center;
 }
+/* Keeps the words readable in front of a bright screen. */
+#banner::before { content: ''; position: absolute; inset: -26px -60px; z-index: -1; background: radial-gradient(closest-side, #060c12c4 35%, #060c1200) }
 #banner strong { display: block; font: 40px/1.2 Georgia, serif; color: #fff3da }
 #banner span { display: block; margin-top: 8px; font-size: 17px; color: #e6ecec }
 

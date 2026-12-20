@@ -6,25 +6,27 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
 
 ## Offen
 
-- [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll, nicht einfach und lustig sein. Jeder Erfolg bringt die Geschichte weiter. Auf der Mini-Map zeigt ein Pfeil die Richtung (Wunsch vom 20. Dezember 2026), die grosse Karte bleibt ohne Markierung. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
+- [ ] **Missionen und Minispiele, die die Geschichte erzählen.** Ein Auftrag führt in eine Gegend. Unterwegs leuchtet der Boden, beim Betreten beginnt das Minispiel. Es soll anspruchsvoll, nicht einfach und lustig sein, dazu gruselig und trotzdem gut verständlich (20. Dezember 2026). Jeder Erfolg bringt die Geschichte weiter. Auf der Mini-Map zeigt ein Pfeil die Richtung (Wunsch vom 20. Dezember 2026), die grosse Karte bleibt ohne Markierung. (Wunsch vom 19. Dezember 2026, ersetzt die rein zufälligen Minispiele)
   - [x] Am Hauptbahnhof: Anschluss verpasst (19. Dezember 2026)
   - [x] Auf dem Marktplatz: Bratwurst-Alarm (19. Dezember 2026)
   - [x] In einem fahrenden Tram: Billettkontrolle (20. Dezember 2026)
-  - [ ] Abschluss der Geschichte. Die Orte sind noch nicht festgelegt.
-- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Beim Bratwurst-Alarm, bei Anschluss verpasst und bei der Billettkontrolle umgesetzt. (20. Dezember 2026)
+  - [x] In der Aula der GBS: Ruhe im Schulzimmer! (20. Dezember 2026)
+  - [ ] Abschluss der Geschichte mit SG/03. Der Ort ist noch nicht festgelegt.
+- [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Bei allen vier Missionen umgesetzt. Alle sechs Fächer des Inventars sind belegt, eine weitere Waffe braucht mehr Platz oder einen Tausch. (20. Dezember 2026)
 
-Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Im Sonderzug standen die leeren Kapseln SG/02 und SG/03. SG/02 fuhr im Tram im Kreis und war vor dir wach. Offen sind SG/03, die Stimme am Funkgerät und die Frage, warum nur SG/01 gesund ist.
+Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel in der Kathedrale, Finale hinter einem Tunnelportal. Rahmen der Geschichte: Im Sonderzug standen die leeren Kapseln SG/02 und SG/03. SG/02 fuhr im Tram im Kreis und war vor dir wach. Der Bauplan der drei Kapseln war eine Abschlussarbeit an der GBS und trägt deine Unterschrift, mit einem Datum, an dem du schon geschlafen hast. SG/03 ist die Stimme am Funkgerät. Offen sind, wer die Kapseln von aussen geschlossen hat, wer unterschrieben hat und warum nur SG/01 gesund ist.
 
 ## Teilweise umgesetzt
 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
-| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Ein Platz ist frei. |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Reissschiene nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Dafür braucht das Inventar mehr Platz. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
+- [x] Ruhe im Schulzimmer! in der Aula der GBS: Lehrer an der Tafel, stillstehen und gehen, drei Folien, klingelndes Handy, flackerndes Licht, Pausenkampf, Reissschiene und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Zu tiefe Brücke und Felsen im fahrenden Tram behoben. Beide Brücken zwischen Bahnhof und Riethüsli führen jetzt über das Gleis (20. Dezember 2026).
 - [x] Billettkontrolle im fahrenden Tram: Fahrgäste mit zufälligen Billetten, Schwarzfahrer, Stromausfall im Tunnel, SG/02, Nothammer und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Alle Infizierten als Punkte auf der Mini-Map (20. Dezember 2026).
@@ -34,7 +36,7 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 - [x] Natürliche Zombie-Laute aus echten Aufnahmen (19. Dezember 2026).
 - [x] Garstufe direkt über jeder Wurst statt oben, dazu Anleitung und Start mit «Anfeuern», damit der Bratwurst-Alarm verständlicher ist (19. Dezember 2026).
 - [x] Ton ist beim Spielstart automatisch an (19. Dezember 2026).
-- [x] Regen abgestellt. Boden und Pfützen bleiben nass (19. Dezember 2026).
+- [x] Regen abgestellt. Boden und Pfützen bleiben nass (19. Dezember 2026). Auch die Regenspuren an den Fenstern der GBS sind weg (20. Dezember 2026).
 - [x] Infizierte machen Laute, die mit der Nähe lauter und häufiger werden (19. Dezember 2026).
 - [x] Bratwurst-Alarm auf dem Marktplatz mit Leuchtfeld, drei Wellen, Medaillen, Grillzange, Franken und Funkspruch (19. Dezember 2026).
 - [x] Automaten in der ganzen Stadt, die für Franken Heilung und Boosts verkaufen. Sie heissen im Spiel «Selectod» statt Selecta (19. Dezember 2026).

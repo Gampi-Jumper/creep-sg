@@ -188,6 +188,18 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       if(!floor && !player.mall)for(const door of schoolDoors)c.fillRect(door.x-door.width*door.dz/2,door.z-door.width*door.dx/2,door.dx*.4+door.dz*door.width,door.dz*.4+door.dx*door.width)
       c.fillStyle='#17252b'
       for(const [u,v,w,h] of levels[floor].solids)c.fillRect(u-w/2,v-h/2,w,h)
+      if(player.school && !floor)for(const a of game.guests) {
+        if(!a.deck?.room || !a.health || a.gone || !a.p.at)continue
+        c.beginPath()
+        c.arc(a.p.at.x,a.p.at.z,a.tutor?.62:.4,0,7)
+        c.fillStyle=a.calm && !a.tutor?'#a8262c':'#ff4a35'
+        c.fill()
+        if(a.tutor){
+          c.strokeStyle='#fff0e8'
+          c.lineWidth=.16
+          c.stroke()
+        }
+      }
       c.restore()
       c.fillStyle=shade
       c.fillRect(0,0,400,400)

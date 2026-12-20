@@ -1559,7 +1559,7 @@ import { depot as trainSite, tramway } from './src/questSites.js'
   bag.restore(['bat'], 'bat')
   const q = quest({ player, bag, game, sound: {}, random: voiceDice(11) })
   // The arrow follows the story.
-  for (const [medals, target] of [[{}, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, null]]) {
+  for (const [medals, target] of [[{}, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, entrance], [{ grill: 1, train: 1, tram: 1, school: 1 }, null]]) {
     q.load({ medals })
     assert.equal(q.target, target)
   }
@@ -1672,4 +1672,271 @@ import { depot as trainSite, tramway } from './src/questSites.js'
   q.load(copy)
   assert.ok(q.medals.tram && bag.floor.hammer)
   console.log('Billettkontrolle · Regeln, Sitze, Mitfahren, Urteil, Kampf im Gang, Belohnung, Pfeil und Punkte')
+}
+
+import { allowed as entries, lesson, lessons, period as lessonTime, sentence } from './src/schulstunde.js'
+import { aisles, classroom, place as aula, rows as chairRows, seatAt, world as aulaWorld } from './src/schulzimmer.js'
+import { entrance, field as classField, reward as squareSpot } from './src/schoolQuest.js'
+import { schoolStep } from './src/schoolPlan.js'
+import { schoolXY } from './src/venuePlan.js'
+{
+  // Rules: silence always comes before the look, and whoever stands still is never caught.
+  let feints = 0, twice = 0
+  for (let seed = 1; seed < 60; seed++)
+    for (const part of [0, 1, 2]) {
+      const run = lesson(voiceDice(seed * 7))
+      run.start()
+      while (run.part < part) assert.ok(run.take() && run.lay() === 'laid')
+      let mood = run.mood, quiet = 0, scratched = 0
+      for (let t = 0; t < 45; t += 0.02) {
+        // Walks as long as he writes, with the key released right after the chalk stops.
+        const events = run.tick(0.02, { pace: run.mood === 'write' ? 1.76 : 0 })
+        if (run.ring) assert.ok(run.mute() && !run.mute())
+        if (run.mood !== mood) {
+          const step = mood + '>' + run.mood
+          assert.ok(['write>warn', 'warn>look', 'warn>write', 'look>write'].includes(step), step)
+          if (run.mood === 'look') assert.ok(quiet > lessons[part].warn - 0.05)
+          if (step === 'warn>write') feints++
+          if (step === 'write>warn' && scratched < 1) twice++
+          mood = run.mood
+          quiet = scratched = 0
+        }
+        quiet += 0.02
+        scratched += 0.02
+        assert.ok(events.every(([what]) => what !== 'caught' && what !== 'heard'))
+      }
+      assert.deepEqual([run.errors, run.over], [0, false])
+    }
+  assert.ok(feints > 30 && twice > 30, 'Er täuscht an und dreht sich auch zweimal hintereinander um')
+  const until = (run, mood, how) => {
+    for (let i = 0; i < 3000 && run.mood !== mood && !run.over; i++) run.tick(0.02, how)
+    assert.equal(run.mood, mood)
+  }
+  {
+    const run = lesson(voiceDice(4)), texts = new Set([sentence(0)])
+    assert.deepEqual([run.take(), run.lay(), run.tick(1).length], [false, null, 0], 'Vor dem Start zählt nichts')
+    run.start()
+    let heard = 0
+    for (let i = 0; i < 30; i++) heard += run.tick(0.02, { pace: 4.8, running: true }).some(([what]) => what === 'heard')
+    assert.deepEqual([heard, run.mood], [1, 'warn'], 'Rennen hört er sofort')
+    for (let n = 1; n <= entries + 1; n++) {
+      until(run, 'look', { pace: 0 })
+      assert.equal(run.tick(0.1, { pace: 1.7 }).length, 0, 'Er braucht einen Moment, bis er etwas sieht')
+      const caught = run.tick(0.2, { pace: 1.7 }).find(([what]) => what === 'caught')
+      assert.equal(!!caught, n <= entries, 'Wer weitergeht, wird erwischt')
+      assert.equal(run.errors, n)
+      if (n <= entries) {
+        assert.equal(run.mood, 'punish')
+        texts.add(sentence(n))
+      }
+    }
+    assert.ok(run.phase === 'lost' && run.reason.includes('Vierter') && texts.size === entries + 1)
+  }
+  {
+    // The telephone gives nobody away who answers in time.
+    const run = lesson(voiceDice(9))
+    run.start()
+    run.take()
+    run.lay()
+    for (let i = 0; i < 3000 && !run.ring; i++) run.tick(0.02)
+    assert.ok(run.ring > 2 && run.mood === 'write' && run.caller)
+    const seen = []
+    for (let i = 0; i < 160 && !seen.length; i++) seen.push(...run.tick(0.02).filter(([what]) => what === 'caught'))
+    assert.deepEqual([seen[0][2], run.errors], ['phone', 1])
+    for (let i = 0; i < lessonTime * 50 && !run.over; i++) {
+      run.tick(0.05)
+      run.mute()
+    }
+    assert.ok(run.reason.includes('Stunde'))
+    const again = lesson(voiceDice(2), { errors: 3 })
+    again.start()
+    assert.ok(again.take() && again.lay() === 'complete')
+    assert.deepEqual([again.phase, again.errors, again.finish(), again.medal(0)], ['boss', 2, true, 2])
+  }
+
+  // Everybody gets from every chair to every corner of the Aula.
+  const floor = classroom(plans[0]), dice = voiceDice(31), corners = []
+  while (corners.length < 40) {
+    const x = -9.5 + 15 * dice(), z = -48.5 + 16.4 * dice()
+    if (floor.free(x, z, 0.235)) corners.push({ x, z })
+  }
+  for (let i = 0; i < chairRows; i++)
+    for (const side of [-1, 1])
+      for (const j of [0, 4, 8])
+        for (let k = 0; k < 3; k++) {
+          const s = seatAt(i, side, j), a = { p: floor.put(new Vector3(), s.x, s.z), health: 2, sit: 1 }
+          while (a.sit) floor.settle(a, 0.05)
+          const { x, z } = corners[Math.floor(dice() * corners.length)], b = floor.at(x, z)
+          for (let n = 0; n < 900 && gap(a.p, b) > 1.3; n++) {
+            const [next] = floor.path(a.p, b), d = gap(a.p, next) || 1, step = Math.min(d, 0.06) / d
+            floor.move(a.p, (next.x - a.p.x) * step, (next.z - a.p.z) * step)
+          }
+          assert.ok(gap(a.p, b) <= 1.3, `Von Reihe ${i} nach ${x}/${z}`)
+        }
+
+  // The mission with the real floor plan.
+  const story = awakening(false)
+  story.travel()
+  const flat = { update() {}, ground: () => 0 }
+  const player = {
+    p: new Vector3(), v: new Vector3(), yaw: 0, pitch: 0, story, keys: new Set(), clear() { this.keys.clear() }, tunnel: null, ride: null, school: null, city: flat, land: flat,
+    get speed() { return Math.hypot(this.v.x, this.v.z) },
+    reset(q) {
+      this.p.set(q.x, 0, q.z)
+      this.school = null
+    },
+  }
+  const open = { spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => true, walk: () => true, release() {}, move: () => true, *route(a, b) { return [b] } }
+  const bag = inventory(), chimes = []
+  const game = encounters(player, bag, { effect() {} }, open, [{ x: 5000, z: 5000 }])
+  game.begin({})
+  story.travel()
+  bag.restore(['bat'], 'bat')
+  const q = quest({ player, bag, game, sound: { chime: (kind) => chimes.push(kind) }, random: voiceDice(23) })
+  const tick = (dt = 1 / 30, walk = null) => {
+    player.v.set(0, 0, 0)
+    player.keys.clear()
+    if (walk) {
+      const d = gap(player.p, walk) || 1
+      player.v.set(((walk.x - player.p.x) * 1.76) / d, 0, ((walk.z - player.p.z) * 1.76) / d)
+      player.keys.add('KeyW')
+    }
+    player.avoidContact(player.p, player.v, dt)
+    if (player.school) schoolStep(player, dt)
+    game.step(dt)
+    q.tick(dt)
+  }
+  const pass = (seconds) => {
+    for (let t = 0; t < seconds; t += 1 / 30) tick()
+  }
+  const into = (x, z) => {
+    player.school = { levels: plans, x, z, floor: 0, rise: 0, stairBase: null }
+    tick(0.001)
+  }
+  q.load({ medals: { grill: 1, train: 1 } })
+  into(1.73, -20)
+  pass(0.2)
+  assert.equal(game.guests.length, 0, 'Ohne SG/02 ist die Aula leer')
+  player.school = null
+  q.load({ medals: { grill: 1, train: 1, tram: 1 } })
+  assert.equal(q.target, entrance)
+  assert.ok(Math.abs(schoolXY(entrance.x, entrance.z).x - aula.entrance.x) < 1e-6)
+  const start = () => {
+    into(aula.retry.x, aula.retry.z)
+    pass(0.1)
+    assert.deepEqual([game.guests.length, q.run, q.target], [13, null, classField], 'Die Klasse sitzt schon da')
+    into(aula.field.x, aula.field.z)
+    tick()
+    assert.deepEqual([q.run?.kind, q.run.phase, q.prompt().verb], ['school', 'brief', 'Hineinschleichen'])
+    q.action()
+    assert.equal(q.run.phase, 'lesson')
+  }
+  start()
+  const teacher = q.school.teacher, pupils = game.guests.filter((a) => a !== teacher)
+  const chairs = pupils.map(({ seat }) => [seat.i, seat.side, seat.j].join())
+  assert.ok(new Set(chairs).size === 12 && pupils.every((a) => a.calm && a.sit === 1))
+  // Walking while he writes, standing while he looks: three foils without an entry.
+  const go = (goal, reach) => {
+    for (let n = 0; n < 9000 && gap(player.p, goal) > reach; n++) {
+      if (q.run.ring) {
+        assert.equal(q.prompt().verb, 'Stummschalten')
+        q.action()
+      }
+      const { mood } = q.run
+      tick(1 / 30, mood === 'write' || mood === 'punish' ? floor.path(player.p, goal)[0] : null)
+      assert.ok(floor.free(player.school.x, player.school.z, 0.2) || player.school.z > -32.4)
+    }
+    assert.ok(gap(player.p, goal) <= reach)
+  }
+  const front = floor.at(aula.projector.x, aula.projector.z + 0.66)
+  const seated = []
+  for (let n = 0; n < 3; n++) {
+    const { foil } = q.school
+    assert.ok(!pupils.some((a) => a.seat.i === foil.i && a.seat.side === foil.side), 'Die Reihe mit der Folie ist frei')
+    assert.ok(gap(q.target, aulaWorld(foil)) < 1e-6)
+    go(floor.at(foil.x, foil.z - 0.504), 0.3)
+    while (q.run.ring) q.action()
+    assert.equal(q.prompt().verb, 'Nehmen')
+    q.action()
+    assert.ok(q.run.carrying && q.school.foil === null)
+    seated.push(pupils.map(({ seat }) => [seat.i, seat.side, seat.j].join()).join('|'))
+    go(front, 0.3)
+    while (q.run.ring) q.action()
+    assert.equal(q.prompt().verb, 'Folie auflegen')
+    q.action()
+  }
+  assert.deepEqual([q.run.phase, q.run.errors, game.health, q.school.parts], ['boss', 0, 100, 3])
+  assert.ok(seated[0] === seated[1] && seated[1] !== seated[2], 'Erst bei der dritten Folie wechseln sie die Plätze')
+  assert.ok(new Set(pupils.map(({ seat }) => [seat.i, seat.side, seat.j].join())).size === 12 && chimes.includes('gong'))
+  // Most of them leave, three stay, and the teacher comes down.
+  pass(5)
+  assert.ok(teacher.calm && !teacher.armed)
+  for (let n = 0; n < 400 && teacher.calm; n++) {
+    game.health = 100
+    tick()
+  }
+  assert.ok(teacher.armed && !teacher.calm && floor.free(teacher.p.at.x, teacher.p.at.z, 0.2))
+  // Lost in the fight: only the last foil is missing in the next attempt.
+  game.health = 25
+  game.bruise(50, teacher.p)
+  assert.deepEqual([q.run, game.health >= 50, player.school.z, q.school.parts], [null, true, aula.retry.z, 2])
+  assert.ok(q.banner.text.includes('zwei Folien') && !bag.floor.ruler)
+  start()
+  assert.deepEqual([q.run.part, q.school.foil.i >= 5], [2, true])
+  q.run.fail('Vierter Eintrag')
+  tick()
+  assert.ok(q.school.parts === 2 && q.banner.text.includes('zwei Folien'), 'Auch beim dritten Anlauf fehlt nur eine Folie')
+  start()
+  assert.equal(q.run.part, 2)
+  // Caught: an entry, a piece of chalk, and somebody gets up.
+  q.run.mood = 'look'
+  const spot = floor.path(player.p, aulaWorld(q.school.foil))[0]
+  game.health = 100
+  for (let n = 0; n < 12 && !q.run.errors; n++) tick(1 / 30, spot)
+  assert.equal(q.run.errors, 1)
+  pass(0.5)
+  assert.deepEqual([game.health, game.hits, game.guests.filter((a) => !a.calm).length], [90, 0, 1])
+  for (const a of game.guests) if (!a.calm) a.health = 0
+  q.run.take()
+  into(aula.projector.x, aula.projector.z + 0.7)
+  while (q.run.ring) q.action()
+  q.action()
+  const boss = q.school.teacher
+  for (let n = 0; n < 900 && q.run; n++) {
+    game.health = 100
+    tick()
+    for (const a of game.guests) if (!a.calm && a.health && n % 20 === 0) a.health = Math.max(0, a.health - 1)
+  }
+  assert.deepEqual([q.run, boss.health, q.medals.school > 0, q.coins > 0, q.target], [null, 0, true, true, null])
+  assert.deepEqual([bag.floor.ruler, game.siege, game.aboard], [squareSpot, false, null])
+  pass(16)
+  assert.ok(game.guests.every((a) => !a.health || a.gone), 'Am Schluss ist die Aula leer')
+  // The T-square lies behind a wall for everybody outside.
+  into(aula.reward.x, aula.reward.z + 0.6)
+  assert.equal(bag.near(player), 'ruler')
+  const { school } = player
+  player.school = null
+  assert.equal(bag.near(player), false)
+  tick()
+  assert.equal(game.guests.length, 0)
+  player.school = school
+  assert.ok(bag.take(player) && bag.select('ruler'))
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.deepEqual([q.medals.school, q.school.parts], [undefined, 0])
+  q.load(copy)
+  assert.ok(q.medals.school && bag.floor.ruler && q.school.parts === 3)
+  // Leaving the room ends the lesson, the way out of the school stays open.
+  into(aula.field.x, aula.field.z)
+  q.tick(0.01)
+  into(aula.retry.x, aula.retry.z)
+  q.tick(0.01)
+  into(aula.field.x, aula.field.z)
+  q.tick(0.01)
+  q.action()
+  into(aula.retry.x, aula.retry.z)
+  pass(4.2)
+  assert.ok(q.run === null && q.banner.text.includes('geschwänzt'))
+  assert.equal(aisles.length, 3)
+  console.log('Ruhe im Schulzimmer · Regeln, Wege, Klasse, Folien, Eintrag, Pause, Kampf, zweiter Anlauf und Reissschiene')
 }

@@ -76,7 +76,7 @@ export function advanceAttack(a, p, dt, nav, safe, damage) {
     }
     if (last < m.contact && t >= m.contact) {
       if (
-        gap(a.p, p) < m.reach &&
+        gap(a.p, p) < m.reach + (a.reach || 0) &&
         Math.abs(facing()) < m.arc &&
         Math.abs(p.y - a.p.y) < 0.8 &&
         nav.sight(a.p, p)

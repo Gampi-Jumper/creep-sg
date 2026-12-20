@@ -156,7 +156,10 @@ export class Movement {
     v.z = mix(v.z, walk.z, k)
     if (this.school || this.mall) {
       if (this.mall) mallStep(this, dt)
-      else schoolStep(this, dt)
+      else {
+        this.avoidContact?.(p, v, dt)
+        schoolStep(this, dt)
+      }
       this.follow(dt, true)
       return
     }

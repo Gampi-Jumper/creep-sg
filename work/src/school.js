@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { canvas, asTexture, rng } from './utils.js'
+import { canvas, asTexture, group, rng } from './utils.js'
 import { gbs, schoolOrigin } from './venuePlan.js'
 import { localPoint, levels as storeys } from './schoolPlan.js'
 import { schoolLevel } from './schoolRooms.js'
@@ -61,7 +61,7 @@ void main(){
 // Local light pools follow the ceiling grid. Each floor has independently
 // failing tubes. No outdoor fog, sunlight or rain particles pass through.
 const fragmentShader = `
-uniform float time, torch, labelRows, pitch;
+uniform float time, torch, labelRows, pitch, gloom;
 uniform vec4 bounds;
 uniform sampler2D grain, atlas, contact;
 
@@ -125,22 +125,16 @@ void main(){
   }
   if(m==8)col*=.69+.28*sin(u.x*126.);
   if(m==5){
-    // Distant buildings seen through still beads of condensation.
-    vec2 bead=u*vec2(44.,2.);
-    float seed=hash(vec2(floor(bead.x),12.));
-    bead.y+=seed*27.;
-    vec2 drop=fract(bead)-.5;
-    float drops=(1.-smoothstep(.018,.21,length(drop*vec2(1.,4.))))*step(.58,seed);
-    float trail=(1.-smoothstep(.0,.08,abs(drop.x)))*step(.66,seed)*smoothstep(.5,.96,drop.y+.5);
+    // Distant buildings behind dusty panes.
     vec3 ray=normalize(p-cameraPosition);
     vec2 q=ray.xy/max(.15,abs(ray.z))+.05*u;
-    q+=vec2(.003*grainy+.012*drops);
+    q+=vec2(.003*grainy);
     float roof=.085*floor(2.8*sin(q.x*3.2)+sin(q.x*6.8))-.074*level;
     float sky=smoothstep(roof-.044,roof+.045,q.y);
     emit=mix(vec3(.008,.023,.036),vec3(.046,.107,.168),sky);
     vec2 grid=q*vec2(10.,7.);
     emit+=vec3(.41,.224,.078)*step(.89,hash(floor(grid)))*(1.-sky)*(1.-smoothstep(.045,.34,length(fract(grid)-.5)));
-    emit+=(.35*drops+.139*trail+grainy*.022)*vec3(.46,.69,.93);
+    emit+=grainy*.022*vec3(.46,.69,.93);
     col*=.12;
     gloss=.48;
   }
@@ -168,7 +162,7 @@ void main(){
   float pulse=smoothstep(.81,.97,sin(time*1.27+level*2.15+k*3.1)*.73+.27*sin(time*3.2+k));
   float lit=(power<.45?.018:.85)*(1.-.91*pulse);
   if(abs(k)<.5 || stairs || aula || (k==1.&&row==-3.))lit=.89*(1.-.53*pulse);
-  if(aula)lit=1.02;
+  if(aula)lit=1.02*(1.-gloom);
   if(abs(p.z+10.94)<2.7 && abs(abs(p.x+1.45)-6.68)<3.62)lit*=.44;
   vec3 color=stairs?vec3(.99,.53,.25):(power>.71?vec3(1.,.67,.38):vec3(.64,.869,.94));
   if(k==0. && !stairs)color=vec3(.42,.746,.86);
@@ -202,7 +196,10 @@ void main(){
   // Diffuse spill from high glazing. The concrete stays readable between tubes.
   if(!aula) ambient+=vec3(.012,.023,.035);
   if(stairs)ambient+=vec3(.125,.09,.053);
-  if(aula)ambient+=vec3(.087,.049,.021)+vec3(.063,.11,.157)*smoothstep(42.,52.,-p.z);
+  if(aula){
+    ambient+=vec3(.087,.049,.021)+vec3(.063,.11,.157)*smoothstep(42.,52.,-p.z);
+    ambient*=1.-.72*gloom;
+  }
   // Vertical water damage and mould along the foot of the exposed concrete.
   if((m==1||m==2)&&abs(n.y)<.12){
     float soak=grit(u*vec2(.012,.005))*.58+grit(u*.082)*.21+.14*grainy;
@@ -365,7 +362,7 @@ function panel(c, sign, j, n) {
   c.restore()
 }
 
-export function makeFloor(plan, n, grain, time, torch) {
+export function makeFloor(plan, n, grain, time, torch, gloom = { value: 0 }) {
   const { boxes, solids, signs } = plan
   const rows = Math.ceil(signs.length / 4)
   // Keep larger mall atlases below the 8192px limit of older devices.
@@ -405,6 +402,7 @@ export function makeFloor(plan, n, grain, time, torch) {
     uniforms: {
       time,
       torch,
+      gloom,
       grain: { value: grain },
       atlas: { value: map },
       labelRows: { value: rows },
@@ -445,7 +443,13 @@ export function interiorNoise() {
 export function schoolInterior() {
   const scene = new T.Scene(),
     time = { value: 0 },
-    torch = { value: 0 }
+    torch = { value: 0 },
+    gloom = { value: 0 }
+  // Figures keep their place in the city, the rooms have a frame of their own.
+  const stage = group(scene)
+  stage.rotation.y = -gbs.angle
+  const anchor = localPoint({ x: 0, z: 0 })
+  stage.position.set(anchor.x, -schoolOrigin, anchor.z)
   scene.background = new T.Color(0x121c20)
   let levels, grain
   function load() {
@@ -466,12 +470,12 @@ export function schoolInterior() {
       const level = levels[n]
       const visible = Math.abs(n - a.floor) <= 1
       if (visible && !level.mesh) {
-        level.mesh = makeFloor(level, n, grain, time, torch)
+        level.mesh = makeFloor(level, n, grain, time, torch, gloom)
         scene.add(level.mesh)
       }
       if (level.mesh) level.mesh.visible = visible
     })
     renderer.render(scene, camera)
   }
-  return { load, render }
+  return { load, render, scene, stage, gloom }
 }

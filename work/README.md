@@ -2,6 +2,23 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Ruhe im Schulzimmer am 20. Dezember 2026
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/schulstunde.js` | Regeln ohne Grafik und Eingabe: Schreiben, Warnung, Blick, Täuschung, Handy, Einträge, Medaille. Zahlen zum Abstimmen stehen in `lessons`, `allowed` und `period` |
+| `src/schulzimmer.js` | Aula mit Sitzreihen, Gängen und Bühne. `classroom(level)` ist der Boden für Infizierte, mit derselben Schnittstelle wie `deck.js` und eigener Wegsuche über die Gänge |
+| `src/schoolQuest.js` | Verbindet Regeln, Klasse, Lehrer, Licht, Pause und Schlusskampf |
+| `src/schoolModels.js`, `src/schoolPlanSheet.js`, `src/ruler.js` | Wandtafel, Projektor, Folien, Pfeile und Leuchtfeld, Bauplan auf der Leinwand, Reissschiene |
+
+Ablauf: `brief`, `lesson`, `boss`. Im Unterricht wechselt `mood` zwischen `write`, `warn`, `look` und `punish`. Vor jedem Blick kommt immer eine Warnung von 0,92 s, 0,72 s und 0,58 s bei der ersten, zweiten und dritten Folie. Erst 0,24 s nach der Drehung sieht er etwas, und als Gehen zählt nur Bewegung über eigene Tasten ab 0,42 m/s. Wer geschoben wird, gilt als ruhig. Das Handy klingelt nur, während er schreibt.
+
+Die Innenräume sind eine eigene Szene im Grundriss der GBS. Figuren behalten Weltkoordinaten und hängen in `school.stage`, das die Drehung ausgleicht. `gloom` dunkelt das gebackene Licht ab. In dieser Szene darf `scene.fog` nicht gesetzt sein, weil `sky.js` den Nebel-Shader global ersetzt und beleuchtete Figuren sonst unsichtbar werden.
+
+Die Klasse entsteht, sobald man nach der «Billettkontrolle» das Erdgeschoss betritt. Zwölf Lernende sitzen nie in der Reihe mit einer Folie. Unter 1,46 m gehen Infizierte direkt auf die Spielfigur zu, sonst über die Gänge. Der Lehrer hält sechs Treffer des Schlägers aus und ruft bei 3,5 und 1,5 verbleibenden Punkten Streber nach vorn, zusammen drei. `bruise` ist Schaden durch Wurfkreide, den Blocken nicht abhält. Nach einer Niederlage im Schlusskampf merkt sich `kept` zwei Folien und höchstens zwei Einträge, bis man die GBS verlässt.
+
+In Simulationen der Regeln ohne Kampf schafften geübte und normale Testspieler die drei Folien immer, mit 0,3 und 0,8 Einträgen, ungeübte zu 88 Prozent mit 2,3 Einträgen. Im Browser gewannen Testspieler 5 von 10 ganzen Stunden und 7 von 10 Schlusskämpfen. Die meisten Niederlagen fallen in die Pause, deshalb bleiben dort zwei Folien liegen.
+
 ## Brücken über dem Tram am 20. Dezember 2026
 
 Zwei Decks aus `decks.json` endeten auf dem Gleis der Appenzeller Bahnen, bei Streckenmeter 1508 und 2182. `approaches.js` schüttete deshalb die Auffahrt über die Schienen. `mended` in `src/crossings.js` verlängert beide Umrisse um 6 und 9 m bis zur Strasse dahinter und hebt dieses Ende auf 33,3 und 27,1 m. Die Einträge in `styles` geben ihnen mit `slab` und `depth` eine schlanke Platte. Über dem Gleis bleiben mindestens 5,56 m frei, der Stromabnehmer reicht bis 5,53 m. Die Rohdaten in `decks.json` sind unverändert.

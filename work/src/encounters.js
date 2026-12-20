@@ -65,7 +65,7 @@ function actor(home, id, kind) {
     // A lure is a spot that attracts more than the player does.
     lure: null,
     chew: 0,
-    // On board of a tram, see deck.js. sit falls from 1 to 0 while getting up.
+    // On board of a tram or in class, see deck.js and schulzimmer.js. sit falls from 1 to 0 while getting up.
     deck: null,
     sit: 0,
     calm: false,
@@ -92,8 +92,9 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (!below.has(a.tunnel)) below.set(a.tunnel, { ...underNavigation(a.tunnel), mouths: mouths(a.tunnel) })
     return below.get(a.tunnel)
   }
-  const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride) || (!!game.aboard && !!player.ride)
-  const level = (a) => (a.deck ? !!player.ride : a.tunnel === (player.tunnel || null))
+  const on = (deck) => (deck.room ? !!player.school : !!player.ride)
+  const reached = () => outside(player) || (game.under && !!player.tunnel && !player.ride) || (!!game.aboard && on(game.aboard))
+  const level = (a) => (a.deck ? on(a.deck) : a.tunnel === (player.tunnel || null))
   const game = {
     actors,
     fallen,
@@ -150,9 +151,9 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       return a
     },
     // A passenger at place s, z of a tram. They stay calm until somebody rouses them.
-    board(deck, s, z, kind, more) {
+    board(deck, s, z, kind, { y, ...more } = {}) {
       const a = actor(vec(), actors.length, kind)
-      deck.put(a.p, s, z)
+      deck.put(a.p, s, z, y)
       Object.assign(a, { deck, calm: true }, more)
       actors.push(a)
       return a
@@ -161,6 +162,9 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       Object.assign(a, { calm: false, restless: false, alert: true, think: 0, cooldown, turning })
       speak(a, 'hunting')
     },
+    cry: (a, mood) => speak(a, mood),
+    // Something thrown at the player. No block helps, but it hardly hurts.
+    bruise: (amount, from) => wound(amount, from),
     // Everybody on their feet within r metres, also those who still wait at their place.
     marks(p, r) {
       const list = []
@@ -229,9 +233,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       const x = p.x - a.p.x,
         z = p.z - a.p.z
       const distance = Math.hypot(x, z)
-      if (distance > 1.16 || distance < 0.0001) continue
+      // Somebody who sits in class lets others squeeze past.
+      const room = a.calm && a.deck?.room ? 0.46 : 1.06
+      if (distance > room + 0.1 || distance < 0.0001) continue
       const speed = (x * velocity.x + z * velocity.z) / distance
-      const separation = Math.min(2.2, (1.06 - distance) / dt)
+      const separation = Math.min(2.2, (room - distance) / dt)
       if (speed < separation) {
         velocity.x += (x * (separation - speed)) / distance
         velocity.z += (z * (separation - speed)) / distance
@@ -287,11 +293,15 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       sound.effect(game.spent ? 'break' : 'block')
       return
     }
-    game.hurt = 0.56
-    game.health = Math.max(0, game.health - 25)
     game.hits++
     invincible = 1.15
-    game.onImpact?.(a.p, true)
+    wound(25, a.p)
+  }
+  function wound(amount, from) {
+    if (game.dying) return
+    game.hurt = 0.56
+    game.health = Math.max(0, game.health - amount)
+    game.onImpact?.(from, true)
     sound.effect('hurt')
     if (!game.health) {
       // A mission ends at its own start instead of in the capsule.
@@ -350,7 +360,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     if (a.deck) {
       // One aisle, one way. The goal moves along with the tram.
       a.alert = true
-      a.route = [player.p]
+      a.route = a.deck.path ? a.deck.path(a.p, player.p) : [player.p]
       return
     }
     const was = a.alert

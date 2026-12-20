@@ -1,6 +1,7 @@
 import { floorOf } from './underNavigation.js'
 import * as T from 'three'
-import { ball, mesh, group, vec, rng, clamp, mix, canvas, asTexture } from './utils.js'
+import { angleDelta, ball, mesh, group, vec, rng, clamp, mix, canvas, asTexture } from './utils.js'
+import { rulerModel } from './ruler.js'
 import { head } from './infectedHead.js'
 import { cloth, textile, form, cord, stitch } from './tailor.js'
 import { gap } from './streetNavigation.js'
@@ -423,8 +424,37 @@ function character(scene, faces, id, dirt, shadow) {
   return { root, pelvis, chest, skull, legs, arms, pool, tag, scale }
 }
 
+// The teacher of the evening class: tall, tie, and round glasses that catch the light.
+function dress(model) {
+  const { chest, skull, arms, root } = model
+  model.scale = 1.1
+  root.scale.setScalar(1.1)
+  const wire = new T.MeshLambertMaterial({ color: 0x1b1a18, emissive: 0x0b0a09 })
+  model.lens = new T.MeshBasicMaterial({ color: 0xcfe6df, transparent: true, opacity: 0.5 })
+  for (const s of [-1, 1]) {
+    mesh(skull, new T.TorusGeometry(0.0255, 0.0026, 8, 28), wire, s * 0.034, -0.002, 0.109).rotation.y = s * 0.2
+    mesh(skull, new T.CircleGeometry(0.0245, 24), model.lens, s * 0.034, -0.002, 0.108).rotation.y = s * 0.2
+    cord(skull, wire, [[s * 0.059, 0.003, 0.1], [s * 0.08, 0.004, 0.05], [s * 0.087, 0, -0.008]], 0.0022)
+  }
+  cord(skull, wire, [[-0.01, 0.004, 0.111], [0, 0.009, 0.115], [0.01, 0.004, 0.111]], 0.0024, 6)
+  const silk = new T.MeshLambertMaterial({ color: 0x8d2420, emissive: 0x150303 })
+  ball(chest, silk, 0.004, 0.425, 0.167, 0.021, 0.019, 0.014)
+  const tie = mesh(chest, new T.BoxGeometry(0.052, 0.31, 0.008), silk, 0.006, 0.262, 0.172)
+  tie.rotation.set(0.04, 0, 0.05)
+  const tip = mesh(chest, new T.BoxGeometry(0.038, 0.038, 0.008), silk, 0.014, 0.106, 0.166)
+  tip.rotation.z = Math.PI / 4
+  // Chalk for the lesson, the T-square for afterwards.
+  model.chalk = mesh(arms[0].hand, new T.CylinderGeometry(0.0075, 0.0085, 0.062, 10), new T.MeshLambertMaterial({ color: 0xf4f1e6, emissive: 0x5a5850 }), 0.012, -0.145, 0.03)
+  model.chalk.rotation.x = 0.9
+  model.square = rulerModel()
+  arms[0].hand.add(model.square)
+  model.square.position.set(0.012, -0.1, -0.12)
+  model.square.rotation.set(1.62, 0, 0.1)
+  return model
+}
+
 const smooth = (lo, hi, v) => T.MathUtils.smoothstep(v, lo, hi)
-function pose(model, a, t, ground) {
+function pose(model, a, t, ground, eye) {
   const { root, pelvis, chest, skull, legs, arms, scale, pool } = model
   model.tag.visible = !!a.tag
   const { yaw, p, attack, stride } = a
@@ -559,6 +589,25 @@ function pose(model, a, t, ground) {
       elbow.rotation.x = mix(elbow.rotation.x, -0.98 + 0.4 * jerk * Math.sin(t * 27 + side), seat)
     }
     hand.rotation.set(0.3 * reach + 0.05 * breath - 0.26 * lunge, -side * 0.45, 0.12 * side)
+    if (!a.tutor || side > 0 || fall) continue
+    // Small strokes on the board, or an arm stretched out at whoever moved.
+    const { writes = 0, points = 0 } = a
+    const stroke = Math.sin(t * 13) + 0.6 * Math.sin(t * 21.7)
+    shoulder.rotation.x = mix(mix(shoulder.rotation.x, -1.72 + 0.05 * stroke, writes), -1.52, points)
+    shoulder.rotation.y = mix(mix(shoulder.rotation.y, 0.1 + 0.07 * Math.sin(t * 8.3), writes), 0.05, points)
+    elbow.rotation.x = mix(mix(elbow.rotation.x, -0.42 - 0.07 * stroke, writes), -0.04, points)
+  }
+  // Heads turn further than any neck allows. Nobody in the class seems to mind.
+  if (a.stare > 0 && !a.fall) {
+    const to = clamp(angleDelta(yaw, Math.atan2(eye.x - p.x, eye.z - p.z)), -2.75, 2.75)
+    skull.rotation.y = mix(skull.rotation.y, to * 0.92, a.stare)
+    skull.rotation.x = mix(skull.rotation.x, 0.04 - lean * 0.5, a.stare)
+    skull.rotation.z = mix(skull.rotation.z, 0.2 * Math.sin(a.id * 2.1), a.stare)
+  }
+  if (a.tutor) {
+    model.chalk.visible = !a.armed
+    model.square.visible = !!a.armed && a.health > 0
+    model.lens.opacity = 0.35 + 0.6 * (a.stare || 0)
   }
 }
 
@@ -577,9 +626,10 @@ function expose(shader) {
   )
 }
 
-export function infectedModels(scene, land, faces, attach) {
+// mine tells whose bodies belong to this scene. The class sits in the one of the school.
+export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck?.room) {
   // A handful of bodies serves the whole city: they pass on to the next one of the same kind.
-  const models = new Map(), idle = Array.from({ length: 9 }, () => [])
+  const models = new Map(), idle = Array.from({ length: 10 }, () => [])
   const dirt = textile(631, true)
   const c = canvas(128)
   const shade = c.createRadialGradient(64, 64, 3, 64, 64, 64)
@@ -589,14 +639,15 @@ export function infectedModels(scene, land, faces, attach) {
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   const floors = new Map()
+  const shape = (a) => (a.tutor ? 9 : a.kind)
   return (game, player, t) => {
     haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
     // Far down the tram the seats hide whoever sits there.
-    const visible = (a) => gap(player.p, a.p) < (a.deck && a.sit === 1 ? 17 : 47) && a.fall < 15 && (!player.tunnel || game.under) && !player.bore
+    const visible = (a) => mine(a) && !a.gone && gap(player.p, a.p) < (a.deck && !a.deck.room && a.sit === 1 ? 17 : 47) && a.fall < 15 && (!player.tunnel || game.under) && !player.bore
     for (const [a, model] of models) {
       if (game.actors[a.id] === a && visible(a)) continue
       model.root.visible = false
-      idle[a.kind].push(model)
+      idle[shape(a)].push(model)
       models.delete(a)
     }
     let built = false
@@ -604,7 +655,7 @@ export function infectedModels(scene, land, faces, attach) {
       if (!a || !visible(a)) continue
       let model = models.get(a)
       if (!model) {
-        model = idle[a.kind].pop()
+        model = idle[shape(a)].pop()
         if (model) models.set(a, model)
       }
       if (!model) {
@@ -612,6 +663,7 @@ export function infectedModels(scene, land, faces, attach) {
         if (built) continue
         built = true
         model = character(scene, faces, a.kind, dirt, shadow)
+        if (a.tutor) dress(model)
         models.set(a, model)
         model.casters = []
         model.root.traverse((part) => {
@@ -627,7 +679,7 @@ export function infectedModels(scene, land, faces, attach) {
         for (const part of model.casters) part.castShadow = !a.deck
       }
       if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
-      pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground)
+      pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
     }
   }
 }

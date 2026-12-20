@@ -2,30 +2,43 @@
 
 **Claude Code · Abgeschlossen · 20. Dezember 2026**
 
-Aufgabe: Während der Tramfahrt fuhr man durch eine zu tiefe Brücke, und ein Felsen ragte seitlich durch den Wagen.
+Aufgabe: Vierte Mission «Ruhe im Schulzimmer!» in der Aula der GBS mit Fortsetzung der Geschichte.
 
-Ergebnis: Zwei Brücken zwischen Bahnhof und Riethüsli endeten auf dem Gleis, ihre Auffahrten lagen als Böschung auf den Schienen. Beide sind verlängert, angehoben und schlanker. Bäume halten Abstand zum Gleis.
+Ergebnis: Nach der «Billettkontrolle» zeigt der Pfeil zur GBS. In der Aula schreibt ein infizierter Lehrer an die Tafel. Schreibt er, darf man gehen, dreht er sich um, steht man still. Drei Folien eines Bauplans kommen auf den Projektor, danach folgen Pausengong und Kampf. Belohnung sind Franken und die Reissschiene, das Inventar ist damit voll. Die Geschichte endet vorerst mit dem Funkspruch von SG/03.
 
-Geprüft: beide Builds, `node check.mjs` mit neuem Test für Durchfahrtshöhe und Böschungen, `git diff --check`. In Brave die ganze Linie in beide Richtungen abgesucht, im Tram durch beide Brücken und den Ruckhaldetunnel gefahren, Weg über beide Brücken geprüft. Keine Browserfehler.
+Geprüft: Beide Builds, `npm test`, `git diff --check`, Testspieler im Browser (5 von 10 ganzen Stunden und 7 von 10 Schlusskämpfen gewonnen), dazu Niederlage, zweiter Anlauf, Belohnung und Spielstand. Keine Browserfehler. Nebenbei sind die Regenspuren an den Fenstern der GBS entfernt.
 
-Offen: Richtung Trogen streifen an drei Stellen einzelne Blätter den Wagenrand. Rückmeldung von Nevio zur Billettkontrolle (Schwierigkeit, Verständlichkeit, Töne). Die neuen Töne sind nicht angehört, Safari ist ungeprüft. Mit vollem Tram sinkt die Bildrate auf dem Testgerät von rund 35 auf 23 bis 31.
+Offen: Die neuen Töne sind nicht angehört. Die Schwierigkeit ist nur mit Testspielern abgestimmt.
 
-Nächste Aktion: keine beauftragt. Vorschläge zur Geschichte stehen in FEATURES.md.
+Nächste Aktion: Auf einen neuen Auftrag warten. Vorschlag, nicht beauftragt: Abschluss der Geschichte mit SG/03.
 
 Ausgaben: Web-Build, Offline-Datei und Quellcode-Paket enthalten diesen Stand.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T03:14:05+01:00 · Ausgangscommit `d1a9c5e`
+2026-12-20T12:31:44+01:00 · Ausgangscommit `addfa0b`
 
-Geänderte Pfade ohne HANDOVER.md (8)
+Geänderte Pfade ohne HANDOVER.md (33)
 
 - `FEATURES.md`
 - `README.md`
+- `outputs/Nachtfall-Reissschiene.jpg`
+- `outputs/Nachtfall-Schulzimmer-Blick.jpg`
+- `outputs/Nachtfall-Schulzimmer-Plan.jpg`
+- `outputs/Nachtfall-Schulzimmer.jpg`
 - `work/README.md`
 - `work/check.mjs`
-- `work/src/bridges.js`
-- `work/src/crossings.js`
-- `work/src/structures.js`
-- `work/src/trees.js`
+- `work/src/encounters.js`
+- `work/src/hud.js`
+- `work/src/impacts.js`
+- `work/src/index.html`
+- `work/src/infectedAttack.js`
+- `work/src/infectedModels.js`
+- `work/src/inventory.js`
+- `work/src/inventoryModel.js`
+- `work/src/inventoryWheel.js`
+- `work/src/main.js`
+- `work/src/map.js`
+- `work/src/motion.js`
+- Weitere 13 Pfade über `git show --stat HEAD`

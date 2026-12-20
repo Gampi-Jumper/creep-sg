@@ -5,6 +5,8 @@ import { pickup, weapons } from './inventory.js'
 import { tongsModel } from './tongs.js'
 import { suitcaseModel } from './luggage.js'
 import { hammerModel } from './hammer.js'
+import { rulerModel, length as ruler } from './ruler.js'
+import { schoolOrigin } from './venuePlan.js'
 
 // The same maple grain, chipped enamel and cloth tape are seen up close and on the pavement.
 function finish() {
@@ -153,11 +155,11 @@ function floorItem(scene, land, bat, place, length = 0.848, flat = 0) {
 }
 
 // A separate camera keeps the carried item at a consistent scale in buildings and on the tram.
-export function inventoryModel(scene, land, bag) {
+export function inventoryModel(scene, land, bag, indoors) {
   const item = batModel()
   const dropped = { bat: floorItem(scene, land, item, pickup) }
-  const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel()
-  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024] }
+  const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel(), square = rulerModel()
+  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01] }
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
   const hand = group(layer)
@@ -181,7 +183,12 @@ export function inventoryModel(scene, land, bag) {
   hand.add(mallet)
   mallet.position.y = -0.07
   mallet.rotation.y = 0.35
-  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet }
+  const slat = new T.Mesh(square.geometry, square.material.clone())
+  slat.material.emissive.setHex(0x0a0703)
+  hand.add(slat)
+  slat.position.y = -0.07
+  slat.rotation.y = 0.62
+  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat }
   let shown = 'bat'
   const fitArm = glove(layer, hand)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
@@ -195,8 +202,9 @@ export function inventoryModel(scene, land, bag) {
     update(player, attach) {
       for (const id in bag.floor)
         if (!dropped[id] && finds[id]) {
-          dropped[id] = floorItem(scene, land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
-          attach(dropped[id])
+          const inside = bag.floor[id].indoors
+          dropped[id] = floorItem(inside ? indoors : scene, inside ? { ground: () => schoolOrigin } : land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
+          if (!inside) attach(dropped[id])
         }
       for (const id in dropped) {
         const place = bag.floor[id]

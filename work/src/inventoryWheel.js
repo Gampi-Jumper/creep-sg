@@ -19,6 +19,11 @@ const icons = {
     <path fill="currentColor" fill-opacity=".16" d="M-11 -24H11L19 -19L11 -14H-11L-15 -17V-21Z"/>
     <path d="M-3 10H3M-3 15H3M-3 20H3"/>
   </g>`,
+  ruler: `<g transform="rotate(40)" stroke-width="2">
+    <path fill="currentColor" fill-opacity=".16" d="M-3.500 -22H3.500V28H-3.500Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M-15 -29H15V-22H-15Z"/>
+    <path d="M-3.500 -14H0M-3.500 -7H1M-3.500 0H0M-3.500 7H1M-3.500 14H0M-3.500 21H1"/>
+  </g>`,
   hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
     <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
     <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>

@@ -3,7 +3,7 @@ import { vec, up, rng, clamp } from './utils.js'
 
 // Droplets are emitted only by confirmed contacts. Reuse one instance buffer;
 // no collision or geometry work remains once the short burst is over.
-export function impacts(scene, land, game, player) {
+export function impacts(scene, land, game, player, indoors = scene) {
   const random = rng(36139)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const size = reduced ? 14 : 54
@@ -76,6 +76,8 @@ export function impacts(scene, land, game, player) {
       drop.floor = floor
     }
     age = 0
+    const home = player.school ? indoors : scene
+    if (spray.parent !== home) home.add(spray)
     spray.visible = true
   }
 

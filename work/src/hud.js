@@ -17,6 +17,7 @@ import { mapDisplay } from './map'
 import { goods } from './vending.js'
 import { allowed, waves } from './bratwurst.js'
 import { allowed as slips } from './kontrolle.js'
+import { allowed as entries } from './schulstunde.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -468,6 +469,33 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     $('tramRules').hidden = !rules.length
     warn(run.errors >= slips && !brief ? 'Kein Fehler mehr erlaubt!' : '')
   }
+  // What he is doing right now, in words, so that nobody depends on the sound.
+  const moods = {
+    write: ['go', 'Er schreibt. Geh!'],
+    punish: ['go', 'Er schreibt deinen Eintrag. Geh!'],
+    warn: ['wait', 'Die Kreide schweigt …'],
+    look: ['stop', 'Nicht bewegen!'],
+  }
+  function schoolPanel(run, brief) {
+    const left = Math.ceil(run.clock), lesson = run.phase === 'lesson'
+    set('grillWave', brief ? 'So geht es' : lesson ? (run.carrying ? `Folie ${run.part + 1} in der Hand` : `Folie ${run.part + 1} von 3`) : 'Pause')
+    set('grillLeft', brief ? '' : 'Einträge ' + run.errors + ' von ' + entries)
+    set('grillScore', lesson ? 'Pause in ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '')
+    $('grillScore').classList.toggle('tight', lesson && left <= 30)
+    $('gaze').hidden = !lesson
+    if (lesson) {
+      const [name, text] = moods[run.mood]
+      if ($('gaze').className !== name) $('gaze').className = name
+      set('gaze', text)
+    }
+    warn(
+      quest.strayed || quest.school.strayed
+        ? 'Zurück in die Aula! ' + Math.ceil(4 - quest.school.strayed)
+        : run.errors >= entries && lesson
+          ? 'Beim nächsten Eintrag fliegst du raus!'
+          : '',
+    )
+  }
   function missionPanels(unseen) {
     const { run, shop, banner, note } = quest
     if (note) {
@@ -481,7 +509,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !active.length && !shop)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length && !shop)
     set('coins', quest.coins + ' Fr.')
     set('boosts', active.map(([key, left]) => boostNames[key] + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('shop').hidden = !shop
@@ -490,15 +518,18 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       ;[...$('shopList').children].forEach((li, i) => li.classList.toggle('dear', quest.coins < goods[i].price))
     }
     $('grill').hidden = !run
+    if (run?.kind !== 'school') $('gaze').hidden = true
     if (!run) return
-    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram'
-    $('grillSteps').hidden = !brief || train || tram
+    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram', school = run.kind === 'school'
+    $('grillSteps').hidden = !brief || train || tram || school
+    $('schoolSteps').hidden = !brief || !school
     $('trainSteps').hidden = !brief || !train
     $('tramSteps').hidden = !brief || !tram
-    $('grill').classList.toggle('board', (train || tram) && !brief)
+    $('grill').classList.toggle('board', (train || tram || school) && !brief)
     if (!tram) $('tramRules').hidden = true
     if (train) return stationPanel(run, brief)
     if (tram) return tramPanel(run, brief)
+    if (school) return schoolPanel(run, brief)
     set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
     const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
     const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length

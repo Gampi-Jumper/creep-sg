@@ -5,9 +5,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { grill, machines } from './questSites.js'
 import { stationModels } from './stationModels.js'
 import { tramModels } from './tramModels.js'
+import { entrance } from './schoolQuest.js'
 
 // The field shares the cold light of capsule SG/01. Segments follow the pavement.
-function glowField(scene, land, site, flat) {
+export function glowField(scene, land, site, flat) {
   const c = canvas(512)
   const fill = c.createRadialGradient(256, 256, 20, 256, 256, 250)
   fill.addColorStop(0, '#5fe9f52e')
@@ -225,6 +226,7 @@ export function questModels(scene, land, city, bulbs) {
   const field = glowField(scene, land, grill.field)
   const drawStation = stationModels(scene, land, city, bulbs, glowField)
   const drawTram = tramModels(scene, land, bulbs, glowField)
+  const invite = glowField(scene, land, { ...entrance, r: 1.5 })
   const puffs = smoke(scene)
   vendingMachines(scene, land, city, bulbs)
   const beacon = { position: vec(grill.field.x, land.ground(grill.field.x, grill.field.z) + 0.5, grill.field.z), level: 20, axis: vec(), tint: 0x63e6f2, scale: 0.01 }
@@ -236,6 +238,8 @@ export function questModels(scene, land, city, bulbs) {
     const eye = player.p
     drawStation(q, eye, t)
     drawTram(q, player, t)
+    invite.visible = !!q.medals.tram && !q.medals.school && !q.run && Math.hypot(eye.x - entrance.x, eye.z - entrance.z) < 130
+    invite.material.opacity = 0.72 + 0.28 * Math.sin(t * 2.1)
     const d = Math.hypot(eye.x - grill.x, eye.z - grill.z)
     const near = d < 130
     set.visible = rack.visible = near
