@@ -28,6 +28,7 @@ Reihenfolge der Ideen: Kathedrale (umgesetzt), dann Stadion mit Extrabus, dann F
 
 ## Bereits umgesetzt
 
+- [x] Innenraum der Kathedrale nach Fotovorlage mit echten St. Galler Fresken, gestaffelter Westorgel, vergoldeter Kanzel, Stuckpfeilern, Rundbogenfenstern, Holzbankreihen, Beichtstühlen, Hochaltar und nächtlichem Licht (20. Dezember 2026).
 - [x] Weihrauchfass als Waffe: trifft bis zu sechs rundherum schwach, Rauch verlangsamt sie (20. Dezember 2026).
 - [x] Inventarrad mit acht Plätzen (20. Dezember 2026).
 - [x] Begehbarer Innenraum der Kathedrale mit Rotunde, Langhaus, Chor, Orgelempore und eigener Orgelmusik (20. Dezember 2026).

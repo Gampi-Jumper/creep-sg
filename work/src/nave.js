@@ -1,16 +1,17 @@
 import * as T from 'three'
-import { group, rng } from './utils.js'
+import { gallery, sanctuary, pulpit, pew, capital, frame, rotunda, finial } from './rococo.js'
+import { group, rng, photo } from './utils.js'
 import { interiorNoise } from './school.js'
 import {
-  barricade, boxes, candles, church, churchFloor, churchXY, columns, flameHeight, hall, offertory, pewX, pews, place, screens, stalls, tall,
+  barricade, boxes, candles, church, churchFloor, churchXY, flameHeight, hall, offertory, pewX, pews, place, screens, stalls, tall,
 } from './cathedralPlan.js'
 
 // The inside of the cathedral after the surveyed shell: nave, rotunda and choir
 // under one vault, at 1:1. One merged mesh with its own light: seven candles,
 // the eternal light, the cold glow below the crypt door and the player's taper.
 const { half, end, round, ring, aisle, bays } = hall
-const spring = 11, flat = 0.62, dome = { r: 10.4, base: 15.6, rise: 10 }
-const kinds = { plaster: 1, stucco: 2, floor: 3, wood: 4, glass: 5, gold: 6, tin: 7, fresco: 8, iron: 9, marble: 10, cloth: 11, wax: 12, stone: 13 }
+const spring = 11, flat = 0.79, dome = { r: 10.4, base: 15.6, rise: 10 }
+const kinds = { plaster: 1, stucco: 2, floor: 3, wood: 4, glass: 5, gold: 6, tin: 7, fresco: 8, iron: 9, marble: 10, cloth: 11, wax: 12, stone: 13, organ: 14, pulpit: 15, altar: 16, relief: 17, rib: 18, panel: 19, oak: 20, sconce: 21, decor: 22 }
 
 // Height of the vault. Sail vaults over every bay of nave and choir, a dome in the middle.
 function bayMid(x) {
@@ -48,14 +49,18 @@ function builder() {
     return [a[0] / l, a[1] / l, a[2] / l]
   }
   function paint(color, kind) {
-    c.set(color)
-    tint = [c.r, c.g, c.b]
+    // Texture coordinates for reliefs share the unused colour channels.
+    if (typeof color === 'function') tint = color
+    else {
+      c.set(color)
+      tint = [c.r, c.g, c.b]
+    }
     k = kinds[kind]
   }
   function vert(p, n) {
     pos.push(p[0], p[1], p[2])
     nor.push(n[0], n[1], n[2])
-    col.push(...tint)
+    col.push(...(typeof tint === "function" ? tint(p) : tint))
     kin.push(k)
   }
   function quad(a, b, c2, d, na, nb, nc, nd) {
@@ -176,15 +181,17 @@ function walls(b, path, top, openings = [], depth = 0.65) {
     b.quad([ax, 0, az], [cx, 0, cz], [cx, 0.42, cz], [ax, 0.42, az])
     b.quad([ax, 0.42, az], [cx, 0.42, cz], [c.x, 0.42, c.z], [a.x, 0.42, a.z])
     const [ex, ez] = inward(a, 0.38), [fx, fz] = inward(c, 0.38)
-    if (ha > spring + 0.2 && hc > spring + 0.2) {
-      b.paint(0x7fa592, 'stucco')
+    const belowArch = openings.some(e => e.top + e.w/2 > spring - .55 && Math.abs(m-e.s) < e.w/2 + .34)
+    if (!belowArch && ha > spring + 0.2 && hc > spring + 0.2) {
+      b.paint(0xaca49a, 'plaster')
       b.quad([a.x, spring - 0.55, a.z], [c.x, spring - 0.55, c.z], [fx, spring - 0.2, fz], [ex, spring - 0.2, ez])
-      b.paint(0xb58a46, 'gold')
+      b.paint(0xeadecc, 'plaster')
       b.quad([ex, spring - 0.2, ez], [fx, spring - 0.2, fz], [fx, spring + 0.05, fz], [ex, spring + 0.05, ez])
       b.paint(0xd8d2c4, 'plaster')
       b.quad([ex, spring + 0.05, ez], [fx, spring + 0.05, fz], [c.x, spring + 0.25, c.z], [a.x, spring + 0.25, a.z])
     }
   }
+  for (const o of openings) frame(b, at, o)
 }
 
 function shell(b) {
@@ -195,19 +202,24 @@ function shell(b) {
     const cut = Math.sqrt(round * round - half * half)
     path.push([-cut, s * half])
     for (let i = 1; i < 40; i++) {
-      const a = Math.PI + Math.atan2(half, -cut) * (s > 0 ? -1 : 1)
       const from = Math.atan2(s * half, -cut), to = Math.atan2(s * half, cut)
       const angle = from + ((to - from) * i) / 40
       path.push([round * Math.cos(angle), round * Math.sin(angle)])
     }
     path.push([cut, s * half], [bays[0], s * half], [end, s * half])
+    if (s > 0) path.reverse()
     // Arc length of the path to every window.
     const lengths = [0]
     for (let i = 1; i < path.length; i++) lengths.push(lengths[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
+    // Measure from the outward-facing start of each wall. Project onto the
+    // segment: all three windows per straight side used to snap to its ends.
     const along = (x) => {
-      let best = 0, near = Infinity
-      for (let i = 0; i < path.length; i++) if (Math.abs(path[i][0] - x) < near) [near, best] = [Math.abs(path[i][0] - x), lengths[i]]
-      return best
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1][0], d = path[i][0] - a
+        const t = (x - a) / d
+        if (t >= 0 && t <= 1) return lengths[i - 1] + t * (lengths[i] - lengths[i - 1])
+      }
+      throw new Error('Fenster ausserhalb der Kirchenwand')
     }
     const open = [...windows([-42, -33, -24, 24, 33, 42]), { x: 0, w: 3.2, sill: s < 0 ? 8 : 5.6, top: 10.6 }, { x: -7.4, w: 2.1, sill: 4.6, top: 9 }, { x: 7.4, w: 2.1, sill: 4.6, top: 9 }]
     walls(b, path, (x, z) => vault(x * 0.999, z * 0.999), open.map((o) => ({ ...o, s: along(o.x) })))
@@ -258,6 +270,10 @@ function ceiling(b) {
     }
   }
   // Cornice of the dome, in gold and green.
+  b.paint(0xebdfce, 'plaster')
+  b.lathe(0,0,[[10.4,14.62],[10.21,14.69],[10.2,14.84],[10.08,14.91],[10.08,15.11],[10.41,15.18]],96)
+  b.paint(0x86aa95, 'stucco')
+  b.tube(0,0,14.88,15.12,10.056,96)
   b.paint(0xb58a46, 'gold')
   b.lathe(0, 0, [[dome.r, dome.base - 0.5], [dome.r - 0.45, dome.base - 0.3], [dome.r - 0.5, dome.base], [dome.r, dome.base + 0.15]], 96)
   // Seams between the vault of the nave and the rotunda, behind the first arches.
@@ -277,7 +293,25 @@ function arches(b) {
     for (const x of bays.slice(0, 3)) {
       const X = s * x
       // Across the nave, and from the pillars to the outer walls.
-      b.band(pts((z) => [X, spring + flat * Math.sqrt(Math.max(0, 57.75 - z * z)), z], -aisle, aisle), [1, 0, 0], 1.3, 0.55)
+      const across = (dx) => pts((z) => [X + dx, spring + flat * Math.sqrt(Math.max(0, 57.75 - z * z)), z], -aisle, aisle, 48)
+      b.paint(0xe1dbcc, 'plaster')
+      b.band(across(0), [1, 0, 0], 1.53, .36)
+      b.paint(0xb88046, 'rib')
+      b.band(across(0), [1, 0, 0], .85, .41)
+      for (const edge of [-1, 1]) {
+        b.paint(0xd8a45a, 'gold')
+        b.band(across(edge * .452), [1, 0, 0], .053, .46)
+        b.paint(0xf2ebde, 'plaster')
+        b.band(across(edge * .578), [1, 0, 0], .16, .49)
+      }
+      // Stucco cartouche over the centre of each arch.
+      b.paint((p) => [(363 + (p[0] - X) * 21) / 960, (384 + p[2] * 38) / 768, 1], 'panel')
+      const crest = (i, side) => {
+        const z = i * .13
+        return [X + side * (.81 - .38*z*z), spring + flat * Math.sqrt(57.75 - z*z) - .53, z]
+      }
+      for (let i = -8; i < 8; i++) b.quad(crest(i,-1), crest(i,1), crest(i+1,1), crest(i+1,-1))
+      b.paint(0xe4dfd5,'plaster')
       for (const k of [-1, 1]) b.band(pts((z) => [X, spring + flat * Math.sqrt(Math.max(0, 7.29 - (Math.abs(z) - 10.3) ** 2)), z], k * aisle, k * half, 14), [1, 0, 0], 1.1, 0.45)
     }
   // Arcades along the nave and the choir.
@@ -285,8 +319,10 @@ function arches(b) {
     for (const k of [-1, 1])
       for (let i = 0; i < 3; i++) {
         const a = bays[i], c = bays[i + 1], m = (a + c) / 2
+        b.paint(0xe7decf, 'plaster')
         b.band(pts((x) => [s * x, spring + flat * Math.sqrt(Math.max(0, 20.25 - (x - m) ** 2)), k * aisle], a, c, 18), [0, 0, 1], 1.1, 0.5)
       }
+  b.paint(0x8fa596, 'stucco')
   // Ring of arches around the dome, and ribs out to the wall.
   for (let i = 0; i < 8; i++) {
     const a0 = ((i + 0.5) * Math.PI) / 4, a1 = ((i + 1.5) * Math.PI) / 4
@@ -297,20 +333,7 @@ function arches(b) {
 }
 
 function pillars(b) {
-  const pillar = (x, z, rot) => {
-    b.paint(0x6b5048, 'marble')
-    b.box(x, 0, z, 2.15, 0.75, 2.15, rot)
-    b.paint(0xd8d2c4, 'plaster')
-    b.box(x, 0.75, z, 1.6, spring - 1.6, 1.6, rot)
-    b.box(x, 0.75, z, 1.95, spring - 1.65, 1.0, rot)
-    b.box(x, 0.75, z, 1.0, spring - 1.65, 1.95, rot)
-    b.paint(0x7fa592, 'stucco')
-    b.box(x, spring - 1.05, z, 2.05, 0.45, 2.05, rot)
-    b.paint(0xb58a46, 'gold')
-    b.box(x, spring - 0.6, z, 2.3, 0.22, 2.3, rot)
-    b.paint(0xd8d2c4, 'plaster')
-    b.box(x, spring - 0.38, z, 2.1, 0.5, 2.1, rot)
-  }
+  const pillar = (x, z, rot) => capital(b, x, z, rot)
   for (const s of [-1, 1]) for (const k of [-1, 1]) for (const x of bays.slice(0, 3)) pillar(s * x, k * aisle, 0)
   for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) * Math.PI) / 4
@@ -320,7 +343,21 @@ function pillars(b) {
   for (const s of [-1, 1])
     for (const x of bays.slice(0, 3)) for (const k of [-1, 1]) {
       b.paint(0xd8d2c4, 'plaster')
-      b.box(s * x, 0.42, k * (half - 0.2), 1.3, spring - 0.42, 0.4)
+      const pilaster = (y,w,h,d) => b.box(s*x,y,k*(half-d/2),w,h,d)
+      pilaster(.42,1.3,spring-.42,.4)
+      pilaster(.42,.88,9.04,.48)
+      b.paint(0xa39b90, 'marble')
+      pilaster(.41,1.43,.68,.53)
+      pilaster(1.09,1.52,.103,.57)
+      b.paint(0xe6dfd4,'plaster')
+      pilaster(9.24,1.54,.18,.62)
+      b.paint(p=>[(146+(p[0]-s*x)*116)/1920,(146-(p[1]-9.42)*128)/1280,1],'decor')
+      const face=(dir,y,d,w)=>[s*x+dir*w,y,k*(half-d)]
+      b.quad(face(-1,9.42,.48,.68),face(1,9.42,.48,.68),face(1,10.16,.71,.86),face(-1,10.16,.71,.86))
+      b.paint(0xeae4da,'plaster')
+      pilaster(10.15,1.85,.18,.79)
+      pilaster(10.33,1.74,.25,.67)
+      pilaster(10.58,2,.23,.82)
     }
 }
 
@@ -342,12 +379,7 @@ function furniture(b) {
   for (let i = 0; i < pews.rows; i++)
     for (const s of [-1, 1]) {
       const x = pewX(i), z = (s * (pews.from + pews.to)) / 2, w = pews.to - pews.from, tilt = r() < 0.15 ? (r() - 0.5) * 0.08 : 0
-      b.paint(0x3a2618, 'wood')
-      b.box(x + 0.02, 0.4, z, 0.42, 0.06, w, tilt)
-      b.box(x - 0.2, 0.46, z, 0.06, 0.52, w, tilt)
-      b.box(x - 0.26, 0.78, z, 0.12, 0.04, w, tilt)
-      b.box(x + 0.02, 0, z, 0.36, 0.4, 0.06, tilt)
-      for (const e of [-1, 1]) b.box(x - 0.02, 0, z + (e * w) / 2, 0.5, 1.02, 0.07, tilt)
+      pew(b, x, z, w, tilt, i % 4 === 0 ? 0x734223 : 0x85502a)
       // Hymn books left behind, some on the floor.
       b.paint(r() < 0.5 ? 0x5d2420 : 0x23303b, 'cloth')
       for (let n = 0; n < 2; n++) if (r() < 0.45) b.box(x + (r() - 0.5) * 0.25, r() < 0.3 ? 0.005 : 0.46, z + (r() - 0.5) * w * 0.9, 0.15, 0.035, 0.21, r() * 3)
@@ -379,64 +411,8 @@ function furniture(b) {
   // Two gate leaves stand open towards the altar.
   b.paint(0x1d1d1c, 'iron')
   for (const s of [-1, 1]) for (let u = 0.1; u < 1.3; u += 0.16) b.box(bays[0] + u * 0.7, 0, s * (1.35 - u * 0.7), 0.035, 2.4, 0.035)
-  // High altar with columns, a dark altarpiece and a gilded glory.
-  b.paint(0x5b3a30, 'marble')
-  b.box(45.2, 0, 0, 3.6, 0.16, 6.6)
-  b.box(45.5, 0.16, 0, 3, 0.16, 6)
-  b.box(44.3, 0.32, 0, 1.25, 1.0, 3.4)
-  b.paint(0xd9d3c2, 'cloth')
-  b.box(44.3, 1.32, 0, 1.35, 0.04, 3.5)
-  b.paint(0xb58a46, 'gold')
-  b.box(44.8, 1.36, 0, 0.6, 0.75, 0.7)
-  for (const z of [-3, -1.9, 1.9, 3]) {
-    b.paint(0x5b3a30, 'marble')
-    b.tube(46.2, z, 0.32, 8.4, 0.3, 12)
-    b.paint(0xb58a46, 'gold')
-    b.box(46.2, 8.4, z, 0.8, 0.4, 0.8)
-  }
-  b.paint(0x5b3a30, 'marble')
-  b.box(46.3, 8.8, 0, 1.2, 0.7, 7.2)
-  b.paint(0x2a2420, 'fresco')
-  b.box(46.85, 1.6, 0, 0.1, 6.6, 3.2)
-  b.paint(0xb58a46, 'gold')
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2
-    b.box(46.6, 11 + Math.sin(a) * 1.3, Math.cos(a) * 1.3, 0.06, 0.12, 1.6, a)
-  }
-  b.box(46.6, 10.4, 0, 0.2, 1.2, 1.2)
-  // West gallery with the organ.
-  b.paint(0x3a2618, 'wood')
-  b.box(-44.3, 5.4, 0, 5.4, 0.45, 2 * half)
-  b.paint(0xd8d2c4, 'plaster')
-  b.box(-41.55, 5.85, 0, 0.25, 1.15, 2 * half - 0.4)
-  b.paint(0xb58a46, 'gold')
-  b.box(-41.5, 6.95, 0, 0.35, 0.12, 2 * half - 0.4)
-  b.box(-41.45, 5.4, 0, 0.3, 0.2, 2 * half - 0.4)
-  for (const [x, z] of columns) {
-    b.paint(0x5b3a30, 'marble')
-    b.tube(x, z, 0, 5.4, 0.32, 12)
-  }
-  const organ = (z, w, high) => {
-    b.paint(0x2e1d12, 'wood')
-    b.box(-45.4, 5.85, z, 2.2, high - 5.85, w)
-    b.paint(0xa8aba6, 'tin')
-    const n = Math.round(w / 0.24)
-    for (let i = 0; i < n; i++) {
-      const u = z - w / 2 + (i + 0.5) * (w / n), top = high - 1 - Math.abs(i - (n - 1) / 2) * 0.35
-      b.tube(-44.2, u, 7.3, top, 0.085, 8)
-      b.paint(0x1a1918, 'iron')
-      b.box(-44.11, 7.6, u, 0.02, 0.18, 0.08)
-      b.paint(0xa8aba6, 'tin')
-    }
-    b.paint(0xb58a46, 'gold')
-    b.box(-44.3, high - 0.4, z, 1.0, 0.5, w + 0.2)
-    b.box(-44.3, 6.9, z, 0.6, 0.4, w + 0.1)
-  }
-  organ(0, 3.2, 15.4)
-  for (const s of [-1, 1]) {
-    organ(s * 3.2, 2.4, 12.8)
-    organ(s * 6.4, 2.6, 14.2)
-  }
+  sanctuary(b)
+  gallery(b)
   // Confessionals along the aisles.
   for (const [x, z] of boxes) {
     const s = Math.sign(z)
@@ -444,10 +420,24 @@ function furniture(b) {
     b.box(x, 0, z + s * 0.4, 2.7, 3.1, 0.55)
     for (const u of [-1.3, -0.45, 0.45, 1.3]) b.box(x + u, 0, z - s * 0.1, 0.1, 2.6, 1.2)
     b.box(x, 0, z - s * 0.62, 0.8, 2.3, 0.06)
-    b.paint(0x4e1c1a, 'cloth')
-    for (const u of [-0.88, 0.88]) b.box(x + u, 0.15, z - s * 0.66, 0.75, 2.2, 0.03)
+    finial(b,x,z,s)
+    b.paint(0x173f31, 'cloth')
+    for (const u of [-.88,.88]) {
+      const fold = (i,y) => [x+u+(i/32-.5)*.771, y, z-s*(.652+.041*Math.cos(i*1.24))]
+      for(let i=0;i<32;i++) b.quad(fold(i,.13),fold(i+1,.13),fold(i+1,2.5),fold(i,2.5))
+    }
+    b.paint(0x714222, 'wood')
+    for (const u of [-1.3, -.45, .45, 1.3]) {
+      b.lathe(x+u,z-s*.7,[[.106,0],[.106,.2],[.071,.29],[.06,2.2],[.115,2.31],[.096,2.55]],10)
+    }
+    b.box(x,2.48,z,2.81,.37,1.41)
+    b.box(x,2.85,z,2.94,.11,1.52)
+    for (const y of [.23,.99,2.22]) b.box(x,y,z-s*.683,.78,.07,.081)
     b.paint(0xa07a3c, 'gold')
-    b.box(x, 3.1, z + s * 0.2, 1.4, 0.55, 0.3)
+    b.box(x,2.73,z-s*.71,2.8,.035,.026)
+    for(let j=-4;j<=4;j++) b.box(x+j*.076,1.09,z-s*.659,.018,1.12,.025)
+    b.box(x,2.96,z, .056,.67,.065)
+    b.box(x,3.37,z,.38,.062,.061)
   }
   // Candle stands, the eternal light on its pedestal and the offertory box.
   for (const { x, z } of candles) {
@@ -470,10 +460,16 @@ function furniture(b) {
   }
   // Doors: the portal, the sacristy and the crypt.
   b.paint(0x241810, 'wood')
-  b.box(place.door.x, 0, place.door.z - 0.25, 3.6, 4.8, 0.3)
+  b.box(place.door.x, 0, place.door.z + 0.11, 3.6, 5.21, 0.3)
   b.paint(0x5b3a30, 'marble')
-  for (const s of [-1, 1]) b.box(place.door.x + s * 2, 0, place.door.z - 0.1, 0.4, 5.4, 0.5)
-  b.box(place.door.x, 5.2, place.door.z - 0.1, 4.4, 0.5, 0.5)
+  for (const s of [-1, 1]) b.box(place.door.x + s * 2, 0, place.door.z + 0.16, 0.4, 5.4, 0.5)
+  b.box(place.door.x, 5.2, place.door.z + 0.16, 4.4, 0.5, 0.5)
+  for (const side of [-1,1]) {
+    b.paint(0x664026,'wood')
+    for (const y of [.27,1.77,3.27]) b.box(.89*side,y,place.door.z+.27,1.42,1.26,.08)
+    b.paint(0xd7ac5e,'gold')
+    b.box(.19*side,1.22,place.door.z+.33,.059,.36,.069)
+  }
   b.paint(0x241810, 'wood')
   b.box(end - 0.12, 0, place.sacristy.z, 0.2, 2.8, 1.6)
   b.paint(0x262321, 'iron')
@@ -588,6 +584,7 @@ uniform vec3 hue[10];
 uniform vec4 bounds;
 uniform vec3 moonDir;
 uniform sampler2D grain, vis0, vis1, vis2;
+uniform sampler2D vaults, cupola, decor, pipes, pulpit, retable, chancelA, chancelB, chancelC;
 varying vec3 p, N, tint;
 varying float m;
 float grit(vec2 u){ return texture2D(grain, u).r; }
@@ -597,16 +594,47 @@ float seam(vec2 u, float w){
   vec2 s = smoothstep(vec2(.5 - w) - fwidth(u), vec2(.5 - w) + fwidth(u), f);
   return max(s.x, s.y);
 }
-// A heaven of dark clouds, saints only as shapes, with a gilded frame.
-vec3 fresco(vec2 q, float r){
-  vec2 w = q + .35*vec2(fbm(q*.6+3.1), fbm(q*.6+7.7)) - .17;
-  float cloud = fbm(w*1.3);
-  vec3 sky = mix(vec3(.34,.33,.36), vec3(.55,.47,.36), smoothstep(.2, .9, r));
-  vec3 c = mix(sky, vec3(.62,.52,.42), smoothstep(.45,.62,cloud));
-  float figure = smoothstep(.58,.66,fbm(w*3.1+11.)) * smoothstep(.95,.4,r);
-  c = mix(c, vec3(.36,.2,.14), figure*.75);
-  c = mix(c, vec3(.48,.16,.1), smoothstep(.64,.7,fbm(w*2.2+4.))*.6);
-  return c * (.85 + .3*grit(q*9.));
+// A separate rectification for each of the three painted sails. Edge
+// control points follow the curved green frames in the source photograph.
+vec3 painting(){
+  float a = abs(p.x);
+  if (a < 19.5) {
+    float r = length(p.xz);
+    if (r < 10.41 && p.y > 15.55) {
+      // Equidistant radial mapping avoids stretching the rim of the dome.
+      float rho = atan(r, max(.001,p.y-15.6)) * .63662;
+      vec2 xy = p.xz * (rho/max(.001,r));
+      return texture2D(cupola, vec2(.502,.5) + xy * vec2(.283,.378)).rgb;
+    }
+    // Eight smaller fields on the pendentives outside the drum.
+    float angle = atan(p.z,p.x);
+    float f = fract(angle * 1.27323954 + .5) - .5;
+    float rim = max(17.6, min(19.5/max(.001,abs(cos(angle))),13./max(.001,abs(sin(angle)))));
+    float y = clamp((r-10.4)/(rim-10.4),0.,1.);
+    vec2 uv = vec2(.501+.259*f, .165-.159*y);
+    vec3 flank = texture2D(vaults,uv).rgb;
+    return mix(flank, vec3(.38,.48,.39), smoothstep(.39,.5,abs(f)));
+  }
+  float j = clamp(floor((a-19.5)/9.),0.,2.);
+  float x = j>1.5 ? (a-37.5)/4.75-1. : clamp((a-24.-j*9.)/4.5,-1.,1.);
+  float z = p.z/7.6;
+  if (abs(z)>1.) {
+    vec2 uv = vec2(.496+x*.142, .152-.143*(abs(p.z)-7.6)/5.4);
+    if (z>0.) uv.y = 1.-uv.y;
+    return texture2D(vaults,uv).rgb;
+  }
+  if (p.x < 0.) {
+    float bow = z*z;
+    float l = 822.+53.*bow, c = 619.+25.*bow, b = 359.-24.*bow, e = 118.-62.*bow;
+    float u = j<.5 ? mix(l,c,x*.5+.5) : j<1.5 ? mix(c,b,x*.5+.5) : mix(b,e,x*.5+.5);
+    float v = 384.+z*(206.+31.*x*x-16.*j);
+    return texture2D(vaults, vec2(u,v)/vec2(960.,768.)).rgb;
+  }
+  vec2 uv=vec2(.493+.419*z, .501-.369*x);
+  if (j < .5) return texture2D(chancelA,uv).rgb;
+  if (j < 1.5) return texture2D(chancelB,uv).rgb;
+  uv.y = .476-.315*x;
+  return texture2D(chancelC,uv).rgb;
 }
 void main(){
   int k = int(m + .5);
@@ -621,65 +649,71 @@ void main(){
   if (k == 1 || k == 2 || k == 8) {
     // Plaster with rising damp, soot above every candle and water from the roof.
     col *= .92 + .25*dirt + .12*g0;
-    float damp = smoothstep(.0, .5, fbm(vec2(u.x*.14, 0.)) * 1.6 - p.y*.55);
+    float damp = smoothstep(.0, .5, fbm(vec2(u.x*.011,p.y*.003)) * 1.1 - p.y*.47);
     col = mix(col, col*vec3(.55,.52,.38), damp*.8);
     float leak = smoothstep(.62,.8, fbm(vec2(u.x*.32, p.y*.02)));
     col *= 1. - .35*leak*smoothstep(4., 14., p.y);
   }
   if (k == 2) {
-    // Rocaille in malachite green, with a little gold.
-    vec2 q = u*vec2(1.9, 1.9);
-    float curl = fbm(q + vec2(fbm(q*1.7), fbm(q*1.7+5.)));
-    float shell = smoothstep(.5,.56,curl) - smoothstep(.62,.7,curl);
-    col = mix(col, vec3(.3,.47,.4)*(.8+.4*g0), smoothstep(.44,.5,curl));
-    col = mix(col, vec3(.72,.55,.27), shell*.7);
-    gloss = .08;
+    col *= .89 + .46*dirt + .24*g0;
+    gloss = .12;
   }
   if (k == 8) {
-    vec3 paint = col;
-    float a = abs(p.x);
-    if (a < 19.5) {
-      float r = length(p.xz);
-      if (r < 10.3 && p.y > 15.4) {
-        vec2 q = p.xz/8.8;
-        float d = length(q);
-        vec3 f = fresco(q*2.4 + vec2(0., time*.0), d);
-        paint = d < 1. ? f : d < 1.05 ? vec3(.7,.53,.25) : mix(paint, vec3(.3,.47,.4), smoothstep(.55,.6, fbm(q*7.)));
-        if (d < .1) paint = vec3(.05,.07,.09);
-      }
-    } else {
-      float mid = 24. + 9.*clamp(floor((a - 19.5)/9.), 0., 2.);
-      float dx = a - mid;
-      vec2 q = abs(p.z) < 7.6 ? vec2(dx/3.5, p.z/5.6) : vec2(dx/2.4, (abs(p.z)-10.3)/1.6);
-      float d = length(q);
-      vec3 f = fresco(q*1.6 + vec2(mid*.13, sign(p.z)*1.7), d);
-      paint = d < 1. ? f : d < 1.06 ? vec3(.7,.53,.25) : d < 1.4 ? mix(paint, vec3(.3,.47,.4), smoothstep(.52,.58, fbm(q*6.+mid))) : paint;
-    }
-    col = paint * (.9 + .2*g0);
+    col = painting() * (1.06 + .28*g0 + .32*dirt);
+    gloss = .012;
   }
-  if (k == 3) {
-    // Diagonal slabs of sandstone and grey marble, worn and wet.
-    vec2 q = mat2(.7071,-.7071,.7071,.7071) * p.xz / 1.05;
+  if((k>=14 && k<=17) || k==19 || k==22) {
+    if (k==14 || k==17) col = texture2D(pipes,tint.xy).rgb;
+    if (k==15) col = texture2D(pulpit,tint.xy).rgb;
+    if (k==16) col = texture2D(retable,tint.xy).rgb;
+    if (k==19) col = texture2D(vaults,tint.xy).rgb;
+    if (k==22) col = texture2D(decor,tint.xy).rgb;
+    col *= 1. + .18*g0 + .17*dirt;
+    gloss = k==17 || k==19 ? .05 : .26;
+    shine = 52.;
+  }
+  if (k==18) {
+    float arc = atan(p.z, (p.y-11.)/.79);
+    vec2 q = vec2(p.x,arc*6.5);
+    float bead = sin(29.*(q.x+q.y))*sin(29.*(q.x-q.y));
+    col = mix(vec3(.32,.133,.066),vec3(.85,.62,.27),smoothstep(.36,.57,abs(bead)));
+    gloss = .14;
+  }
+  if (k==3) {
+    // Dark, lengthwise flagstones and brass-edged, worn thresholds.
+    bool path = abs(p.z)<1.15 && p.x< -18.;
+    vec2 q = path ? vec2(p.x*.83,p.z/1.15) : p.xz/vec2(1.26,.88);
     vec2 cell = floor(q);
     float alt = mod(cell.x + cell.y, 2.);
-    col = mix(vec3(.47,.44,.4), vec3(.29,.29,.29), alt) * (.86 + .3*grit(cell*.37) + .22*g0);
-    col *= 1. - .55*seam(q, .012);
-    float wet = smoothstep(.5,.62, fbm(p.xz*.05) + .12*grit(p.xz*.4));
-    col *= 1. - .45*wet;
-    gloss = .12 + .5*wet + .15*alt;
+    col = (path?vec3(.137,.154,.168):mix(vec3(.31,.29,.263),vec3(.245,.238,.224),alt));
+    col *= .87+.21*grit(cell*.378)+.26*g0+.2*dirt;
+    col *= 1.-.48*seam(q,.006);
+    float wet = smoothstep(.48,.66, fbm(p.xz*.05) + .096*grit(p.xz*.4));
+    col *= 1.-.36*wet;
+    gloss = .11 + .38*wet + .08*alt;
     shine = 40.;
   }
-  if (k == 4) {
-    col *= .7 + .6*grit(vec2(u.x*.6, u.y*7.)) + .2*dirt;
-    gloss = .1;
+  if (k==4 || k==20) {
+    // Long fibres follow the seat rails; end panels have vertical figure.
+    vec2 q = k==20 ? vec2(p.z,abs(n.y)>.6?p.x:p.y) : vec2(p.y,abs(n.z)>.6?p.x:p.z);
+    float wav = grit(q*vec2(.009,.023))*.004 + dirt*.014;
+    float grainLine = grit(vec2(.036*q.x,(q.y+wav)*.39));
+    col *= .67+.77*grainLine+.32*dirt+.132*g0;
+    if(k==20 && p.y>.46 && p.y<1.01) {
+      float edge = smoothstep(.81,.95,p.y) + .37*smoothstep(.69,.739,p.y);
+      col *= (.72+.5*edge) * (.9+.14*grit(q*vec2(.006,.082)));
+    }
+    col *= .74+.26*smoothstep(.01,.46,p.y);
+    gloss = .21;
+    shine = 42.;
   }
   if (k == 5) {
-    // Leaded diamonds, grimy and partly broken, lit from outside by the night.
+    // Uneven diamond panes lit by the moon.
     vec2 q = mat2(.7071,-.7071,.7071,.7071) * u / .28;
-    float lead = seam(q, .06);
-    float broken = step(.86, grit(floor(q)*.13));
-    vec3 night = vec3(.06,.085,.12) * (.6 + .8*smoothstep(3., 11., p.y)) * (.75 + .5*grit(q*.1));
-    emit = night * (1. - .8*lead) * (1. - broken) * (.7 + .6*fbm(u*.3));
+    float lead = seam(q,.028);
+    float pane = .64+.53*grit(floor(q)*.13);
+    vec3 night = vec3(.26,.425,.655) * (1.36-.62*smoothstep(5.,11.,p.y));
+    emit = night * (1.-.68*lead) * pane * (.76+.54*fbm(u*.032));
     col = vec3(.02);
   }
   if (k == 6) { col *= .8 + .45*g0 + .3*dirt; gloss = .55; shine = 30.; }
@@ -692,6 +726,7 @@ void main(){
   }
   if (k == 11) col *= .8 + .3*g0;
   if (k == 12) { col *= .9 + .1*g0; }
+  if (k == 21) emit = vec3(1.45,.89,.38)*(.93+.1*g0);
 
   // Light: candles, the eternal light, the crypt and the taper.
   vec2 at = (p.xz + n.xz*.35 - bounds.xy) / bounds.zw;
@@ -724,21 +759,95 @@ void main(){
     vec2 q = mat2(.7071,-.7071,.7071,.7071) * hit.xy / .28;
     moon = inside * (1. - .8*seam(q, .07)) * v2.r * (.75 + .5*fbm(hit.xy*.5)) * max(dot(n, moonDir), 0.);
   }
-  float ao = mix(1., v2.g, smoothstep(1.4, 0., p.y));
-  vec3 ambient = vec3(.016,.022,.034) * (.8 + .2*n.y) + warm * vec3(.07,.048,.026) * (.6 + .4*smoothstep(-1., 1., -n.y)) * (1. + .4*smoothstep(4., 20., p.y));
+  float ao = mix(1., v2.g, 1.-smoothstep(.03, 1.4, p.y));
+  float high = smoothstep(6.,16.,p.y);
+  float side = abs(p.z);
+  float bayX = abs(p.x);
+  float along = (bayX-24.)/9.;
+  float pier = abs(fract(along+.5)-.5)*9.;
+  float wall = bayX<11.7 ? sqrt(max(0.,309.76-p.x*p.x)) : 13.;
+  float spread = bayX<19.5 ? abs(mod(bayX+3.7,7.4)-3.7) : pier;
+  // Diffuse pools below the windows. Leave the candle-lit centre darker.
+  float spill = 1./(1.+.19*spread*spread+.049*pow(max(0.,wall-side),2.)+.05*(p.y-6.6)*(p.y-6.6));
+  float edge = max(0.,dot(n,normalize(vec3(.38,.42,sign(p.z)*1.))));
+  float sky = (.52+.48*edge)*spill;
+  float occlusion = 1.-.46*exp(-abs(p.y-10.1)*2.)-.38*exp(-p.y*2.);
+  if(k==1) {
+    occlusion *= .65+.35*smoothstep(.0,.72,abs(p.y-9.22));
+    occlusion *= .66+.34*smoothstep(.0,.28,abs(p.y-.84));
+  }
+  float shape = .66+.34*dot(n,normalize(vec3(-.66,.52,.71)));
+  vec3 ambient = vec3(.032,.046,.068)*shape + vec3(.44,.6,.85)*sky*(.4+.62*shape);
+  ambient += vec3(.162,.153,.135)*high*(.75+.25*sin(.74*p.x+1.));
+  ambient += warm*vec3(.098,.062,.028)*(.76-.24*n.y);
+  ambient *= occlusion;
+  if(k==8) ambient += vec3(.157,.127,.079);
+  if(k==14 || k==15 || k==16 || k==17 || k==19 || k==22) {
+    ambient += (k==15 ? vec3(.31,.218,.125) : vec3(.26,.208,.151))*(.45+.55*shape);
+  }
+  // The nearest wall light in each bay, occluded by its own pier.
+  float nearPier = clamp(floor((bayX-15.)/9.),0.,2.)*9.+19.5;
+  if (!(nearPier<20. && p.x<0. && p.z<0.)) {
+    vec3 ray = vec3(sign(p.x)*nearPier,3.75,sign(p.z)*6.31)-p;
+    float d2 = dot(ray,ray);
+    vec3 dir = ray*inversesqrt(max(.001,d2));
+    vec3 glow = vec3(.69,.356,.116) / (.44+.34*d2+.045*d2*d2);
+    glow *= 1.-smoothstep(6.61,7.58,side);
+    light += glow * (.17+.83*max(0.,dot(n,dir)));
+    spec += glow * pow(max(0.,dot(reflect(-dir,n),view)),shine);
+  }
+  // Reflections of the two ranks of tall lights in metal and varnish.
+  vec3 reflected = reflect(-view,n);
+  float gleam = pow(max(0.,abs(reflected.z)),9.)*.58 + pow(abs(reflected.x),20.)*.23;
+  if (k==6 || k==7 || k==14 || k==15 || k==16) {
+    spec += vec3(.73,.62,.4)*gleam*(.24+col.r)*(.7+.3*grit(p.xy*.2));
+  }
+  if (k==20 || k==4) {
+    float worn = smoothstep(.16,.95,p.y);
+    spec += vec3(.3,.224,.135)*(gleam+.57*max(0.,n.y))*worn;
+    ambient += vec3(.117,.066,.032)*(.72+.28*n.y);
+    if (k==20) ambient *= .65+.56*worn+.54*max(0.,n.y);
+  }
+  if (k==3) {
+    // Shadow of each pew, with softened edges along the aisle.
+    float row = clamp(floor((p.x - ${pews.first})/${pews.step}+.5),0.,${pews.rows-1}.);
+    float delta = abs(p.x-(${pews.first}+row*${pews.step}));
+    float under = smoothstep(${pews.from}-.28,${pews.from}+.13,side)*(1.-smoothstep(${pews.to.toFixed(2)}-.12,${pews.to.toFixed(2)}+.28,side));
+    ao *= 1.-under*(1.-smoothstep(.18,.85,delta))*.85;
+    float border = 1.-smoothstep(.016,.033,abs(side-1.087));
+    if(p.x< -20.6 && p.x> -40.8) col = mix(col,vec3(.42,.284,.14),border);
+    vec3 d = reflected;
+    float rz = max(abs(d.z),.001);
+    float len = (wall-sign(d.z)*p.z)/rz;
+    vec2 hit = vec2(p.x+d.x*len,d.y*len);
+    float mx = abs(hit.x);
+    float dx = mx < 19.5 ? abs(mod(mx+3.7,7.4)-3.7) : abs(mod(mx-1.5,9.)-4.5);
+    float glint = (1.-smoothstep(.95,2.05,dx))*smoothstep(3.,5.,hit.y)*(1.-smoothstep(9.,12.,hit.y));
+    spec += vec3(.176,.255,.36)*glint*(.72+.45*g0);
+    spec += vec3(.065,.084,.12)*pow(1.-abs(view.y),4.);
+  }
+  // Distant pools of light beneath the loft and above the high altar.
+  ambient += vec3(.29,.154,.064)/(1.+.23*dot(p-vec3(-45.,3.,0.),p-vec3(-45.,3.,0.)));
+  ambient += vec3(.39,.21,.083)/(1.+.055*dot(p-vec3(43.,5.,0.),p-vec3(43.,5.,0.)));
   // The torch of the player.
   vec3 beam = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
   float dist = length(p - cameraPosition);
   float cone = dot(-view, beam);
   float flash = torch * smoothstep(.85, .993, cone) * (1.1 + .5*smoothstep(.977, .999, cone)) * max(0., dot(n, view)) / (.5 + dist*dist*.03);
   vec3 rgb = col * ((ambient + light) * ao + vec3(.42,.52,.7)*moon*.55 + vec3(1., .86, .64)*flash) + gloss * spec * ao + emit;
-  float haze = 1. - exp(-dist*dist*.00042);
-  rgb = mix(rgb, vec3(.012,.016,.022) + warm*vec3(.03,.02,.01), haze);
+  float haze = 1. - exp(-dist*dist*.000096);
+  rgb = mix(rgb, vec3(.021,.031,.046) + warm*vec3(.022,.013,.006), haze);
   gl_FragColor = vec4(rgb, 1.);
   #include <colorspace_fragment>
 }`
 
-export function churchInterior() {
+// Wikimedia Commons originals, authors and terms in the pause menu.
+const artNames = ['vaults','cupola','decor','pipes','pulpit','retable','chancelA','chancelB','chancelC']
+export async function churchArt() {
+  const maps = await Promise.all(artNames.map((name) => photo(name)))
+  return Object.fromEntries(artNames.map((name, i) => [name, { value: maps[i] }]))
+}
+export function churchInterior(paintings) {
   const scene = new T.Scene()
   // Figures keep their place in the city, the church has a frame of its own.
   const stage = group(scene)
@@ -747,6 +856,7 @@ export function churchInterior() {
   stage.position.set(anchor.x, -churchFloor, anchor.z)
   scene.background = new T.Color(0x05080b)
   const uniforms = {
+    ...paintings,
     time: { value: 0 },
     torch: { value: 0 },
     warm: { value: 0 },
@@ -768,7 +878,9 @@ export function churchInterior() {
     ceiling(b)
     arches(b)
     pillars(b)
+    rotunda(b)
     furniture(b)
+    pulpit(b)
     const geometry = b.geometry()
     uniforms.grain.value = interiorNoise()
     ;[uniforms.vis0.value, uniforms.vis1.value, uniforms.vis2.value] = shadows()

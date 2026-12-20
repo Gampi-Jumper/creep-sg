@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Innenraum der Kathedrale.** Vom Mittelgang aus siehst du die Westorgel über der Empore, rechts die vergoldete Kanzel. Auf den Gewölben und in der Kuppel sind die echten St. Galler Deckengemälde zu sehen. Durch die hohen Fenster fällt kaltes Mondlicht auf die Steinplatten. An den Pfeilern leuchten einzelne warme Lampen. Die sieben Kerzen der Mission stehen an den gewohnten Orten.
+
 **20. Dezember 2026 · Letzte Messe in der Kathedrale.** Die Geschichte beginnt jetzt in der Kathedrale. Wer aus der Kapsel steigt, hört die Orgel spielen, und das Nordportal steht offen. Drinnen sitzt eine infizierte Gemeinde in den Bänken. Du holst am Ewigen Licht eine Flamme und zündest sieben Kerzen an, bis alle gleichzeitig brennen. Feuer hält die Gemeinde fern, im Dunkeln kommt sie näher. Wer rennt, verliert die Flamme, bei Durchzug schützt die rechte Maustaste sie. Ein infizierter Mesmer löscht jede Kerze, die er erreicht. Ein Schlag jagt ihn in die Sakristei zurück. Als Belohnung gibt es das Weihrauchfass: Es trifft alle rundherum schwach, und sein Rauch macht sie langsam. Das Inventarrad hat jetzt acht Plätze, einer bleibt für eine spätere Waffe frei.
 
 **20. Dezember 2026 · Schläge passen zur Reichweite.** Der Hartschalenkoffer schwingt nicht mehr weit nach vorne, sondern kurz und wuchtig vor dem Körper und sinkt danach schwer ab. Der Massstab kommt von oben über die Schulter und schiesst am gestreckten Arm nach vorne, dazu machst du einen kleinen Ausfallschritt. Beide Bewegungen richten sich nach der Reichweite in [work/waffen.json](work/waffen.json). Zurzeit sind das 2,2 m beim Koffer und 3,6 m beim Massstab.
@@ -113,6 +115,12 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Innenraum der Kathedrale
+
+[Langhaus und Kanzel](outputs/Nachtfall-Langhaus.jpg) · [Kuppel](outputs/Nachtfall-Kuppel.jpg) · [Hochaltar](outputs/Nachtfall-Hochaltar.jpg)
+
+Geh nach dem Betreten der Kathedrale rechts ins Langhaus. Zwischen den beiden Bankblöcken blickst du direkt zur Orgel. Wenn du dich umdrehst, siehst du durch die Rotunde zum Hochaltar. Die Empore, die Pfeifentürme, die Kanzel mit Schalldeckel und die geschnitzten Bankwangen sind räumlich modelliert. Fotos aus der St. Galler Kathedrale liefern die Feindetails. Die Quellen stehen in der [technischen Dokumentation](work/README.md).
 
 ### Letzte Messe
 
@@ -388,7 +396,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Inventar | Acht Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass, eines bleibt frei. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Das Weihrauchfass trifft rundherum schwach und bremst mit Rauch. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zur Orgel in der Kathedrale und weiter zum Rauch über dem Marktplatz. |
-| Kathedrale innen | Rotunde mit Kuppel und Fresken, Langhaus, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Orgelempore mit Pfeifen, Beichtstühle, 16 Bankreihen, Kerzen, Ewiges Licht, verschlossene Krypta. Eigene Orgelmusik. |
+| Kathedrale innen | Rotunde und Gewölbe mit St. Galler Fresken, Langhaus, Rundbogenfenster, Stuckpfeiler, Kanzel, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Westempore mit Pfeifenorgel, Beichtstühle, 16 Reihen Holzbänke, Kerzen, Ewiges Licht, verschlossene Krypta. Eigene Orgelmusik. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
 | Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
@@ -447,10 +455,12 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
-- Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Masse der Pfeiler, Gewölbe, Fresken, Altäre, Orgel und Ausstattung sind vereinfacht nachgebildet. Die Fresken sind nur angedeutet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Mesmer, Gemeinde und Orgelmusik sind erfunden.
+- Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Mesmer, Gemeinde und Orgelmusik sind erfunden.
 - Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Innenraum der Kathedrale. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. In lokalen Prüfkopien in Brave bei 1440 × 860 Pixeln den Blick durch das Langhaus, Orgel, Kanzel, Fenster, Beichtstühle, Rotunde, Kuppel und Hochaltar kontrolliert. In der Offline-Prüfkopie «Letzte Messe» ausgelöst, mit E die Flamme genommen und die erste Kerze angezündet. Die Anzeige wechselte auf 1/7. Keine Browser- oder Shaderfehler. Die automatischen Tests decken den weiteren Missionsablauf ab.
 
 20. Dezember 2026 · Letzte Messe. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Regeln der Messe, die Wege zu allen Kerzen, das Rad mit acht Plätzen, die sitzende Gemeinde, Flamme, Rennen, Durchzug, Mesmer mit Flucht in die Sakristei, sieben Kerzen, Belohnung, Spielstand, das Verlassen der Kirche und die Treffer des Weihrauchfasses rundherum mit Rauch. Ältere Tests laufen mit der neuen Reihenfolge. Simulierte Testspieler gewinnen mit guter Route und Gegenwehr in 117 bis 190 Sekunden, mit schlechter Route oder ohne Gegenwehr verlieren sie. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Portal, Innenraum, Kuppel, Orgelempore, Chor, Gemeinde, Mesmer, Flamme in der Hand und das Weihrauchfass angeschaut, drinnen und draussen mit 60 Bildern pro Sekunde. Keine Browserfehler. Die Orgel ist nicht angehört, Safari nicht geprüft.
 
@@ -554,7 +564,9 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Letzte Messe» in der Kathedrale mit dem Weihrauchfass und dem Inventarrad mit acht Plätzen, die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
+
+Web-Build, Offline-Datei und Quellcode-Paket enthalten den überarbeiteten Kirchenraum und die Mission «Letzte Messe» in der Kathedrale mit dem Weihrauchfass und dem Inventarrad mit acht Plätzen, die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

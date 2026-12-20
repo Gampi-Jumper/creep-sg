@@ -1,46 +1,40 @@
 # creep-sg · Übergabe
 
-**Claude Code · Abgeschlossen · 20. Dezember 2026**
+**Codex · Abgeschlossen · 20. Dezember 2026**
 
-Aufgabe: Kathedrale mit Innenraum und «Letzte Messe» als erste Mission, Weihrauchfass als neue Waffe, Inventarrad mit 8 Plätzen.
+Auftrag abgeschlossen. Innenraum der St. Galler Kathedrale nach Fotovorlage. Westorgel, Kanzel, Pfeiler mit Stuck, Rundbogenfenster, Bänke, Beichtstühle, Hochaltar, Rotunde und Licht erneuert. Neun lokale Fototexturen mit Quellen im Pausenmenü und in work/README.md. Das Referenzfoto wurde nicht übernommen. Grundriss und Missionsregeln blieben gleich.
 
-Ergebnis: Neue Dateien in `work/src/`: `cathedralPlan.js`, `messe.js`, `massQuest.js`, `nave.js`, `naveModels.js`, `censer.js`, `organ.js`. Die Messe steht vor dem Bratwurst-Alarm. Alte Spielstände mit Grill-Medaille führen nach der GBS in die Kathedrale. Ein Schlag schickt den Mesmer in die Sakristei. Der achte Platz im Rad ist leer.
+Geprüft mit beiden Builds, npm test, git diff --check und lokalen Brave-Prüfkopien bei 1440 × 860. Blick zur Orgel, Gewölbe, Portal, Kuppel, Seitenschiff und Altar kontrolliert. In der Offline-Prüfkopie Flamme am Ewigen Licht aufgenommen und Kerze 1/7 angezündet. Keine Browserfehler. Offline-Datei und Quellcode-ZIP mit python3 release.py erneuert. HTML, Quellen, Bilder und technische Doku abgeglichen.
 
-Geprüft: `npm test` (alle Abschnitte), beide Builds, `git diff --check`, `release.py` und `cmp` der Offline-Datei. Simulierte Testspieler gewinnen mit guter Route in 117 bis 190 s und verlieren mit schlechter Route oder ohne Gegenwehr. In Brave bei 1440 × 860 angesehen: Portal, Innenraum, Gemeinde, Mesmer, Flamme, Weihrauchfass, jeweils 60 fps, keine Browserfehler.
+Keine offene Aufgabe. Innenhöhen und Ausstattung bleiben angenähert. Bei einem neuen Auftrag zuerst Git-Stand abgleichen.
 
-Offen: Die Orgelmusik ist nicht angehört, Safari nicht geprüft. Die Schwierigkeit ist nicht mit Menschen abgestimmt. In den Simulationen hat die Gemeinde den Spieler nie getroffen.
-
-Nächste Aktion: Auf Rückmeldung des Nutzers zur Messe warten. Ideen, nicht beauftragt: Stadion «Nachspielzeit» mit Extrabus ab der GBS und Megafon, danach das Finale in der Krypta.
-
-Ausgaben: Web-Build, `outputs/Nachtfall-St-Gallen.html` und Quellcode-ZIP haben denselben Stand.
-
-Wichtig: Der Nutzer ändert `work/waffen.json` direkt auf GitHub. Vor der Arbeit `git fetch` und bei Bedarf `git pull --ff-only`, seine Werte nicht zurücksetzen. Neue Automaten in `questSites.js` immer ans Ende der Liste setzen. Neue Funksprüche brauchen auch eine Sprachspur, siehe `src/radio.js`.
+Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T21:32:53+01:00 · Ausgangscommit `c835ece`
+2026-12-20T22:13:43+01:00 · Ausgangscommit `ed54a3a`
 
-Geänderte Pfade ohne HANDOVER.md (37)
+Geänderte Pfade ohne HANDOVER.md (21)
 
 - `FEATURES.md`
 - `README.md`
+- `outputs/Nachtfall-Hochaltar.jpg`
 - `outputs/Nachtfall-Kathedrale.jpg`
-- `outputs/Nachtfall-Mesmer.jpg`
-- `outputs/Nachtfall-Nordportal.jpg`
+- `outputs/Nachtfall-Kuppel.jpg`
+- `outputs/Nachtfall-Langhaus.jpg`
 - `outputs/Nachtfall-Orgelempore.jpg`
-- `outputs/Nachtfall-Weihrauchfass.jpg`
 - `work/README.md`
-- `work/check.mjs`
-- `work/src/balance.js`
-- `work/src/cathedralPlan.js`
-- `work/src/censer.js`
-- `work/src/encounters.js`
-- `work/src/glove.js`
-- `work/src/hud.js`
-- `work/src/impacts.js`
+- `work/assets/chancelA.jpg`
+- `work/assets/chancelB.jpg`
+- `work/assets/chancelC.jpg`
+- `work/assets/cupola.jpg`
+- `work/assets/decor.jpg`
+- `work/assets/pipes.jpg`
+- `work/assets/pulpit.jpg`
+- `work/assets/retable.jpg`
+- `work/assets/vaults.jpg`
 - `work/src/index.html`
-- `work/src/infectedModels.js`
-- `work/src/inventory.js`
-- `work/src/inventoryModel.js`
-- Weitere 17 Pfade über `git show --stat HEAD`
+- `work/src/main.js`
+- `work/src/nave.js`
+- Weitere 1 Pfade über `git show --stat HEAD`

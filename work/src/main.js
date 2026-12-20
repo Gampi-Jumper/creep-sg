@@ -24,7 +24,7 @@ import { stadium } from './arena'
 import { arenaAir } from './arenaPlan.js'
 import { mallInterior } from './mall.js'
 import { schoolInterior } from './school.js'
-import { churchInterior } from './nave.js'
+import { churchInterior, churchArt } from './nave.js'
 import { naveModels, portalModel } from './naveModels.js'
 import { incense } from './censer.js'
 import { inBore } from './ruckhalde.js'
@@ -81,7 +81,7 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon, faces, objects, voices, radio] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces, objects, voices, radio, paintings] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
@@ -92,6 +92,7 @@ async function run() {
     readBinary('objects'),
     readBinary('voices'),
     readBinary('radio').catch(() => null),
+    churchArt(),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -115,7 +116,7 @@ async function run() {
   const bag = inventory()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const school = schoolInterior()
-  const nave = churchInterior()
+  const nave = churchInterior(paintings)
   // The stage of the room the player is in, or nothing outside.
   const room = (p) => (p.church ? nave.stage : p.school ? school.stage : null)
   const gear = inventoryModel(scene, land, bag, (inside) => (inside === 'church' ? nave.stage : school.stage))

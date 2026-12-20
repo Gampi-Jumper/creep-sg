@@ -9,10 +9,29 @@
 | `src/cathedralPlan.js` | Grundriss im eigenen Rahmen der Kirche, Kerzen, Bänke, Hindernisse, Bewegung, Türen, Wegsuche, Sichtlinien |
 | `src/messe.js` | Regeln ohne Darstellung: Flamme, Kerzen, Durchzug, Orgelzeit, Stufen, Medaillen |
 | `src/massQuest.js` | Mission: Gemeinde, Mesmer, Licht, Ablauf, Hinweise, Ziel für den Pfeil |
-| `src/nave.js` | Innenraum als eigene Szene mit eigenem Shader, gebackenen Schatten und zehn Lichtquellen |
+| `src/nave.js` | Raumhülle, Fresken, Fenster, Materialien, Schatten, zehn dynamische Lichtquellen und angenähertes Licht der Wandlampen |
+| `src/rococo.js` | Pfeiler, Rundbogenrahmen, Medaillons, Orgelempore, Kanzel, Altar, Beichtstuhlaufsätze und Kirchenbänke |
 | `src/naveModels.js` | Flammen, Ewiges Licht, Kryptalicht, Flamme in der Hand, Licht für die Figuren, Nordportal draussen |
 | `src/censer.js` | Weihrauchfass als Fund, in der Hand und als Rauch um getroffene Infizierte |
 | `src/organ.js` | Orgel mit Web Audio: eigener Choral in d-Moll, vier Register, Tremulant, Hall. Mit der Abnutzung fallen Töne aus |
+
+### Innenraum und Bildquellen vom 20. Dezember 2026
+
+Der Spieler blickt von der Rotunde nach Westen zur Orgel, die Kanzel hängt in dieser Richtung rechts. Nach Osten sieht man durch das Chorgitter zum Hochaltar. Das Referenzfoto des Nutzers diente zur Orientierung und ist in keiner Ausgabe enthalten. Masse und Ausschmückung sind angenähert. Ein Teil der Nebenfelder verwendet dieselben Bildausschnitte mehrfach.
+
+`churchArt()` lädt neun lokale JPEGs über `photo()`. Im Web liegen sie in `dist/assets`, offline sind sie in der HTML-Datei enthalten. Im Spiel braucht es keine Verbindung zu Wikimedia. Das feste Kirchenmodell entsteht beim ersten Betreten als ein einziges Mesh. Der Shader legt die Gemälde entlang der einzelnen Gewölbefelder und radial über die Kuppel. Schnitzwerk und Orgelpfeifen verwenden eigene Texturkoordinaten. Fenster, Leibungen und Einfassungen folgen derselben Wandlinie. Warmes Licht an den Pfeilern, die Spiegelung der Fenster und die Schatten unter den Bänken sind angenäherte Lichteffekte. Die Wandleuchten zählen nicht zu den sieben Missionskerzen. Wege, Sitzplätze und Hindernisse bleiben in `src/cathedralPlan.js` definiert.
+
+| Bild in `assets/` | Motiv und Original auf Wikimedia Commons | Urheber und Lizenz |
+| --- | --- | --- |
+| `decor.jpg` | [Stuck, Medaillons und Schnitzwerk](https://commons.wikimedia.org/wiki/File:StGallen_asv2022-10_Stiftskirche_img1.jpg) | A.Savin, Wikipedia · [Free Art License](https://artlibre.org/licence/lal/en/) |
+| `vaults.jpg` | [Langhausgewölbe](https://commons.wikimedia.org/wiki/File:StGallen_asv2022-10_Stiftskirche_img2.jpg) | A.Savin, Wikipedia · [Free Art License](https://artlibre.org/licence/lal/en/) |
+| `cupola.jpg` | [Kuppel](https://commons.wikimedia.org/wiki/File:StGallen_asv2022-10_Stiftskirche_img3.jpg) | A.Savin, Wikipedia · [Free Art License](https://artlibre.org/licence/lal/en/) |
+| `pipes.jpg` | [Westorgel](https://commons.wikimedia.org/wiki/File:StGallen_asv2022-10_Stiftskirche_img4.jpg) | A.Savin, Wikipedia · [Free Art License](https://artlibre.org/licence/lal/en/) |
+| `pulpit.jpg` | [Kanzel](https://commons.wikimedia.org/wiki/File:StGallen_asv2022-10_Stiftskirche_img5.jpg) | A.Savin, Wikipedia · [Free Art License](https://artlibre.org/licence/lal/en/) |
+| `retable.jpg` | [Hochaltar](https://commons.wikimedia.org/wiki/File:St_Gallen_Stiftskirche_Hochaltar.jpg) | Photo: Andreas Praefcke · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `chancelA.jpg`, `chancelB.jpg`, `chancelC.jpg` | Chorgewölbe [4](https://commons.wikimedia.org/wiki/File:St_Gallen_Stiftskirche_Deckengem%C3%A4lde_Chor_4.jpg), [3](https://commons.wikimedia.org/wiki/File:St_Gallen_Stiftskirche_Deckengem%C3%A4lde_Chor_3.jpg), [2](https://commons.wikimedia.org/wiki/File:St_Gallen_Stiftskirche_Deckengem%C3%A4lde_Chor_2.jpg) | Andreas Praefcke · gemeinfrei |
+
+Die Dateien sind verkleinerte Fassungen der Fotos. Das Spiel verwendet Ausschnitte mit perspektivischer Entzerrung, Oberflächenstruktur und nächtlicher Beleuchtung. Die von den Bildern von A.Savin abgeleiteten Texturen stehen ebenfalls unter der Free Art License. Im Pausenmenü sind Urheber und Lizenzen verlinkt.
 
 **Rahmen.** Die Kirche hat ein eigenes Koordinatensystem: Ursprung unter der Kuppel, x nach Osten zum Chor, z nach Süden, gedreht um `church.angle` (0,31). `churchXY` rechnet Stadt in Kirche um, `inCity` zurück. `player.p` bleibt in Stadtkoordinaten, `player.church` hält die Lage im Raum. Die Bühne der Szene ist um `−church.angle` gedreht und um die Bodenhöhe 24,72 m gesenkt, damit die Figuren in Stadtkoordinaten bleiben können.
 
