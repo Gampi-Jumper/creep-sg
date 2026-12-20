@@ -58,7 +58,7 @@ function actor(home, id, kind) {
     // Seconds left with the current of the hammer in the body.
     shocked: 0,
     fall: 0,
-    fallSide: 1,
+    room: null,
     foot: 0,
     random: rng(212 + id * 491),
     // Below the platforms, and the stairs taken to get there.
@@ -369,9 +369,14 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       if (a.id < base) fallen.add(a.id)
       game.onFall?.(a, a.id >= base)
       a.alert = false
-      const back = vec(-Math.sin(a.yaw), 0, -Math.cos(a.yaw))
-      const end = a.p.clone().addScaledVector(back, 1.54), way = navOf(a)
-      a.fallSide = way.walk(a.p, end) ? 1 : way.walk(a.p, a.p.clone().addScaledVector(back, -1.54)) ? -1 : 0
+      // How far the body can fall in each of eight directions, clockwise from the front.
+      const way = navOf(a)
+      a.room = Array.from({ length: 8 }, (_, i) => {
+        const angle = a.yaw + (i * Math.PI) / 4
+        let free = 0
+        while (free < 1.8 && way.walk(a.p, a.p.clone().add(vec(Math.sin(angle) * (free + 0.45), 0, Math.cos(angle) * (free + 0.45))))) free += 0.45
+        return free
+      })
     }
   }
   function plan(a, d, safe) {

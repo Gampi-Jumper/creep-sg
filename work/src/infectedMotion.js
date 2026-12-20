@@ -1,6 +1,7 @@
 import { Euler, MathUtils, Quaternion } from 'three'
 import { angleDelta, clamp, mix, vec } from './utils.js'
 import { paces } from './infectedAttack.js'
+import { capture, ragdoll } from './ragdoll.js'
 
 // The body of an infected person in motion. The simulation says where somebody is,
 // what they are doing and when a blow lands. Here the feet get planted, the weight
@@ -59,65 +60,6 @@ const blows = {
   ],
 }
 
-// Deaths as [time, height, forward, pitch] of the hips and [forward ×2, height, pitch of the soles] of the feet.
-const deaths = {
-  // Knocked over: the hips hit the ground first, then the back and the head.
-  back: {
-    slam: 0.6,
-    keys: [
-      [0, 0.86, 0, 0, 0.1, -0.08, 0, 0],
-      [0.14, 0.79, -0.06, -0.12, 0.16, -0.02, 0, 0],
-      [0.34, 0.5, -0.23, -0.45, 0.27, 0.07, 0, -0.1],
-      [0.52, 0.185, -0.4, -1, 0.36, 0.12, 0, -0.35],
-      [0.66, 0.16, -0.45, -1.56, 0.39, 0.1, 0.01, -0.8],
-      [0.78, 0.172, -0.46, -1.49, 0.4, 0.08, 0.015, -0.95],
-      [0.95, 0.148, -0.46, -1.57, 0.4, 0.06, 0, -1.05],
-    ],
-  },
-  // On the knees for a moment, then over backwards with the legs still folded.
-  fold: {
-    slam: 1.12,
-    keys: [
-      [0, 0.86, 0, 0, 0.06, -0.06, 0, 0],
-      [0.16, 0.74, 0.02, 0.06, -0.06, -0.12, 0.02, 0.5],
-      [0.38, 0.45, 0.06, 0.03, -0.3, -0.3, 0.03, 1.2],
-      [0.5, 0.47, 0.05, -0.05, -0.31, -0.31, 0.03, 1.25],
-      [0.8, 0.42, -0.1, -0.22, -0.32, -0.31, 0.02, 1.3],
-      [1.12, 0.22, -0.31, -1.4, -0.31, -0.27, 0.01, 1.35],
-      [1.24, 0.23, -0.33, -1.34, -0.31, -0.25, 0.01, 1.35],
-      [1.4, 0.21, -0.33, -1.43, -0.31, -0.24, 0.01, 1.35],
-    ],
-  },
-  // Knees first, then flat on the face.
-  front: {
-    slam: 0.98,
-    keys: [
-      [0, 0.86, 0, 0, 0.06, -0.06, 0, 0],
-      [0.16, 0.76, 0.02, 0.05, -0.06, -0.14, 0.02, 0.5],
-      [0.38, 0.45, 0.08, 0.03, -0.3, -0.33, 0.03, 1.2],
-      [0.5, 0.47, 0.09, 0.08, -0.31, -0.34, 0.03, 1.25],
-      [0.72, 0.41, 0.17, 0.5, -0.36, -0.4, 0.02, 1.3],
-      [0.98, 0.175, 0.44, 1.52, -0.38, -0.32, 0.01, 1.4],
-      [1.09, 0.188, 0.46, 1.46, -0.38, -0.31, 0.01, 1.4],
-      [1.26, 0.168, 0.46, 1.56, -0.38, -0.31, 0.01, 1.4],
-    ],
-  },
-  // No room to fall: down on the knees, forehead to the ground.
-  bow: {
-    slam: 0.95,
-    keys: [
-      [0, 0.86, 0, 0, 0.06, -0.06, 0, 0],
-      [0.16, 0.76, 0.0, 0.05, -0.06, -0.14, 0.02, 0.5],
-      [0.38, 0.45, 0.02, 0.03, -0.36, -0.38, 0.03, 1.2],
-      [0.5, 0.47, 0.01, 0.06, -0.37, -0.39, 0.03, 1.25],
-      [0.95, 0.34, -0.29, 0.46, -0.4, -0.42, 0.01, 1.4],
-      [1.06, 0.355, -0.29, 0.42, -0.4, -0.42, 0.01, 1.4],
-      [1.25, 0.335, -0.29, 0.47, -0.4, -0.42, 0.01, 1.4],
-    ],
-  },
-}
-export const deathOf = (a) => (a.fallSide > 0 ? (a.id % 5 < 3 ? 'back' : 'fold') : a.fallSide ? 'front' : 'bow')
-
 const habit = (a, n) => {
   const x = sin((a.id + 1) * 78.233 + n * 37.719) * 43758.5453
   return x - Math.floor(x)
@@ -125,10 +67,10 @@ const habit = (a, n) => {
 function remember(a, t) {
   // Everybody drags one leg and carries the arms in their own way.
   return {
-    actor: a, t, yaw: a.yaw, spin: 0, rise: a.p.y, stride: a.stride, shuffle: 0, speed: 0, gait: 0, length: paces.walk,
-    alert: a.alert ? 1 : 0, health: a.health, hits: 0, since: 9, power: 0, push: 1, fall: a.fall, twitch: 1.5 + 1.3 * habit(a, 5),
+    actor: a, t, yaw: a.yaw, rise: a.p.y, stride: a.stride, shuffle: 0, speed: 0, gait: 0, length: paces.walk,
+    alert: a.alert ? 1 : 0, health: a.health, hits: 0, since: 9, power: 0, push: 1,
     drag: a.id % 2 ? 1 : -1, arms: Math.floor(habit(a, 1) * 3), tilt: (habit(a, 2) - 0.5) * 0.5, beat: 0.8 + 0.4 * habit(a, 3),
-    x: new Float64Array(SIZE), v: new Float64Array(SIZE), slope: [0, 0], fix: [0, 0, 0, 0], fresh: true,
+    x: new Float64Array(SIZE), v: new Float64Array(SIZE), slope: [0, 0], fresh: true,
   }
 }
 
@@ -174,7 +116,7 @@ function struck(m, a, amount) {
 }
 
 const X = vec(1, 0, 0), Y = vec(0, 1, 0), Z = vec(0, 0, 1)
-const q = new Quaternion(), hips = new Quaternion(), back = new Quaternion(), tip = new Quaternion(), arm = new Quaternion(), trunk = new Quaternion(), eu = new Euler(), v = vec()
+const q = new Quaternion(), hips = new Quaternion(), back = new Quaternion(), tip = new Quaternion(), eu = new Euler(), v = vec()
 const feet = [0, 1].map(() => ({ x: 0, y: 0, z: 0, pitch: 0, out: 0, free: 0 }))
 
 // Two bones from the hip to the ankle. The knee points forwards, splay turns it outwards.
@@ -213,31 +155,7 @@ function tread(at, u, duty, length, weak) {
   return sin(w ** 0.8 * PI) * (weak ? 0.035 : 0.1)
 }
 
-// Limp arms lie on the ground, not in it and not above it. What the springs get wrong is
-// corrected gradually, so an arm slides down instead of jumping.
-function settle(fix, at, pelvis, chest, shoulder, elbow, lying, dt) {
-  const reach = (joint, from, parent, length, want, k) => {
-    const loose = joint.rotation.x
-    const height = (turn) => from + v.set(0, -length, 0).applyQuaternion(tip.copy(parent).multiply(q.setFromEuler(eu.set(loose + turn, joint.rotation.y, joint.rotation.z)))).y
-    let turn = 0
-    for (let n = 0; n < 4; n++) {
-      const end = height(turn), slope = (height(turn + 0.01) - end) / 0.01
-      const miss = end < want ? want - end : (want - end) * lying
-      if (abs(slope) > 0.04) turn += clamp(miss / slope, -0.35, 0.35)
-    }
-    const rate = height(fix[k]) < want ? 22 : 10
-    if (dt) turn = fix[k] + clamp((turn - fix[k]) * (1 - exp(-30 * dt)), -rate * dt, rate * dt)
-    fix[k] = turn
-    joint.rotation.x = loose + turn
-    return height(turn)
-  }
-  trunk.copy(hips).multiply(tip.setFromEuler(chest.rotation))
-  const top = pelvis.position.y + v.copy(shoulder.position).multiply(chest.scale).applyQuaternion(trunk).y
-  const bend = reach(shoulder, top, trunk, 0.307, 0.085, at)
-  reach(elbow, bend, arm.copy(trunk).multiply(tip.setFromEuler(shoulder.rotation)), 0.38, 0.055, at + 1)
-}
-
-export function pose(model, a, t, ground, eye) {
+function live(model, a, t, ground, eye) {
   const { root, pelvis, chest, skull, legs, arms, scale, pool } = model
   let m = model.motion
   if (m?.actor !== a || t - m.t > 0.4 || t < m.t) m = model.motion = remember(a, t)
@@ -245,7 +163,7 @@ export function pose(model, a, t, ground, eye) {
   m.t = t
   model.tag.visible = !!a.tag
   const { p, action } = a
-  const dead = a.fall > 0, seat = a.sit ? smooth(0, 1, a.sit) : 0
+  const seat = a.sit ? smooth(0, 1, a.sit) : 0
 
   // Where the body is, and how fast it really moves over the ground.
   const turned = angleDelta(m.yaw, a.yaw) * (m.fresh ? 1 : 1 - exp(-26 * dt))
@@ -256,9 +174,9 @@ export function pose(model, a, t, ground, eye) {
     const speed = (max(0, a.stride - m.stride) * m.length) / PI / dt
     m.speed = follow(m.speed, speed, speed > m.speed ? 14 : 8, dt)
     // Turning on the spot takes small steps as well.
-    const rate = abs(turned) / dt, small = dead || seat || a.calm ? 0 : smooth(0.5, 2.5, rate) * 0.7
+    const rate = abs(turned) / dt, small = seat || a.calm ? 0 : smooth(0.5, 2.5, rate) * 0.7
     if (m.speed < 0.3) m.shuffle += abs(turned) * 1.5
-    m.gait = dead ? m.gait : follow(m.gait, max(smooth(0.03, 0.4, m.speed), small), 13, dt)
+    m.gait = follow(m.gait, max(smooth(0.03, 0.4, m.speed), small), 13, dt)
     m.alert = follow(m.alert, a.alert || action ? 1 : 0, 5, dt)
   }
   m.stride = a.stride
@@ -287,7 +205,7 @@ export function pose(model, a, t, ground, eye) {
   goal[LEAN] = mix(0.16 + 0.05 * drift * 0.4 + 0.09 * ready + 0.2 * chase + 0.13 * weak - 0.035 * cos(2 * phase) * gait, 0.09 + 0.05 * sin(a.id), seat) + 0.02 * breath + 0.5 * sin(seat * PI)
   goal[TURN] = -0.2 * ahead * gait * (1 - 0.35 * chase) + 0.05 * drift * (1 - gait)
   goal[ROLL] = drag * 0.05 + (0.085 + 0.05 * chase) * step * gait + 0.03 * sin(alive * 0.6) * (1 - gait)
-  const look = a.calm || dead ? 0 : clamp(angleDelta(m.yaw, Math.atan2(eye.x - p.x, eye.z - p.z)), -1.05, 1.05) * m.alert
+  const look = a.calm ? 0 : clamp(angleDelta(m.yaw, Math.atan2(eye.x - p.x, eye.z - p.z)), -1.05, 1.05) * m.alert
   goal[NOD] = mix(0.12 - 0.9 * goal[LEAN] - 0.08 * m.alert + 0.05 * cos(2 * phase - 0.8) * gait, 0.34 + 0.07 * sin(t * 0.6 + a.id * 2), seat)
   goal[LOOK] = look - goal[TURN] * 0.85 + (1 - m.alert) * 0.22 * drift * (1 - 0.6 * seat)
   goal[TILT] = m.tilt * (1 - 0.45 * m.alert) - 0.6 * goal[ROLL] + drag * 0.1 * seat + 0.07 * sin(alive * 1.1) * (1 - 0.5 * seat)
@@ -332,18 +250,18 @@ export function pose(model, a, t, ground, eye) {
     spring(SIDE, ARM, 24, 0.9)
   }
   // Reeling takes a moment longer than the pause in the simulation.
-  const reel = dead || seat ? 0 : m.power * smooth(0, 0.13, m.since) * (1 - smooth(0.22, 0.62, m.since))
-  if (m.since < 0.6 && !action && !dead) spring(ARM, SIZE, 8.5, 0.42)
+  const reel = seat ? 0 : m.power * smooth(0, 0.13, m.since) * (1 - smooth(0.22, 0.62, m.since))
+  if (m.since < 0.6 && !action) spring(ARM, SIZE, 8.5, 0.42)
 
   // Heads turn further than any neck allows. Nobody in the class seems to mind.
-  if (a.stare > 0 && !dead) {
+  if (a.stare > 0) {
     const to = clamp(angleDelta(m.yaw, Math.atan2(eye.x - p.x, eye.z - p.z)), -2.75, 2.75)
     goal[LOOK] = mix(goal[LOOK], to * 0.92, a.stare)
     goal[NOD] = mix(goal[NOD], 0.04 - goal[LEAN] * 0.5, a.stare)
     goal[TILT] = mix(goal[TILT], 0.2 * sin(a.id * 2.1), a.stare)
     spring(NOD, SIDE, 17, 0.8)
   }
-  if (a.tutor && !dead) {
+  if (a.tutor) {
     // Small strokes on the board, or an arm stretched out at whoever moved.
     const { writes = 0, points = 0 } = a, at = ARMS[0], busy = max(writes, points)
     const stroke = sin(t * 13) + 0.6 * sin(t * 21.7)
@@ -352,7 +270,7 @@ export function pose(model, a, t, ground, eye) {
     goal[at + BEND] = mix(mix(goal[at + BEND], -0.42 - 0.07 * stroke, writes), -0.04, points)
     if (busy) spring(at, at + 5, mix(10, 38, busy), 0.85)
   }
-  const current = a.shocked > 0 && !dead ? min(1, a.shocked * 5) : 0
+  const current = a.shocked > 0 ? min(1, a.shocked * 5) : 0
   if (current) {
     // The current bends the arms and throws the head back.
     goal[LEAN] = mix(goal[LEAN], -0.2, current)
@@ -397,70 +315,6 @@ export function pose(model, a, t, ground, eye) {
   // The hips. They carry the weight over the standing leg and never float above it.
   const bob = cos(2 * phase) * gait
   let high = 0.868 - 0.045 * chase - 0.02 * ready - 0.035 * weak + mix(-0.013, 0.02, chase) * bob + 0.004 * breath
-  const body = { y: high, z: 0, pitch: 0 }
-  let lying = 0, kneeling = false, prone = false
-  if (dead) {
-    const kind = deathOf(a), { slam, keys } = deaths[kind], f = a.fall
-    const [y, z, pitch, near, far, foot, sole] = track(keys, f)
-    const w = smooth(0, 0.3, f), over = pitch / 1.57
-    lying = smooth(slam * 0.55, slam, f)
-    high = mix(high, y, w)
-    Object.assign(body, { z, pitch })
-    if (m.fresh) m.fall = f
-    m.spin = m.push * 0.2 * smooth(0, slam, f)
-    kneeling = kind === 'bow'
-    prone = kind === 'front'
-    const toFront = kneeling || prone
-    feet.forEach((at, i) => {
-      const side = i ? 1 : -1, lead = side === m.push
-      at.x = mix(at.x, side * (toFront ? 0.13 : kind === 'fold' ? 0.13 + 0.12 * lying : lead ? 0.17 : 0.2), w)
-      at.z = mix(at.z, lead ? near : far, w)
-      at.y = mix(at.y, foot, w)
-      at.pitch = mix(at.pitch, sole, w)
-      at.out = mix(at.out, kind === 'back' ? 0.7 : 0.25, w)
-      at.free = 1
-    })
-    // Arms trail behind the falling body and slap onto the ground after it.
-    spring(LEAN, NOD, 11, 0.62)
-    spring(NOD, SIDE, 9, 0.42)
-    spring(ARM, SIZE, 8.5, 0.48)
-    const limp = smooth(0.05, 0.35, f)
-    goal[LEAN] = mix(toFront ? 0.3 : 0.42, { bow: 1.24, fold: -0.22, back: -0.1, front: -0.1 }[kind], lying) * limp
-    goal[TURN] = m.push * (kind === 'bow' ? 0.1 : 0.2)
-    goal[ROLL] = m.push * 0.12
-    goal[NOD] = mix(0.55, { bow: 0.05, fold: -0.2, back: -0.2, front: -0.25 }[kind], lying) * limp
-    goal[LOOK] = m.push * (toFront ? 0.85 : 0.6) * lying
-    goal[TILT] = m.push * 0.22
-    goal[SIDE] = goal[DROP] = goal[BACK] = 0
-    ARMS.forEach((at, i) => {
-      const lead = (i ? 1 : -1) === m.push
-      const rest = kind === 'front' ? (lead ? -2.5 : -0.1) : kind === 'bow' ? (lead ? -1.75 : -0.35) : 0.1
-      goal[at + RAISE] = mix(toFront ? -0.15 : -0.95, rest, lying)
-      goal[at + ROUND] = 0.1
-      goal[at + OUT] = mix(0.3, kind === 'front' && lead ? 0.45 : lead ? 0.85 : 0.5, lying)
-      goal[at + BEND] = mix(-0.35, toFront ? -0.25 : -0.14, lying)
-      goal[at + WRIST] = mix(0.5, toFront ? -0.1 : 0.15, lying)
-    })
-    if (m.fall < slam && f >= slam) {
-      // The back of the head hits last.
-      m.v[NOD] += toFront ? 3.5 : -4
-      m.v[LEAN] += toFront ? -1.6 : 1.6
-      for (const at of ARMS) m.v[at + BEND] -= 3
-    }
-    // Not quite over yet. Once or twice something still moves.
-    if (f > slam + m.twitch && f < 7) {
-      m.twitch += 0.14 + 2.6 * habit(a, Math.floor(m.twitch * 10))
-      const at = ARMS[habit(a, m.twitch) < 0.5 ? 0 : 1]
-      m.v[at + WRIST] -= 7
-      m.v[at + BEND] -= 2.6
-      m.v[LOOK] += m.push * 1.6
-    }
-    m.fall = f
-    // On a slope the body lies along the ground.
-    const g = floorAt(0, z), h = floorAt(0, z + 0.8 * Math.sign(over || 1))
-    body.pitch -= Math.atan2(h - g, 0.8) * Math.sign(over || 1) * lying
-    high += g * lying
-  }
   if (m.fresh) {
     m.x.set(goal)
     m.fresh = false
@@ -472,52 +326,48 @@ export function pose(model, a, t, ground, eye) {
     const under = clamp(floorAt(at.x, at.z), -0.16, 0.16)
     m.slope[i] = dt ? follow(m.slope[i], under, 22, dt) : under
     const up = max(0, at.pitch), heel = max(0, -at.pitch)
-    const roll = SOLE * cos(at.pitch) + 0.11 * sin(min(up, PI / 2)) * (dead ? 0.4 : 1) + 0.05 * sin(min(heel, PI / 2)) - SOLE
+    const roll = SOLE * cos(at.pitch) + 0.11 * sin(min(up, PI / 2)) + 0.05 * sin(min(heel, PI / 2)) - SOLE
     at.y += 0.091 + m.slope[i] + roll
-    at.z += dead ? 0 : 0.11 * (1 - cos(up)) + SOLE * sin(up)
+    at.z += 0.11 * (1 - cos(up)) + SOLE * sin(up)
   })
   high = mix(high, 0.585 / scale, seat) + x[DROP]
-  const forwards = body.z + x[BACK] + 0.05 * chase + 0.12 * sin(seat * PI)
+  const forwards = x[BACK] + 0.05 * chase + 0.12 * sin(seat * PI)
   if (!seat)
     for (const at of feet) {
       const far = (THIGH + SHIN - 0.008) ** 2 - (at.z - forwards) ** 2
       high = min(high, at.y + sqrt(max(0.02, far)) + 0.25 * at.free)
     }
-  // Long after the fight the ground takes them back.
-  const sunk = a.fall > 12.5 ? 0.42 * smooth(12.5, 15, a.fall) : 0
-  root.position.set(p.x, m.rise - sunk, p.z)
-  root.rotation.y = m.yaw + m.spin
+  root.position.set(p.x, m.rise, p.z)
+  root.rotation.y = m.yaw
   pelvis.position.set(x[SIDE], high, forwards)
   pelvis.rotation.set(
-    body.pitch + 0.05 * chase,
-    (0.1 + 0.05 * chase) * ahead * gait * (1 - lying) + m.push * 0.16 * lying,
-    -0.05 * step * gait * (1 - lying) - 0.05 * weak * drag,
+    0.05 * chase,
+    (0.1 + 0.05 * chase) * ahead * gait,
+    -0.05 * step * gait - 0.05 * weak * drag,
   )
   hips.setFromEuler(pelvis.rotation)
   back.copy(hips).invert()
-  legs.forEach((leg, i) => plant(leg, leg.s, feet[i], pelvis, mix(0.1 + (leg.s === drag ? 0.12 : 0), kneeling ? 0.12 : prone ? 1.25 : leg.s === m.push ? 0.35 : 0.75, lying) * (1 - 0.6 * seat)))
+  legs.forEach((leg, i) => plant(leg, leg.s, feet[i], pelvis, (0.1 + (leg.s === drag ? 0.12 : 0)) * (1 - 0.6 * seat)))
 
   chest.rotation.set(x[LEAN], x[TURN], x[ROLL])
+  skull.position.set(0, 0.647, 0.09)
   skull.rotation.set(x[NOD], x[LOOK], x[TILT])
   arms.forEach(({ s: side, shoulder, elbow, hand }, i) => {
     const at = ARMS[i]
     shoulder.rotation.set(x[at + RAISE], side * x[at + ROUND], side * x[at + OUT])
-    elbow.rotation.x = min(0.05, x[at + BEND])
+    elbow.rotation.set(min(0.05, x[at + BEND]), 0, 0)
     hand.rotation.set(x[at + WRIST], -side * 0.45, 0.12 * side)
-    if (dead) settle(m.fix, i * 2, pelvis, chest, shoulder, elbow, lying, dt)
   })
   // Trembling is faster than any of the springs.
-  if (!dead) {
-    const shiver = sin(17 * t + a.id) * max(0, sin(2 * t + a.id) - 0.61) + 3.4 * jerk * sin(t * 31)
-    skull.rotation.x += 0.09 * shiver - 0.5 * jerk * seat
-    skull.rotation.y += 0.05 * shiver
-    skull.rotation.z += 0.07 * shiver
-    if (jerk)
-      for (const { s: side, shoulder, elbow } of arms) {
-        shoulder.rotation.x -= 0.3 * jerk * seat
-        elbow.rotation.x += 0.4 * jerk * seat * sin(t * 27 + side)
-      }
-  }
+  const shiver = sin(17 * t + a.id) * max(0, sin(2 * t + a.id) - 0.61) + 3.4 * jerk * sin(t * 31)
+  skull.rotation.x += 0.09 * shiver - 0.5 * jerk * seat
+  skull.rotation.y += 0.05 * shiver
+  skull.rotation.z += 0.07 * shiver
+  if (jerk)
+    for (const { s: side, shoulder, elbow } of arms) {
+      shoulder.rotation.x -= 0.3 * jerk * seat
+      elbow.rotation.x += 0.4 * jerk * seat * sin(t * 27 + side)
+    }
   if (current) {
     const buzz = (n) => current * (sin(t * (63 + n * 9) + a.id + n) * 0.5 + sin(t * (97 - n * 5) + n) * 0.5)
     chest.rotation.x += 0.09 * buzz(1)
@@ -531,11 +381,60 @@ export function pose(model, a, t, ground, eye) {
       hand.rotation.x += 0.3 * buzz(side + 3)
     }
   }
-  pool.position.z = forwards + 0.3 * lying * Math.sign(body.pitch)
-  pool.scale.y = 1 + 0.9 * lying
+  pool.position.set(0, 0.018, forwards)
+  pool.scale.set(1, 1, 1)
   if (a.tutor) {
     model.chalk.visible = !a.armed
     model.square.visible = !!a.armed && a.health > 0
     model.lens.opacity = 0.35 + 0.6 * (a.stare || 0)
   }
 }
+
+// Whoever dies goes limp. The last movement and the blow decide how they fall.
+const corpses = new WeakMap()
+function drop(model, a, t, ground, eye) {
+  let m = model.motion
+  const { root, pelvis, chest, scale, pool } = model, { p } = a
+  let body = corpses.get(a)
+  if (!body) {
+    const seen = m?.actor === a && t - m.t < 0.4 && t > m.t, amount = seen ? m.health : 1
+    const before = seen && capture(model), dt = seen ? t - m.t : 0, speed = seen ? m.speed : 0
+    live(model, a, t, ground, eye)
+    m = model.motion
+    const s = sin(m.yaw), c = cos(m.yaw), rise = m.rise
+    // The floor of a tram is level and travels along.
+    const height = a.deck ? () => 0 : (x, z) => clamp((ground(p.x + scale * (c * x + s * z), p.z + scale * (c * z - s * x)) - rise + 0.018) / scale, -0.9, 0.9)
+    // Nobody falls through a wall, or into the arms of the one who struck.
+    const x = eye.x - p.x, z = eye.z - p.z, far = Math.hypot(x, z)
+    const room = (a.room || Array(8).fill(1.8)).map((d, i) => {
+      const facing = (x * sin(m.yaw + (i * PI) / 4) + z * cos(m.yaw + (i * PI) / 4)) / (far || 1)
+      return (facing > 0.5 ? min(d, max(0.35, far / facing - 0.75)) : d) / scale
+    })
+    body = ragdoll(before, capture(model), dt, { seed: a.id + 1, side: m.push, power: 0.75 + 0.35 * amount, speed, height, room })
+    body.yaw = m.yaw
+    body.turned = m.yaw - a.yaw
+    body.rise = rise
+    corpses.set(a, body)
+    // Somebody who died out of sight is already lying there.
+    if (a.fall > 0.2) for (let k = min(a.fall, 3); k > 0; k -= 0.1) body.move(0.1)
+  } else {
+    if (m?.actor !== a) m = model.motion = remember(a, t)
+    body.move(min(0.1, max(0, t - m.t)))
+  }
+  m.t = t
+  m.health = 0
+  model.tag.visible = !!a.tag
+  body.show(model)
+  // Long after the fight the ground takes them back.
+  root.position.set(p.x, (a.deck ? p.y : body.rise) - 0.45 * smooth(12.5, 15, a.fall), p.z)
+  root.rotation.y = a.deck ? a.yaw + body.turned : body.yaw
+  v.set(0, 0.3, 0).applyQuaternion(chest.quaternion).applyQuaternion(pelvis.quaternion)
+  pool.position.set(pelvis.position.x + v.x, 0.018, pelvis.position.z + v.z)
+  pool.scale.set(1 + 2 * abs(v.x), 1 + 2 * abs(v.z), 1)
+  if (a.tutor) {
+    model.square.visible = false
+    model.lens.opacity = 0.35
+  }
+}
+
+export const pose = (model, a, t, ground, eye) => (a.fall > 0 ? drop : live)(model, a, t, ground, eye)

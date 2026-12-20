@@ -758,7 +758,7 @@ import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
 }
 
 import { Group, Quaternion as Turn } from 'three'
-import { pose, deathOf } from './src/infectedMotion.js'
+import { pose } from './src/infectedMotion.js'
 import { paces } from './src/infectedAttack.js'
 {
   // The moving body without its clothes: the same joints in the same places.
@@ -773,14 +773,14 @@ import { paces } from './src/infectedAttack.js'
     const legs = [-1, 1].map((s) => { const thigh = joint(pelvis, 0.102 * s), shin = joint(thigh, 0, -0.442); return { s, thigh, shin, foot: joint(shin, 0, -0.419) } })
     const arms = [-1, 1].map((s) => { const shoulder = joint(chest, s * 0.201, 0.395), elbow = joint(shoulder, 0, -0.307); return { s, shoulder, elbow, hand: joint(elbow, 0, -0.266) } })
     const model = { root, pelvis, chest, skull, legs, arms, pool: joint(root), tag: joint(root), scale: 1 }
-    const a = { id, p: new Vector3(), yaw: 0, health: 3, stride: id, pace: 0, attack: 0, action: null, side: 1, stagger: 0, shocked: 0, fall: 0, fallSide: 1, alert: true, sit: 0 }
+    const a = { id, p: new Vector3(), yaw: 0, health: 3, stride: id, pace: 0, attack: 0, action: null, side: 1, stagger: 0, shocked: 0, fall: 0, room: null, alert: true, sit: 0 }
     const parts = [pelvis, chest, skull, ...arms.flatMap((l) => [l.shoulder, l.elbow]), ...legs.flatMap((l) => [l.thigh, l.shin])]
     const frames = [], at = (o, y = 0, z = 0) => o.localToWorld(new Vector3(0, y, z))
     for (let t = 0; t < seconds; t += 1 / 60) {
       script(a, t, 1 / 60)
       pose(model, a, t, () => -0.018, new Vector3(0, 1.6, 9))
       root.updateMatrixWorld(true)
-      frames.push({ t, toes: legs.map((l) => at(l.foot, -0.088, 0.11)), hands: arms.map((l) => at(l.hand, -0.12)), hip: at(pelvis), head: at(skull), turns: parts.map((o) => o.getWorldQuaternion(new Turn())) })
+      frames.push({ t, toes: legs.map((l) => at(l.foot, -0.088, 0.11)), hands: arms.map((l) => at(l.hand, -0.12)), hip: at(pelvis), head: at(skull), joints: [skull, pelvis, ...arms.flatMap((l) => [l.elbow, l.hand]), ...legs.flatMap((l) => [l.shin, l.foot])].map((o) => at(o)), up: new Vector3(0, 0, 1).applyQuaternion(chest.getWorldQuaternion(new Turn())).y, turns: parts.map((o) => o.getWorldQuaternion(new Turn())) })
     }
     return frames
   }
@@ -812,22 +812,33 @@ import { paces } from './src/infectedAttack.js'
     if (t > 1.5) a.health = 2
   })
   assert.ok(fastest(beaten) < 32, 'Treffer ruckt')
-  const falls = new Set()
-  for (const [id, side] of [[0, 1], [3, 1], [1, -1], [2, 0]]) {
-    falls.add(deathOf({ id, fallSide: side }))
+  // The dead fall by themselves. They stay whole, on the ground, and no two lie alike.
+  const ends = []
+  for (let id = 0; id < 14; id++) {
     const frames = film(id, (a, t, dt) => {
-      a.fallSide = side
-      if (t < 1) return go(2.91)(a, t, dt)
+      if (t < 1) return id % 2 ? go(2.91)(a, t, dt) : undefined
       a.health = 0
       a.fall += dt
-    })
-    const end = frames.at(-1)
-    assert.ok(fastest(frames) < 45, 'Sterben ruckt')
-    assert.ok(end.hip.y < 0.36 && end.head.y < 0.35 && end.head.y > 0.08, 'liegt nicht am Boden')
-    for (const h of end.hands) assert.ok(h.y > 0 && h.y < 0.12, `Hand auf ${h.y}`)
+      // A wall right behind them.
+      if (id > 9) a.room = [1.8, 1.8, 1.8, 1.35, 0.45, 1.35, 1.8, 1.8]
+    }, 8)
+    const end = frames.at(-1), start = frames.find((f) => f.t >= 1)
+    assert.ok(fastest(frames) < 60, `Sterben ruckt ${fastest(frames)}`)
+    assert.ok(end.hip.y < 0.3 && end.hip.y > 0.08 && end.head.y < 0.4 && end.head.y > 0.08, `liegt nicht am Boden ${end.hip.y} ${end.head.y}`)
+    for (const f of frames) for (const p of f.joints) {
+      assert.ok(p.y > -0.03, `Gelenk im Boden ${p.y}`)
+      if (id > 9 && f.t > 1) assert.ok(p.z > start.hip.z - 1, `durch die Wand ${p.z - start.hip.z}`)
+    }
+    const spread = Math.max(...end.joints.map((p) => p.distanceTo(end.hip)))
+    assert.ok(spread < 1.15, `Glieder auseinandergezogen ${spread}`)
+    const resting = Math.max(...end.turns.map((q, j) => q.angleTo(frames.at(-20).turns[j])))
+    if (resting < 0.002) ends.still = (ends.still || 0) + 1
+    ends.push(end)
   }
-  assert.equal(falls.size, 4)
-  console.log('Bewegung der Infizierten · Füsse stehen fest, nichts springt, vier Arten zu fallen')
+  assert.ok(ends.still > 9, `kommt nicht zur Ruhe ${ends.still}`)
+  assert.ok(ends.some((e) => e.up > 0.5) && ends.some((e) => e.up < -0.5), 'alle fallen gleich')
+  assert.ok(new Set(ends.map((e) => e.joints.map((p) => p.clone().sub(e.hip).toArray().map((v) => v.toFixed(1))).join())).size === ends.length)
+  console.log('Bewegung der Infizierten · Füsse stehen fest, nichts springt, jeder fällt und liegt anders')
 }
 import { patrols, kinds } from './src/patrols.js'
 {
