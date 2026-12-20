@@ -3,9 +3,9 @@
   "waffen": {
     "baseballschlaeger": { "reichweite": 2.13, "schaden": 1, "schlagdauer": 0.72, "ziele": 1, "blockkosten": 1 },
     "grillzange": { "reichweite": 1.78, "schaden": 0.75, "schlagdauer": 0.4, "ziele": 1, "blockkosten": 1.25 },
-    "hartschalenkoffer": { "reichweite": 2.3, "schaden": 2, "schlagdauer": 1.5, "ziele": 3, "blockkosten": 0.6 },
-    "nothammer": { "reichweite": 1.9, "schaden": 1.5, "schlagdauer": 0.62, "ziele": 1, "blockkosten": 1.4 },
-    "massstab": { "reichweite": 3.5, "schaden": 0.75, "schlagdauer": 0.56, "ziele": 2, "blockkosten": 1.35 }
+    "hartschalenkoffer": { "reichweite": 2.2, "schaden": 2, "schlagdauer": 1.5, "ziele": 3, "blockkosten": 0.6 },
+    "nothammer": { "reichweite": 1.9, "schaden": 1, "schlagdauer": 0.62, "ziele": 1, "blockkosten": 1.4 },
+    "massstab": { "reichweite": 3.5, "schaden": 0.6, "schlagdauer": 0.5, "ziele": 1, "blockkosten": 1.35 }
   },
   "stromschlag": {
     "laehmung": 1.5,
