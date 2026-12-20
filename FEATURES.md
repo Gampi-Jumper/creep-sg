@@ -24,7 +24,7 @@ Vorschläge von Claude, noch nicht bestätigt: Billettkontrolle im Tram, Penalty
 
 ## Bereits umgesetzt
 
-- [x] Hartschalenkoffer stärker: Trefferreichweite 3 m statt 2 m (20. Dezember 2026).
+- [x] Hartschalenkoffer stärker: Trefferreichweite 4 m statt 2 m, dafür rund 20 % langsamerer Schlag (20. Dezember 2026).
 - [x] Anschluss verpasst am Hauptbahnhof: Gepäckwagen, Gleisänderung, Infizierte in der Unterführung, Sonderzug, Hartschalenkoffer und Fortsetzung der Geschichte (19. Dezember 2026).
 - [x] Natürliche Zombie-Laute aus echten Aufnahmen (19. Dezember 2026).
 - [x] Garstufe direkt über jeder Wurst statt oben, dazu Anleitung und Start mit «Anfeuern», damit der Bratwurst-Alarm verständlicher ist (19. Dezember 2026).

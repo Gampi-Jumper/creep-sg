@@ -1429,7 +1429,7 @@ import { depot } from './src/questSites.js'
     game.dismiss()
   }
   // Its reach beats the bat by far, but it is no gun.
-  for (const [id, far, hit] of [['bat', 2.8, 0], ['case', 2.8, 1], ['case', 3.2, 0]]) {
+  for (const [id, far, hit] of [['bat', 2.8, 0], ['case', 3.8, 1], ['case', 4.2, 0]]) {
     player.reset({ x: 900, z: 900 })
     bag.restore(['bat', 'case'], id)
     for (let i = 0; i < 30; i++) game.step(0.05)

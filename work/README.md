@@ -17,7 +17,7 @@ Ablauf: `brief`, `plaza`, `hall`, `changed`, `platform`. Der Gleiswechsel kommt,
 
 Gehen 1,75 m/s, Rennen 3,1 m/s. Das Rütteln steigt auf Treppen ab 1,3 m/s, in Kurven bei Tempo mal Drehrate über 1,5, beim Anprall, beim Loslassen in Fahrt, beim Rammen und bei Treffern. Bei 1 fällt ein Koffer. Rammen ab 2,2 m/s macht einen Schaden, ab 2,85 m/s zwei. Ein Infizierter stiehlt nach 1,7 s am unbeaufsichtigten Wagen. Gleichzeitig sind höchstens zwei unterwegs, Lärm verkürzt die Pausen.
 
-Der Hartschalenkoffer reicht seit dem 20. Dezember 2026 3 m weit (vorher 2 m, Schläger 2,13 m). Er trifft damit, bevor der Vorstoss der Infizierten ab 2,61 m beginnt.
+Der Hartschalenkoffer reicht seit dem 20. Dezember 2026 4 m weit (vorher 2 m, Schläger 2,13 m). Ein Schlag dauert 1,22 s statt 1,02 s und trifft nach 0,5 s. Er trifft damit, bevor der Vorstoss der Infizierten ab 2,61 m beginnt.
 
 `game.besiege(true)` lässt Gäste in die Passage. `a.tunnel` hält ihre Ebene fest, an den Treppenmündungen wechseln sie. Ohne Mission bleibt die Unterführung frei. `player.barrier` macht Wagen und Zug zu beweglichen Hindernissen, `player.cart` ersetzt beim Schieben die normale Bewegung. Auf der Treppe nach oben rückt die Kamera neben die Ladung. Das herumliegende Gepäck in der Unterführung Ost steht in `tunnels[0].clutter` und hat eigene Kollision.
 

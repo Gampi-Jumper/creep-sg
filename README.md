@@ -2,7 +2,7 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**20. Dezember 2026 · Stärkerer Hartschalenkoffer.** Der Koffer trifft jetzt bis auf 3 m statt 2 m und reicht damit deutlich weiter als der Schläger.
+**20. Dezember 2026 · Stärkerer Hartschalenkoffer.** Der Koffer trifft jetzt bis auf 4 m statt 2 m und reicht damit fast doppelt so weit wie der Schläger. Dafür dauert ein Schlag rund 20 % länger.
 
 **19. Dezember 2026 · Anschluss verpasst.** Die zweite Mission beginnt im Leuchtfeld vor dem Hauptbahnhof. Schiebe einen Gepäckwagen mit acht Koffern durch die Unterführung Ost zum Sonderzug, der nie wartet. Unterwegs ändern die Durchsagen das Gleis und den Sektor, Infizierte kommen dir auch unter Tag entgegen und klauen Koffer. Als Belohnung gibt es Franken, den Hartschalenkoffer als dritte Waffe und die Fortsetzung der Geschichte.
 
@@ -96,7 +96,7 @@ Löse am Wagen mit **E** die Bremse. Ab dann hast du drei Minuten. **W** schiebt
 
 Mit den Händen am Wagen kannst du nicht zuschlagen. Ein Klick lässt ihn los und schlägt zu. Solange er allein steht, klauen Infizierte Koffer, und auf der Treppe rollt er zurück. Mit Schwung kannst du Infizierte auch umfahren. Mehr als vier fehlende Koffer, null Leben, ein verpasster Zug oder ein verlassener Wagen beenden den Versuch. Danach stehst du wieder beim Leuchtfeld. Das neue Gleis wechselt bei jedem Versuch. Gold gibt es ohne verlorenen Koffer und mit höchstens zwei Treffern.
 
-Der Hartschalenkoffer ist langsam, trifft aber bis auf 3 m bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
+Der Hartschalenkoffer ist langsam, trifft aber bis auf 4 m bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
 
 ### Bratwurst-Alarm und Automaten
 
@@ -365,7 +365,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
-20. Dezember 2026 · Stärkerer Hartschalenkoffer. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft, dass der Koffer auf 2,8 m trifft, der Schläger dort nicht und der Koffer auf 3,2 m auch nicht mehr. In einer lokalen Prüfkopie in Brave mit echten Mausklicks bestätigt, ohne Browserfehler.
+20. Dezember 2026 · Stärkerer Hartschalenkoffer. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft, dass der Koffer auf 3,8 m trifft, auf 4,2 m nicht mehr und der Schläger schon auf 2,8 m nicht. In einer lokalen Prüfkopie in Brave mit echten Mausklicks bestätigt, ohne Browserfehler.
 
 19. Dezember 2026 · Anschluss verpasst. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen Regeln, Wagenphysik auf allen Treppen nach Westen, freie Wege, Verfolgung unter Tag, Kofferklau, Abbruch, Belohnung, Spielstand und den Hieb mit dem Koffer. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln steuerte ein Testspieler die Mission auf allen drei Gleisen bis zur Abfahrt, dazu Zeitablauf, Niederlage, Neustart und Loslassen. Der Bratwurst-Alarm lief danach nochmals durch. Keine Browserfehler. Je 300 simulierte Versuche pro Spielstärke ergaben 2 % Siege für Anfänger, 8 % für mittlere, 81 % für gute und 92 % für sehr gute Spieler. Die Testspieler kennen den Weg. Ein Hörtest steht aus. Der ältere Stimmentest schlug selten zufällig fehl und läuft jetzt mit fester Zufallsfolge.
 

@@ -2,9 +2,9 @@
 
 **Claude Code · Abgeschlossen · 20. Dezember 2026**
 
-Aufgabe: Hartschalenkoffer als Waffe stärker machen.
+Aufgabe: Hartschalenkoffer als Waffe mit mehr Reichweite und langsamerem Schlag.
 
-Ergebnis: Trefferreichweite 3 m statt 2 m (`weapons.case.reach` in work/src/inventory.js). Tempo, Schaden und Deckung sind unverändert.
+Ergebnis: Trefferreichweite 4 m (ursprünglich 2 m), Schlagdauer 1,22 s statt 1,02 s (`weapons.case` in work/src/inventory.js). Schaden und Deckung sind unverändert.
 
 Geprüft: beide Builds, npm test mit neuem Reichweitentest, git diff --check, Schläge per Mausklick in Brave ohne Browserfehler.
 
@@ -17,7 +17,7 @@ Ausgaben: Offline-Datei und Quellcode-ZIP enthalten diesen Stand.
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T01:16:55+01:00 · Ausgangscommit `38758fe`
+2026-12-20T01:24:12+01:00 · Ausgangscommit `a73a355`
 
 Geänderte Pfade ohne HANDOVER.md (5)
 
