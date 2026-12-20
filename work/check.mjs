@@ -1428,5 +1428,17 @@ import { depot } from './src/questSites.js'
     assert.equal(pair.filter((a) => a.health < 2).length, hit, id)
     game.dismiss()
   }
+  // Its reach beats the bat by far, but it is no gun.
+  for (const [id, far, hit] of [['bat', 2.8, 0], ['case', 2.8, 1], ['case', 3.2, 0]]) {
+    player.reset({ x: 900, z: 900 })
+    bag.restore(['bat', 'case'], id)
+    for (let i = 0; i < 30; i++) game.step(0.05)
+    const a = game.summon({ x: 900, z: 900 - far }, 0)
+    Object.assign(a, { health: 2, cooldown: 9, stagger: 9 })
+    game.strike()
+    for (let i = 0; i < 12; i++) game.step(0.05)
+    assert.equal(a.health < 2 ? 1 : 0, hit, id + ' auf ' + far + ' m')
+    game.dismiss()
+  }
   console.log('Anschluss verpasst · Regeln, Treppen, Wege, Verfolgung, Kofferklau, Belohnung und Kofferhieb')
 }
