@@ -1424,7 +1424,7 @@ import { depot } from './src/questSites.js'
     const pair = [-0.5, 0.5].map((x) => game.summon({ x: 900 + x, z: 898.6 }, 0))
     for (const a of pair) Object.assign(a, { health: 2, cooldown: 9 })
     game.strike()
-    for (let i = 0; i < 12; i++) game.step(0.05)
+    for (let i = 0; i < 15; i++) game.step(0.05)
     assert.equal(pair.filter((a) => a.health < 2).length, hit, id)
     game.dismiss()
   }
@@ -1436,7 +1436,7 @@ import { depot } from './src/questSites.js'
     const a = game.summon({ x: 900, z: 900 - far }, 0)
     Object.assign(a, { health: 2, cooldown: 9, stagger: 9 })
     game.strike()
-    for (let i = 0; i < 12; i++) game.step(0.05)
+    for (let i = 0; i < 15; i++) game.step(0.05)
     assert.equal(a.health < 2 ? 1 : 0, hit, id + ' auf ' + far + ' m')
     game.dismiss()
   }

@@ -273,6 +273,8 @@ export class Movement {
     const side = vec(-f.z, 0, f.x)
     camera.position.copy(p).addScaledVector(side, 0.018 * this.lean * Math.cos(this.phase * Math.PI))
     camera.position.y = this.eyeY + 1.662 + this.lean * 0.022 * Math.sin(this.phase * 6.283)
+    // A wide blow takes the whole upper body along.
+    camera.position.addScaledVector(f, this.lunge || 0)
     if (this.brace > 0.01) {
       camera.position.addScaledVector(side, this.room(this.beside) * this.beside * this.brace)
       camera.position.y += 0.26 * this.brace

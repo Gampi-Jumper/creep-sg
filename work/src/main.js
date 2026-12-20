@@ -12,7 +12,8 @@ import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
 import names from '../assets/names.json'
 import { infectedModels } from './infectedModels.js'
-import { inventory } from './inventory.js'
+import { inventory, weapons } from './inventory.js'
+import { lunge } from './glove.js'
 import { inventoryModel } from './inventoryModel.js'
 import { capsule } from './capsule.js'
 import { railNetwork } from './railNetwork.js'
@@ -104,6 +105,7 @@ async function run() {
   const drawQuest = questModels(scene, land, city, streetLights.bulbs)
   const updateCapsule=capsule(scene,player.podBase,player.story)
   const bag = inventory()
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const gear = inventoryModel(scene, land, bag)
   const sound = soundEngine(voices)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
@@ -185,6 +187,7 @@ async function run() {
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
+    player.lunge = still || !weapons[bag.equipped]?.sweep ? 0 : lunge(game.swing)
     player.frame(camera)
     gear.update(player, haze.attach)
     if (player.school || player.mall) {

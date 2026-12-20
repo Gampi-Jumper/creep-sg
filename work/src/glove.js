@@ -187,7 +187,7 @@ export function glove(layer, hand) {
 
 // Pose keys: seconds, local hand displacement and wrist rotations.
 // The tip crosses the view at the same instant as the simulation's contact.
-const poses = [
+const blows = [
   [0, 0, 0, 0, 0, 0, 0],
   [0.13, 0.082, 0.026, 0.043, 0.34, -0.41, -0.33],
   [0.19, 0.074, 0.035, -0.027, 0.044, -0.26, -0.23],
@@ -209,7 +209,29 @@ export function guardPose(hand, raise, jolt, narrow, reduced) {
   hand.rotation.y = mix(hand.rotation.y, 0.12, t)
   hand.rotation.z = mix(hand.rotation.z, 1.31 - 0.12 * kick, t)
 }
-export function swingPose(hand, time, narrow, reduced) {
+// The suitcase swings on a stretched arm: far back on the right, out to its full
+// length at the contact frame in weapons.case, then through to the left.
+const sweep = [
+  [0, 0, 0, 0, 0, 0, 0],
+  [0.22, 0.07, 0.03, 0.05, 0.8, -0.5, 0.15],
+  [0.43, 0.12, 0.07, 0.04, 1.65, -1.05, 0.3],
+  [0.54, 0.06, 0.07, -0.34, 2.05, -0.62, 0.36],
+  [0.62, -0.13, 0.08, -0.72, 2.2, 0.06, 0.395],
+  [0.74, -0.4, 0.05, -0.62, 2.15, 0.75, 0.4],
+  [0.92, -0.55, -0.05, -0.22, 1.8, 1.2, 0.3],
+  [1.2, -0.27, -0.15, 0.04, 0.65, 0.45, 0.1],
+  [1.5, 0, 0, 0, 0, 0, 0],
+]
+// Metres the head goes along with that blow.
+const step = [[0, 0], [0.43, -0.07], [0.62, 0.22], [0.8, 0.2], [1.3, 0], [1.5, 0]]
+export function lunge(time) {
+  const i = step.findIndex(([at]) => at >= time)
+  if (i < 1) return 0
+  const [[a, from], [b, to]] = [step[i - 1], step[i]], t = (time - a) / (b - a)
+  return mix(from, to, t * t * (3 - 2 * t))
+}
+export const sweepPose = (hand, time, narrow, reduced) => swingPose(hand, time, narrow, reduced, sweep)
+export function swingPose(hand, time, narrow, reduced, poses = blows) {
   if (!time) return
   const i = poses.findIndex((row) => row[0] >= time)
   if (i < 1) return

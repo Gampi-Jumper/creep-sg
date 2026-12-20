@@ -2,7 +2,7 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**20. Dezember 2026 · Stärkerer Hartschalenkoffer.** Der Koffer trifft jetzt bis auf 4 m statt 2 m und reicht damit fast doppelt so weit wie der Schläger. Dafür dauert ein Schlag rund 20 % länger.
+**20. Dezember 2026 · Stärkerer Hartschalenkoffer.** Der Koffer trifft jetzt bis auf 4 m statt 2 m und reicht damit fast doppelt so weit wie der Schläger. Dafür dauert ein Schlag 1,5 s. Der Koffer schwingt jetzt am gestreckten Arm in einem weiten Bogen von rechts nach links, und der Oberkörper geht mit nach vorne.
 
 **19. Dezember 2026 · Anschluss verpasst.** Die zweite Mission beginnt im Leuchtfeld vor dem Hauptbahnhof. Schiebe einen Gepäckwagen mit acht Koffern durch die Unterführung Ost zum Sonderzug, der nie wartet. Unterwegs ändern die Durchsagen das Gleis und den Sektor, Infizierte kommen dir auch unter Tag entgegen und klauen Koffer. Als Belohnung gibt es Franken, den Hartschalenkoffer als dritte Waffe und die Fortsetzung der Geschichte.
 
@@ -365,7 +365,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Letzte Prüfung
 
-20. Dezember 2026 · Stärkerer Hartschalenkoffer. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft, dass der Koffer auf 3,8 m trifft, auf 4,2 m nicht mehr und der Schläger schon auf 2,8 m nicht. In einer lokalen Prüfkopie in Brave mit echten Mausklicks bestätigt, ohne Browserfehler.
+20. Dezember 2026 · Stärkerer Hartschalenkoffer. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft, dass der Koffer auf 3,8 m trifft, auf 4,2 m nicht mehr und der Schläger schon auf 2,8 m nicht. In einer lokalen Prüfkopie in Brave mit echten Mausklicks bestätigt, die neue Schlagbewegung in sieben Phasen angesehen, ohne Browserfehler.
 
 19. Dezember 2026 · Anschluss verpasst. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen Regeln, Wagenphysik auf allen Treppen nach Westen, freie Wege, Verfolgung unter Tag, Kofferklau, Abbruch, Belohnung, Spielstand und den Hieb mit dem Koffer. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln steuerte ein Testspieler die Mission auf allen drei Gleisen bis zur Abfahrt, dazu Zeitablauf, Niederlage, Neustart und Loslassen. Der Bratwurst-Alarm lief danach nochmals durch. Keine Browserfehler. Je 300 simulierte Versuche pro Spielstärke ergaben 2 % Siege für Anfänger, 8 % für mittlere, 81 % für gute und 92 % für sehr gute Spieler. Die Testspieler kennen den Weg. Ein Hörtest steht aus. Der ältere Stimmentest schlug selten zufällig fehl und läuft jetzt mit fester Zufallsfolge.
 

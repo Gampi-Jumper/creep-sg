@@ -17,7 +17,7 @@ export const names = { bat: 'Baseballschläger', tongs: 'Grillzange', case: 'Har
 export const weapons = {
   bat: { time: 0.72, contact: 0.27, reach: 2.13, damage: 1, block: 1 },
   tongs: { time: 0.4, contact: 0.15, reach: 1.78, damage: 0.75, block: 1.25 },
-  case: { time: 1.22, contact: 0.5, reach: 4, damage: 1, block: 0.6, sweep: 1.15 },
+  case: { time: 1.5, contact: 0.62, reach: 4, damage: 1, block: 0.6, sweep: 1.15 },
 }
 // Rewards stay with the player after a death. The bat returns to the capsule.
 const rewards = new Set(['tongs', 'case'])

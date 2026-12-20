@@ -1,4 +1,4 @@
-import { glove, guardPose, swingPose } from './glove.js'
+import { glove, guardPose, swingPose, sweepPose } from './glove.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup, weapons } from './inventory.js'
@@ -202,8 +202,9 @@ export function inventoryModel(scene, land, bag) {
       const wanted = weapon && !busy ? 1 : 0
       if (weapon && !busy) shown = bag.equipped
       for (const id in grips) grips[id].visible = id === shown
-      // Both weapons share the poses, stretched to their own contact frame.
-      if (swing && weapon)
+      // Bat and tongs share the poses, stretched to their own contact frame.
+      const wide = !!weapon?.sweep
+      if (swing && weapon && !wide)
         swing = swing < weapon.contact
           ? (swing * weapons.bat.contact) / weapon.contact
           : weapons.bat.contact + ((swing - weapon.contact) * (weapons.bat.time - weapons.bat.contact)) / (weapon.time - weapon.contact)
@@ -219,7 +220,8 @@ export function inventoryModel(scene, land, bag) {
         : 0.004 * Math.sin(t * 1.7) + player.lean * 0.012 * Math.sin(player.phase * Math.PI)
       hand.position.set(0.175 * narrow, -0.197 + bob - (1 - visible) * 0.95, -0.44 - (1 - narrow) * 0.095)
       hand.rotation.set(-0.8 + bob, -0.09 * narrow, -(0.3 + 0.095 * narrow) * narrow, 'YXZ')
-      swingPose(hand, swing, narrow, reduced)
+      if (wide) sweepPose(hand, swing, narrow, reduced)
+      else swingPose(hand, swing, narrow, reduced)
       guardPose(hand, raise, jolt, narrow, reduced)
       fitArm(narrow)
       const clear = renderer.autoClear
