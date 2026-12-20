@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Die Stimme am Funkgerät.** Nach dem ersten Erfolg am Grill, am Bahnhof, im Tram und in der GBS hörst du die neun Funksprüche von SG/03. Die Stimme stockt, flüstert und bricht mit der Verbindung ab. Auch die Durchsagen eine Minute und dreissig Sekunden vor Abfahrt des Sonderzugs sind vertont. Die Texte bleiben oben links unter dem Auftrag lesbar. **T** schaltet den gesamten Ton um.
+
 **20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch 2,3 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht 3,5 m weit und trifft zwei hintereinander. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
 
 **20. Dezember 2026 · GBS aufgeräumt.** Vor der Schule für Gestaltung steht keine Treppe mehr, die ins Nichts führt. Der Windfang an beiden Ausgängen ist rundum geschlossen, und hinter der Glastür siehst du den Vorplatz mit seinen Laternen statt einer fremden Skyline. Das Leuchtfeld für «Ruhe im Schulzimmer!» liegt jetzt in der Aula gleich rechts neben der Tür. Du kannst die Aula verlassen, ohne die Mission nochmals zu starten.
@@ -337,6 +339,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
+| Funk und Durchsagen | Neun Funksprüche und zwei Bahnhofsdurchsagen mit deutschen Sprachaufnahmen. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
 | Shopping Arena | Süd- und Westzugang, 34 Ladenflächen im EG, 21 im 1. UG und 8 im 2. UG. Darunter Gastronomie, Dienstleistungen und eine kleine IKEA-Ausstellung. |
 | Berit Sitterstadion | Schnellziel bei D, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
 | GBS innen | Technik vom 1. UG bis ins 5. OG, Gestaltung vom 1. UG bis ins 2. OG, 15 Treppenverbindungen, Aula, Mensa und Verbindungsgang im EG zwischen den Trakten. |
@@ -399,6 +402,8 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 
 ## Bekannte Grenzen
 
+- Die Stimmen sind vorab synthetisiert. Gewöhnliche Meldungen, Aufgaben und Einblendungen in der Bildmitte bleiben Text. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
+
 - Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
@@ -424,6 +429,8 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Funk. Alle elf abgemischten Clips angehört. Beide Builds, `npm test` und `git diff --check` erfolgreich. Die Missionstests prüfen die Reihenfolge der neun Funksprüche und die verfügbare Anzeigezeit. In einer lokalen Offline-Prüfkopie in Brave bei 1280 × 800 die ersten zwei Sprüche gezielt ausgelöst, Untertitel kontrolliert, Audiosignal am Ausgang gemessen, Karte geöffnet und geschlossen, mit T stummgeschaltet und Ton wieder aktiviert. Keine Browserfehler. Die vier Missionen wurden dafür nicht nochmals von Hand durchgespielt.
 
 20. Dezember 2026 · Waffen. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Reichweite aller fünf Waffen gegen die Wertedatei, zwei Treffer hintereinander mit dem Massstab, Lähmung, Überspringen und Ladezeit beim Nothammer sowie Fehlermeldungen bei falschen Werten. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Schläge mit Koffer, Nothammer und Massstab, Kabel, Lämpchen, Funken, der Fund auf dem Perron und das Inventar angeschaut. Keine Browserfehler. Die Töne des Stromschlags sind nicht angehört, die Missionen mit den neuen Werten nicht von Hand durchgespielt.
 
@@ -517,7 +524,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 ## Laufende Arbeiten und offene Punkte
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

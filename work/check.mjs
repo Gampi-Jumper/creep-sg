@@ -1049,6 +1049,36 @@ import { boosts as effects, consume, goods, food, stock } from './src/vending.js
 import { satchel } from './src/satchel.js'
 import { packet } from './src/packets.js'
 import { cellAt, slot } from './src/machineModel.js'
+import { clips as radioClips, radioRate } from './src/radio.js'
+{
+  const wav = read('radio')
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
+  assert.equal(wav.readUInt16LE(22), 1)
+  assert.equal(wav.readUInt32LE(24), radioRate)
+  assert.equal(wav.readUInt16LE(34), 16)
+  let end = 0
+  for (const [id, [start, count]] of Object.entries(radioClips)) {
+    assert.ok(start >= end && count > radioRate && 44 + (start + count) * 2 <= wav.length, id)
+    let energy = 0
+    for (let i = start; i < start + count; i++) energy += (wav.readInt16LE(44 + 2 * i) / 32768) ** 2
+    assert.ok(energy / count > 0.001, id)
+    end = start + count
+  }
+  for (const id of ['minute', 'seconds']) assert.ok(radioClips[id][1] / radioRate < 5.5)
+}
+function hear(q, expected) {
+  const heard = []
+  for (let i = 0; i < 9 && (q.note || q.broadcast); i++) {
+    const line = q.broadcast || q.note
+    if (line.title.startsWith('Funkgerät')) {
+      assert.equal(line, q.broadcast)
+      assert.ok(radioClips[line.clip][1] / radioRate < line.time)
+      heard.push(line.clip)
+    } else assert.ok(!line.clip)
+    q.tick(line.time + 0.01)
+  }
+  assert.deepEqual(heard, expected)
+}
 import { quest } from './src/quest.js'
 import { grill, machines } from './src/questSites.js'
 {
@@ -1146,6 +1176,7 @@ import { grill, machines } from './src/questSites.js'
   assert.equal(bag.floor.tongs, undefined)
   win()
   assert.equal(q.medals.grill, 3)
+  hear(q, ['awake', 'alone'])
   assert.equal(q.coins, 20)
   assert.ok(bag.floor.tongs)
   at(grill.reward)
@@ -1514,6 +1545,7 @@ import { depot } from './src/questSites.js'
   assert.equal(q.prompt().verb, 'Einladen')
   q.action()
   assert.deepEqual([q.run, q.medals.train, q.coins, game.busy, game.guests.length], [null, 3, 20, false, 0])
+  hear(q, ['luggage', 'driver'])
   assert.ok(gap(bag.floor.case, door) < 4 && !bag.has('case'))
   const copy = JSON.parse(JSON.stringify(q.save()))
   q.load()
@@ -1824,6 +1856,7 @@ import { depot as trainSite, tramway } from './src/questSites.js'
   q.tick(0.01)
   assert.equal(game.guests.length, 0)
   assert.equal(bag.near(player), 'hammer')
+  hear(q, ['circle', 'first', 'school'])
   const copy = JSON.parse(JSON.stringify(q.save()))
   q.load()
   assert.equal(q.medals.tram, undefined)
@@ -2090,6 +2123,7 @@ import { schoolXY } from './src/venuePlan.js'
   assert.equal(game.guests.length, 0)
   player.school = school
   assert.ok(bag.take(player) && bag.select('ruler'))
+  hear(q, ['third', 'sealed'])
   const copy = JSON.parse(JSON.stringify(q.save()))
   q.load()
   assert.deepEqual([q.medals.school, q.school.parts], [undefined, 0])

@@ -78,7 +78,7 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon, faces, objects, voices] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces, objects, voices, radio] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
@@ -88,6 +88,7 @@ async function run() {
     photo('infected'),
     readBinary('objects'),
     readBinary('voices'),
+    readBinary('radio').catch(() => null),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -112,7 +113,7 @@ async function run() {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const school = schoolInterior()
   const gear = inventoryModel(scene, land, bag, school.stage)
-  const sound = soundEngine(voices)
+  const sound = soundEngine(voices, radio)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
@@ -189,6 +190,7 @@ async function run() {
     const steps = Math.ceil(elapsed * 30)
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     quest.tick(elapsed)
+    sound.broadcast(quest.broadcast, hud.frozen)
     animateInfected(game, player, t)
     journey.tick(elapsed)
     const p = player.p

@@ -532,7 +532,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     )
   }
   function missionPanels(unseen) {
-    const { run, banner, note } = quest
+    const { run, banner } = quest
+    const note = quest.broadcast || quest.note
     provisions()
     if (note) {
       set('noteTitle', note.title)

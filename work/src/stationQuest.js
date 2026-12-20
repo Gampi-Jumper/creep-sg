@@ -249,8 +249,8 @@ export function stationMission({ player, game, sound, show, tell, chime, random 
       const noise = cart.held ? (cart.speed / 3.1) ** 2 : 0
       for (const event of run.tick(dt, game.guests.filter((a) => a.health).length, Math.min(1, noise))) {
         if (event === 'foe') send()
-        else if (event === 'left60') say('«Der Sonderzug fährt in einer Minute. Bitte beeilen Sie sich höflich.»')
-        else if (event === 'left30') say('«Noch dreissig Sekunden. Bissverletzungen berechtigen nicht zur Rückerstattung.»')
+        else if (event === 'left60') say('minute', '«Der Sonderzug fährt in einer Minute. Bitte beeilen Sie sich höflich.»')
+        else if (event === 'left30') say('seconds', '«Noch dreissig Sekunden. Bissverletzungen berechtigen nicht zur Rückerstattung.»')
         else if (event === 'left10') chime('whistle')
       }
     },
@@ -299,9 +299,9 @@ export function stationMission({ player, game, sound, show, tell, chime, random 
   function atDoor() {
     return run.phase === 'platform' && train.state === 'ready' && gap(cart.p, door()) < 2.3 && Math.abs(cart.speed) < 1.9
   }
-  function say(text) {
+  function say(clip, text) {
     chime('gong')
-    tell('Durchsage', text, 5)
+    tell('Durchsage', text, 5.5, clip)
   }
   return self
 }

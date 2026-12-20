@@ -28,6 +28,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     run: null,
     shop: null,
     note: null,
+    broadcast: null,
     banner: null,
     strayed: 0,
     get objective() {
@@ -105,8 +106,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const queue = []
   const chime = (kind) => sound.chime?.(kind)
 
-  function tell(title, text, time = 6) {
-    q.note = { title, text, time }
+  function tell(title, text, time = 6, clip) {
+    // Keep the subtitle on screen even when a coin or snack is picked up.
+    if (clip) q.broadcast = { title, text, time, duration: time, clip }
+    else q.note = { title, text, time }
   }
   function show(title, text, time = 4) {
     q.banner = { title, text, time }
@@ -121,6 +124,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (!bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case'].some((id) => bag.select(id))) {
       tell('Du brauchst eine Waffe', 'Der Baseballschläger liegt vor deiner Kapsel am Klosterplatz.')
       return
+    }
+    // Re-entering a mission must not lose its predecessor's story.
+    if (q.broadcast) {
+      const { title, text, duration, clip } = q.broadcast
+      queue.unshift([title, text, duration, clip])
+      q.broadcast = null
     }
     q.shop = null
     q.strayed = 0
@@ -173,8 +182,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     bag.drop('tongs', grill.reward)
     tell('Neue Waffe', 'Neben dem Grill liegt eine Grillzange.', 7)
     queue.push(
-      ['Funkgerät am Grill', '«… krrz … SG-01? Du bist wach? Das kann nicht sein.»', 7],
-      ['Funkgerät am Grill', '«Hör zu. Du bist nicht allein aus einer Kapsel gekommen. Sprich mit nieman… krrz …»', 8],
+      ['Funkgerät am Grill', '«… krrz … SG-01? Du bist wach? Das kann nicht sein.»', 7, 'awake'],
+      ['Funkgerät am Grill', '«Hör zu. Du bist nicht allein aus einer Kapsel gekommen. Sprich mit nieman… krrz …»', 8, 'alone'],
       ['Selectod-Automaten', 'In der Stadt stehen Automaten, die noch Strom haben. Auf der Stadtkarte siehst du jene, die du schon entdeckt hast.', 9],
     )
   }
@@ -190,6 +199,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     return !old
   }
   function depart(run) {
+    q.broadcast = null
     station.end()
     if (run.phase === 'lost') {
       game.health = Math.max(50, before)
@@ -205,8 +215,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     tell('Neue Waffe', 'Ein Koffer ist beim Einladen aufgesprungen. Er liegt auf dem Perron.', 7)
     queue.push(
       ['Im Koffer', 'Kleider in deiner Grösse. Am Griff hängt ein Anhänger: «SG/01, Rückfahrt nicht vorgesehen.»', 8],
-      ['Funkgerät im Zug', '«… krrz … Hast du das gerade selbst eingeladen? Das war dein eigenes Gepäck.»', 7],
-      ['Funkgerät im Zug', '«Der Zug fährt ohne Lokführer. Wohin, das weiss nur, wer die Kapseln gebaut h… krrz …»', 8],
+      ['Funkgerät im Zug', '«… krrz … Hast du das gerade selbst eingeladen? Das war dein eigenes Gepäck.»', 7, 'luggage'],
+      ['Funkgerät im Zug', '«Der Zug fährt ohne Lokführer. Wohin, das weiss nur, wer die Kapseln gebaut h… krrz …»', 8, 'driver'],
     )
   }
   function alight(run) {
@@ -223,10 +233,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     tell('Neue Waffe', 'In Riethüsli liegt ein Nothammer auf dem Perron, ein paar Schritte hinter der vordersten Tür. Jemand hat ihn an einen Akku angeschlossen.', 8)
     queue.push(
       ['Am Handgelenk', 'Ein Anhänger: «SG/02». Derselbe Verschluss und dieselbe Schrift wie bei dir.', 8],
-      ['Funkgerät im Führerstand', '«… krrz … SG-02 fährt seit Wochen im Kreis. Er wollte nur nach Hause.»', 8],
-      ['Funkgerät im Führerstand', '«Er war der Erste aus den Kapseln. Nach ihm wurden alle krank. Nur du ni… krrz …»', 9],
+      ['Funkgerät im Führerstand', '«… krrz … SG-02 fährt seit Wochen im Kreis. Er wollte nur nach Hause.»', 8, 'circle'],
+      ['Funkgerät im Führerstand', '«Er war der Erste aus den Kapseln. Nach ihm wurden alle krank. Nur du ni… krrz …»', 9, 'first'],
       ['In seiner Tasche', 'Ein Schulausweis der GBS, gleich hier beim Riethüsli. Auf der Rückseite steht deine Nummer.', 8],
-      ['Funkgerät im Führerstand', '«Geh nicht in diese Schule. Du hast dort noch etwas offen.»', 8],
+      ['Funkgerät im Führerstand', '«Geh nicht in diese Schule. Du hast dort noch etwas offen.»', 8, 'school'],
     )
   }
   function dismissed(run) {
@@ -243,8 +253,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     queue.push(
       ['Auf der Leinwand', 'Drei Kapseln: SG/01, SG/02, SG/03. Eine Abschlussarbeit der GBS. Note 5,5.', 9],
       ['Unten rechts', 'Da steht deine eigene Unterschrift. Das Datum ist von gestern. Gestern lagst du noch in der Kapsel.', 10],
-      ['Funkgerät im Lehrerpult', '«… krrz … Jetzt hast du es gesehen. Wir waren drei. Ich bin der Dritte.»', 9],
-      ['Funkgerät im Lehrerpult', '«Frag nicht, wer die Kapseln gebaut hat, SG-01. Frag, wer sie von aussen geschloss… krrz …»', 10],
+      ['Funkgerät im Lehrerpult', '«… krrz … Jetzt hast du es gesehen. Wir waren drei. Ich bin der Dritte.»', 9, 'third'],
+      ['Funkgerät im Lehrerpult', '«Frag nicht, wer die Kapseln gebaut hat, SG-01. Frag, wer sie von aussen geschloss… krrz …»', 10, 'sealed'],
     )
   }
   const suitcase = () => {
@@ -475,11 +485,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     return true
   }
   function tick(dt) {
-    for (const key of ['note', 'banner']) if (q[key] && (q[key].time -= dt) <= 0) q[key] = null
-    if (!q.note && !q.run && queue.length) {
-      tell(...queue.shift())
-      if (q.note.title.startsWith('Funk')) chime('radio')
-    }
+    if (q.broadcast && (q.broadcast.time -= dt) <= 0) q.broadcast = null
+    if (!q.broadcast && q.note && (q.note.time -= dt) <= 0) q.note = null
+    if (q.banner && (q.banner.time -= dt) <= 0) q.banner = null
+    if (!q.broadcast && !q.note && !q.run && !game.dying && queue.length) tell(...queue.shift())
     for (const key in q.boosts) q.boosts[key] = Math.max(0, q.boosts[key] - dt)
     if (q.meal && (q.meal.left -= dt) <= 0) swallow()
     if (game.dying) {
@@ -502,7 +511,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   }
   function load(state) {
     if (q.run) game.dismiss()
-    Object.assign(q, { run: null, shop: null, meal: null, note: null, banner: null, strayed: 0 })
+    Object.assign(q, { run: null, shop: null, meal: null, note: null, broadcast: null, banner: null, strayed: 0 })
     queue.length = 0
     q.food.load(state?.food)
     sold = {}
