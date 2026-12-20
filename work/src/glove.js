@@ -186,9 +186,9 @@ export function glove(layer, hand) {
   }, { sleeve })
 }
 
-// Pose keys: seconds, local hand displacement and wrist rotations.
-// The tip crosses the view at the same instant as the simulation's contact.
-const blows = [
+// Pose keys: seconds, local hand displacement and wrist rotations. Each stroke has
+// its own scale. hit is the contact frame, where the simulation counts the blow.
+const swipe = { hit: 0.27, end: 0.72, keys: [
   [0, 0, 0, 0, 0, 0, 0],
   [0.13, 0.082, 0.026, 0.043, 0.34, -0.41, -0.33],
   [0.19, 0.074, 0.035, -0.027, 0.044, -0.26, -0.23],
@@ -197,7 +197,7 @@ const blows = [
   [0.49, -0.252, -0.054, 0.007, -0.25, 0.42, 1.31],
   [0.63, -0.044, -0.03, 0.018, 0.044, 0.071, 0.21],
   [0.72, 0, 0, 0, 0, 0, 0],
-]
+] }
 // The bat lies across the view, tip to the left. A blocked hit pushes it back.
 export function guardPose(hand, raise, jolt, narrow, reduced) {
   if (!raise) return
@@ -210,9 +210,9 @@ export function guardPose(hand, raise, jolt, narrow, reduced) {
   hand.rotation.y = mix(hand.rotation.y, 0.12, t)
   hand.rotation.z = mix(hand.rotation.z, 1.31 - 0.12 * kick, t)
 }
-// The suitcase swings heavily from far back on the right, meets its target close in
-// front at the contact frame, then goes through to the left. Keys for 1.5 s.
-const sweep = [
+// The suitcase swings heavily from the right. With a long reach it goes round on a
+// stretched arm, with a short one it is rammed home close to the body and sinks.
+const round = [
   [0, 0, 0, 0, 0, 0, 0],
   [0.22, 0.07, 0.03, 0.05, 0.8, -0.5, 0.15],
   [0.43, 0.12, 0.07, 0.04, 1.65, -1.05, 0.3],
@@ -223,25 +223,59 @@ const sweep = [
   [1.2, -0.27, -0.15, 0.04, 0.65, 0.45, 0.1],
   [1.5, 0, 0, 0, 0, 0, 0],
 ]
-// Metres the head goes along with that blow.
-const full = 1.5
-const step = [[0, 0], [0.43, -0.07], [0.62, 0.11], [0.8, 0.1], [1.3, 0], [full, 0]]
-export function lunge(swing, length = full) {
-  const time = (swing * full) / length
-  const i = step.findIndex(([at]) => at >= time)
+const close = [
+  [0, 0, 0, 0, 0, 0, 0],
+  [0.22, 0.06, 0.04, 0.07, 0.8, -0.35, 0.15],
+  [0.43, 0.13, 0.1, 0.11, 1.7, -0.8, 0.32],
+  [0.54, 0.05, 0.11, 0.01, 2, -0.42, 0.38],
+  [0.62, -0.12, 0.095, -0.15, 2.1, 0.1, 0.42],
+  [0.74, -0.25, 0.02, -0.14, 2.02, 0.42, 0.5],
+  [0.92, -0.29, -0.03, -0.06, 1.75, 0.56, 0.42],
+  [1.2, -0.13, -0.1, 0.03, 0.6, 0.25, 0.12],
+  [1.5, 0, 0, 0, 0, 0, 0],
+]
+// The long ruler comes down from above the shoulder and shoots forward. At the
+// contact frame the arm is stretched and the blade points at the target.
+const lash = [
+  [0, 0, 0, 0, 0, 0, 0],
+  [0.12, 0.06, 0.09, 0.12, 0.7, -0.16, 0.05],
+  [0.18, 0.04, 0.12, 0.02, 0.36, -0.08, 0.2],
+  [0.27, -0.055, 0.05, -0.4, -0.62, 0.17, 0.4],
+  [0.35, -0.075, 0.015, -0.42, -0.72, 0.22, 0.42],
+  [0.48, -0.07, -0.05, -0.16, -0.42, 0.16, 0.3],
+  [0.62, -0.02, -0.03, 0.02, 0.03, 0.03, 0.06],
+  [0.72, 0, 0, 0, 0, 0, 0],
+]
+// The strokes follow the reach in waffen.json. step: metres the head goes along,
+// always less than the distance the player keeps from a wall.
+function stroke({ sweep, line, reach }) {
+  if (sweep) {
+    const far = clamp((reach - 2) / 2, 0, 1)
+    return { hit: 0.62, end: 1.5, keys: close.map((row, i) => row.map((v, k) => mix(v, round[i][k], far))), step: mix(0.05, 0.11, far) }
+  }
+  if (!line) return swipe
+  const far = clamp((reach - 1.6) / 2, 0.2, 1.1)
+  return { hit: 0.27, end: 0.72, keys: lash.map((row) => row.map((v, k) => (k === 3 && v < 0 ? v * far : v))), step: 0.2 * far }
+}
+const strokes = new Map()
+const strokeOf = (weapon) => strokes.get(weapon) || strokes.set(weapon, stroke(weapon)).get(weapon)
+// Seconds of the swing on the scale of the keys, with both contact frames together.
+const beat = (swing, { time, contact }, { hit, end }) =>
+  swing < contact ? (swing * hit) / contact : hit + ((swing - contact) * (end - hit)) / (time - contact)
+
+export function lunge(swing, weapon) {
+  const way = weapon && strokeOf(weapon)
+  if (!swing || !way?.step) return 0
+  const t = beat(swing, weapon, way), { hit, end } = way
+  const path = [[0, 0], [hit * 0.69, -0.6], [hit, 1], [mix(hit, end, 0.2), 0.95], [mix(hit, end, 0.8), 0], [end, 0]]
+  const i = path.findIndex(([at]) => at >= t)
   if (i < 1) return 0
-  const [[a, from], [b, to]] = [step[i - 1], step[i]], t = (time - a) / (b - a)
-  return mix(from, to, t * t * (3 - 2 * t))
+  const [[a, from], [b, to]] = [path[i - 1], path[i]], k = (t - a) / (b - a)
+  return way.step * mix(from, to, k * k * (3 - 2 * k))
 }
-export const sweepPose = (hand, swing, length, narrow, reduced) => swingPose(hand, (swing * full) / length, narrow, reduced, sweep)
-// The long ruler goes out on a stretched arm, farthest at the contact frame.
-export function thrust(hand, swing, { time, contact }, reduced) {
-  if (!swing) return
-  const k = swing < contact ? swing / contact : Math.max(0, 1 - (swing - contact) / (time - contact))
-  hand.position.z -= (reduced ? 0.08 : 0.24) * k * k * (3 - 2 * k)
-}
-export function swingPose(hand, time, narrow, reduced, poses = blows) {
-  if (!time) return
+export function swingPose(hand, swing, weapon, narrow, reduced) {
+  if (!swing || !weapon) return
+  const way = strokeOf(weapon), poses = way.keys, time = beat(swing, weapon, way)
   const i = poses.findIndex((row) => row[0] >= time)
   if (i < 1) return
   const a = poses[i - 1],

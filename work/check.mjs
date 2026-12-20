@@ -593,6 +593,7 @@ import {awakening,pod} from './src/awakening.js'
 }
 
 import { current, inventory, pickup, slotAt, slots, vigour, weapons } from './src/inventory.js'
+import { lunge, swingPose } from './src/glove.js'
 import { parse, problems } from './src/balance.js'
 {
   const bag = inventory()
@@ -1662,6 +1663,22 @@ import { depot } from './src/questSites.js'
     for (let i = 0; i < 15; i++) game.step(0.05)
     assert.equal(a.health < 2 ? 1 : 0, hit, id + ' auf ' + far + ' m')
     game.dismiss()
+  }
+  // The strokes show the reach: farthest at the contact frame, and back to rest.
+  {
+    const pose = (weapon, at) => {
+      const hand = new Object3D()
+      swingPose(hand, at, weapon, 1, false)
+      return hand
+    }
+    for (const w of Object.values(weapons)) {
+      const rest = pose(w, w.time)
+      assert.ok(rest.position.length() < 1e-6 && Math.abs(rest.rotation.x) < 1e-6 && Math.abs(lunge(w.time, w)) < 1e-6)
+      for (let t = 0.01; t < w.time; t += 0.01) assert.ok(pose(w, t).position.distanceTo(pose(w, t - 0.01).position) < 0.12 && lunge(t, w) < 0.24)
+    }
+    const out = (w, reach) => -pose({ ...w, reach }, w.contact).position.z + lunge(w.contact, { ...w, reach })
+    assert.ok(out(weapons.case, 4) > out(weapons.case, 2.2) + 0.25 && out(weapons.ruler, 3.6) > out(weapons.ruler, 2.4) + 0.25)
+    assert.ok(out(weapons.ruler, 3.6) > out(weapons.bat, 2.3) + 0.4)
   }
   // A fresh fight: the player looks north, everybody else stands still.
   const ring = (id, places) => {

@@ -94,7 +94,7 @@ Ablauf: `brief`, `plaza`, `hall`, `changed`, `platform`. Der Gleiswechsel kommt,
 
 Gehen 1,75 m/s, Rennen 3,1 m/s. Das Rütteln steigt auf Treppen ab 1,3 m/s, in Kurven bei Tempo mal Drehrate über 1,5, beim Anprall, beim Loslassen in Fahrt, beim Rammen und bei Treffern. Bei 1 fällt ein Koffer. Rammen ab 2,2 m/s macht einen Schaden, ab 2,85 m/s zwei. Ein Infizierter stiehlt nach 1,7 s am unbeaufsichtigten Wagen. Gleichzeitig sind höchstens zwei unterwegs, Lärm verkürzt die Pausen.
 
-Der Hartschalenkoffer reicht 2,3 m weit und macht 2 Schaden (bis zum 20. Dezember 2026 4 m und 1). Die Bewegung steht als `sweep` in `glove.js` für 1,5 s und wird auf die Schlagdauer aus `waffen.json` gestreckt. `lunge` schiebt die Kamera beim Treffer 11 cm nach vorne.
+Die Schlagbewegungen stehen in `glove.js` auf einer eigenen Zeitskala und werden auf Schlagdauer und Trefferzeitpunkt der Waffe gestreckt. `swipe` gilt für Schläger, Zange und Nothammer. Der Koffer mischt `close` (bis 2 m) und `round` (ab 4 m) nach seiner Reichweite, der Massstab streckt den Arm in `lash` umso weiter, je grösser die Reichweite ist. `lunge` schiebt die Kamera beim Treffer mit, beim Koffer 5 bis 11 cm, beim Massstab höchstens 22 cm. Das bleibt unter dem Wandabstand von 32 cm.
 
 `game.besiege(true)` lässt Gäste in die Passage. `a.tunnel` hält ihre Ebene fest, an den Treppenmündungen wechseln sie. Ohne Mission bleibt die Unterführung frei. `player.barrier` macht Wagen und Zug zu beweglichen Hindernissen, `player.cart` ersetzt beim Schieben die normale Bewegung. Auf der Treppe nach oben rückt die Kamera neben die Ladung. Das herumliegende Gepäck in der Unterführung Ost steht in `tunnels[0].clutter` und hat eigene Kollision.
 

@@ -197,7 +197,7 @@ async function run() {
     const nearby = Math.hypot(p.x, p.z)
     church.visible = nearby < 1400
     roofs.details.visible = nearby < 810
-    player.lunge = still || !weapons[bag.equipped]?.sweep ? 0 : lunge(game.swing, weapons[bag.equipped].time)
+    player.lunge = still ? 0 : lunge(game.swing, weapons[bag.equipped])
     player.frame(camera)
     updateImpacts(elapsed)
     updateShocks(elapsed, camera)

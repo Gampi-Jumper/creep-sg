@@ -2,13 +2,15 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Schläge passen zur Reichweite.** Der Hartschalenkoffer schwingt nicht mehr weit nach vorne, sondern kurz und wuchtig vor dem Körper und sinkt danach schwer ab. Der Massstab kommt von oben über die Schulter und schiesst am gestreckten Arm nach vorne, dazu machst du einen kleinen Ausfallschritt. Beide Bewegungen richten sich nach der Reichweite in [work/waffen.json](work/waffen.json). Zurzeit sind das 2,2 m beim Koffer und 3,6 m beim Massstab.
+
 **20. Dezember 2026 · Infizierte fallen mit echtem Gewicht.** Besiegte Infizierte spielen keine feste Bewegung mehr ab. Der Körper wird schlaff, gibt in den Gelenken nach und fällt mit dem Schwung des letzten Schritts und deines Schlags. Manche kippen nach hinten, andere sacken zusammen oder fallen aufs Gesicht. Danach liegen sie so, wie sie gelandet sind, jeder anders. Wände, Randsteine, der Gang im Tram und Platzmangel beeinflussen den Fall.
 
 **20. Dezember 2026 · Infizierte bewegen sich flüssiger.** Sie ziehen ein Bein nach, setzen die Füsse fest auf und strecken auf der Jagd die Arme nach dir aus, jeder auf seine Art. Schläge holen sichtbar aus und schwingen nach. Ein Treffer geht durch den ganzen Körper: Der Kopf fliegt zur Seite, oder die Figur klappt zusammen und stolpert zurück. Nach dem Sterben zuckt manchmal noch etwas. Reichweite, Schaden und Zeitpunkt der Schläge sind gleich geblieben.
 
 **20. Dezember 2026 · Die Stimme am Funkgerät.** Nach dem ersten Erfolg am Grill, am Bahnhof, im Tram und in der GBS hörst du die neun Funksprüche von SG/03. Die Stimme stockt, flüstert und bricht mit der Verbindung ab. Auch die Durchsagen eine Minute und dreissig Sekunden vor Abfahrt des Sonderzugs sind vertont. Die Texte bleiben oben links unter dem Auftrag lesbar. **T** schaltet den gesamten Ton um.
 
-**20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch 2,3 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht 3,5 m weit und trifft zwei hintereinander. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
+**20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch gut 2 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht am weitesten. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
 
 **20. Dezember 2026 · GBS aufgeräumt.** Vor der Schule für Gestaltung steht keine Treppe mehr, die ins Nichts führt. Der Windfang an beiden Ausgängen ist rundum geschlossen, und hinter der Glastür siehst du den Vorplatz mit seinen Laternen statt einer fremden Skyline. Das Leuchtfeld für «Ruhe im Schulzimmer!» liegt jetzt in der Aula gleich rechts neben der Tür. Du kannst die Aula verlassen, ohne die Mission nochmals zu starten.
 
@@ -120,7 +122,7 @@ Nimm die leuchtende Folie mit **E** und leg sie vorn auf den Projektor. Bei der 
 
 Nach der dritten Folie läutet die Pause. Die Klasse drängt hinaus, der Lehrer springt von der Bühne und holt sich zweimal Hilfe. Beim vierten Eintrag, nach 140 Sekunden, bei null Leben oder ausserhalb der Aula ist Schluss. Wer erst in der Pause scheitert, holt nur die letzte Folie nochmals. Sitzplätze und Folien liegen jedes Mal anders. Gold gibt es ohne Eintrag, mit höchstens einem Treffer und im ersten Anlauf.
 
-Neben dem Projektor liegt danach der Massstab. Er reicht mit 3,5 m am weitesten und trifft zwei Infizierte hintereinander, jeder Treffer ist aber schwach.
+Neben dem Projektor liegt danach der Massstab. Er reicht mit 3,6 m am weitesten, jeder Treffer ist aber schwach.
 
 ### Billettkontrolle
 
@@ -142,7 +144,7 @@ Löse am Wagen mit **E** die Bremse. Ab dann hast du drei Minuten. **W** schiebt
 
 Mit den Händen am Wagen kannst du nicht zuschlagen. Ein Klick lässt ihn los und schlägt zu. Solange er allein steht, klauen Infizierte Koffer, und auf der Treppe rollt er zurück. Mit Schwung kannst du Infizierte auch umfahren. Mehr als vier fehlende Koffer, null Leben, ein verpasster Zug oder ein verlassener Wagen beenden den Versuch. Danach stehst du wieder beim Leuchtfeld. Das neue Gleis wechselt bei jedem Versuch. Gold gibt es ohne verlorenen Koffer und mit höchstens zwei Treffern.
 
-Der Hartschalenkoffer ist langsam, macht aber am meisten Schaden, trifft bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Du musst dafür bis auf 2,3 m heran. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
+Der Hartschalenkoffer ist langsam, macht aber am meisten Schaden, trifft bis zu drei Infizierte auf einmal und hält beim Blocken am längsten. Du musst dafür bis auf 2,2 m heran. Die Mission ist auch ohne den Bratwurst-Alarm spielbar.
 
 ### Automaten und Proviantbeutel
 
@@ -369,7 +371,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
-| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten und trifft zwei hintereinander, aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Inventar | Sechs Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer und Massstab. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zum Rauch über dem Marktplatz. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
@@ -439,6 +441,8 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 20. Dezember 2026 · Bewegungen der Infizierten. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test misst an einer Figur ohne Kleider, dass die Füsse beim Gehen und Rennen nicht rutschen, dass bei Treffern, abgebrochenen Schlägen und beim Sterben nichts springt und dass alle vier Arten zu fallen am Boden enden. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Gehen, Rennen, alle drei Angriffe, Treffer, Stromschlag, Sitzen, Aufstehen und Sterben Bild für Bild angeschaut, dazu ein Kampf gegen vier Infizierte und die Klasse mit dem Lehrer in der Aula. Keine Browserfehler. Die Fahrt im Tram und die Missionen sind nicht von Hand durchgespielt.
 
 20. Dezember 2026 · Funk. Alle elf abgemischten Clips angehört. Beide Builds, `npm test` und `git diff --check` erfolgreich. Die Missionstests prüfen die Reihenfolge der neun Funksprüche und die verfügbare Anzeigezeit. In einer lokalen Offline-Prüfkopie in Brave bei 1280 × 800 die ersten zwei Sprüche gezielt ausgelöst, Untertitel kontrolliert, Audiosignal am Ausgang gemessen, Karte geöffnet und geschlossen, mit T stummgeschaltet und Ton wieder aktiviert. Keine Browserfehler. Die vier Missionen wurden dafür nicht nochmals von Hand durchgespielt.
+
+20. Dezember 2026 · Schlagbewegungen. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test prüft bei allen fünf Waffen, dass die Bewegung ohne Sprung läuft und in der Ruhelage endet, und dass Koffer und Massstab mit mehr Reichweite weiter nach vorne gehen. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind beide Schläge Bild für Bild und im Kampf angeschaut. Keine Browserfehler.
 
 20. Dezember 2026 · Waffen. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen die Reichweite aller fünf Waffen gegen die Wertedatei, zwei Treffer hintereinander mit dem Massstab, Lähmung, Überspringen und Ladezeit beim Nothammer sowie Fehlermeldungen bei falschen Werten. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Schläge mit Koffer, Nothammer und Massstab, Kabel, Lämpchen, Funken, der Fund auf dem Perron und das Inventar angeschaut. Keine Browserfehler. Die Töne des Stromschlags sind nicht angehört, die Missionen mit den neuen Werten nicht von Hand durchgespielt.
 

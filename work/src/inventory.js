@@ -29,7 +29,7 @@ export const weapons = {
   // Wired to a battery. A charged hit paralyses, and the current jumps over.
   hammer: weapon(waffen.nothammer, 0.387, { shock: true }),
   // The T-square of the teacher, called Massstab. Outreaches the lunge of the
-  // infected, which starts at 2.61 m, and goes through two in a row.
+  // infected, which starts at 2.61 m. With more than one target it goes on in a line.
   ruler: weapon(waffen.massstab, 0.375, { line: 0.34 }),
 }
 export const current = {
