@@ -757,6 +757,78 @@ import { advanceAttack, beginAttack, interrupt } from './src/infectedAttack.js'
   console.log('Drei Angriffsmuster · Einzelkontakt, Ausweichen, Deckung und Unterbrechung')
 }
 
+import { Group, Quaternion as Turn } from 'three'
+import { pose, deathOf } from './src/infectedMotion.js'
+import { paces } from './src/infectedAttack.js'
+{
+  // The moving body without its clothes: the same joints in the same places.
+  const joint = (parent, x = 0, y = 0, z = 0) => {
+    const g = new Group()
+    g.position.set(x, y, z)
+    parent?.add(g)
+    return g
+  }
+  const film = (id, script, seconds = 3.5) => {
+    const root = joint(), pelvis = joint(root, 0, 0.92), chest = joint(pelvis), skull = joint(chest, 0, 0.647, 0.09)
+    const legs = [-1, 1].map((s) => { const thigh = joint(pelvis, 0.102 * s), shin = joint(thigh, 0, -0.442); return { s, thigh, shin, foot: joint(shin, 0, -0.419) } })
+    const arms = [-1, 1].map((s) => { const shoulder = joint(chest, s * 0.201, 0.395), elbow = joint(shoulder, 0, -0.307); return { s, shoulder, elbow, hand: joint(elbow, 0, -0.266) } })
+    const model = { root, pelvis, chest, skull, legs, arms, pool: joint(root), tag: joint(root), scale: 1 }
+    const a = { id, p: new Vector3(), yaw: 0, health: 3, stride: id, pace: 0, attack: 0, action: null, side: 1, stagger: 0, shocked: 0, fall: 0, fallSide: 1, alert: true, sit: 0 }
+    const parts = [pelvis, chest, skull, ...arms.flatMap((l) => [l.shoulder, l.elbow]), ...legs.flatMap((l) => [l.thigh, l.shin])]
+    const frames = [], at = (o, y = 0, z = 0) => o.localToWorld(new Vector3(0, y, z))
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      script(a, t, 1 / 60)
+      pose(model, a, t, () => -0.018, new Vector3(0, 1.6, 9))
+      root.updateMatrixWorld(true)
+      frames.push({ t, toes: legs.map((l) => at(l.foot, -0.088, 0.11)), hands: arms.map((l) => at(l.hand, -0.12)), hip: at(pelvis), head: at(skull), turns: parts.map((o) => o.getWorldQuaternion(new Turn())) })
+    }
+    return frames
+  }
+  const fastest = (frames) => Math.max(...frames.slice(1).flatMap((f, i) => f.turns.map((q, j) => q.angleTo(frames[i].turns[j]) * 60)))
+  const go = (speed) => (a, t, dt) => {
+    a.p.z += speed * dt
+    a.stride += (speed * dt * Math.PI) / (a.alert ? paces.chase : paces.walk)
+  }
+  for (const id of [0, 1]) for (const [speed, alert] of [[0.68, false], [2.91, true]]) {
+    const frames = film(id, (a, t, dt) => { a.alert = alert; go(speed)(a, t, dt) }).slice(90)
+    let slip = 0, count = 0
+    for (let i = 1; i < frames.length; i++) for (const k of [0, 1]) {
+      const a = frames[i - 1].toes[k], b = frames[i].toes[k]
+      assert.ok(b.y > -0.01, 'Sohle im Boden')
+      if (a.y > 0.012 || b.y > 0.012) continue
+      slip += Math.abs(b.z - a.z) * 60
+      count++
+    }
+    // A foot on the ground stays where it is while the body moves over it.
+    assert.ok(count > 40 && slip / count < speed * 0.06, `Fuss rutscht ${slip / count}`)
+    assert.ok(fastest(frames) < 14, 'Laufen ruckt')
+  }
+  // Hits, interrupted blows and every way to fall, without a single jump of the body.
+  const move = { kind: 'hook', wind: 0.29, contact: 0.49, end: 0.87 }
+  const beaten = film(2, (a, t, dt) => {
+    if (t < 1) go(2.91)(a, t, dt)
+    a.action = t > 1.2 && t < 1.5 ? move : null
+    a.attack = a.action ? t - 1.2 : 0
+    if (t > 1.5) a.health = 2
+  })
+  assert.ok(fastest(beaten) < 32, 'Treffer ruckt')
+  const falls = new Set()
+  for (const [id, side] of [[0, 1], [3, 1], [1, -1], [2, 0]]) {
+    falls.add(deathOf({ id, fallSide: side }))
+    const frames = film(id, (a, t, dt) => {
+      a.fallSide = side
+      if (t < 1) return go(2.91)(a, t, dt)
+      a.health = 0
+      a.fall += dt
+    })
+    const end = frames.at(-1)
+    assert.ok(fastest(frames) < 45, 'Sterben ruckt')
+    assert.ok(end.hip.y < 0.36 && end.head.y < 0.35 && end.head.y > 0.08, 'liegt nicht am Boden')
+    for (const h of end.hands) assert.ok(h.y > 0 && h.y < 0.12, `Hand auf ${h.y}`)
+  }
+  assert.equal(falls.size, 4)
+  console.log('Bewegung der Infizierten · Füsse stehen fest, nichts springt, vier Arten zu fallen')
+}
 import { patrols, kinds } from './src/patrols.js'
 {
   const streets = JSON.parse(readFileSync(new URL('./assets/names.json', import.meta.url)))

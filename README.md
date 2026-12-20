@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Infizierte bewegen sich flüssiger.** Sie ziehen ein Bein nach, setzen die Füsse fest auf und strecken auf der Jagd die Arme nach dir aus, jeder auf seine Art. Schläge holen sichtbar aus und schwingen nach. Ein Treffer geht durch den ganzen Körper: Der Kopf fliegt zur Seite, oder die Figur klappt zusammen und stolpert zurück. Beim Sterben gibt es vier Arten zu fallen, und manchmal zuckt danach noch etwas. Reichweite, Schaden und Zeitpunkt der Schläge sind gleich geblieben.
+
 **20. Dezember 2026 · Die Stimme am Funkgerät.** Nach dem ersten Erfolg am Grill, am Bahnhof, im Tram und in der GBS hörst du die neun Funksprüche von SG/03. Die Stimme stockt, flüstert und bricht mit der Verbindung ab. Auch die Durchsagen eine Minute und dreissig Sekunden vor Abfahrt des Sonderzugs sind vertont. Die Texte bleiben oben links unter dem Auftrag lesbar. **T** schaltet den gesamten Ton um.
 
 **20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch 2,3 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht 3,5 m weit und trifft zwei hintereinander. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
@@ -357,7 +359,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Rosenberg · HSG | Der Vorplatz hat eine begehbare Treppe, ein beleuchtetes Vordach und eine von innen angestrahlte Stahlskulptur. |
 | Quartiere | 1’383 Treppen, 2’843 Mauern, 332 Hecken, 1’529 Unterstände, 116 Bushaltestellen, 72 Brunnen und 14 Wegkreuze nach der Vermessung. Zäune oder Hecken an 7’967 Gartengrenzen zur Strasse. |
 | Altstadt | Gebäudehüllen und Höhen aus Schweizer Geodaten, gepflasterte Gassen, Trottoirs, Erker und Dachüberstände. Fensterrahmen werden auf durchgehende Wandflächen geprüft. |
-| Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen und Fallanimation. |
+| Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen, Reaktion auf Treffer und vier Arten zu fallen. |
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
 | Missionen | Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
@@ -429,6 +431,8 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Die Schwierigkeit der vier Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Bewegungen der Infizierten. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test misst an einer Figur ohne Kleider, dass die Füsse beim Gehen und Rennen nicht rutschen, dass bei Treffern, abgebrochenen Schlägen und beim Sterben nichts springt und dass alle vier Arten zu fallen am Boden enden. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln sind Gehen, Rennen, alle drei Angriffe, Treffer, Stromschlag, Sitzen, Aufstehen und Sterben Bild für Bild angeschaut, dazu ein Kampf gegen vier Infizierte und die Klasse mit dem Lehrer in der Aula. Keine Browserfehler. Die Fahrt im Tram und die Missionen sind nicht von Hand durchgespielt.
 
 20. Dezember 2026 · Funk. Alle elf abgemischten Clips angehört. Beide Builds, `npm test` und `git diff --check` erfolgreich. Die Missionstests prüfen die Reihenfolge der neun Funksprüche und die verfügbare Anzeigezeit. In einer lokalen Offline-Prüfkopie in Brave bei 1280 × 800 die ersten zwei Sprüche gezielt ausgelöst, Untertitel kontrolliert, Audiosignal am Ausgang gemessen, Karte geöffnet und geschlossen, mit T stummgeschaltet und Ton wieder aktiviert. Keine Browserfehler. Die vier Missionen wurden dafür nicht nochmals von Hand durchgespielt.
 

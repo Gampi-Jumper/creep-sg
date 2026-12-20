@@ -1,4 +1,5 @@
 import { clamp, vec } from './utils.js'
+import { paces } from './infectedAttack.js'
 import { gbs, schoolOrigin, schoolXY, viewpoint } from './venuePlan.js'
 
 // The Aula on the ground floor in the local frame of the GBS, see schoolRooms.js.
@@ -128,7 +129,7 @@ export function classroom(level) {
             a.p.z += ((next.z - a.p.z) * step) / d
           }
           a.pace = 2.9
-          a.stride += (step * Math.PI) / 0.79
+          a.stride += (step * Math.PI) / paces.chase
           if (d < 0.1) a.leave.shift()
           if (!a.leave.length) a.gone = true
         }

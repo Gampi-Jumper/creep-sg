@@ -1,5 +1,5 @@
 import { hearing, loudness, pause } from './groan.js'
-import { advanceAttack, beginAttack, interrupt, paralyse } from './infectedAttack.js'
+import { advanceAttack, beginAttack, interrupt, paces, paralyse } from './infectedAttack.js'
 import { pod } from './awakening.js'
 import { gap, streetNavigation } from './streetNavigation.js'
 import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
@@ -554,7 +554,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       return
     }
     if (nav.move(a.p, dx, dz)) {
-      a.stride += (step * Math.PI) / (a.alert ? 0.79 : 0.49)
+      a.stride += (step * Math.PI) / (a.alert ? paces.chase : paces.walk)
       const foot = Math.floor(a.stride / Math.PI)
       if (foot !== a.foot && d < 11) sound.effect('step', 1 - d / 11)
       a.foot = foot

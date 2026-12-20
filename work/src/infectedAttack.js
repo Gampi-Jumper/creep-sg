@@ -1,6 +1,9 @@
 import { angleDelta, clamp } from './utils.js'
 import { gap } from './streetNavigation.js'
 
+// Metres per step. The legs of the rig are timed by the distance covered.
+export const paces = { walk: 0.52, chase: 0.95 }
+
 // The contact frame is shared by simulation and rig. Each move has exactly
 // one damage event. Turning stops before contact, leaving room to dodge.
 const swipe = { kind: 'swipe', wind: 0.12, contact: 0.295, end: 0.64, lock: 0.085, reach: 1.54, arc: 1.08 }
@@ -62,7 +65,7 @@ function movePart(a, dt, nav, p, forward, across) {
   const x = (s * forward + c * across) * dt,
     z = (c * forward - s * across) * dt
   if (Math.hypot(a.p.x + x - p.x, a.p.z + z - p.z) < 1.095) return
-  if (nav.move(a.p, x, z)) a.stride += (Math.hypot(x, z) * Math.PI) / 0.79
+  if (nav.move(a.p, x, z)) a.stride += (Math.hypot(x, z) * Math.PI) / paces.chase
 }
 
 export function advanceAttack(a, p, dt, nav, safe, damage) {

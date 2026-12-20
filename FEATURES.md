@@ -26,6 +26,7 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 
 ## Bereits umgesetzt
 
+- [x] Flüssigere Bewegungen der Infizierten beim Laufen, Schlagen, Getroffenwerden und Sterben, weiterhin schlurfend und unheimlich (20. Dezember 2026).
 - [x] Deutsche Stimme für alle neun Funksprüche unter dem aktuellen Auftrag und die beiden dort angezeigten Bahnhofsdurchsagen. Die Untertitel bleiben erhalten (20. Dezember 2026).
 - [x] Waffen mit eigenen Stärken und Schwächen: Koffer kürzer und stärker, Nothammer mit Kabel und Stromschlag, Reissschiene als Massstab mit mehr Reichweite (20. Dezember 2026).
 - [x] Waffenwerte selbst ändern in `work/waffen.json` (20. Dezember 2026).
