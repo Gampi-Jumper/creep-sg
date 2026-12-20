@@ -44,7 +44,7 @@ export const current = {
   others: stromschlag.laehmungSprung,
   reload: stromschlag.ladezeit,
 }
-export const vigour = { infected: leben.infizierte, sg02: leben.sg02, teacher: leben.lehrer, sexton: leben.mesmer }
+export const vigour = { infected: leben.infizierte, sg02: leben.sg02, teacher: leben.lehrer, dead: leben.toter }
 // Rewards stay with the player after a death. The bat returns to the capsule.
 const rewards = new Set(['tongs', 'case', 'hammer', 'ruler', 'censer'])
 

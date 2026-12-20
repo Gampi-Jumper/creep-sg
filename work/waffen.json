@@ -17,5 +17,5 @@
     "ladezeit": 3
   },
   "rauch": { "dauer": 4, "tempo": 0.45 },
-  "leben": { "infizierte": 3, "sg02": 5, "lehrer": 8, "mesmer": 6 }
+  "leben": { "infizierte": 3, "sg02": 5, "lehrer": 8, "toter": 6 }
 }

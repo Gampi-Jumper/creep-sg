@@ -454,24 +454,25 @@ function dress(model) {
   return model
 }
 
-// The sexton: a black cassock to the ankles, a white collar, and the long snuffer
-// with its brass cone. snuff lifts it towards a wick.
-function cassock(model) {
-  const { pelvis, chest, arms, root } = model
-  model.scale = 1.04
-  root.scale.setScalar(1.04)
-  const black = new T.MeshLambertMaterial({ color: 0x141215, emissive: 0x050405 })
-  const skirt = mesh(pelvis, new T.CylinderGeometry(0.2, 0.33, 0.86, 18, 1, true), black, 0, -0.42, 0)
-  skirt.material.side = T.DoubleSide
-  mesh(chest, new T.CylinderGeometry(0.17, 0.2, 0.42, 16), black, 0, 0.22, -0.01)
-  mesh(chest, new T.TorusGeometry(0.068, 0.012, 6, 18), new T.MeshLambertMaterial({ color: 0xe8e4d8, emissive: 0x302e2a }), 0, 0.47, 0.01).rotation.x = Math.PI / 2
-  const brass = new T.MeshLambertMaterial({ color: 0x8a6a2e, emissive: 0x1a1206 })
-  const pole = group(arms[0].hand, 0.01, -0.06, 0.02)
-  mesh(pole, new T.CylinderGeometry(0.011, 0.011, 2.1, 8), new T.MeshLambertMaterial({ color: 0x2a1a10 }), 0, 0.75, 0)
-  mesh(pole, new T.ConeGeometry(0.045, 0.1, 12, 1, true), brass, 0, 1.82, 0).rotation.z = Math.PI
-  mesh(pole, new T.CylinderGeometry(0.004, 0.004, 0.16, 6), brass, 0.03, 1.74, 0).rotation.z = 0.5
-  pole.rotation.x = 0.35
-  model.pole = pole
+// The dead from the coffin: a white shroud over the clothes, and on the hands the
+// same worn work gloves the player wears.
+function burial(model) {
+  const { pelvis, chest, arms } = model
+  const linen = new T.MeshLambertMaterial({ color: 0xcfc8b8, emissive: 0x141210 })
+  const shroud = mesh(pelvis, new T.CylinderGeometry(0.2, 0.3, 0.9, 18, 1, true), linen, 0, -0.38, 0)
+  shroud.material.side = T.DoubleSide
+  mesh(chest, new T.CylinderGeometry(0.175, 0.205, 0.44, 16), linen, 0, 0.22, -0.01)
+  const leather = new T.MeshLambertMaterial({ color: 0x5a3a22, emissive: 0x0c0704 })
+  for (const { hand } of arms) hand.traverse((part) => part.isMesh && (part.material = leather))
+  return model
+}
+// A body for scripted scenes, posed by hand: the one in the coffin.
+export function corpse(parent, faces, kind = 3) {
+  const model = burial(character(parent, faces, kind, textile(631, true), new T.MeshBasicMaterial({ visible: false })))
+  model.pool.visible = false
+  model.root.traverse((part) => {
+    if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
+  })
   return model
 }
 
@@ -503,7 +504,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   const floors = new Map()
-  const shape = (a) => (a.sexton ? 10 : a.tutor ? 9 : a.kind)
+  const shape = (a) => (a.dead ? 10 : a.tutor ? 9 : a.kind)
   return (game, player, t) => {
     haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
     // Far down the tram the seats hide whoever sits there.
@@ -528,7 +529,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         built = true
         model = character(scene, faces, a.kind, dirt, shadow)
         if (a.tutor) dress(model)
-        if (a.sexton) cassock(model)
+        if (a.dead) burial(model)
         models.set(a, model)
         model.casters = []
         model.root.traverse((part) => {
@@ -544,9 +545,9 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         for (const part of model.casters) part.castShadow = !a.deck
       }
       if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
-      pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
-      // The snuffer points forward and up while he reaches for a wick.
-      if (model.pole) model.pole.rotation.x = 0.35 - 1.1 * (a.snuffs || 0)
+      // Whoever is watched in the cathedral freezes mid-step, in the last pose.
+      if (!a.statue || model.owner !== a) pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
+      model.owner = a
     }
   }
 }

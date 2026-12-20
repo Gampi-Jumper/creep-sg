@@ -578,7 +578,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.);
 }`
 const fragmentShader = `
-uniform float time, torch, warm;
+uniform float time, torch, warm, gloom;
 uniform vec4 lamp[10];
 uniform vec3 hue[10];
 uniform vec4 bounds;
@@ -834,7 +834,9 @@ void main(){
   float dist = length(p - cameraPosition);
   float cone = dot(-view, beam);
   float flash = torch * smoothstep(.85, .993, cone) * (1.1 + .5*smoothstep(.977, .999, cone)) * max(0., dot(n, view)) / (.5 + dist*dist*.03);
-  vec3 rgb = col * ((ambient + light) * ao + vec3(.42,.52,.7)*moon*.55 + vec3(1., .86, .64)*flash) + gloss * spec * ao + emit;
+  // gloom: every candle out, only the moon through clouds and the torch remain.
+  float dim = 1. - .8*gloom;
+  vec3 rgb = col * ((ambient + light) * ao * dim + vec3(.42,.52,.7)*moon*.55*(1. - .6*gloom) + vec3(1., .86, .64)*flash) + (gloss * spec * ao + emit) * dim;
   float haze = 1. - exp(-dist*dist*.000096);
   rgb = mix(rgb, vec3(.021,.031,.046) + warm*vec3(.022,.013,.006), haze);
   gl_FragColor = vec4(rgb, 1.);
@@ -860,6 +862,7 @@ export function churchInterior(paintings) {
     time: { value: 0 },
     torch: { value: 0 },
     warm: { value: 0 },
+    gloom: { value: 0 },
     lamp: { value: Array.from({ length: 10 }, () => new T.Vector4()) },
     hue: { value: Array.from({ length: 10 }, () => new T.Color()) },
     bounds: { value: new T.Vector4(box.left, box.top, box.width, box.depth) },

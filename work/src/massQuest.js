@@ -1,145 +1,68 @@
 import { vigour } from './inventory.js'
 import { angleDelta, clamp } from './utils.js'
-import { gap } from './streetNavigation.js'
-import { messe, sayings, total } from './messe.js'
+import { coffinRules, nails } from './coffin.js'
 import {
-  candles, church, churchDoor, churchXY, doorstep, slide, floorPoint, inCity, onFloor, pews, pewX, place, seatAt, seatsPerRow, spacious, standInChurch,
-  straight, visible, wayTo,
+  church, churchDoor, churchFloor, churchXY, coffin, doorstep, easel, holes, inCity, onFloor, floorPoint, pews, place, plate, seatAt, seatsPerRow,
+  slide, spacious, standInChurch, straight, visible, wayTo, free,
 } from './cathedralPlan.js'
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 export const field = { ...inCity(place.field), r: place.field.r }
 export const entrance = doorstep
 export const reward = { ...inCity(place.reward), yaw: 0.4, indoors: 'church' }
-// Real fire keeps them at a distance, in metres. The torch does not count.
-// The own flame only keeps them at arm's length: from there they still lunge.
-export const glare = { flame: 2.3, candle: 5, source: 3.4 }
+// Half of what the camera shows, in radians, and the cone of the torch in the dark.
+export const view = { wide: 0.78, high: 0.54, torch: 0.42, far: 34 }
+// Metres per second while nobody looks, seconds to pull a nail, distance of a grab.
+export const stalk = { pace: 2.4, pull: 2.6, reach: 1.6, most: 6 }
+// The scene after the last nail, in seconds from reading the plate.
+export const scare = { lean: 1.7, knock: 2.5, burst: 3.1, hold: 0.8, black: 0.35 }
 const strength = 1000
-// Seconds he needs at a wick and at the player's flame, and how long a blow keeps him down.
-const busy = { snuff: 2.2, douse: 0.9 }
-// A blow sends him stumbling back to the sacristy, where he catches his breath.
-export const daze = { stagger: 1.2, flee: 1.5, rest: 6, less: 0.5, least: 3 }
 
-// Connects the rules of „Letzte Messe“ with the cathedral and its congregation.
-export function massMission({ player, game, show, tell, chime, random, open, done }) {
-  let run = null, deck = null, sexton = null, aim = null, work = 0, rest = 0, dazes = 0, hits = 0, said = 0, kept = []
+// Connects the rules of „Wer ist im Sarg?“ with the cathedral, its mourners and the dead.
+export function massMission({ player, game, show, tell, chime, cry, random, open, done }) {
+  let run = null, deck = null, dead = null, hits = 0, aim = -1, scene = null, wedding = 0, echo = [], warned = 0, empty = 0
+  let mirror = false, glances = 0, looking = false, behind = 0
+  const loose = []
   const me = () => player.church || churchXY(player.p.x, player.p.z)
-  const local = (p) => churchXY(p.x, p.z)
-  const seated = () => game.guests.filter((a) => a.health && a.calm && a.sit === 1 && !a.sexton)
-  const standing = () => game.guests.filter((a) => a.health && !a.calm && !a.sexton)
-  const say = () => sayings[said++ % sayings.length]
-
-  // Everything that burns, with the distance it keeps them away.
-  function lights() {
-    const list = [{ ...place.source, r: glare.source }]
-    candles.forEach((c, i) => run?.lit[i] && list.push({ ...c, r: glare.candle }))
-    if (run?.flame && player.church) list.push({ ...me(), r: glare.flame, own: true })
-    return list
+  const local = (p) => p.at || churchXY(p.x, p.z)
+  const eyeY = () => player.eyeY + 1.662 - churchFloor
+  const yaw = () => player.yaw + church.angle
+  const seated = () => game.guests.filter((a) => a.health && a.calm && a.sit === 1 && !a.dead)
+  const standing = () => game.guests.filter((a) => a.health && !a.calm && !a.dead)
+  // Direction from the eye in the frame of the church: 0 is straight ahead.
+  const bearing = (to) => {
+    const you = me()
+    return angleDelta(yaw(), Math.atan2(to.x - you.x, -(to.z - you.z)))
   }
-  function shy(a, dt) {
-    const at = local(a.p), you = me()
-    let from = null, over = 0
-    for (const s of lights()) {
-      const d = dist(at, s)
-      if (s.r - d > over) {
-        over = s.r - d
-        from = s
-      }
+  // Whether the player sees a body at this place right now.
+  function seen(at) {
+    const you = me(), d = dist(at, you)
+    if (d < 0.8) return true
+    if (d > view.far || !visible(at, you)) return false
+    const e = eyeY(), lo = Math.atan2(0.2 - e, d), hi = Math.atan2(1.75 - e, d)
+    const across = Math.abs(bearing(at))
+    if (run?.dark > 0) {
+      if (d < 1.6) return true
+      return player.lamp && across < view.torch && player.pitch - view.torch < hi && player.pitch + view.torch > lo
     }
-    const face = () => (a.yaw += clamp(angleDelta(a.yaw, Math.atan2(player.p.x - a.p.x, player.p.z - a.p.z)), -4 * dt, 4 * dt))
-    if (!from) {
-      // At the edge of the light the player stands in, they wait and sway.
-      const edge = lights().find((s) => !s.own && dist(at, s) < s.r + 0.7 && dist(you, s) < s.r)
-      if (!edge) return false
-      a.pace *= Math.exp(-dt * 8)
-      face()
-      return true
-    }
-    const d = dist(at, from) || 1, speed = 1.35 * dt
-    const { x, z } = slide(at.x, at.z, at.x + ((at.x - from.x) / d) * speed, at.z + ((at.z - from.z) / d) * speed, 0.24)
-    onFloor(a.p, x, z)
-    a.pace = 1.35
-    a.stride += (speed * Math.PI) / 0.95
-    a.alert = true
-    a.route = []
-    a.search = null
-    face()
-    return true
+    return across < view.wide && player.pitch - view.high < hi && player.pitch + view.high > lo
+  }
+  // The glass of the photograph shows what stands behind the player.
+  function glancing() {
+    if (!mirror || run?.dark > 0) return false
+    const you = me(), at = { x: easel.glass, z: easel.z }
+    if (you.x > easel.glass - 0.3 || dist(you, at) > 5.5) return false
+    const e = eyeY(), up = Math.atan2((easel.low + easel.high) / 2 - e, dist(you, at))
+    return Math.abs(bearing(at)) < 0.32 && Math.abs(player.pitch - up) < 0.4
+  }
+  function inGlass(at) {
+    if (!looking || at.x > easel.glass) return false
+    const you = me(), rx = 2 * easel.glass - you.x, k = (easel.glass - rx) / (at.x - rx)
+    return Math.abs(you.z + k * (at.z - you.z) - easel.z) < easel.half
   }
   function rise(a, dt) {
     a.sit = Math.max(0, a.sit - dt / 0.7)
     onFloor(a.p, a.seat.x + 0.64 * (1 - a.sit), a.seat.z)
-  }
-  // Until the last candle the sexton follows his own round.
-  function drive(a, dt) {
-    const at = local(a.p), you = me()
-    a.snuffs = clamp(a.snuffs + (work ? dt : -dt) * 3, 0, 1)
-    if (a.dazed > 0) {
-      a.dazed -= dt
-      a.pace *= Math.exp(-dt * 10)
-      work = 0
-      return true
-    }
-    rest -= dt
-    if (a.fleeing) {
-      const home = place.sacristy
-      if (dist(at, home) < 1.1) {
-        a.fleeing = false
-        // Each time he hides a little shorter.
-        a.dazed = Math.max(daze.least, daze.rest - daze.less * (dazes - 1))
-        aim = null
-        return true
-      }
-      walk(a, at, home, daze.flee, dt)
-      return true
-    }
-    const mine = run.flame && player.church && dist(you, at) < 4.6 && visible(at, you)
-    if (aim != null && aim >= 0 && !run.lit[aim]) aim = null
-    if (mine) aim = -1
-    else if (aim === -1 || aim == null) {
-      let best = Infinity
-      aim = null
-      candles.forEach((c, i) => {
-        if (run.lit[i] && dist(c, at) < best) {
-          best = dist(c, at)
-          aim = i
-        }
-      })
-    }
-    const goal = aim == null ? you : aim < 0 ? you : candles[aim]
-    const d = dist(at, goal)
-    const close = aim == null ? 2.4 : aim < 0 ? 1.9 : 1.05
-    if (d < close && (aim == null || rest <= 0)) {
-      if (aim == null) {
-        work = 0
-        a.pace *= Math.exp(-dt * 8)
-        return true
-      }
-      a.yaw += clamp(angleDelta(a.yaw, Math.atan2(goal.x - at.x, goal.z - at.z) + church.angle), -5 * dt, 5 * dt)
-      a.pace *= Math.exp(-dt * 10)
-      work += dt
-      if (aim >= 0 && work >= busy.snuff) {
-        work = 0
-        if (run.snuff(aim)) {
-          chime('snuff')
-          tell(candles[aim].name + ' gelöscht', say(), 3)
-        }
-        aim = null
-      } else if (aim < 0 && work >= busy.douse) {
-        work = 0
-        rest = 1.6
-        const facing = Math.abs(angleDelta(player.yaw, Math.atan2(a.p.x - player.p.x, player.p.z - a.p.z))) < 0.9
-        if (dist(you, local(a.p)) < 2.4 && !(game.blocking && facing) && run.douse()) {
-          chime('snuff')
-          show('Ausgelöscht!', 'Der Mesmer hat deine Flamme erwischt. ' + say(), 3)
-        } else chime('mute')
-      }
-      return true
-    }
-    work = 0
-    // Almost as quick as a walking player once a few candles burn.
-    walk(a, at, goal, 1.05 + 0.06 * run.count + (run.best >= 5 ? 0.1 : 0), dt)
-    return true
   }
   function walk(a, at, goal, speed, dt) {
     const [next] = wayTo(at, goal)
@@ -147,20 +70,95 @@ export function massMission({ player, game, show, tell, chime, random, open, don
     if (l > 0.01) {
       const { x, z } = slide(at.x, at.z, at.x + ((next.x - at.x) * step) / l, at.z + ((next.z - at.z) * step) / l, 0.24)
       onFloor(a.p, x, z)
-      a.yaw += clamp(angleDelta(a.yaw, Math.atan2(next.x - at.x, next.z - at.z) + church.angle), -4 * dt, 4 * dt)
-      a.stride += (step * Math.PI) / 0.52
+      a.yaw += clamp(angleDelta(a.yaw, Math.atan2(next.x - at.x, next.z - at.z) + church.angle), -6 * dt, 6 * dt)
+      a.stride += (step * Math.PI) / 0.62
     }
     a.pace = speed
   }
+  const toward = (a, to, rate, dt) =>
+    (a.yaw += clamp(angleDelta(a.yaw, Math.atan2(to.x - a.p.at.x, to.z - a.p.at.z) + church.angle), -rate * dt, rate * dt))
+  // Where somebody stands to work at hole i: beside the coffin, on its side.
+  const beside = (i) => ({ x: holes[i].x, z: Math.sign(holes[i].z) * (coffin.width / 2 + 0.42) })
+  // The mourners: frozen while watched, quick while not. At the coffin they pull nails.
+  function creep(a, dt) {
+    const at = local(a.p), you = me()
+    if (a.health < a.was) a.struck = 0.45
+    a.was = a.health
+    a.struck = Math.max(0, (a.struck || 0) - dt)
+    if (seen(at) || inGlass(at)) {
+      a.statue = !a.struck
+      a.pace = 0
+      a.action = null
+      a.attack = 0
+      // Only the head follows you, very slowly.
+      toward(a, local(player.p), 0.5, dt)
+      return true
+    }
+    a.statue = false
+    if (run.phase !== 'mass') return true
+    if (dist(at, you) < stalk.reach) {
+      a.slot = -1
+      return false
+    }
+    behind = Math.max(behind, 1 - dist(at, you) / 7)
+    if (a.slot >= 0 && run.holes[a.slot] == null) a.slot = -1
+    if (!(a.slot >= 0)) {
+      let best = Infinity
+      a.slot = -1
+      a.work = 0
+      run.holes.forEach((d, i) => {
+        const taken = game.guests.some((b) => b !== a && b.health && b.slot === i)
+        if (d != null && !taken && dist(at, beside(i)) < best) {
+          best = dist(at, beside(i))
+          a.slot = i
+        }
+      })
+    }
+    if (a.slot < 0) {
+      walk(a, at, you, stalk.pace, dt)
+      return true
+    }
+    const spot = beside(a.slot)
+    if (dist(at, spot) > 0.3) {
+      a.work = 0
+      walk(a, at, spot, stalk.pace, dt)
+      return true
+    }
+    a.pace = 0
+    toward(a, holes[a.slot], 6, dt)
+    a.work = (a.work || 0) + dt
+    if (a.work >= stalk.pull) {
+      a.work = 0
+      const i = a.slot
+      if (run.pull(i)) {
+        fling(i)
+        chime('pop')
+        tell('Ein Nagel weniger', 'Jemand hat ihn herausgezogen, während du weggeschaut hast. ' + run.whisper(), 3.5)
+      }
+      a.slot = -1
+    }
+    return true
+  }
   const settle = (a, dt) => {
     if (!a.health) return false
-    if (a.sexton) return run?.phase === 'mass' ? drive(a, dt) : !run
+    if (a.dead) return run?.phase !== 'boss'
     if (a.sit > 0) {
       if (!a.calm) rise(a, dt)
       return true
     }
     if (a.calm) return true
-    return shy(a, dt)
+    return creep(a, dt)
+  }
+  // A nail flies from its hole to the floor nearby, where it can be picked up.
+  function fling(i) {
+    for (let n = 0; n < 12; n++) {
+      const a = random() * Math.PI * 2, r = 1.4 + random() * 2.4
+      const x = holes[i].x + Math.cos(a) * r, z = holes[i].z + Math.sin(a) * r
+      if (!free(x, z, 0.3)) continue
+      loose.push({ x, z, from: holes[i], age: 0 })
+      return
+    }
+    loose.push({ x: holes[i].x, z: Math.sign(holes[i].z || 1) * 1.3, from: holes[i], age: 0 })
   }
   function nave() {
     return {
@@ -192,117 +190,211 @@ export function massMission({ player, game, show, tell, chime, random, open, don
       settle,
     }
   }
-  // The congregation sits in the pews. Nobody shares a seat.
+  // The mourners sit in the pews and look at the coffin. Nobody shares a seat.
   function seat() {
     deck = nave()
     game.besiege(true)
     game.aboard = deck
     const taken = new Set()
-    for (let n = 0, tries = 0; n < 18 && tries < 300; tries++) {
-      const i = Math.floor(random() * pews.rows), side = random() < 0.5 ? 1 : -1, j = Math.floor(random() * seatsPerRow)
+    for (let n = 0, tries = 0; n < 16 && tries < 300; tries++) {
+      // The front rows fill first, as at every funeral.
+      const i = pews.rows - 1 - Math.floor(random() ** 1.6 * 9), side = random() < 0.5 ? 1 : -1, j = Math.floor(random() * seatsPerRow)
       if (taken.has(i + side * 100 + j * 1000) || taken.has(i + side * 100 + (j + 1) * 1000) || taken.has(i + side * 100 + (j - 1) * 1000)) continue
       taken.add(i + side * 100 + j * 1000)
       const s = seatAt(i, side, j)
-      game.board(deck, s.x, s.z, Math.floor(random() * 9), { sit: 1, yaw: deck.facing(1, 0), health: vigour.infected, seat: s, stare: 0 })
+      game.board(deck, s.x, s.z, Math.floor(random() * 9), { sit: 1, yaw: deck.facing(1, 0), health: vigour.infected, seat: s, stare: 0, slot: -1 })
       n++
     }
-    sexton = null
-    kept = []
+    dead = null
   }
   function clear() {
-    deck = sexton = null
-    aim = null
-  }
-  // From the sacristy, with a long snuffer.
-  function summon() {
-    const { x, z } = place.sacristy
-    sexton = game.board(deck, x, z, 4, { sexton: true, yaw: deck.facing(-1, 0), health: strength, chief: true, snuffs: 0, dazed: 0, stare: 0 })
-    sexton.calm = false
-    sexton.alert = true
-    game.cry(sexton, 'hunting')
-    dazes = 0
+    deck = dead = null
+    loose.length = 0
+    mirror = false
+    glances = 0
   }
   function wake(n) {
-    const list = seated().sort(() => random() - 0.5).slice(0, Math.max(0, Math.min(n, 8 - standing().length)))
+    const room = Math.max(0, stalk.most + (run?.best >= 5 ? 2 : 0) - standing().length)
+    const list = seated().sort(() => random() - 0.5).slice(0, Math.min(n, room))
     for (const a of list) {
-      a.stare = 0
+      a.slot = -1
+      a.was = a.health
       game.rouse(a, 0.8)
     }
     return list.length
   }
-  function hear(events) {
+  function omen(e) {
+    if (e === 'mourners') {
+      wake(2)
+      show('Sie haben es gehört', 'Zwei aus der Trauergemeinde stehen auf. Sie bewegen sich nur, wenn du nicht hinsiehst.', 6)
+    } else if (e === 'mirror') {
+      mirror = true
+      wake(1)
+      show('Das Totenbild spiegelt', 'Im Glas siehst du die Kirche hinter dir. Nur dich selbst nicht.', 6)
+    } else if (e === 'blackout') {
+      run.blackout()
+      chime('blackout')
+      wake(1)
+      show('Alle Kerzen aus', 'Im Dunkeln siehst du sie nicht kommen. Taschenlampe mit F.', 5)
+    } else if (e === 'wedding') {
+      wedding = 15
+      wake(2)
+      for (const a of seated()) a.stare = 1
+      show('Falsches Lied', 'Die Orgel spielt den Hochzeitsmarsch. Aus dem Sarg sagt jemand leise: «Ja, ich will.»', 6)
+    } else if (e === 'rise') {
+      wake(4)
+      show('«Bitte erheben Sie sich.»', 'Die ganze Gemeinde steht. Schau dich um, bevor du weiterhämmerst.', 5)
+    } else if (e === 'complete') {
+      chime('organ')
+      for (const a of game.guests) if (!a.dead && a.health) Object.assign(a, { calm: true, statue: false, stare: 1, alert: false, action: null, attack: 0, slot: -1 })
+      show('Sechs Nägel', 'Die Orgel bricht ab. Es klopft nicht mehr. Am Kopfende glänzt ein Namensschild.', 6)
+    }
+  }
+  function hammer(dt) {
+    if (!player.keys.has('KeyE') || aim < 0 || loose.some((n) => dist(n, me()) < 1)) return
+    const events = run.strike(aim, dt)
     for (const e of events) {
-      if (e === 'flicker') tell('Langsam!', 'Die Flamme flackert. Rennen bläst sie aus.', 2)
-      else if (e === 'ran') {
-        chime('snuff')
-        show('Zu schnell!', 'Beim Rennen ist die Flamme ausgegangen.', 3)
-      } else if (e === 'draught') {
-        chime('draught')
-        show('Durchzug!', 'Halte die rechte Maustaste, um die Flamme zu schützen.', 2.6)
-      } else if (e === 'gust') chime('gust')
-      else if (e === 'blown') {
-        chime('snuff')
-        show('Ausgeblasen', 'Der Durchzug war stärker. Schütze die Flamme mit der rechten Maustaste.', 3)
+      if (e === 'empty') {
+        if (empty <= 0) tell('Kein Nagel', 'Der Nagel liegt irgendwo am Boden. Er glänzt im Licht.', 3)
+        empty = 4
+      } else if (e === 'blow') chime('hammer')
+      else if (e === 'driven') {
+        // The one inside answers in the rhythm of the hammer.
+        echo = [0.7, 0.95, 1.2, 1.45]
+        if (run.count < nails && random() < 0.6) tell('Aus dem Sarg', run.whisper(), 3.5)
+      } else if (e !== 'set') omen(e)
+    }
+  }
+  function lid(events) {
+    for (const e of events) {
+      if (e === 'creak') chime('creak')
+      else if (e === 'push') chime('push')
+      else if (e === 'held') chime('held')
+      else if (e === 'popped') {
+        chime('pop')
+        fling(run.last)
+        show('Der Deckel hebt sich', 'Ein Nagel ist herausgesprungen. Halt den Deckel mit der rechten Maustaste zu. ' + run.whisper(), 4)
       }
     }
   }
-  function light(i) {
-    for (const e of run.light(i)) {
-      if (e === 'lit') chime('kindle')
-      else if (e === 'sexton') {
-        summon()
-        wake(2)
-        show('«Wer macht hier Licht?»', 'Hinten im Chor schlurft der Mesmer aus der Sakristei. Er löscht jede Kerze, die er erreicht.', 6)
-      } else if (e === 'draughts') show('Es zieht', 'Irgendwo steht eine Tür offen. Achte auf die Orgel.', 4)
-      else if (e === 'rise') {
-        wake(3)
-        show('«Bitte erheben Sie sich.»', 'Die Gemeinde steht auf. Bleib im Licht.', 5)
-      } else if (e === 'complete') finale()
-    }
-    if (run.phase === 'mass' && run.best > 1 && run.count === run.best) wake(1)
+  // Whether the player presses the lid down: close, blocking and facing the coffin.
+  function pressing() {
+    const you = me()
+    const near = Math.abs(you.x - coffin.x) < coffin.length / 2 + 0.9 && Math.abs(you.z - coffin.z) < coffin.width / 2 + 0.95
+    return near && game.blocking && Math.abs(bearing(coffin)) < 1
   }
-  // All seven burn. The organ stops, the sexton drops his snuffer and comes himself.
-  function finale() {
-    chime('organ')
-    show('Sieben Kerzen', 'Die Orgel verstummt. Die Gemeinde kniet nieder. Nur einer steht noch.', 5)
-    for (const a of game.guests) if (!a.sexton && a.health) Object.assign(a, { calm: true, stare: 1, alert: false, action: null, attack: 0 })
-    if (!sexton) summon()
-    Object.assign(sexton, { health: vigour.sexton, reach: 0.5, dazed: 0, snuffs: 0, calm: false })
-    game.rouse(sexton, 0.6)
-    game.cry(sexton, 'attack')
+  // The hole under the crosshair, on the lid, within reach.
+  function aiming() {
+    const you = me(), e = eyeY(), k = Math.cos(player.pitch)
+    if (player.pitch > -0.12) return -1
+    const along = (e - coffin.top) / -Math.sin(player.pitch)
+    const x = you.x + Math.sin(yaw()) * k * along, z = you.z - Math.cos(yaw()) * k * along
+    let best = -1, d = 0.42
+    holes.forEach((h, i) => {
+      if (Math.hypot(h.x - x, h.z - z) < d && dist(h, you) < 1.6) {
+        d = Math.hypot(h.x - x, h.z - z)
+        best = i
+      }
+    })
+    return best
   }
-  function guard(dt) {
-    if (!sexton) return
-    if (run.phase === 'mass' && sexton.health < strength) {
-      sexton.health = strength
-      // Once on the run, more blows change nothing.
-      if (sexton.fleeing) return
-      // He staggers, then flees to the sacristy and waits there a while.
-      sexton.dazed = daze.stagger
-      sexton.fleeing = true
-      dazes++
-      work = 0
-      game.cry(sexton, 'hurt')
-      if (dazes === 1) tell('Getroffen!', 'Der Mesmer flieht in die Sakristei. Er kommt wieder.', 4)
+  // The camera of the last scene, in the frame of the church.
+  function shot(t) {
+    const from = scene.from
+    const to = { x: plate.x - 0.32, y: coffin.top + 0.5, z: plate.z }
+    const look = { x: plate.x + 0.05, y: coffin.top, z: plate.z }
+    const k = Math.min(1, t / scare.lean), ease = k * k * (3 - 2 * k)
+    const p = { x: from.x + (to.x - from.x) * ease, y: from.y + (to.y - from.y) * ease, z: from.z + (to.z - from.z) * ease }
+    const f = { x: from.x + Math.sin(from.yaw) * 2, y: from.y - 0.4, z: from.z - Math.cos(from.yaw) * 2 }
+    const l = { x: f.x + (look.x - f.x) * ease, y: f.y + (look.y - f.y) * ease, z: f.z + (look.z - f.z) * ease }
+    // A slow breath while leaning over the plate.
+    p.y += 0.006 * Math.sin(t * 2.2)
+    const after = t - scare.burst
+    // The head jerks up from the plate to the face that comes out of the coffin.
+    const face = { x: p.x + (look.x - to.x), y: p.y, z: p.z + (look.z - to.z) }
+    if (after > 0) {
+      const k = Math.min(1, after * 9)
+      l.x += (face.x - l.x) * k
+      l.y += (face.y - l.y) * k
+      l.z += (face.z - l.z) * k
+      const shake = 0.03 * Math.exp(-after * 2.5)
+      p.x += shake * Math.sin(t * 91)
+      p.y += shake * Math.sin(t * 77) + 0.04 * k
+      p.z += shake * Math.sin(t * 103)
     }
-    if (run.phase === 'boss' && !sexton.health) run.finish()
+    return { p, l }
+  }
+  // Read the plate: the camera leans in, then the lid bursts open.
+  function reveal() {
+    const you = me()
+    run.reveal()
+    scene = { t: 0, from: { ...you, y: eyeY(), yaw: yaw() }, burst: false, side: Math.sign(you.z - coffin.z) || 1 }
+    player.keys.clear()
+    chime('heart')
+  }
+  function climax(dt) {
+    scene.t += dt
+    player.keys.clear()
+    player.v.setScalar(0)
+    const t = scene.t
+    if (t >= scare.knock && !scene.knocked) {
+      scene.knocked = true
+      chime('knock')
+    }
+    if (t >= scare.burst && !scene.burst) {
+      scene.burst = true
+      chime('scare')
+      cry('attack', 1)
+      run.holes.fill(null)
+    }
+    if (t >= scare.burst + scare.hold + scare.black) awake()
+  }
+  // After the scare the dead stands beside the coffin, and the fight begins.
+  function awake() {
+    const side = scene.side
+    scene = null
+    standInChurch(player, { x: coffin.x + 0.2, z: side * 2.4 }, side > 0 ? 0 : Math.PI)
+    const { x, z } = { x: plate.x + 0.3, z: side * 0.9 }
+    dead = game.board(deck, x, z, 3, { dead: true, yaw: deck.facing(0, side), health: vigour.dead, chief: true, reach: 0.4 })
+    dead.calm = false
+    game.rouse(dead, 0.5)
+    cry('attack', 0.8)
+    run.fight()
+    show('Er ist wach', 'Wer im Sarg lag, trägt deine Handschuhe. Besiege ihn.', 5)
   }
   const near = (p, r) => dist(me(), p) < r
-  const nearest = (list) => list.reduce((best, c) => (!best || dist(me(), c) < dist(me(), best) ? c : best), null)
-  const at = () => candles.findIndex((c) => near(c, 1.45))
+  const nail = () => loose.findIndex((n) => near(n, 1.1))
   const self = {
     get run() {
       return run
     },
-    get sexton() {
-      return sexton
+    get dead() {
+      return dead
     },
-    // How bright each candle burns, also after the mass.
+    get loose() {
+      return loose
+    },
+    get aim() {
+      return run?.phase === 'mass' ? aim : -1
+    },
+    get mirror() {
+      return mirror && !!run
+    },
+    // How many times the player has looked into the glass, for the figure in it.
+    get glances() {
+      return glances
+    },
+    // Something moves close behind the player, 0 to 1.
+    get behind() {
+      return behind
+    },
+    get scene() {
+      return scene && { ...scene, ...shot(scene.t) }
+    },
+    // The candles in the church: all burn, except when the light goes out.
     get lit() {
-      return run ? run.lit : done() ? candles.map(() => true) : candles.map(() => false)
-    },
-    get flame() {
-      return !!run?.flame
+      const on = !(run?.dark > 0) && !(run?.phase === 'reveal')
+      return [0, 1, 2, 3, 4, 5, 6].map(() => on)
     },
     get open() {
       return open()
@@ -310,19 +402,27 @@ export function massMission({ player, game, show, tell, chime, random, open, don
     get target() {
       if (!player.church) return entrance
       if (!run || run.phase === 'brief') return field
-      if (run.phase === 'boss') return sexton.p
-      const goal = run.flame ? nearest(candles.filter((c, i) => !run.lit[i])) : nearest([place.source, ...candles.filter((c, i) => run.lit[i])])
-      return inCity(goal || place.source)
+      if (run.phase === 'boss') return dead.p
+      if (run.phase === 'still') return inCity(plate)
+      const free = run.holes.findIndex((d) => d != null && d < 1)
+      if (free < 0 && run.spare === 0 && loose.length) return inCity(loose.reduce((a, b) => (dist(me(), a) < dist(me(), b) ? a : b)))
+      return inCity(coffin)
     },
     begin() {
-      run = messe(random)
+      run = coffinRules(random)
       hits = game.hits
+      loose.length = 0
+      echo = []
+      wedding = 0
+      mirror = false
+      glances = 0
       if (!deck || !game.siege) seat()
       return run
     },
     end() {
       const won = run.phase === 'won'
       run = null
+      scene = null
       if (won) return game.settle()
       clear()
       game.dismiss()
@@ -330,6 +430,7 @@ export function massMission({ player, game, show, tell, chime, random, open, don
     },
     reset() {
       run = null
+      scene = null
       clear()
     },
     idle() {
@@ -340,69 +441,102 @@ export function massMission({ player, game, show, tell, chime, random, open, don
       if (!deck && open() && player.church && !game.dying) seat()
     },
     tick(dt) {
-      if (!player.church) return run.fail('Du hast die Messe verlassen')
-      if (game.hits > hits) {
-        hits = game.hits
-        if (run.douse()) show('Getroffen', 'Der Schlag hat deine Flamme ausgelöscht.', 2.5)
+      if (!player.church) return run.fail('Du hast die Beerdigung verlassen')
+      if (run.phase === 'reveal') return climax(dt)
+      if (game.hits > hits) hits = game.hits
+      behind = Math.max(0, behind - dt * 2)
+      empty -= dt
+      wedding = Math.max(0, wedding - dt)
+      const was = looking
+      looking = glancing()
+      if (looking && !was) glances++
+      if (looking && glances === 1 && warned < 1) {
+        warned = 1
+        tell('Im Glas', 'Hinter dir steht jemand. Dreh dich nicht um. Oder doch.', 4)
       }
-      const moving = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => player.keys.has(k))
-      hear(run.tick(dt, { pace: moving ? player.speed : 0, shielded: game.blocking }))
-      guard(dt)
+      if (echo.length) {
+        echo = echo.map((e) => e - dt)
+        if (echo[0] <= 0) {
+          echo.shift()
+          chime('knock')
+        }
+      }
+      for (const n of loose) n.age += dt
+      if (run.phase === 'mass') {
+        aim = aiming()
+        hammer(dt)
+        lid(run.tick(dt, { held: pressing() }))
+      }
+      if (run.phase === 'boss' && dead && !dead.health) run.finish()
     },
     prompt() {
-      if (run.phase === 'brief') return { line: 'Letzte Messe', info: 'Die Orgel spielt von selbst', verb: 'Anfangen' }
-      if (run.phase === 'boss') return null
-      if (churchDoor(player)) return { line: 'Nordportal', info: 'Wer hinausgeht, bricht die Messe ab', verb: 'Verlassen' }
-      if (near(place.source, 1.6)) return run.flame ? { line: 'Ewiges Licht', info: 'Deine Flamme brennt' } : { line: 'Ewiges Licht', info: 'Brennt seit Wochen', verb: 'Flamme nehmen' }
-      const i = at()
-      if (i < 0) return null
-      const { name } = candles[i]
-      if (run.lit[i]) return run.flame ? { line: name, info: 'Brennt' } : { line: name, info: 'Brennt', verb: 'Flamme nehmen' }
-      return run.flame ? { line: name, info: 'Kerze ' + (run.count + 1) + ' von ' + total, verb: 'Anzünden' } : { line: name, info: 'Du hast keine Flamme' }
+      if (run.phase === 'brief') return { line: 'Wer ist im Sarg?', info: 'Von innen klopft es', verb: 'Anfangen' }
+      if (run.phase === 'boss' || run.phase === 'reveal') return null
+      if (churchDoor(player)) return { line: 'Nordportal', info: 'Wer hinausgeht, bricht die Beerdigung ab', verb: 'Verlassen' }
+      if (run.phase === 'still') return near(plate, 1.7) ? { line: 'Namensschild', info: 'Messing, frisch graviert', verb: 'Lesen' } : null
+      if (nail() >= 0) return { line: 'Nagel', info: 'Vom Sarg', verb: 'Aufheben' }
+      if (aim < 0) return null
+      const d = run.holes[aim]
+      if (d == null) return run.spare ? { line: 'Nagel ' + (aim + 1), info: 'Fehlt. Du hast einen dabei.', verb: 'E halten' } : { line: 'Nagel ' + (aim + 1), info: 'Fehlt. Er liegt am Boden.' }
+      if (d >= 1) return { line: 'Nagel ' + (aim + 1), info: 'Sitzt' }
+      return { line: 'Nagel ' + (aim + 1), info: d > 0 ? 'Halb drin' : 'Locker', verb: 'E halten' }
     },
     // Without a run the locked door of the crypt still has something to say.
     idlePrompt() {
-      if (!player.church || !near(place.crypt, 2.3)) return null
-      return { line: 'Krypta', info: done() ? 'Abgeschlossen. Unter der Tür ist es kalt.' : 'Abgeschlossen. Das Schloss ist neu.' }
+      if (!player.church) return null
+      if (near(place.crypt, 2.3)) return { line: 'Krypta', info: done() ? 'Abgeschlossen. Unter der Tür ist es kalt.' : 'Abgeschlossen. Das Schloss ist neu.' }
+      if (done() && near(coffin, 1.8)) return { line: 'Sarg', info: 'Leer. Innen Kratzspuren, und ein Abdruck von Handschuhen.' }
+      return null
     },
     // Uses up the key, except at the portal.
     action() {
       if (run.phase === 'brief') {
         run.start()
         chime('start')
-        show('Letzte Messe', 'Hol am Ewigen Licht eine Flamme und zünde alle sieben Kerzen an.', 5)
+        show('Wer ist im Sarg?', 'Schlag die sechs Nägel in den Deckel. E gedrückt halten. Und schau dich ab und zu um.', 5)
+        return true
+      }
+      if (run.phase === 'still') {
+        if (near(plate, 1.7)) reveal()
+        else if (churchDoor(player)) return false
         return true
       }
       if (run.phase !== 'mass') return true
-      const i = at()
-      if ((near(place.source, 1.6) || (i >= 0 && run.lit[i])) && run.kindle()) {
-        chime('kindle')
-        tell('Flamme', 'Nur gehen, nicht rennen. Halte sie von Schlägen fern.', 3)
-      } else if (i >= 0 && !run.lit[i]) light(i)
-      // At the portal the key opens the door, and the mass is over.
-      else if (churchDoor(player)) return false
+      const i = nail()
+      if (i >= 0) {
+        loose.splice(i, 1)
+        run.pick()
+        chime('pick')
+        return true
+      }
+      // At the portal the key opens the door, and the funeral is over.
+      if (churchDoor(player)) return false
       return true
     },
     objective() {
       if (run.phase === 'brief') return 'Lies die Regeln und fang mit E an.'
-      if (run.phase === 'boss') return 'Der Mesmer will seine Kirche zurück. Besiege ihn.'
-      if (!run.flame) return run.best ? 'Deine Flamme ist aus. Hol sie an einer brennenden Kerze oder am Ewigen Licht.' : 'Hol am Ewigen Licht unter der Kuppel eine Flamme.'
-      return `Zünde alle sieben Kerzen an. ${run.count} von ${total} brennen.`
+      if (run.phase === 'boss') return 'Der Tote aus dem Sarg will hinaus. Besiege ihn.'
+      if (run.phase === 'still' || run.phase === 'reveal') return 'Lies das Namensschild am Kopfende des Sargs.'
+      if (run.spare) return `Schlag den Nagel ein. ${run.count} von ${nails} sitzen.`
+      return `Schlag die Nägel in den Sargdeckel. ${run.count} von ${nails} sitzen.`
     },
-    // How loud the organ plays, how worn it is, and whether a wall is in between.
+    // How loud the organ plays, how worn it is, whether a wall is in between, and which tune.
     get organ() {
-      if (run?.phase === 'boss' || run?.over || !open()) return [0, run?.wear || 0, 0]
-      if (player.church) return [1, run?.wear || 0, 0]
+      const tune = wedding > 0 ? 'wedding' : 'dirge'
+      if (run && (run.phase === 'boss' || run.phase === 'still' || run.phase === 'reveal' || run.over)) return [0, 0, 0, tune]
+      if (!open()) return [0, 0, 0, tune]
+      if (player.church) return [run?.dark > 0 ? 0.35 : 1, run?.wear || 0, 0, tune]
       const d = dist(player.p, entrance)
-      return [0.9 * Math.max(0, 1 - d / 150) ** 1.5, 0, 1]
+      return [0.9 * Math.max(0, 1 - d / 150) ** 1.5, 0, 1, tune]
     },
-    // What the sexton is up to, for the panel.
+    // What happens around the coffin, for the panel.
     get errand() {
-      if (!sexton || run?.phase !== 'mass') return ''
-      if (sexton.fleeing) return 'Mesmer flieht'
-      if (sexton.dazed > 0) return 'Mesmer in der Sakristei'
-      if (aim >= 0 && aim != null) return 'Mesmer → ' + candles[aim].name
-      return aim === -1 ? 'Mesmer hinter dir' : 'Mesmer sucht'
+      if (!run || run.phase !== 'mass') return ''
+      const pulling = game.guests.find((a) => a.health && !a.calm && a.slot >= 0 && a.work > 0.2)
+      if (pulling) return 'Jemand zieht an Nagel ' + (pulling.slot + 1)
+      if (run.spare) return run.spare === 1 ? '1 Nagel in der Hand' : run.spare + ' Nägel in der Hand'
+      if (loose.length) return loose.length === 1 ? '1 Nagel am Boden' : loose.length + ' Nägel am Boden'
+      return ''
     },
   }
   return self

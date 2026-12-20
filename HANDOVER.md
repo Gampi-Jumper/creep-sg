@@ -1,40 +1,57 @@
 # creep-sg · Übergabe
 
-**Codex · Abgeschlossen · 20. Dezember 2026**
+**Claude Code · Abgeschlossen · 21. Dezember 2026**
 
-Auftrag abgeschlossen. Innenraum der St. Galler Kathedrale nach Fotovorlage. Westorgel, Kanzel, Pfeiler mit Stuck, Rundbogenfenster, Bänke, Beichtstühle, Hochaltar, Rotunde und Licht erneuert. Neun lokale Fototexturen mit Quellen im Pausenmenü und in work/README.md. Das Referenzfoto wurde nicht übernommen. Grundriss und Missionsregeln blieben gleich.
+Aufgabe: Das Kerzenspiel «Letzte Messe» in der Kathedrale ist durch «Wer ist im Sarg?» ersetzt. Gewünscht waren psychologischer Horror, ein Jumpscare und ein Bezug zur Geschichte. Den Innenraum von Codex habe ich unverändert gelassen.
 
-Geprüft mit beiden Builds, npm test, git diff --check und lokalen Brave-Prüfkopien bei 1440 × 860. Blick zur Orgel, Gewölbe, Portal, Kuppel, Seitenschiff und Altar kontrolliert. In der Offline-Prüfkopie Flamme am Ewigen Licht aufgenommen und Kerze 1/7 angezündet. Keine Browserfehler. Offline-Datei und Quellcode-ZIP mit python3 release.py erneuert. HTML, Quellen, Bilder und technische Doku abgeglichen.
+Ergebnis:
+- Neue Regeln in `work/src/coffin.js`. `messe.js` ist entfernt.
+- Die Mission steckt in `massQuest.js`.
+- Sarg, Spiegel und Schreckmoment entstehen in `naveModels.js`.
+- `nave.js` hat neu `gloom` für den Stromausfall.
+- Die Orgel spielt zusätzlich den Hochzeitsmarsch.
+- Neue Leichenfigur in `infectedModels.js`.
+- `leben.mesmer` heisst in `work/waffen.json` jetzt `leben.toter`. Der Wert 6 ist geblieben.
 
-Keine offene Aufgabe. Innenhöhen und Ausstattung bleiben angenähert. Bei einem neuen Auftrag zuerst Git-Stand abgleichen.
+Prüfungen:
+- `npm test` bestanden, mit neuem Abschnitt für die Mission.
+- Beide Builds und `git diff --check` bestanden.
+- In Brave bei 1440 × 860 Pixeln angesehen: Sarg, Spiegel mit der Gestalt, Stromausfall, Schreckmoment und der Tote, mit 61 Bildern pro Sekunde.
+- Testspieler: Wer gut spielt, gewinnt in rund 50 s. Wer nur hämmert, verliert nach rund 30 s.
+
+Offen:
+- Ton, Hochzeitsmarsch und Safari sind nicht geprüft.
+- Kein Mensch hat die Mission durchgespielt.
+
+Nächste Idee, nicht beauftragt: «Nachspielzeit» im Stadion mit Extrabus, siehe FEATURES.md.
 
 Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-20T22:13:43+01:00 · Ausgangscommit `ed54a3a`
+2026-12-21T00:54:25+01:00 · Ausgangscommit `d7bf4db`
 
-Geänderte Pfade ohne HANDOVER.md (21)
+Geänderte Pfade ohne HANDOVER.md (28)
 
 - `FEATURES.md`
 - `README.md`
-- `outputs/Nachtfall-Hochaltar.jpg`
-- `outputs/Nachtfall-Kathedrale.jpg`
-- `outputs/Nachtfall-Kuppel.jpg`
-- `outputs/Nachtfall-Langhaus.jpg`
-- `outputs/Nachtfall-Orgelempore.jpg`
+- `outputs/Nachtfall-Mesmer.jpg`
+- `outputs/Nachtfall-Sarg.jpg`
+- `outputs/Nachtfall-Schreck.jpg`
+- `outputs/Nachtfall-Stromausfall.jpg`
+- `outputs/Nachtfall-Totenbild.jpg`
 - `work/README.md`
-- `work/assets/chancelA.jpg`
-- `work/assets/chancelB.jpg`
-- `work/assets/chancelC.jpg`
-- `work/assets/cupola.jpg`
-- `work/assets/decor.jpg`
-- `work/assets/pipes.jpg`
-- `work/assets/pulpit.jpg`
-- `work/assets/retable.jpg`
-- `work/assets/vaults.jpg`
+- `work/check.mjs`
+- `work/src/balance.js`
+- `work/src/cathedralPlan.js`
+- `work/src/censer.js`
+- `work/src/coffin.js`
+- `work/src/hud.js`
 - `work/src/index.html`
+- `work/src/infectedModels.js`
+- `work/src/inventory.js`
 - `work/src/main.js`
-- `work/src/nave.js`
-- Weitere 1 Pfade über `git show --stat HEAD`
+- `work/src/map.js`
+- `work/src/massQuest.js`
+- Weitere 8 Pfade über `git show --stat HEAD`

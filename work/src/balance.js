@@ -12,7 +12,7 @@ export const limits = {
     laehmungSprung: [0, 20],
     ladezeit: [0, 120],
   },
-  leben: { infizierte: [0.5, 200], sg02: [0.5, 200], lehrer: [0.5, 200], mesmer: [0.5, 200] },
+  leben: { infizierte: [0.5, 200], sg02: [0.5, 200], lehrer: [0.5, 200], toter: [0.5, 200] },
 }
 export function problems(data, rule = limits, path = '') {
   const at = (key) => (path ? path + ' → ' : '') + key

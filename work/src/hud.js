@@ -5,7 +5,7 @@ import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { churchDoor, churchLabel, useChurch } from './cathedralPlan.js'
-import { total as candleCount } from './messe.js'
+import { nails as nailCount } from './coffin.js'
 import { address } from './address'
 import { schoolXY } from './venuePlan.js'
 import { sites } from './sites'
@@ -248,6 +248,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     'ArrowRight',
     'ArrowUp',
     'ArrowDown',
+    // Held in the cathedral to drive a nail.
+    'KeyE',
   ])
   function rideAction() {
     if (mode === 'shop') return leave()
@@ -545,23 +547,26 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
           : '',
     )
   }
-  // The flame in words, because the eyes are busy with the dark.
+  // The coffin in words, because the eyes are busy with the dark.
   function massPanel(run, brief) {
-    const left = Math.ceil(run.clock), boss = run.phase === 'boss', errand = quest.mass.errand
-    set('grillWave', brief ? 'So geht es' : boss ? 'Der Mesmer' : 'Kerzen ' + run.count + '/' + candleCount)
-    set('grillLeft', brief || boss ? '' : errand || (run.flame ? 'Flamme brennt' : 'Keine Flamme'))
-    set('grillScore', brief || boss ? '' : 'Orgel ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'))
-    $('grillScore').classList.toggle('tight', !brief && left <= 45)
-    const mood = brief || boss || !run.flame ? null
-      : run.draught === 'blow' ? ['stop', 'Durchzug! Rechte Maustaste halten']
-        : run.draught === 'warn' ? ['wait', 'Die Orgel schwillt an … gleich zieht es']
-          : run.unsteady ? ['wait', 'Langsam! Die Flamme flackert'] : null
+    const left = Math.ceil(run.clock), boss = run.phase === 'boss', still = run.phase === 'still' || run.phase === 'reveal'
+    const errand = quest.mass.errand
+    set('grillWave', brief ? 'So geht es' : boss ? 'Der Tote' : 'Nägel ' + run.count + '/' + nailCount)
+    set('grillLeft', brief || boss || still ? '' : errand)
+    set('grillScore', brief || boss || still ? '' : 'Orgel ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'))
+    $('grillScore').classList.toggle('tight', !brief && !still && left <= 30)
+    const busy = !brief && !boss && !still
+    const mood = !busy ? null
+      : run.lid === 'push' ? ['stop', 'Es drückt! Rechte Maustaste halten, am Sarg']
+        : run.lid === 'warn' ? ['wait', 'Der Deckel knarrt …']
+          : run.dark > 0 ? ['wait', player.lamp ? 'Dunkel. Leuchte sie an' : 'Dunkel! Taschenlampe mit F']
+            : quest.mass.behind > 0.35 ? ['wait', 'Hinter dir bewegt sich etwas'] : null
     $('gaze').hidden = !mood
     if (mood) {
       if ($('gaze').className !== mood[0]) $('gaze').className = mood[0]
       set('gaze', mood[1])
     }
-    warn(quest.strayed ? 'Zurück in die Kirche!' : !brief && !boss && left <= 30 ? 'Die Orgel verstummt bald!' : '')
+    warn(quest.strayed ? 'Zurück in die Kirche!' : busy && left <= 20 ? 'Die Orgel verstummt bald!' : '')
   }
   function missionPanels(unseen) {
     const { run, banner } = quest
@@ -638,6 +643,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         $('hud').classList.toggle('sealed',story.locked)
         if(lastPhase==='exit')hintsUntil=t+10
       }
+      document.body.classList.toggle('cinema', !!quest.mass.scene)
       if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =

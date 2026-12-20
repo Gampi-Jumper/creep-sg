@@ -10,8 +10,15 @@ const chorale = [
   [50, 57, 65, 74, 2], [49, 57, 64, 72, 1], [48, 57, 63, 70, 1], [47, 55, 62, 67, 2], [46, 55, 62, 67, 2],
   [45, 57, 61, 64, 2], [38, 57, 62, 65, 1], [43, 58, 62, 67, 1], [45, 57, 61, 64, 2], [38, 50, 57, 62, 4], [0, 0, 0, 0, 2],
 ]
+// The bridal chorus from Lohengrin (Wagner, 1850), much too cheerful for a funeral.
+const wedding = [
+  [48, 55, 64, 67, 1], [48, 55, 64, 72, 0.75], [48, 55, 64, 72, 0.25], [48, 55, 64, 72, 2],
+  [43, 55, 65, 67, 1], [43, 55, 65, 74, 0.75], [43, 55, 65, 71, 0.25], [48, 55, 64, 72, 2],
+  [48, 55, 64, 67, 1], [41, 57, 65, 72, 0.75], [41, 57, 65, 77, 0.25], [41, 57, 65, 77, 1.5], [48, 55, 64, 76, 0.5],
+  [43, 55, 65, 74, 0.75], [45, 57, 64, 72, 0.25], [43, 55, 62, 71, 0.75], [48, 55, 64, 72, 0.25], [43, 55, 62, 74, 2], [0, 0, 0, 0, 1],
+]
+const tunes = { dirge: [chorale, 1.25], wedding: [wedding, 0.5] }
 const ranks = [[1, 0.5], [2, 0.24], [4, 0.1], [3, 0.05]]
-const beat = 1.25
 const hz = (n) => 440 * 2 ** ((n - 69) / 12)
 
 function impulse(ctx, seconds) {
@@ -54,7 +61,7 @@ export function pipeOrgan(ctx, destination) {
   // A principal with its overtones, softer for the higher ranks.
   const real = new Float32Array([0, 1, 0.45, 0.32, 0.16, 0.12, 0.06, 0.05, 0.02])
   const pipe = ctx.createPeriodicWave(real, new Float32Array(real.length))
-  let next = 0, index = 0, quiet = true
+  let next = 0, index = 0, quiet = true, playing = 'dirge'
   function note(midi, at, length, level, wear, voice) {
     if (!midi || Math.random() < wear * 0.45) return
     for (const [ratio, amount] of ranks) {
@@ -76,8 +83,8 @@ export function pipeOrgan(ctx, destination) {
       osc.stop(at + length + 0.2)
     }
   }
-  // level 0 to 1, wear 0 to 1, muffle 1 behind the walls.
-  return (level, wear, muffle) => {
+  // level 0 to 1, wear 0 to 1, muffle 1 behind the walls, and the tune.
+  return (level, wear, muffle, tune = 'dirge') => {
     const now = ctx.currentTime
     out.gain.setTargetAtTime(level * 0.55, now, level ? 0.4 : 1.6)
     tone.frequency.setTargetAtTime(muffle ? 700 : 5200 - 2600 * wear, now, 0.3)
@@ -87,16 +94,19 @@ export function pipeOrgan(ctx, destination) {
       quiet = true
       return
     }
-    if (quiet) {
+    if (quiet || tune !== playing) {
       quiet = false
-      next = now + 0.1
+      if (tune !== playing) index = 0
+      playing = tune
+      next = Math.max(now + 0.1, Math.min(next, now + 0.4))
     }
+    const [score, beat] = tunes[playing] || tunes.dirge
     while (next < now + 0.4) {
-      const [b, t, a, s, beats] = chorale[index]
+      const [b, t, a, s, beats] = score[index]
       const length = beats * beat * (1 + 0.6 * wear) * (0.97 + 0.06 * Math.random() * wear)
       ;[b, t, a, s].forEach((m, v) => note(m, next, length - 0.05, 1, wear, v))
       next += length
-      index = (index + 1) % chorale.length
+      index = (index + 1) % score.length
     }
   }
 }

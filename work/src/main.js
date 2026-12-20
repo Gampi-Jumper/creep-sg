@@ -14,7 +14,8 @@ import { shocks } from './shock.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
 import names from '../assets/names.json'
-import { infectedModels } from './infectedModels.js'
+import { corpse, infectedModels } from './infectedModels.js'
+import { churchFloor, inCity } from './cathedralPlan.js'
 import { inventory, weapons } from './inventory.js'
 import { lunge } from './glove.js'
 import { inventoryModel } from './inventoryModel.js'
@@ -140,7 +141,7 @@ async function run() {
   const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room && !a.deck.church)
   const animateNave = infectedModels(nave.stage, land, faces, () => {}, (a) => !!a.deck?.church)
   const drawSchool = schoolModels(school, glowField)
-  const drawNave = naveModels(nave, glowField)
+  const drawNave = naveModels(nave, glowField, (parent, kind) => corpse(parent, faces, kind))
   const drawPortal = portalModel(scene, land, glowField, streetLights.bulbs, haze.attach)
   const explored = exploration()
   const vending = vendingView(quest, player, sound, scene, school.stage)
@@ -212,6 +213,9 @@ async function run() {
     roofs.details.visible = nearby < 810
     player.lunge = still ? 0 : lunge(game.swing, weapons[bag.equipped])
     player.frame(camera)
+    // The last scene in the cathedral takes the camera.
+    const shot = player.church && quest.mass.scene
+    if (shot) film(camera, shot)
     updateImpacts(elapsed)
     updateShocks(elapsed, camera)
     smoke(game, t)
@@ -230,7 +234,7 @@ async function run() {
       }
       const interior = player.mall ? player.shopping : player.church ? nave : school
       interior.render(renderer, camera, player, t)
-      if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game)
+      if (!vending.closeness && !shot) gear.draw(renderer, camera, player, t, elapsed, game)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -268,3 +272,11 @@ run().catch((e) => {
     '3D-Ansicht konnte nicht starten. Bitte öffne das Spiel in einem Browser mit WebGL 2. ' + e.message,
   )
 })
+
+// Places the camera of a scripted shot, given in the frame of the church.
+function film(camera, { p, l }) {
+  const at = inCity(p), to = inCity(l)
+  camera.position.set(at.x, p.y + churchFloor, at.z)
+  camera.lookAt(to.x, l.y + churchFloor, to.z)
+  camera.updateMatrixWorld()
+}

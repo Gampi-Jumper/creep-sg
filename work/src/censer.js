@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { asTexture, canvas, matte, rng } from './utils.js'
 
-// The sexton's censer: a bronze bowl with a pierced lid on three chains. Along +Y,
+// A censer from the cathedral: a bronze bowl with a pierced lid on three chains. Along +Y,
 // the foot at the origin and the ring at the top, at chain metres.
 const bronze = new T.Color(0x8c6a33), dark = new T.Color(0x3b2c16), soot = new T.Color(0x1c1610)
 function tint(geo, color) {

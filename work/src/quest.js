@@ -36,12 +36,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.run?.kind === 'train') return ['Anschluss verpasst', station.objective()]
       if (q.run?.kind === 'tram') return ['Billettkontrolle', tram.objective()]
       if (q.run?.kind === 'school') return ['Ruhe im Schulzimmer!', school.objective()]
-      if (q.run?.kind === 'mass') return ['Letzte Messe', mass.objective()]
+      if (q.run?.kind === 'mass') return ['Wer ist im Sarg?', mass.objective()]
       if (q.run) return ['Bratwurst-Alarm', step(q.run)]
       if (upcoming() === 'mass')
         return q.medals.school
-          ? ['Wer spielt da Orgel?', 'In der Kathedrale am Klosterplatz brennt noch keine Kerze.']
-          : ['Wo sind alle hin?', player.church ? 'Die Orgel spielt von selbst. Das Leuchtfeld liegt gleich hinter dem Portal.' : 'In der Kathedrale spielt jemand Orgel. Das Nordportal steht offen.']
+          ? ['Wer spielt da Orgel?', 'In der Kathedrale am Klosterplatz ist eine Beerdigung. Niemand hat dich eingeladen.']
+          : ['Wo sind alle hin?', player.church ? 'Die Orgel spielt einen Trauermarsch. Das Leuchtfeld liegt gleich hinter dem Portal.' : 'In der Kathedrale spielt jemand Orgel. Das Nordportal steht offen.']
       if (!q.medals.grill)
         return ['Was ist mit St. Gallen passiert?', 'Suche nach Lebenszeichen. Über dem Marktplatz steigt Rauch auf.']
       if (!q.medals.train)
@@ -131,7 +131,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const tram = tramMission({ player, game, show, tell, chime, random })
   // The class waits for somebody who comes from SG/02, until he has passed.
   const school = schoolMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.tram && !q.medals.school })
-  const mass = massMission({ player, game, show, tell, chime, random, open: () => !q.medals.mass, done: () => !!q.medals.mass })
+  const cry = (mood, near) => sound.groan?.({ near, pan: 0, behind: false, hidden: false, mood, kind: 3 })
+  const mass = massMission({ player, game, show, tell, chime, cry, random, open: () => !q.medals.mass, done: () => !!q.medals.mass })
   game.onStrike = () => q.run?.kind === 'tram' && tram.accuse()
   function start(kind) {
     armed[kind] = false
@@ -166,7 +167,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (kind === 'mass') {
       q.run = mass.begin()
       chime('start')
-      show('Letzte Messe', 'Die Orgel spielt, und in den Bänken sitzt jemand.', 5)
+      show('Wer ist im Sarg?', 'Vorne steht ein Sarg. Die Trauergemeinde sitzt in den Bänken, und von innen klopft es.', 5)
       return
     }
     if (kind === 'school') {
@@ -283,14 +284,16 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run.phase === 'lost') {
       game.health = Math.max(50, before)
       chime('fail')
-      show('Die Messe ist aus', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
+      show('Die Beerdigung ist aus', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
       return
     }
-    if (!honour('mass', run, `Sieben Kerzen brennen, ${run.snuffed} hat der Mesmer gelöscht.`)) return
+    const lost = run.popped + run.pulled
+    if (!honour('mass', run, `Der Sarg ist zu, ${lost === 1 ? 'ein Nagel' : lost + ' Nägel'} verloren.`)) return
     bag.drop('censer', censerSpot)
-    tell('Neue Waffe', 'Unter der Kuppel liegt das Weihrauchfass des Mesmers. Es trifft alle rundherum, und sein Rauch macht sie langsam.', 8)
+    tell('Neue Waffe', 'Unter der Kuppel liegt ein Weihrauchfass. Es trifft alle rundherum, und sein Rauch macht sie langsam.', 8)
     queue.push(
-      ['Im Messbuch', 'Der letzte Eintrag, krakelig: «Drei Kapseln gesegnet, wie gewünscht. Der Auftraggeber hat bar bezahlt und geweint.»', 9],
+      ['Auf dem Namensschild', 'SG/01. Gestorben am 19. Dezember 2026. Gestern. Gestern lagst du noch in der Kapsel.', 9],
+      ['Im Kondolenzbuch', 'Nur ein Eintrag, in deiner eigenen Handschrift: «Damit er nicht aufwacht.»', 9],
       ['Vor der Krypta', 'Ein neues Schloss an der alten Tür. Darunter dringt kaltes, blaues Licht hervor. Dasselbe Licht wie in deiner Kapsel.', 9],
       ['Durch das Portal', 'Draussen riecht es nach Bratwurst. Über dem Marktplatz steigt Rauch auf.', 7],
     )
