@@ -1,5 +1,5 @@
 import { approaches } from './approaches.js'
-import { styles } from './crossings.js'
+import { mended, styles } from './crossings.js'
 import { alignment, claddings, support } from './structures.js'
 import * as T from 'three'
 import { vec, matte, mesh } from './utils.js'
@@ -82,7 +82,7 @@ export function bridges(scene, ground, plans, asphalt = null, { wear, free = () 
   const beamMat = matte(0x424a4d)
   for (const entry of plans) {
     const crossing = Array.isArray(entry) ? null : entry
-    const outline = crossing ? crossing.outline : tidy(entry)
+    const outline = crossing ? crossing.outline : tidy(mended(entry))
     const points = outline.map((p) => vec(...p))
     const bounds = new T.Box3().setFromPoints(points)
     const center = bounds.getCenter(vec()),
@@ -188,7 +188,7 @@ export function bridges(scene, ground, plans, asphalt = null, { wear, free = () 
       }
     }
     const up = vec(0, 1, 0)
-    const thickness = light ? 0.16 : style.type === 'beam' ? Math.min(0.7, radius * 0.024) : 0.6
+    const thickness = style.slab ?? (light ? 0.16 : style.type === 'beam' ? Math.min(0.7, radius * 0.024) : 0.6)
     // The soffit follows the same triangulation as the deck, including bends.
     for (let i = 0; i < vertices.length; i += 3)
       sides.push(vertices[i], vertices[i + 1] - thickness, vertices[i + 2])

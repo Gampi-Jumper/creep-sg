@@ -33,7 +33,32 @@ export const styles = [
   { at: [-2562, 306], type: 'box', pitch: 66, depth: 3.4 },
   { at: [-2570, 289], type: 'box', pitch: 66, depth: 3.4 },
   { at: [-2700, 345], type: 'hung' },
+  // Slim slabs above the tram.
+  { at: [-787, 433], type: 'beam', slab: 0.45, depth: 0.15 },
+  { at: [-1225, 921], type: 'beam', slab: 0.45, depth: 0.15 },
 ]
+// Two surveyed decks stop right on the tram track, one of them far too low.
+// Both run on to the street behind it. `at` lies on the deck, `by`
+// is the missing length and `level` the new height there, just above that
+// street, so that tram and contact wire pass below.
+const reaching = [
+  { at: [-787, 433], toward: [0.777, 0.63], by: 9, level: 27.1 },
+  { at: [-1225, 921], toward: [0.555, 0.832], by: 6, level: 33.3 },
+]
+export function mended(outline) {
+  const within = ([x, z]) => {
+    let inside = false
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const [a, , b] = outline[i], [c, , d] = outline[j]
+      if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) inside = !inside
+    }
+    return inside
+  }
+  const fix = reaching.find(({ at }) => within(at))
+  if (!fix) return outline
+  const along = outline.map(([x, , z]) => x * fix.toward[0] + z * fix.toward[1]), middle = (Math.min(...along) + Math.max(...along)) / 2
+  return outline.map(([x, y, z], i) => along[i] < middle ? [x, y, z] : [x + fix.toward[0] * fix.by, fix.level, z + fix.toward[1] * fix.by])
+}
 // Street and path paint at the foot of a span belongs to its deck.
 export const shadows = crossings.filter((c) => !c.under).map(({ a, ux, uz, w, s, end }) => ({
   a, ux, uz, half: w / 2 + 2.6, from: s[0] + 3, to: Math.max(s[1], end || 0) - 3,

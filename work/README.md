@@ -2,6 +2,12 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Brücken über dem Tram am 20. Dezember 2026
+
+Zwei Decks aus `decks.json` endeten auf dem Gleis der Appenzeller Bahnen, bei Streckenmeter 1508 und 2182. `approaches.js` schüttete deshalb die Auffahrt über die Schienen. `mended` in `src/crossings.js` verlängert beide Umrisse um 6 und 9 m bis zur Strasse dahinter und hebt dieses Ende auf 33,3 und 27,1 m. Die Einträge in `styles` geben ihnen mit `slab` und `depth` eine schlanke Platte. Über dem Gleis bleiben mindestens 5,56 m frei, der Stromabnehmer reicht bis 5,53 m. Die Rohdaten in `decks.json` sind unverändert.
+
+`overTrack` in `src/trees.js` hält Bäume um ihre Kronenbreite vom Gleis fern. Der Test in `check.mjs` prüft Durchfahrtshöhe und Böschungen auf der ganzen Linie.
+
 ## Billettkontrolle und Mini-Map am 20. Dezember 2026
 
 | Datei | Aufgabe |

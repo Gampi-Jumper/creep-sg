@@ -2,6 +2,8 @@
 
 **20. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**20. Dezember 2026 · Freie Fahrt unter den Brücken.** Zwischen Bahnhof und Riethüsli endeten zwei Strassenbrücken mitten auf dem Tramgleis. Eine lag nur 2,4 m über den Schienen, und die Böschungen beider Auffahrten ragten wie Felsen durch den Wagen. Beide Brücken reichen jetzt über das Gleis bis zur Strasse dahinter und lassen Tram und Fahrleitung Platz. Auch Äste ragen kaum mehr in den Wagen.
+
 **20. Dezember 2026 · Billettkontrolle im Tram.** Die dritte Mission beginnt im Leuchtfeld am Bahnhof AB, sobald du «Anschluss verpasst» geschafft hast. Ein Tram ohne Fahrer wartet auf dich, und es sitzen Leute drin. Wer ein gültiges Billett hat, bleibt friedlich sitzen. Schwarzfahrer beissen. Ganz vorne steht ein Fahrgast mit dem Anhänger «SG/02», und die Geschichte geht weiter. Als Belohnung gibt es Franken und den Nothammer als vierte Waffe.
 
 **20. Dezember 2026 · Infizierte und Auftrag auf der Mini-Map.** Alle Infizierten in der Umgebung erscheinen als rote Punkte. Wer dich verfolgt, leuchtet heller. Am Rand zeigt ein hellblauer Pfeil immer in die Richtung des aktuellen Auftrags und dreht sich mit deinem Blick. In der Nähe ist der Ort zusätzlich als hellblauer Punkt markiert. Andere Trams sind neu golden statt rot.
@@ -381,6 +383,8 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 - Die Schwierigkeit der drei Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt.
 
 ## Letzte Prüfung
+
+20. Dezember 2026 · Brücken über dem Tram. Beide Builds, `npm test` und `git diff --check` bestanden. Ein neuer Test misst die Höhe unter jeder Brücke entlang beider Fahrtrichtungen und meldet Böschungen auf dem Gleis. In einer lokalen Prüfkopie in Brave wurde der Raum des Trams auf der ganzen Linie in beide Richtungen nach fremden Flächen abgesucht, dazu eine Fahrt vom Bahnhof durch beide Brücken und den Ruckhaldetunnel und der Weg oben über beide Brücken. Keine Browserfehler. Übrig bleiben einzelne Blätter am Wagenrand bei drei Stellen Richtung Trogen und eine Kante, die den Wagenrand um wenige Zentimeter streift.
 
 20. Dezember 2026 · Billettkontrolle und Mini-Map. Beide Builds, `npm test` und `git diff --check` bestanden. Neue Tests prüfen Billette und Fehlerarten, Urteile, Zeitdruck, Sitzplätze, Mitfahren, den Kampf im Gang, Aussteigen, Belohnung, Spielstand, die Punkte und das Ziel des Pfeils. In einer lokalen Prüfkopie in Brave bei 1440 × 860 Pixeln fuhr ein Testspieler die ganze Mission dreimal bis nach Riethüsli, dazu Niederlage mit Neustart, Stromausfall im Tunnel, eine normale Fahrt ohne Mission und das Aufheben des Nothammers. Keine Browserfehler. Je 150 simulierte Versuche pro Spielstärke ergaben 18 % Siege für Anfänger, 57 % für mittlere, 91 % für gute und 100 % für sehr gute Spieler. Mit vollem Tram sank die Bildrate auf dem Testgerät von rund 35 auf 23 bis 31 Bilder pro Sekunde. Die neuen Töne sind nicht angehört.
 

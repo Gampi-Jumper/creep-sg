@@ -25,6 +25,7 @@ Vorschläge von Claude, noch nicht bestätigt: Penalty im Stadion, Glockenspiel 
 
 ## Bereits umgesetzt
 
+- [x] Zu tiefe Brücke und Felsen im fahrenden Tram behoben. Beide Brücken zwischen Bahnhof und Riethüsli führen jetzt über das Gleis (20. Dezember 2026).
 - [x] Billettkontrolle im fahrenden Tram: Fahrgäste mit zufälligen Billetten, Schwarzfahrer, Stromausfall im Tunnel, SG/02, Nothammer und Fortsetzung der Geschichte (20. Dezember 2026).
 - [x] Alle Infizierten als Punkte auf der Mini-Map (20. Dezember 2026).
 - [x] Pfeil am Rand der Mini-Map, der sich mitdreht und immer zum aktuellen Auftrag zeigt (20. Dezember 2026).

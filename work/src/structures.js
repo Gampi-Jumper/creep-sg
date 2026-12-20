@@ -512,7 +512,7 @@ export function support(line, style, { ground, free, slab }) {
     if (end - start > 46) stands(start, end, 34, 0.55)
   } else {
     const long = end - start > 150
-    const depth = long ? 2.5 : Math.min(1.5, 0.4 + (end - start) * 0.018)
+    const depth = style.depth ?? (long ? 2.5 : Math.min(1.5, 0.4 + (end - start) * 0.018))
     if (long && line.width < 16) girder(start + 1, end - 1, depth, 0.5, 'concrete', tone.concrete)
     else girder(start + 0.5, end - 0.5, depth, 0.5, 'concrete', tone.concrete, Math.max(2, Math.round(line.width / 3.6)))
     stands(start, end, long ? 42 : 25, depth)

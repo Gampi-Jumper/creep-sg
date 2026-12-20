@@ -3,6 +3,7 @@ import { portals } from './src/portals.js'
 import { arena, deckAt, point as arenaPoint, shop, stairLength } from './src/arenaPlan.js'
 import { flights as schoolFlights, levels, run, walkSchool, schoolDoor, schoolLabel } from './src/schoolPlan.js'
 import {schoolLevel} from './src/schoolRooms.js'
+import { underground } from './src/railBed.js'
 import { mouths, north, south, walkBore, portalGrade } from './src/ruckhalde.js'
 import { seatBuildings } from './src/foundations.js'
 import { joinery } from './src/joinery.js'
@@ -106,6 +107,16 @@ for (const i of [0, 1, 2, 5, 7, 8, 12]) {
   const { plane, line } = whole.decks[i], open = whole.seams.filter((e) => e.plane === plane)
   for (const s of [line.from, line.to])
     assert(open.filter((e) => Math.abs(line.project(e.a.x, e.a.z).s - s) < 25).reduce((n, e) => n + e.len, 0) > line.width * 0.6, 'Auffahrt ' + i)
+}
+// The tram runs clear of every deck and its wire, and no approach is heaped up on its track.
+for (const r of tramRoutes) for (let d = 0; d < r.length; d++) {
+  if (underground(0, d)) continue
+  const p = r.at(d), q = r.at(Math.min(r.length, d + 1)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1
+  for (const k of [-1.5, 0, 1.5]) {
+    const x = p.x - ((q.z - p.z) / l) * k, z = p.z + ((q.x - p.x) / l) * k
+    assert(whole.soffit(x, z, 0) - p.y > 5.45, 'Brücke zu tief über dem Tram bei ' + d + ' m')
+    assert(Math.abs(whole.terrain(x, z) + 90) < 60, 'Böschung auf dem Tramgleis bei ' + d + ' m')
+  }
 }
 // East of the Fürstenlandbrücke only the side strips go on. No girder may block the street between them.
 const arch = whole.decks.find((d) => d.name === 'Fürstenlandbrücke')

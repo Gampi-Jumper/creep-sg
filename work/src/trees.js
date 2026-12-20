@@ -85,11 +85,21 @@ function branches() {
   parent.updateMatrixWorld()
   return mergeGeometries(parent.children.map((m) => m.geometry.applyMatrix4(m.matrixWorld)))
 }
+// The rail index answers up to 6 m. Wider crowns also ask from points further out.
+function overTrack(x, z, r) {
+  if (nearRail(x, z, Math.min(5.9, r))) return true
+  for (let i = 0; r > 5.9 && i < 12; i++) {
+    const a = (i * Math.PI) / 6
+    if (nearRail(x + Math.cos(a) * (r - 5.9), z + Math.sin(a) * (r - 5.9), 5.9)) return true
+  }
+  return false
+}
 export function trees(scene, ground, wood, dense, district, soffit = () => Infinity) {
   const sites = new Map()
   function append(x, z, h, w) {
     if (inCourt(x,z)) return
-    if (nearRail(x,z,Math.min(4.4,2.2+w*.31))) return
+    // Crowns keep clear of the passing tram.
+    if (overTrack(x,z,1.75+w*.56)) return
     if (district.paved(x,z) || Math.hypot(x-454,z+386)<6) return
     // No crowns through a bridge deck.
     const under = soffit(x, z, 0.8 + w * 0.4)
