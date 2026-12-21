@@ -270,6 +270,8 @@ export function soundEngine(recordings, radio, mesmer) {
     kindle: [[1760, 0.05, 0.25, 0.012, 'sine']],
     snuff: [[131, 0, 0.35, 0.03, 'triangle']],
     // Interruptions and short organ cadences in the nave.
+    rattle: [[644,0,.35,.038,'triangle'],[1530,.1,.43,.054,'sine'],[932,.27,.28,.042,'sine']],
+    brass: [[166,0,.62,.105,'triangle'],[544,.01,1.68,.084,'sine'],[932,.013,1.38,.055,'sine'],[1530,.018,1.06,.037,'sine'],[544,.18,.76,.044,'sine'],[932,.29,.55,.021,'sine']],
     hiccup: [[174,0,.071,.084,'triangle'],[361,.059,.12,.079,'triangle']],
     snore: [[82,0,1.14,.086,'sawtooth'],[81,.06,1.27,.065,'triangle'],[426,1.3,.42,.024,'sine']],
     glass: [[1840,0,.42,.04,'sine'],[2391,.024,.26,.033,'sine'],[953,.22,.46,.065,'triangle']],

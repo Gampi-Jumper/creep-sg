@@ -266,6 +266,10 @@ function live(model, a, t, ground, eye) {
   if(a.deck?.church) {
     const g=a.gesture, beat=sin(t*14), lift=a.lookUp||0
     goal[NOD]-=lift*.74
+    if (a.mesmer && g === 'growl') {
+      goal[LOOK] = -goal[TURN]
+      goal[TILT] = -0.09 + 0.035 * beat
+    }
     if(g==='sleep'||g==='bow') {
       goal[NOD]=.76
       goal[LEAN]=g==='sleep'?.61+.07*sin(t*6):.34

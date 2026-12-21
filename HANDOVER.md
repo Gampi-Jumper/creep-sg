@@ -2,39 +2,39 @@
 
 **Codex · Abgeschlossen · 21. Dezember 2026**
 
-«Ruhe bitte! Der Gottesdienst läuft.» ersetzt die Sargmission. Leise durch den Mittelgang, direkt auf die Kanzel, fünf richtige Antworten aus 30 Fragen, acht Zwischenfälle, 15 Mesmer-Sprüche und ein Chor. Mit E auf dem Feld hinter dem Nordportal können ältere Spielstände die neue Mission wiederholen. Medaille und Weihrauchfass bleiben erhalten.
+«Ruhe bitte!» ist in beiden Teilen überarbeitet. Im Gang stehen sieben dreidimensionale Hindernisse mit Kollision. Der Leuchter wackelt, fällt bei Annäherung um und bleibt liegen. Der Mesmer spricht Hochdeutsch wie im Funk. 30 vorgelesene Fragen, fünf Aufgabenarten, getrennte Bedenkzeit und drei Sekunden Antwortzeit. E löst nach dem Amen die Anwesenheitskontrolle mit Jumpscare aus. Medaille und Spielstände bleiben kompatibel.
 
-Web- und Offline-Build, npm test und git diff --check bestanden. Geführte Desktop-Durchläufe in Brave mit Audio und Bildkontrolle bis Silber und bis Bronze nach dem Kanzel-Neustart. Rauswurf und erneuter Start geprüft. release.py ausgeführt, Offline-Kopie und ZIP-Inhalt abgeglichen. README, Technik, FEATURES und drei neue Spielbilder sind aktuell. Die grossen Offline-Ausgaben bleiben wie bisher lokal in outputs/.
+Web- und Offline-Build, npm test und git diff --check bestanden. Weg durch die Bänke, Kollisionen und beide Fallrichtungen geprüft. Sprachproben angehört. Geführte Brave-Runde bis Silber mit einer Kollision, allen fünf Formaten und neuem Ende. Offline-Datei und Quellcode-ZIP mit release.py aktualisiert und abgeglichen. Die grossen Ausgaben bleiben lokal in outputs/. README, Technik, FEATURES und Spielbilder nachgeführt.
 
-Kein offener Implementierungsauftrag. Für weitere Abstimmung das Fragezeitfenster im freien Spiel beurteilen. Die Mundart ist mit Piper angenähert. Bei der nächsten Übergabe Git und origin/main abgleichen und auf einen neuen Auftrag warten.
+Kein offener Implementierungsauftrag. Engstellen und Antwortfenster wurden mit simulierten Eingaben geprüft, das Spielgefühl im freien Durchlauf ist noch offen. Bei neuer Arbeit Git und origin/main abgleichen.
 
 Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-21T19:57:35+01:00 · Ausgangscommit `e4e744e`
+2026-12-21T20:46:35+01:00 · Ausgangscommit `282a464`
 
-Geänderte Pfade ohne HANDOVER.md (27)
+Geänderte Pfade ohne HANDOVER.md (25)
 
 - `FEATURES.md`
 - `README.md`
-- `outputs/Nachtfall-Kanzel.jpg`
+- `outputs/Nachtfall-Leuchter.jpg`
 - `outputs/Nachtfall-Mittelgang.jpg`
 - `outputs/Nachtfall-Predigt.jpg`
 - `work/README.md`
 - `work/assets/mesmer.bin`
 - `work/check.mjs`
+- `work/src/aisle.js`
 - `work/src/cathedralPlan.js`
-- `work/src/coffin.js`
+- `work/src/churchFurniture.js`
 - `work/src/hud.js`
 - `work/src/index.html`
 - `work/src/infectedModels.js`
 - `work/src/infectedMotion.js`
-- `work/src/main.js`
 - `work/src/map.js`
 - `work/src/massQuest.js`
 - `work/src/mesmer.js`
-- `work/src/motion.js`
 - `work/src/naveModels.js`
-- Weitere 7 Pfade über `git show --stat HEAD`
+- `work/src/quest.js`
+- Weitere 5 Pfade über `git show --stat HEAD`

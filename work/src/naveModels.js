@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { asTexture, box, canvas, group, matte, mesh, rng } from './utils.js'
+import { furnishings } from './churchFurniture.js'
+import { stand, tipTime } from './aisle.js'
+import { asTexture, box, canvas, group, matte, mesh } from './utils.js'
 import { candles, church, churchFloor, flameHeight, inCity, place, portal } from './cathedralPlan.js'
 
 const glow = (color, map, opacity = 1) =>
@@ -32,190 +33,139 @@ function haloTexture() {
 }
 function flame(root, map, halo, size = 1) {
   const f = new T.Sprite(
-    new T.SpriteMaterial({ map, color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+    new T.SpriteMaterial({
+      map,
+      color: 0xffffff,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
   )
   f.scale.set(0.05 * size, 0.11 * size, 1)
-  const h = new T.Sprite(new T.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending }))
+  const h = new T.Sprite(
+    new T.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+  )
   h.scale.setScalar(0.9 * size)
   root.add(f, h)
   return { f, h }
 }
 
-// Hand-painted enamel traces the danger radius even where the paving is wet.
-// The gold roundel by the front pew uses a different silhouette and colour.
-function floorMark(goal) {
+// A gold inlay marks the destination. Only the furniture blocks the way.
+function goalMark() {
   const c = canvas(512)
   c.translate(256, 256)
   const wash = c.createRadialGradient(0, 0, 0, 0, 0, 256)
-  wash.addColorStop(0, goal ? '#ffe891aa' : '#fa5c2706')
-  wash.addColorStop(0.76, goal ? '#ffc04255' : '#fa5c2718')
-  wash.addColorStop(0.9, goal ? '#ffbc5088' : '#fa5c273a')
+  wash.addColorStop(0, '#ffe891aa')
+  wash.addColorStop(0.76, '#ffc04255')
+  wash.addColorStop(0.9, '#ffbc5088')
   wash.addColorStop(1, '#d2541100')
   c.fillStyle = wash
   c.fillRect(-256, -256, 512, 512)
-  c.strokeStyle = c.fillStyle = goal ? '#ffdc88' : '#ff7546'
-  c.lineWidth = goal ? 6 : 4
-  if (!goal) c.setLineDash([23, 15])
-  c.beginPath()
-  c.arc(0, 0, 232, 0, Math.PI * 2)
-  c.stroke()
-  if (goal) {
-    c.lineWidth = 3
+  c.strokeStyle = c.fillStyle = '#ffdc88'
+  for (const radius of [232, 122]) {
+    c.lineWidth = radius === 232 ? 6 : 3
     c.beginPath()
-    c.arc(0, 0, 122, 0, Math.PI * 2)
+    c.arc(0, 0, radius, 0, Math.PI * 2)
     c.stroke()
-    for (let i = 0; i < 16; i++) {
-      c.beginPath()
-      c.moveTo(0, -128)
-      c.bezierCurveTo(-34, -172, 0, -194, 0, -207)
-      c.bezierCurveTo(0, -194, 34, -172, 0, -128)
-      c.stroke()
-      c.fillRect(-2, -223, 4, 14)
-      c.rotate(Math.PI / 8)
-    }
-    c.fillRect(-10, -92, 20, 184)
-    c.fillRect(-92, -10, 184, 20)
   }
+  for (let i = 0; i < 16; i++) {
+    c.beginPath()
+    c.moveTo(0, -128)
+    c.bezierCurveTo(-34, -172, 0, -194, 0, -207)
+    c.bezierCurveTo(0, -194, 34, -172, 0, -128)
+    c.stroke()
+    c.fillRect(-2, -223, 4, 14)
+    c.rotate(Math.PI / 8)
+  }
+  c.fillRect(-10, -92, 20, 184)
+  c.fillRect(-92, -10, 184, 20)
   return glow(0xffffff, asTexture(c))
 }
 
-// Loose planks with oxidised brass studs. The worn edges, splinters and
-// streaks are baked once and shared between planks on every attempt.
-function planks(parent) {
-  const c = canvas(512, 128)
-  const random = rng(5031)
-  c.fillStyle = '#b17547'
-  c.fillRect(0, 0, 512, 128)
-  for (let i = 0; i < 330; i++) {
-    const x = random() * 542 - 120,
-      y = random() * 128
-    c.strokeStyle = i % 4 ? '#32100642' : '#ffe9b045'
-    c.lineWidth = 0.5 + 2 * random()
-    c.beginPath()
-    c.moveTo(x, y)
-    c.quadraticCurveTo(x + 96, y + random() * 12 - 6, x + random() * 305, y)
-    c.stroke()
-  }
-  c.strokeStyle = '#ebc48d8c'
-  c.lineWidth = 3
-  c.strokeRect(1, 1, 510, 126)
-  const wood = new T.MeshPhongMaterial({ map: asTexture(c), emissive: 0x190b03, shininess: 14 })
-  const brass = new T.MeshPhongMaterial({ color: 0xd0ae61, emissive: 0x583510, shininess: 60 })
-  const boards = [],
-    studs = []
-  for (let i = -1; i <= 1; i++) {
-    const w = i === 0 ? 1.89 : 1.46,
-      y = i === 0 ? 0.048 : 0.036
-    boards.push(new T.BoxGeometry(w, y, 0.372).translate(i * 0.044, y / 2, i * 0.39))
-    for (const s of [-1, 1])
-      studs.push(new T.CylinderGeometry(0.021, 0.027, 0.009, 8).translate(i * 0.044 + s * (w / 2 - 0.086), y, i * 0.39))
-  }
-  mesh(parent, mergeGeometries(boards), wood)
-  mesh(parent, mergeGeometries(studs), brass)
-}
-
-function bottles(parent) {
-  const profile = [
-    [0, 0],
-    [0.041, 0],
-    [0.047, 0.008],
-    [0.047, 0.168],
-    [0.044, 0.189],
-    [0.024, 0.227],
-    [0.016, 0.25],
-    [0.016, 0.302],
-    [0.021, 0.306],
-    [0.021, 0.319],
-    [0.012, 0.319],
-    [0.012, 0.283],
-  ]
-  const shape = new T.LatheGeometry(
-    profile.map(([x, y]) => new T.Vector2(x, y)),
-    16,
-  )
-  const c = canvas(256, 96)
-  c.fillStyle = '#dcc798'
-  c.fillRect(0, 0, 256, 96)
-  c.fillStyle = '#833021'
-  c.fillRect(0, 8, 256, 5)
-  c.fillRect(0, 83, 256, 5)
-  c.font = 'bold 32px Georgia, serif'
-  c.textAlign = 'center'
-  for (const u of [65, 192]) c.fillText('MESS', u, 60)
-  const paper = matte(0xfffcf2, { map: asTexture(c), emissive: 0x26180a })
-  const wrap = new T.CylinderGeometry(0.0475, 0.0475, 0.086, 16, 1, true)
-  for (const [x, z, color] of [
-    [-0.225, 0.032, 0x43856e],
-    [0.04, -0.09, 0x764118],
-    [0.12, 0.175, 0x34816d],
-  ]) {
-    const glass = new T.MeshPhongMaterial({
-      color,
-      emissive: new T.Color(color).multiplyScalar(0.4),
-      specular: 0xb7e9fc,
-      shininess: 45,
-    })
-    const bottle = mesh(parent, shape, glass, x, 0, z)
-    mesh(bottle, wrap, paper, 0, 0.102, 0)
-  }
-}
-
-// Geometry is shared. Pool slots survive a retry even if the route changes.
-function aisleProps(root) {
-  const floor = new T.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2)
-  const goal = mesh(root, floor, floorMark(true))
-  const warning = floorMark(false)
-  const templates = { board: new T.Group(), bottle: new T.Group() }
-  planks(templates.board)
-  bottles(templates.bottle)
+function aisleProps(root, map, halo) {
+  const floor = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+  const goal = mesh(root, floor, goalMark())
+  const objects = group(root)
+  const models = furnishings()
+  const shade = canvas(128)
+  const contact = shade.createRadialGradient(64, 64, 0, 64, 64, 64)
+  contact.addColorStop(0, '#000')
+  contact.addColorStop(0.52, '#000c')
+  contact.addColorStop(1, '#0000')
+  shade.fillStyle = contact
+  shade.fillRect(0, 0, 128, 128)
+  const shadow = new T.MeshBasicMaterial({
+    map: asTexture(shade),
+    transparent: true,
+    opacity: 0.59,
+    depthWrite: false,
+  })
+  const frame = group(objects)
+  const brass = models.stand
+  frame.add(brass)
+  const tips = models.wicks.map(([x, y]) => {
+    const { f, h } = flame(brass, map, halo, 1.1)
+    f.position.set(x, y, 0)
+    h.position.copy(f.position)
+    const smoke = new T.Sprite(
+      new T.SpriteMaterial({ map: halo, color: 0xb5ad9f, transparent: true, depthWrite: false }),
+    )
+    objects.add(smoke)
+    return { f, h, smoke }
+  })
   const pool = []
   return (run, t) => {
-    const sneak = run?.phase === 'sneak'
-    goal.visible = sneak
-    if (sneak) {
-      const { x, z, r } = run.goal
-      goal.position.set(x, 0.015, z)
-      goal.scale.setScalar(r)
-      goal.material.opacity = 0.85 + 0.15 * Math.sin(t * 3.3)
-      warning.opacity = 0.66 + 0.16 * Math.sin(t * 4)
-    }
-    const hazards = sneak ? run.hazards : []
-    for (let i = hazards.length; i < pool.length; i++) pool[i].root.visible = false
-    hazards.forEach(({ x, z, r, kind, spent }, i) => {
-      if (!pool[i]) {
-        const slot = group(root)
-        pool.push({ root: slot, mark: mesh(slot, floor, warning, 0, 0.012, 0) })
+    goal.visible = !!run?.sneaking
+    objects.visible = !!run && run.phase !== 'brief' && !run.vacant
+    if (!objects.visible) return
+    const { x, z, r } = run.goal
+    goal.position.set(x, 0.015, z)
+    goal.scale.setScalar(2.2 * r)
+    goal.material.opacity = 0.85 + 0.15 * Math.sin(t * 3.3)
+    for (const [i, h] of run.hazards.entries()) {
+      let slot = pool[i]
+      if (!slot) {
+        slot = pool[i] = { shadow: mesh(objects, floor, shadow) }
       }
-      const prop = pool[i]
-      prop.root.visible = true
-      prop.root.position.set(x, 0, z)
-      prop.root.rotation.y = i * 2.53 + 0.31
-      prop.mark.scale.setScalar(r)
-      prop.mark.visible = !spent
-      if (!prop[kind]) {
-        prop[kind] = templates[kind].clone()
-        prop.root.add(prop[kind])
-      }
-      if (prop.current !== prop[kind]) {
-        if (prop.current) prop.current.visible = false
-        prop.current = prop[kind]
-        prop.current.visible = true
-      }
-      if (!spent) prop.fall = null
-      else if (prop.fall == null) prop.fall = t
-      const k = spent ? Math.min(1, (t - prop.fall) * 2.5) : 0
-      const obj = prop.current
-      if (kind === 'board') {
-        obj.scale.set(r, 1 - 0.45 * Math.sin(k * Math.PI), r)
+      const s = slot.shadow
+      s.position.set(h.x, 0.012, h.center)
+      s.scale.set(h.depth * 1.45, 1, h.width * 1.45)
+      if (h.kind === 'stand') {
+        // The contact edge of the foot is the hinge, not the centre.
+        frame.position.set(h.x, 0, h.side * stand.pivot)
+        frame.rotation.x = -h.side * h.angle
+        brass.position.z = h.side * stand.radius
+        for (const [j, tip] of tips.entries()) {
+          const flick = 0.86 + 0.14 * Math.sin(t * 17 + j * 3)
+          tip.f.visible = tip.h.visible = !h.impact
+          tip.h.material.opacity = flick
+          tip.f.scale.y = 0.12 * flick
+          const k = Math.max(0, Math.min(1, (h.elapsed - tipTime) / 1.5))
+          tip.smoke.visible = h.impact && k < 1
+          if (tip.smoke.visible) {
+            tip.smoke.position.set(
+              h.x + tip.f.position.x + 0.05 * Math.sin(5 * k + j),
+              stand.radius + 0.1 + 0.37 * k,
+              h.side * (stand.pivot - tip.f.position.y),
+            )
+            tip.smoke.scale.set(0.17 + 0.18 * k, 0.37 + 0.36 * k, 1)
+            tip.smoke.material.opacity = (1 - k) * 0.69
+          }
+        }
       } else {
-        obj.scale.setScalar(r / 0.52)
-        obj.children.forEach((b, j) => {
-          const tilt = j === 2 ? 1 : k * k
-          b.rotation.z = ((j === 0 ? 1 : -1) * tilt * Math.PI) / 2
-          b.position.y = 0.047 * Math.sin(Math.abs(b.rotation.z))
-        })
+        if (!slot[h.kind]) {
+          slot[h.kind] = models[h.kind].clone()
+          objects.add(slot[h.kind])
+        }
+        if (slot.current) slot.current.visible = false
+        const prop = (slot.current = slot[h.kind])
+        prop.visible = true
+        if (!h.spent) slot.bump = null
+        else if (slot.bump == null) slot.bump = t
+        const k = h.spent ? Math.min(1, (t - slot.bump) * 2) : 0
+        prop.position.set(h.x + 0.025 * Math.sin(15 * k) * (1 - k), 0, h.z)
       }
-    })
+    }
   }
 }
 
@@ -245,7 +195,9 @@ function sermonProps(root, halo) {
   box(head, nickel, 0, 0, 0.072, 0.015, 0.174, 0.008)
   const red = new T.MeshBasicMaterial({ color: 0x9e321a })
   mesh(head, new T.SphereGeometry(0.011, 10, 8), red, 0, -0.037, 0.08)
-  const blink = new T.Sprite(new T.SpriteMaterial({ map: halo, color: 0xff3928, depthWrite: false, blending: T.AdditiveBlending }))
+  const blink = new T.Sprite(
+    new T.SpriteMaterial({ map: halo, color: 0xff3928, depthWrite: false, blending: T.AdditiveBlending }),
+  )
   head.add(blink)
   blink.position.set(0, -0.037, 0.102)
   blink.scale.setScalar(0.7)
@@ -262,7 +214,7 @@ function sermonProps(root, halo) {
   c.fillRect(0, 0, 256, 384)
   c.fillStyle = '#252222'
   c.font = 'bold 19px monospace'
-  c.fillText('KANTON ST. GALLEN', 20, 35)
+  c.fillText('ZUM GEDENKEN AN', 20, 35)
   c.font = 'bold 50px monospace'
   c.fillText('SG/01', 20, 116)
   for (let i = 0; i < 13; i++) c.fillRect(20, 147 + i * 14, 194 + 20 * Math.sin(i * 7), 5)
@@ -271,7 +223,14 @@ function sermonProps(root, halo) {
   c.beginPath()
   c.arc(189, 308, 43, 0, Math.PI * 2)
   c.stroke()
-  const note = mesh(rest, new T.PlaneGeometry(0.26, 0.367), matte(0xffffff, { map: asTexture(c), emissive: 0x2a1c12 }), 0, 0.03, 0)
+  const note = mesh(
+    rest,
+    new T.PlaneGeometry(0.26, 0.367),
+    matte(0xffffff, { map: asTexture(c), emissive: 0x2a1c12 }),
+    0,
+    0.03,
+    0,
+  )
   note.rotation.x = -Math.PI / 2
 
   // Brass-bound hymnal. The trajectory passes the original eye level at
@@ -283,11 +242,12 @@ function sermonProps(root, halo) {
     box(book, cover, 0, 0, s * 0.03, 0.217, 0.29, 0.01)
     box(book, brass, 0, 0.019, s * 0.036, 0.021, 0.153, 0.003)
     box(book, brass, 0, 0.048, s * 0.036, 0.096, 0.02, 0.003)
-    for (const x of [-0.095, 0.095]) for (const y of [-0.132, 0.132]) box(book, brass, x, y, s * 0.036, 0.028, 0.03, 0.004)
+    for (const x of [-0.095, 0.095])
+      for (const y of [-0.132, 0.132]) box(book, brass, x, y, s * 0.036, 0.028, 0.03, 0.004)
   }
   box(book, cover, -0.104, 0, 0, 0.014, 0.288, 0.071)
   return (run, scene, t) => {
-    lectern.visible = !!scene && !run?.dark
+    lectern.visible = !!scene && !run?.dark && run.phase !== 'scare'
     note.visible = run?.phase === 'record'
     const whistle = run?.event?.id === 'mic'
     red.color.setHex(whistle ? 0xffcc85 : 0x97170f)
@@ -311,7 +271,9 @@ export function naveModels(nave, glowField) {
     l.f.position.set(x, flameHeight + 0.04, z)
     l.h.position.set(x, flameHeight + 0.04, z)
     // A thin wisp of smoke above a candle that has just been put out.
-    const wisp = new T.Sprite(new T.SpriteMaterial({ map: halo, color: 0x9a9a9a, transparent: true, depthWrite: false, opacity: 0 }))
+    const wisp = new T.Sprite(
+      new T.SpriteMaterial({ map: halo, color: 0x9a9a9a, transparent: true, depthWrite: false, opacity: 0 }),
+    )
     wisp.scale.set(0.12, 0.6, 1)
     wisp.position.set(x, flameHeight + 0.35, z)
     root.add(wisp)
@@ -336,7 +298,7 @@ export function naveModels(nave, glowField) {
   cold.rotation.x = -Math.PI / 2
   const field = glowField(root, null, place.field, 0.012)
 
-  const aisle = aisleProps(root)
+  const aisle = aisleProps(root, map, halo)
   const pulpit = sermonProps(root, halo)
   // Figures need real light, the hall is painted with its own.
   const sky = new T.HemisphereLight(0x8fa6bd, 0x2a1d14, 0.25)
@@ -360,7 +322,7 @@ export function naveModels(nave, glowField) {
     uniforms.warm.value = 0.12 + 0.88 * (count / candles.length) ** 1.3
     // The light goes out at once and comes back slowly.
     let gloom = 0
-    if (run?.dark || run?.phase === 'uproar') gloom = 1
+    if (run?.dark || ['uproar', 'silence', 'scare'].includes(run?.phase)) gloom = 1
     else if (run?.sneaking || run?.phase === 'intro') {
       gloom = 0.26 + run.noise * 0.15 + 0.32 * Math.min(1, run.stare)
     } else if (run?.atPulpit && run.score < 5) gloom = 0.24 + run.errors * 0.15
@@ -393,21 +355,41 @@ export function naveModels(nave, glowField) {
     // The spare light warms the goal and later lights the pulpit.
     const mark = run?.phase === 'sneak' ? run.goal : null
     const active = (mark || scene) && !run?.dark
-    warmth.position.set(mark?.x ?? -20.45, mark ? 0.68 : 5.84, mark?.z ?? -5.84)
-    const { x, y, z } = warmth.position
-    warmth.intensity = active ? (mark ? 6 : 1.1) : 0
-    uniforms.lamp.value[9].set(x, y, z, active ? (mark ? 1.5 : 0.45) : 0)
-    uniforms.hue.value[9].setRGB(1, 0.6, 0.24)
+    if (run?.phase === 'scare') {
+      warmth.position.set(-19.47, 5.2, -6)
+      warmth.intensity = 0.42
+      uniforms.lamp.value[9].w = 0
+    } else {
+      warmth.position.set(mark?.x ?? -20.45, mark ? 0.68 : 5.84, mark?.z ?? -5.84)
+      const { x, y, z } = warmth.position
+      warmth.intensity = active ? (mark ? 6 : 1.1) : 0
+      uniforms.lamp.value[9].set(x, y, z, active ? (mark ? 1.5 : 0.45) : 0)
+      uniforms.hue.value[9].setRGB(1, 0.6, 0.24)
+    }
     // The three closest flames light the figures.
     const order = lights
       .map((l, i) => i)
       .filter((i) => lit[i])
-      .sort((i, j) => Math.hypot(candles[i].x - a.x, candles[i].z - a.z) - Math.hypot(candles[j].x - a.x, candles[j].z - a.z))
+      .sort(
+        (i, j) =>
+          Math.hypot(candles[i].x - a.x, candles[i].z - a.z) - Math.hypot(candles[j].x - a.x, candles[j].z - a.z),
+      )
     near.forEach((l, n) => {
       const i = order[n]
       l.intensity = i == null ? 0 : 9 * flick(i)
       if (i != null) l.position.set(candles[i].x, flameHeight + 0.1, candles[i].z)
     })
+    if (run && !run.vacant && run.phase !== 'brief') {
+      // Soft spill light from the upper windows keeps the carved details visible.
+      near[1].position.set(a.x - 0.65, 3.5, -2.4)
+      near[1].color.setHex(0xc1d7ef)
+      near[1].intensity = run.atPulpit ? 0 : 5.7 * (1 - uniforms.gloom.value * 0.6)
+      const holder = run.hazards.find((h) => h.kind === 'stand')
+      if (!holder.impact) {
+        near[2].position.set(holder.x, 1.24, holder.center)
+        near[2].intensity = 1.48 * flick(5)
+      }
+    } else near[1].color.setHex(0xffb066)
     sky.intensity = (0.18 + 0.4 * uniforms.warm.value) * (1 - 0.8 * uniforms.gloom.value)
     torch.intensity = player.lamp && !scene ? 46 : 0
     if (player.lamp) {
@@ -438,11 +420,18 @@ export function portalModel(scene, land, glowField, bulbs, attach) {
     mesh(leaf, new T.BoxGeometry(1.75, 4.6, 0.12), oak, -s * 0.88, 2.3, 0)
   }
   mesh(root, new T.BoxGeometry(5, 0.8, 0.9), stone, 0, 5.4, 0)
-  for (let i = 0; i < 3; i++) mesh(root, new T.BoxGeometry(5.2 - i * 0.3, 0.16, 0.6), stone, 0, 0.08 + i * 0.16 - 0.48, -1.5 + i * 0.5)
+  for (let i = 0; i < 3; i++)
+    mesh(root, new T.BoxGeometry(5.2 - i * 0.3, 0.16, 0.6), stone, 0, 0.08 + i * 0.16 - 0.48, -1.5 + i * 0.5)
   const warm = mesh(
     root,
     new T.PlaneGeometry(3.6, 4.6),
-    new T.MeshBasicMaterial({ color: 0x3a1c08, transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide }),
+    new T.MeshBasicMaterial({
+      color: 0x3a1c08,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
     0,
     2.3,
     0.1,

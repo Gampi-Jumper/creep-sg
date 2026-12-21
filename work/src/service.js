@@ -1,14 +1,8 @@
-import { sermons } from './sermons.js'
+import { enterAnswer, pulpitDeck, shuffled } from './sermons.js'
+import { aisleRoute, tipStand } from './aisle.js'
+import { remarks } from './mesmer.js'
 
-// The correct ending comes first in the script, never at a fixed key in play.
-function shuffled(items, random) {
-  const copy = [...items]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
+const seconds = (clip) => remarks[clip].length / 16000
 const interruptions = {
   phone: ['Mama ruft an. Schon wieder.', 'Handy stummschalten', 'KeyE', 2.8, 'phone'],
   sneeze: ['Weihrauch in der Nase …', 'Niesen unterdrücken', 'Space', 2.65, 'draught'],
@@ -32,23 +26,21 @@ const bad = ['Jemand hat leise deinen Namen gesagt.', 'Die erste Reihe riecht An
 // All timers run on simulation time. E and Space use distinct key presses,
 // except for holding one's breath. No mouse or microphone permission needed.
 export function service(random = Math.random, emit = () => {}) {
-  let questions = shuffled(sermons, random)
+  const draw = pulpitDeck(random)
   const interruptions1 = shuffled(['phone', 'sneeze', 'hiccup'], random)
   const interruptions2 = shuffled(['mic', 'sleeper', 'book', 'sing', 'climb'], random)
-  const side = random() < 0.5 ? -1 : 1
-  const hazards = [-39.53, -36.06, -32.95, -29.4, -25.6, -22.38].map((x, i) => {
-    const board = i % 3 !== 1
-    return {
-      x,
-      z: side * (i % 2 ? -1 : 1) * (board ? 0.54 : 0.31),
-      r: board ? 0.85 : 0.5,
-      kind: board ? 'board' : 'bottle',
-      spent: false,
-    }
-  })
+  const hazards = aisleRoute(random)
+  const stand = hazards.find((h) => h.kind === 'stand')
+  const bumps = {
+    trolley: ['rattle', 'Der Bücherwagen scheppert.'],
+    kneeler: ['creak', 'Der Betstuhl knarrt.'],
+    crate: ['glass', 'Die Messweinflaschen klirren.'],
+    stand: ['rattle', 'Du bist an den Leuchter gestossen.'],
+  }
   let next = 0,
     cooldown = 0,
     sprint = 0,
+    outside = 0,
     retry = false,
     lastComment = -1
   function phase(name, duration = 0) {
@@ -66,12 +58,13 @@ export function service(random = Math.random, emit = () => {}) {
     chime(sound)
     if (id === 'climb') emit('crowd', 'hunting')
   }
-  function upset(reason) {
-    if (run.phase !== 'sneak' || cooldown > 0) return
+  function upset(reason, distinct = false) {
+    // Give sustained noise a grace period. A second object is a separate mistake.
+    if (run.phase !== 'sneak' || (!distinct && cooldown > 0)) return
     run.noise++
     run.notice = reason
     run.stare = 2.55
-    cooldown = 2.15
+    cooldown = seconds('noise') + 0.05
     chime('turned')
     emit('crowd', 'hunting')
     if (run.noise >= 3) reject(reason)
@@ -80,22 +73,21 @@ export function service(random = Math.random, emit = () => {}) {
   function reject(reason) {
     run.reason = reason
     retry = run.phase !== 'sneak'
-    phase('uproar', 2.35)
+    phase('uproar', seconds('fail') + 0.18)
     say('fail')
     emit('crowd', 'attack')
     chime('scare')
   }
-  function ask() {
-    if (!questions.length) questions = shuffled(sermons, random)
-    const { prompt, answers } = questions.pop()
-    const order = shuffled([0, 1, 2], random)
-    run.question = { prompt, answers: order.map((i) => answers[i]), correct: order.indexOf(0), picked: null }
-    phase('reading', 1.35)
+  function ask(reset = false) {
+    const q = draw(reset)
+    run.question = q
+    phase('reading', Math.max(5, seconds(q.clip) + 1.6))
+    say(q.clip)
   }
-  function answer(picked) {
+  function answer(timeout = false) {
     const q = run.question
-    q.picked = picked
-    const ok = picked === q.correct
+    q.timeout = timeout
+    const ok = !timeout && (q.input === q.code || (q.kind === 'pair' && q.input === q.code[1] + q.code[0]))
     run.correct = ok
     if (ok) run.score++
     else run.errors++
@@ -158,16 +150,21 @@ export function service(random = Math.random, emit = () => {}) {
     sprint = running ? sprint + dt : 0
     if (sprint > 0.17) upset('Deine Schritte hallen durchs Schiff.')
     if (run.phase !== 'sneak') return
+    outside = Math.abs(at.z) > 1.22 ? outside + dt : 0
+    if (outside > 0.55) upset('Zurück in den Mittelgang! Die Bänke knarren.')
+    if (run.phase !== 'sneak') return
+    tipStand(stand, dt, at, chime)
     for (const h of hazards) {
-      if (h.spent || distance(h, at) > h.r) continue
+      if (h.spent || !h.touched) continue
       h.spent = true
-      chime(h.kind === 'board' ? 'creak' : 'glass')
-      upset(h.kind === 'board' ? 'Die Diele knarrt.' : 'Eine Flasche klirrt.')
+      const [effect, reason] = bumps[h.kind]
+      chime(effect)
+      upset(reason, true)
       if (run.phase !== 'sneak') return
     }
     if (run.event) progressEvent(dt, holding)
     if (run.phase !== 'sneak') return
-    if (!run.event && next < 3 && at.x >= [-40.82, -34.45, -27.65][next]) event(interruptions1[next++])
+    if (!run.event && next < 3 && at.x >= [-40.96, -35.68, -26.26][next]) event(interruptions1[next++])
     if (!run.event && next === 3 && run.distance <= goal.r) {
       phase('ascent', 5.6)
       say('pulpit')
@@ -181,6 +178,7 @@ export function service(random = Math.random, emit = () => {}) {
   const run = {
     kind: 'mass',
     phase: 'brief',
+    vacant: false,
     age: 0,
     duration: 0,
     noise: 0,
@@ -192,12 +190,15 @@ export function service(random = Math.random, emit = () => {}) {
     notice: '',
     goal,
     hazards,
+    get falling() {
+      return this.sneaking && stand.elapsed > 0 && !stand.impact
+    },
     distance: distance(aisleStart, goal),
     get over() {
       return this.phase === 'won' || this.phase === 'lost'
     },
     get dark() {
-      return this.phase === 'blackout' ? 1 : 0
+      return this.phase === 'blackout' || this.phase === 'cut' ? 1 : 0
     },
     get left() {
       return Math.max(0, this.duration - this.age)
@@ -222,8 +223,11 @@ export function service(random = Math.random, emit = () => {}) {
         phase('intro', 6.25)
         say('intro')
         chime('gong')
-      } else if (this.phase === 'choice' && /^(Digit|Numpad)[123]$/.test(k)) {
-        answer(Number(k.at(-1)) - 1)
+      } else if (this.phase === 'choice') {
+        if (enterAnswer(this.question, k)) answer()
+      } else if (this.phase === 'roll' && k === 'KeyE') {
+        phase('silence', 1.25)
+        chime('foil')
       } else if (e && k === e.key && !e.success) {
         e.pressed = true
         if (e.id === 'hiccup') return
@@ -242,9 +246,9 @@ export function service(random = Math.random, emit = () => {}) {
           this.errors = this.score = 0
           this.retried = true
           lastComment = -1
-          ask()
+          ask(true)
         } else if (k === 'KeyQ') this.fail('Predigt abgebrochen')
-      } else if (this.phase === 'amen' && this.age >= 3.1 && k === 'KeyE') this.age = this.duration
+      } else if (this.phase === 'amen' && this.age >= 3.4 && k === 'KeyE') this.age = this.duration
     },
     tick(dt, at, running = false, holding = false) {
       this.age += dt
@@ -261,10 +265,11 @@ export function service(random = Math.random, emit = () => {}) {
           ask()
           break
         case 'reading':
-          phase('choice', 4)
+          phase('choice', 3)
+          chime('mute')
           break
         case 'choice':
-          answer(-1)
+          answer(true)
           break
         case 'response':
           if (this.errors >= 3) return reject('Die Gemeinde hat genug.')
@@ -283,6 +288,7 @@ export function service(random = Math.random, emit = () => {}) {
           chime('organ')
           break
         case 'chorus':
+          this.vacant = true
           phase('blackout', 3)
           chime('blackout')
           chime('heart')
@@ -291,14 +297,34 @@ export function service(random = Math.random, emit = () => {}) {
           phase('empty', 1.65)
           break
         case 'empty':
-          phase('record', 6.8)
+          phase('calling', seconds('roll') + 0.2)
+          say('roll')
+          break
+        case 'calling':
+          phase('roll')
+          break
+        case 'silence':
+          phase('scare', 1.1)
+          say('here')
+          chime('scare')
+          break
+        case 'scare':
+          phase('cut', 0.68)
+          chime('heart')
+          break
+        case 'cut':
+          phase('record', 6.45)
           chime('foil')
           break
         case 'record':
-          phase('whisper', 4.8)
+          phase('whisper', seconds('whisper') + 0.25)
           say('whisper')
           break
         case 'whisper':
+          phase('feast', seconds('feast') + 0.2)
+          say('feast')
+          break
+        case 'feast':
           phase('won')
           break
         case 'uproar':

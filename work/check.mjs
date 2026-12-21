@@ -2249,29 +2249,69 @@ import { schoolXY } from './src/venuePlan.js'
   console.log('Ruhe im Schulzimmer · Regeln, Wege, Klasse, Folien, Eintrag, Pause, Kampf, zweiter Anlauf und Massstab')
 }
 
+import { slidePast, tipStand, aisleRoute } from './src/aisle.js'
 import { service, aisleStart } from './src/service.js'
-import { sermons } from './src/sermons.js'
+import { sermons, pulpitDeck } from './src/sermons.js'
 import { remarks } from './src/mesmer.js'
 import { churchStep, churchXY, doorstep, free as churchFree, inCity, place as nave, standInChurch } from './src/cathedralPlan.js'
 import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as stamina, smoke as incenseSmoke } from './src/inventory.js'
 {
-  assert.equal(new Set(sermons.map((s) => s.prompt)).size, 30)
-  for (const s of sermons) assert.equal(new Set(s.answers).size, 3)
+  assert.equal(new Set(sermons.map((s) => remarks[s.clip].text)).size, 30)
+  const deck = pulpitDeck(voiceDice(31))
+  const full = Array.from({length:30}, () => deck())
+  assert.equal(new Set(full.map(q => q.clip)).size, 30)
+  assert.equal(new Set(full.slice(0,5).map(q => sermons.find(s=>s.clip===q.clip).topic)).size,3)
+  const solution = (q) => {
+    const correct = sermons.find(s => s.clip===q.clip).solution
+    if(q.kind==='truth') return correct ? '1' : '2'
+    if(!q.answers.length) return String(correct)
+    const found=q.answers.map((a,i)=>correct.slice(0,q.kind==='pair'?2:1).includes(a)?i+1:'')
+    return found.join('')
+  }
+  for(const q of full) assert.equal(q.kind === 'pair' ? q.code.split('').sort().join('') : q.code, solution(q))
   const wav = read('mesmer')
   assert.equal(wav.readUInt32LE(24), radioRate)
-  assert.equal(Object.keys(remarks).length, 16)
+  assert.equal(Object.keys(remarks).length, 49)
   let end = 0
   for (const { start, length, text } of Object.values(remarks)) {
-    assert.ok(start >= end && length > radioRate && 44 + (start + length) * 2 <= wav.length, text)
+    assert.ok(start >= end && length > radioRate * .75 && 44 + (start + length) * 2 <= wav.length, text)
     end = start + length
   }
   const loud = service(voiceDice(5))
   loud.key('KeyE')
   loud.tick(6.3, aisleStart)
-  for (const h of loud.hazards.slice(0, 3)) loud.tick(2.2, h)
+  for (const h of loud.hazards.slice(0, 3)) {
+    const from = {x:h.x - h.depth / 2 - .24,z:h.z}
+    const stopped = slidePast(loud.hazards,from,{x:from.x+.022,z:from.z})
+    assert.ok(h.touched && stopped.x<h.x-h.depth/2-.23)
+    loud.tick(.03,stopped)
+    assert.ok(h.spent && slidePast(loud.hazards,stopped,{x:stopped.x+.02,z:h.z}).x<=stopped.x)
+  }
   assert.deepEqual([loud.phase, loud.noise], ['uproar', 3])
-  loud.tick(2.5, aisleStart)
+  loud.tick(3, aisleStart)
   assert.equal(loud.phase, 'lost')
+
+  // On either side the stand only starts moving at close range. It can
+  // catch the player, then leaves a shoulder-width gap at the opposite pew.
+  for (const flip of [0,1]) {
+    const h = aisleRoute(() => flip ? .9 : .1).find(h => h.kind==='stand')
+    const sounds = [], emit = key => sounds.push(key)
+    tipStand(h,1,{x:h.x-2,z:0},emit)
+    assert.equal(h.angle,0)
+    tipStand(h,.3,h,emit)
+    assert.ok(h.angle>0 && h.angle<.1)
+    tipStand(h,.68,h,emit)
+    assert.ok(h.angle>.5 && !h.impact)
+    tipStand(h,.25,h,emit)
+    tipStand(h,.4,h,emit)
+    assert.deepEqual(sounds,['rattle','brass','thud'])
+    assert.ok(h.landed && h.angle===Math.PI/2)
+    const at={x:h.x-.1,z:0}
+    assert.ok(slidePast([h], at, {...at}).x<h.x-.55 && h.touched)
+    const gap={x:h.x,z:-h.side*.8}
+    assert.ok(churchFree(gap.x,gap.z))
+    assert.deepEqual(slidePast([h],gap,{...gap}),gap)
+  }
 
   const there = inCity(nave.altar), back = churchXY(there.x, there.z)
   assert.ok(Math.hypot(back.x - nave.altar.x, back.z - nave.altar.z) < 1e-9)
@@ -2331,13 +2371,18 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   // Walk a continuous zigzag through the actual nave, with no collisions.
   const passed = new Set()
   let prev = aisleStart
-  for (const point of [...r.hazards.map((h) => ({ x: h.x, z: -Math.sign(h.z) * 0.69 })), r.goal]) {
+  const around = r.hazards.flatMap(h => [-.68,.68].map(offset=>({x:h.x+offset,z:-h.side*.8})))
+  for (const point of [...around, r.goal]) {
     const steps = Math.ceil(Math.hypot(point.x - prev.x, point.z - prev.z) * 30 / 0.82)
     for (let i = 1; i <= steps && r.sneaking; i++) {
       const x = prev.x + (point.x - prev.x) * i / steps, z = prev.z + (point.z - prev.z) * i / steps
       assert.ok(churchFree(x, z))
-      Object.assign(player.church, { x, z })
-      tick()
+      const target = inCity({x,z})
+      player.v.set((target.x-player.p.x)*30, 0, (target.z-player.p.z)*30)
+      churchStep(player,1/30)
+      assert.ok(Math.hypot(x-player.church.x,z-player.church.z)<.001)
+      game.step(1/30)
+      q.tick(1/30)
       if (r.event && !r.event.pressed) {
         passed.add(r.event.id)
         if (r.event.id === 'hiccup') player.keys.add('Space')
@@ -2347,8 +2392,15 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
     prev = point
   }
   assert.deepEqual([r.phase, passed.size, r.noise], ['ascent', 3, 0])
-  assert.ok(q.mass.locked && q.mass.scene && !player.sneaking)
+  assert.ok(q.mass.locked && q.mass.scene && !player.sneaking && !player.aisle)
+  assert.ok(chimes.includes('brass') && !r.hazards.some(h=>h.touched))
+  until('reading')
+  assert.equal(q.mass.line.clip,r.question.clip)
+  assert.ok(r.left >= remarks[r.question.clip].length/radioRate+1.59)
+  r.key('Digit1')
+  assert.equal(r.question.input,'')
   until('choice')
+  assert.equal(r.left,3)
   assert.equal(q.mass.scene.p.y, 5.44)
   assert.ok(game.guests.every((a) => !a.sit))
 
@@ -2357,19 +2409,34 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   for (let i = 0; i < 3; i++) {
     until('choice')
     prompts.add(r.question.prompt)
-    if (i) r.key('Digit' + ((r.question.correct + 1) % 3 + 1))
+    if(i){
+      const wrong=r.question.kind==='pair' ? ['12','13','23'].find(s=>s!==solution(r.question)) :
+        r.question.kind==='echo'?'000':solution(r.question)==='1'?'2':'1'
+      for(const d of wrong)r.key('Digit'+d)
+    }
     until('response')
     assert.equal(r.errors, i + 1)
   }
   until('retry')
   q.action()
   assert.deepEqual([r.phase, r.errors, r.score, r.retried], ['reading', 0, 0, true])
+  const formats = new Set()
   for (let i = 1; i <= 5; i++) {
     until('choice')
     const question = r.question
     prompts.add(question.prompt)
-    const answer = sermons.find((s) => s.prompt === question.prompt).answers[0]
-    r.key('Digit' + (1 + question.answers.indexOf(answer)))
+    formats.add(question.kind)
+    const code=solution(question)
+    if(question.kind==='truth') r.key(code==='1'?'ArrowLeft':'ArrowRight')
+    else if(question.kind==='pair'){
+      r.key('Digit'+code[1])
+      r.key('Digit'+code[1])
+      assert.equal(question.input,code[1])
+      r.key('Digit'+code[0])
+    }else{
+      if(question.kind==='echo'){r.key('Digit0');r.key('Backspace')}
+      for(const d of code)r.key('Numpad'+d)
+    }
     assert.equal(r.score, i)
     until('incident')
     const { id, key } = r.event
@@ -2393,8 +2460,9 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
     assert.equal(r.errors, 0)
   }
   assert.deepEqual([passed.size, prompts.size, r.medal()], [8, 8, 1])
+  assert.equal(formats.size,5)
   until('amen')
-  pass(3.2)
+  pass(3.5)
   q.action()
   until('chorus')
   assert.equal(q.mass.line.clip, 'chorus')
@@ -2403,9 +2471,17 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   assert.equal(game.guests.length, 0)
   assert.equal(r.left, 3)
   until('empty')
+  until('roll')
+  pass(2)
+  assert.equal(r.phase,'roll')
+  q.action()
+  until('scare')
+  assert.ok(game.guests.length===1 && game.guests[0].mesmer && q.mass.line.clip==='here')
   until('record')
+  assert.equal(game.guests.length,0)
   until('whisper')
   assert.equal(q.mass.line.clip, 'whisper')
+  until('feast')
   pass(5)
   assert.ok(!q.run && q.medals.mass && bag.floor.censer?.indoors === 'church')
   assert.ok(q.target === null || q.target !== doorstep)

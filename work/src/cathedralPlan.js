@@ -1,3 +1,4 @@
+import { slidePast } from './aisle.js'
 import { viewpoint } from './venuePlan.js'
 import { clamp, vec } from './utils.js'
 
@@ -126,6 +127,10 @@ export function slide(x0, z0, x1, z1, r = 0.235) {
 export function churchStep(player, dt) {
   const { church: a, p, v } = player
   const to = slide(a.x, a.z, a.x + (cos * v.x - sin * v.z) * dt, a.z + (sin * v.x + cos * v.z) * dt)
+  if (player.aisle) {
+    slidePast(player.aisle, a, to)
+    if (!free(to.x, to.z)) Object.assign(to, a)
+  }
   const vx = (to.x - a.x) / dt, vz = (to.z - a.z) / dt
   Object.assign(a, to)
   v.x = cos * vx + sin * vz

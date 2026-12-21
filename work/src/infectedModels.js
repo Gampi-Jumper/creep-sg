@@ -2,6 +2,7 @@ import { floorOf } from './underNavigation.js'
 import * as T from 'three'
 import { ball, mesh, group, rng, canvas, asTexture } from './utils.js'
 import { rulerModel } from './ruler.js'
+import { features } from './skull.js'
 import { head } from './infectedHead.js'
 import { cloth, textile, form, cord, stitch } from './tailor.js'
 import { gap } from './streetNavigation.js'
@@ -485,6 +486,37 @@ function expose(shader) {
   )
 }
 
+// A single uniform switches the eyes on for the close-up. Work in skull
+// coordinates so both sockets follow the head, including its tilt.
+function apparitionEyes(model, id, faces) {
+  const material = model.skull.children.find(part => part.material?.emissiveMap === faces).material
+  const strength = model.apparition = { value: 0 }
+  const spacing = { value: features(id).eyes }
+  material.onBeforeCompile = (shader) => {
+    expose(shader)
+    shader.uniforms.apparition = strength
+    shader.uniforms.spacing = spacing
+    shader.vertexShader = 'varying vec3 skullPoint;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n skullPoint = position * 1000.;')
+    shader.fragmentShader = 'varying vec3 skullPoint; uniform float apparition, spacing;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `if (apparition > 0.0 && skullPoint.z > 0.0) {
+        vec2 eye = vec2(abs(skullPoint.x) - spacing, skullPoint.y);
+        eye.y -= .12 * eye.x;
+        float sockets = 1. - smoothstep(.57, 1.7, length(eye / vec2(20., 13.)));
+        float gleam = 1. - smoothstep(1.6, 3.4, length(eye));
+        float streak = (1. - smoothstep(0., 3.5, abs(eye.x-6.+sin(eye.y*.26)))) *
+          smoothstep(4.,12.,-eye.y) * (1. - smoothstep(25.,58.,-eye.y));
+        float gray = dot(outgoingLight,vec3(.3,.6,.1));
+        vec3 ghost = mix(outgoingLight,gray * vec3(.62,.76,.84),.8);
+        ghost *= (1. - sockets * .99) * (1. - .88 * streak);
+        ghost += vec3(1.,.82,.57) * (gleam + .15*exp(-.13*length(eye)));
+        outgoingLight = mix(outgoingLight, ghost, apparition);
+      }
+      #include <opaque_fragment>`)
+  }
+}
+
 // mine tells whose bodies belong to this scene. The class sits in the one of the school.
 export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck?.room) {
   // A handful of bodies serves the whole city: they pass on to the next one of the same kind.
@@ -530,9 +562,11 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
           if (part.castShadow) model.casters.push(part)
           if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
         })
+        if (a.mesmer) apparitionEyes(model, a.kind, faces)
         attach(model.root)
       }
       model.root.visible = true
+      if (model.apparition) model.apparition.value = a.gesture === 'growl' ? 1 : 0
       // The painted cabin shows no shadows, so a full tram does without them.
       if (model.aboard !== !!a.deck) {
         model.aboard = !!a.deck

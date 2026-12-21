@@ -396,7 +396,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       return
     }
     const digit = !mode && /^(?:Digit|Numpad)([1-4])$/.exec(k)
-    if (!mode && quest.mass.run && (digit || k==='KeyQ' || k==='Space' || k==='KeyH')) {
+    const sermonKey = /^(Digit|Numpad)[0-9]$/.test(k) || ['ArrowLeft','ArrowRight','Backspace'].includes(k)
+    if (!mode && quest.mass.run && ((sermonKey && quest.mass.run.atPulpit) || digit || k==='KeyQ' || k==='Space' || k==='KeyH')) {
       e.preventDefault()
       if (!e.repeat) {
         if(k==='Space')player.keys.add(k)

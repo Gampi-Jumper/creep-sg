@@ -1114,7 +1114,9 @@ svg.packet { fill: none }
 .inService #hud :is(#hint,#provisions,#purse,#reticle,#guard,#backpack),
 .cinema #hud > :not(#service,#pulse,nav) {visibility:hidden}
 #service {position:fixed;inset:0;pointer-events:none;text-align:center;--ink:#0b0f12f2;--rim:#cfa96880}
-#service[data-phase="blackout"] {background:#000;z-index:4}
+#service[data-phase="cut"],#service[data-phase="blackout"] {background:#000;z-index:4}
+#service[data-phase="scare"] {background:radial-gradient(ellipse closest-side,transparent 32%,#35030766 78%,#100306ed 145%)}
+#service[data-phase="silence"] {background:radial-gradient(ellipse,transparent 12%,#010207cc)}
 #service[data-phase="intro"] {background:linear-gradient(to top,#05090e99,transparent 48%)}
 #service[data-phase="uproar"] {background:radial-gradient(ellipse,transparent 18%,#750d09aa)}
 #serviceTop,#serviceCard {background:linear-gradient(110deg,#191b1cec,var(--ink) 44%,#12191cf5);box-shadow:0 8px 40px #0007,inset 0 0 0 4px #1115;border:1px solid var(--rim);border-radius:5px}
@@ -1134,6 +1136,12 @@ svg.packet { fill: none }
 #serviceCard:has(#endings:not([hidden])) {width:100%}
 #endings {margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
 #endings li {display:flex;gap:12px;align-items:center;background:#f4ebd50d;border:1px solid #ddd4bf45;border-radius:4px;padding:12px;font-size:clamp(16px,1.32vw,21px);line-height:1.15;min-height:65px}
+#serviceCard.reading,#serviceCard.answer {width:100%}
+#serviceCard.reading i {background:#a59073}
+#serviceCard.answer small {color:#ffdc93}
+#service #endings.truth {grid-template-columns:repeat(2,1fr)}
+#endings li.selected {background:#9e6d3244;border-color:var(--gold)}
+#service #cueKey {white-space:pre;font-variant-numeric:tabular-nums}
 #endings li.right {background:#3d693c66;border-color:#b7d69b}
 #endings li.wrong {background:#952f2866;border-color:#ed947f}
 #endings li.dim {opacity:.51}
@@ -1151,4 +1159,4 @@ svg.packet { fill: none }
 #protocol header span {float:right}
 #protocol h2 {font:bold 27px Georgia,serif;margin:26px 0}
 #protocol p {color:inherit;font:inherit;margin:18px 0}
-#protocol footer {font-weight:bold;letter-spacing:.18em;color:#8d2d23;display:inline-block;transform:rotate(6deg);padding:2px 10px;border:3px double;margin:12px 0 0 32%}
+#protocol footer {font-weight:bold;letter-spacing:.18em;color:#8d2d23;display:inline-block;transform:rotate(6deg);padding:2px 10px;border:3px double;margin:12px 0 0 21%}

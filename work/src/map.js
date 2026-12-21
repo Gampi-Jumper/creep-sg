@@ -239,12 +239,14 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       c.fill()
       const run = quest.mass.run
       if (run?.sneaking) {
-        for (const h of [run.goal,...run.hazards]) {
-          if (h.spent) continue
-          c.beginPath()
-          c.arc(h.x,h.z,h.r,0,Math.PI*2)
-          c.fillStyle = h===run.goal?'#ffcd69':'#e16c42'
-          c.fill()
+        const {x,z,r} = run.goal
+        c.beginPath()
+        c.arc(x,z,r,0,Math.PI*2)
+        c.fillStyle='#ffcd69'
+        c.fill()
+        for (const h of run.hazards) {
+          c.fillStyle = h.spent ? '#9d705b' : '#e19757'
+          c.fillRect(h.x-h.depth/2,h.center-h.width/2,h.depth,h.width)
         }
       }
       c.restore()

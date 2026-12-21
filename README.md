@@ -2,7 +2,7 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**21. Dezember 2026 · Ruhe bitte! Der Gottesdienst läuft.** Du kommst zu spät. Vierzig Infizierte sitzen in den Bänken. Ausgerechnet jetzt ruft Mama an. Schleich dich bis zum Mesmer durch und übernimm oben auf der Kanzel die Predigt. Die erste Mission ersetzt «Wer ist im Sarg?». Der Mesmer hat 15 vertonte Sprüche, die Gemeinde ein gemeinsames «Amen».
+**21. Dezember 2026 · Ruhe bitte! Der Gottesdienst läuft.** Du kommst zu spät. Vierzig Infizierte sitzen in den Bänken. Ausgerechnet jetzt ruft Mama an. Zwischen dir und dem Mesmer stehen sieben Hindernisse. Eines davon kippt, wenn du dich näherst. Auf der Kanzel liest dir der Mesmer die Fragen auf Hochdeutsch vor. Erst nach der Bedenkzeit beginnt die dreisekündige Antwortphase. Nach dem Amen fehlt jemand bei der Anwesenheitskontrolle.
 
 **20. Dezember 2026 · Innenraum der Kathedrale.** Vom Mittelgang aus siehst du die Westorgel über der Empore, rechts die vergoldete Kanzel. Auf den Gewölben und in der Kuppel sind die echten St. Galler Deckengemälde zu sehen. Durch die hohen Fenster fällt kaltes Mondlicht auf die Steinplatten. An den Pfeilern leuchten einzelne warme Lampen. Die sieben Kerzen beleuchten den Weg durch die Kirche.
 
@@ -124,15 +124,27 @@ Geh nach dem Betreten der Kathedrale rechts ins Langhaus. Zwischen den beiden Ba
 
 ### Ruhe bitte! Der Gottesdienst läuft.
 
-[Mittelgang](outputs/Nachtfall-Mittelgang.jpg) · [Die erste Frage](outputs/Nachtfall-Predigt.jpg) · [Besuch auf der Kanzel](outputs/Nachtfall-Kanzel.jpg)
+[Mittelgang](outputs/Nachtfall-Mittelgang.jpg) · [Kippender Leuchter](outputs/Nachtfall-Leuchter.jpg) · [Predigt](outputs/Nachtfall-Predigt.jpg) · [Besuch auf der Kanzel](outputs/Nachtfall-Kanzel.jpg)
 
 Folge nach dem Erwachen dem Pfeil zum Nordportal der Kathedrale. Geh mit **E** hinein, tritt ins Leuchtfeld hinter dem Portal und starte mit **E**. Du kannst mit leeren Händen antreten. Hast du die frühere Kathedralenmission bereits geschafft, wählst du auf dem Feld zuerst mit **E** «Wiederholen». Deine Medaille und das Weihrauchfass bleiben erhalten.
 
-**I · Unter der Orgel.** Geh mit **WASD** zum goldenen Kreis vor der ersten Bank. Du schleichst automatisch. Achte auf die rot markierten Flaschen und losen Dielen. Drücke **E** beim Handyklingeln, tippe die **Leertaste** beim Niesreiz an und halte sie bei Schluckauf gedrückt. Auch Rennen macht Lärm. Beim dritten Geräusch stürmt die Gemeinde in den Gang und du landest wieder am Portal.
+**I · Unter der Orgel.** Geh mit **WASD** zum goldenen Kreis vor der ersten Bank. Du schleichst automatisch. Bleib im Mittelgang und halte Abstand zu Gesangbuchwagen, Messweinkisten und Betstühlen. Reihenfolge und Seite wechseln. Die Möbel blockieren den Weg auch nach dem ersten Anstossen. Sobald der Kerzenleuchter wackelt und scheppert, mach einen Schritt zur Seite. Selbst nach dem Umkippen bleibt er liegen. Sein Sturz allein kostet dich keinen Lärmpunkt.
 
-**II · Die Sonntagspredigt.** Vorne schickt dich der Mesmer direkt auf die Kanzel. Du hast vier Sekunden, um mit **1**, **2** oder **3** die passende Antwort zu wählen. Fünf Treffer aus 30 wechselnden Fragen bringen dich bis zum gemeinsamen Amen. Nach jeder richtigen Antwort passiert etwas. Schalte das pfeifende Mikrofon ab, wecke den Schläfer, duck dich unter dem Gesangbuch, triff den Einsatz im Chor oder verscheuche den ungebetenen Gast auf der Kanzel. Die jeweilige Taste erscheint im Bild. Beim Gesang zählt der goldene Bereich. Dein Mikrofon bleibt aus.
+Beim Handyklingeln drückst du **E**, beim Niesreiz tippst du die **Leertaste** an und bei Schluckauf hältst du sie gedrückt. Wer rennt, zwischen den Bänken abkürzt oder ein Hindernis anstösst, macht Lärm. Beim dritten Geräusch stürmt die Gemeinde in den Gang und du landest wieder am Portal.
 
-Drei Fehler bei der Predigt oder ihren Zwischenfällen? Mit **E** versuchst du es direkt auf der Kanzel erneut, mit **Q** gehst du zum Ausgang. Nach dem letzten Amen erfährst du mehr über SG/01. Unter der Kuppel wartet das Weihrauchfass. Danach führt der nächste Auftrag zum Marktplatz.
+**II · Die Sonntagspredigt.** Vorne schickt dich der Mesmer direkt auf die Kanzel. Er liest die Frage auf Hochdeutsch vor, während du sie im Bild siehst. Die Frage steht mindestens fünf Sekunden im Bild. Nach dem Vorlesen hast du mindestens 1,6 Sekunden zum Überlegen. Erst beim Signalton erscheinen die Antwortfelder. Ab dann hast du **drei Sekunden**. Eingaben vor dem Signal zählen nicht.
+
+| Aufgabe | Eingabe |
+| --- | --- |
+| Eine Antwort | **1**, **2** oder **3** |
+| Wahr oder falsch | **←** für wahr, **→** für falsch |
+| Zwei Antworten | Beide passenden Ziffern in beliebiger Reihenfolge |
+| Kopfsache | Das Ergebnis direkt als Ziffer von **0** bis **9** |
+| Gedächtnisprobe | Die drei gehörten oder gelesenen Ziffern aus dem Gedächtnis in der richtigen Reihenfolge |
+
+Mit der Rücktaste korrigierst du unvollständige Eingaben. Die 30 Fragen drehen sich um St. Gallen, die Schweiz und die GBS. Für die ersten fünf Fragen kommt jede Aufgabenart einmal vor. Fünf richtige Antworten bringen dich zum gemeinsamen Amen. Nach jeder richtigen Antwort musst du eine Störung meistern. Schalte das pfeifende Mikrofon ab, wecke den Schläfer, duck dich unter dem Gesangbuch, triff den Einsatz im Chor oder verscheuche den ungebetenen Gast auf der Kanzel. Die Taste erscheint im Bild. Beim Gesang zählt der goldene Bereich. Dein Mikrofon bleibt aus.
+
+Drei Fehler bei der Predigt oder ihren Zwischenfällen? Mit **E** versuchst du es direkt auf der Kanzel erneut, mit **Q** gehst du zum Ausgang. Nach dem letzten Amen rufst du mit **E** den fehlenden Namen auf. Das Finale enthält einen kurzen Jumpscare und eine neue Spur zu SG/01. Unter der Kuppel wartet das Weihrauchfass. Der nächste Auftrag führt zum Marktplatz.
 
 Für Gold musst du beide Teile fehlerfrei schaffen. Ein oder zwei Fehler insgesamt bringen Silber. Ab drei Fehlern insgesamt oder nach einem Neustart auf der Kanzel gibt es Bronze. Beim erneuten Durchspielen zählt deine beste Medaille. Für eine Verbesserung erhältst du die Differenz in Franken.
 
@@ -414,7 +426,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 - **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
 - **1** bis **4** wählt ausserhalb des Gottesdienstes den jeweiligen Artikel im Proviantbeutel.
-- In der Kathedrale beantwortest du die Predigtfragen mit **1 / 2 / 3**. **E** und **Leertaste** lösen die eingeblendeten Aktionen aus. Inventarrad und Kampf ruhen während der Mission.
+- Auf der Kanzel antwortest du je nach Aufgabe mit Ziffern oder **← / →**. **E** und **Leertaste** lösen die eingeblendeten Aktionen aus. Inventarrad und Kampf ruhen während der Mission.
 - **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
@@ -459,12 +471,14 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
 - Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Der Gottesdienst und die Gemeinde sind erfunden. Die Kanzel ist nur im zweiten Teil der Mission zugänglich.
-- Der Mesmer spricht mit einer synthetischen deutschen Stimme. Die Aussprache ist der St. Galler Mundart angenähert. Die 40 Gäste teilen sich acht Gesichter. Der zweite Versuch auf der Kanzel gilt für die laufende Partie und wird beim Neuladen nicht gespeichert.
+- Der Mesmer spricht mit derselben synthetischen hochdeutschen Stimme wie der Funk. Die Aussprache einzelner Ortsnamen kann abweichen. Die Hindernisse haben vereinfachte Kollisionsflächen. Der Leuchter kippt nach einer vorbereiteten Bewegung. Die 40 Gäste teilen sich acht Gesichter. Der zweite Versuch auf der Kanzel gilt für die laufende Partie und wird beim Neuladen nicht gespeichert.
 - Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
 
-21. Dezember 2026 · «Ruhe bitte!» Beide Builds, `npm test` und `git diff --check` bestanden. Geprüft wurden die Sprachdatei und alle 16 Clipbereiche, die 30 Fragen, ein durchgehender leiser Weg zwischen den Bänken, drei Geräusche, Zeitablauf und Fehlantworten, der zweite Versuch, acht Zwischenfälle, das Finale, die Belohnung und die Wiederholung aus einem vorhandenen Spielstand. In Brave liefen geführte Desktop-Prüfkopien mit Tasten, gesetzten Positionen und beschleunigter Spielzeit bis Silber im Web-Build und bis Bronze nach einem Neustart in der Offline-Datei. Tonwiedergabe, Schleichweg, Kanzel, Lesbarkeit des Protokolls und Rauswurf kontrolliert. Ein freier Echtzeitdurchlauf zur Beurteilung der Schwierigkeit steht aus.
+21. Dezember 2026 · Neuer Mittelgang und hochdeutsche Predigt. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Geprüft wurden der durchgehende Weg mit Kollisionen im Kirchenraum, drei Anstösse, das Kippen nach beiden Seiten und die verbleibende Lücke, 49 Sprachabschnitte, die Lösungen aller 30 Fragen, Eingaben vor dem Signal, Antwortzeit, fünf Aufgabenarten, Neustart, Schreckmoment und gespeicherte Belohnung. Einzelne Aufnahmen angehört. Sichtkontrolle am Desktop in Brave mit gesetzten Positionen und beschleunigter Spielzeit. In der Offline-Prüfkopie mit W ein Hindernis angestossen und danach alle fünf Formate und das Finale bis Silber gespielt. Ohne Browserfehler.
+
+21. Dezember 2026 · Erste Ausgabe «Ruhe bitte!» Beide Builds, `npm test` und `git diff --check` bestanden. Geprüft wurden die Sprachdatei und alle 16 Clipbereiche, die 30 Fragen, ein durchgehender leiser Weg zwischen den Bänken, drei Geräusche, Zeitablauf und Fehlantworten, der zweite Versuch, acht Zwischenfälle, das Finale, die Belohnung und die Wiederholung aus einem vorhandenen Spielstand. In Brave liefen geführte Desktop-Prüfkopien mit Tasten, gesetzten Positionen und beschleunigter Spielzeit bis Silber im Web-Build und bis Bronze nach einem Neustart in der Offline-Datei. Tonwiedergabe, Schleichweg, Kanzel, Lesbarkeit des Protokolls und Rauswurf kontrolliert. Ein freier Echtzeitdurchlauf zur Beurteilung der Schwierigkeit steht aus.
 
 21. Dezember 2026 · Erstarrte Trauergäste fallen beim Tod um. Vorher blieb die Figur stehen, bis sie verschwand, obwohl man sie nicht mehr treffen konnte. `npm test` mit neuer Prüfung dafür, beide Builds und `git diff --check` bestanden. In einer lokalen Prüfkopie in Brave angeschaut: Der Getroffene bricht zusammen.
 
@@ -576,7 +590,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten «Ruhe bitte!» mit der vertonten Predigtbegleitung. Die vorherige Sargmission ist abgelöst. Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde für das Zeitgefühl bei den Fragen und die Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten den neuen Schleichweg, die hochdeutsche Predigt und das interaktive Finale von «Ruhe bitte!». Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde zur Beurteilung der Engstellen und der drei Sekunden Antwortzeit und die Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

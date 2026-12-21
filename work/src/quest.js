@@ -288,7 +288,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       show('Hausverbot bis nächsten Sonntag', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
       return
     }
-    if (!honour('mass', run, 'Fünf Pointen. Kein einziger Überlebender im Publikum.')) return
+    if (!honour('mass', run, 'Fünf Prüfungen. Deine eigene Trauerfeier ist vorbei.')) return
     bag.drop('censer', censerSpot)
     tell('Weihrauchfass', 'Unter der Kuppel liegt ein Weihrauchfass. Mit E aufheben. Sein Rauch bremst die Infizierten.', 8)
     queue.push(

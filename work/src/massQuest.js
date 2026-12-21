@@ -83,6 +83,7 @@ export function massMission({ player, game, chime, cry, random, open, done }) {
     congregation = []
     duck = 0
     player.sneaking = false
+    player.aisle = null
   }
   function signal(kind, value) {
     if (kind === 'sound') return chime(value)
@@ -94,9 +95,10 @@ export function massMission({ player, game, chime, cry, random, open, done }) {
       return
     }
     player.sneaking = value === 'sneak'
+    player.aisle = player.sneaking ? run.hazards : null
     if (value === 'intro') {
       standInChurch(player, aisleStart, Math.PI / 2)
-      player.pitch = -0.155
+      player.pitch = -0.33
     }
     if (value === 'ascent') {
       origin = { ...player.church, yaw: player.yaw + church.angle, pitch: player.pitch }
@@ -104,16 +106,30 @@ export function massMission({ player, game, chime, cry, random, open, done }) {
       player.v.setScalar(0)
       game.hold(false)
     }
-    if (value === 'blackout') {
+    if (value === 'scare') {
+      game.besiege(true)
+      game.aboard = deck
+      speaker = game.board(deck, pulpit.x, pulpit.z, 3, { mesmer: true, yaw: church.angle + Math.atan2(8.5, -5.98) })
+    }
+    if (value === 'blackout' || value === 'cut') {
       line = null
       game.dismiss()
       congregation = []
-      speaker = deck = null
+      speaker = null
+      if (value === 'cut') deck = null
     }
   }
 
   function animate(dt) {
     if (!speaker) return
+    if (run?.phase === 'scare') {
+      // The same Mesmer lunges into the microphone from the dark.
+      const d = mix(1.32, 0.605, smooth(run.age / 0.19)) + 0.055 * smooth((run.age - 0.35) / 0.6)
+      onFloor(speaker.p, pulpit.x - 0.818 * d, pulpit.z + 0.576 * d, 3.835)
+      speaker.gesture = 'growl'
+      speaker.lookUp = 0.2
+      return
+    }
     const alarm = run?.phase === 'uproar'
     const expelled = alarm && !run.atPulpit
     const up = run?.atPulpit || alarm
@@ -200,6 +216,7 @@ export function massMission({ player, game, chime, cry, random, open, done }) {
       l.z = mix(l.z, -1.4, f)
       l.y = mix(l.y, 2.32, f)
     }
+    if (run.phase === 'scare') l.y = p.y - 0.64
     if (run.phase === 'uproar') l.z += 0.1 * Math.sin(64 * run.age)
     return { p, l }
   }
@@ -283,7 +300,7 @@ export function massMission({ player, game, chime, cry, random, open, done }) {
       if (run.phase === 'intro') return 'Du stehst unter der Orgel. Vorne wartet der Mesmer.'
       if (run.phase === 'uproar')
         return run.atPulpit ? 'Die Gemeinde hat genug.' : 'Drei Geräusche. Der Mesmer wirft dich raus.'
-      if (run.sneaking) return 'Zum goldenen Kreis im Mittelgang. Geh leise und meide Flaschen und lose Dielen.'
+      if (run.sneaking) return 'Bleib im Mittelgang. Schleiche um die Möbel bis zum goldenen Kreis.'
       return 'Übernimm die Sonntagspredigt auf der Kanzel.'
     },
     get organ() {
