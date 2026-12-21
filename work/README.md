@@ -2,29 +2,27 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-## Wer ist im Sarg? am 21. Dezember 2026
+## Ruhe bitte! Der Gottesdienst läuft. · 21. Dezember 2026
 
-Ersetzt die «Letzte Messe» vom 20. Dezember. `src/messe.js` und der Mesmer sind entfernt.
+Die zweiteilige Mission ersetzt «Wer ist im Sarg?». Die erste Mission behält die Kennung `mass`. Im Feld hinter dem Nordportal kann ein vorhandener Spielstand mit Medaille die Mission über E erneut starten. Die Belohnung wird nur beim ersten Erfolg ausgelegt. Für eine bessere Medaille zahlt `honour` die Differenz aus.
 
 | Datei | Aufgabe |
 | --- | --- |
-| `src/cathedralPlan.js` | Grundriss im eigenen Rahmen der Kirche, Kerzen, Bänke, Sarg, sechs Nagellöcher, Namensschild, Staffelei, Kerzenständer, Hindernisse, Bewegung, Türen, Wegsuche, Sichtlinien |
-| `src/coffin.js` | Regeln ohne Darstellung: Nägel mit Tiefe, Schläge, Deckeldruck, Vorzeichen in zufälliger Reihenfolge, Dunkelheit, Orgelzeit, Flüstern, Medaillen |
-| `src/massQuest.js` | Mission: Gemeinde, Sichtkegel und Spiegel, Erstarren, Schleichen zum Sarg, Nägel ziehen und aufheben, Zielen und Hämmern, Deckel halten, Kamerafahrt zum Schreck, der Tote, Hinweise, Ziel für den Pfeil |
-| `src/nave.js` | Raumhülle, Fresken, Fenster, Materialien, Schatten, zehn dynamische Lichtquellen, angenähertes Licht der Wandlampen, `gloom` für den Stromausfall |
-| `src/rococo.js` | Pfeiler, Rundbogenrahmen, Medaillons, Orgelempore, Kanzel, Altar, Beichtstuhlaufsätze und Kirchenbänke |
-| `src/naveModels.js` | Flammen, Ewiges Licht, Kryptalicht, Sarg mit Gestell, Deckel, Nägeln und Lichtspalt, Kranz, Kerzenständer, Totenbild mit `Reflector`, Gestalt im Spiegel, der Tote für den Schreck, Licht für die Figuren, Nordportal draussen |
-| `src/infectedModels.js` | `corpse()` für Leichen ausserhalb des Figurenpools, `burial()` mit Leichenhemd und Handschuhen, `statue` friert die Pose ein |
-| `src/censer.js` | Weihrauchfass als Fund, in der Hand und als Rauch um getroffene Infizierte |
-| `src/organ.js` | Orgel mit Web Audio: eigener Choral in d-Moll und Wagners Brautchor von 1850 (gemeinfrei), vier Register, Tremulant, Hall. Mit der Abnutzung fallen Töne aus |
+| `src/cathedralPlan.js` | Koordinaten, Tür, Startfeld, Sitzplätze, Bankreihen, Kollisionen und Sichtlinien |
+| `src/service.js` | Zustände, Spielzeit, Eingaben, Lärm, sechs Hindernisse, drei Zwischenfälle im Gang und fünf auf der Kanzel, Fehler, Wiederholung und Medaillen |
+| `src/sermons.js` | 30 Fragen. Im Textbestand steht das richtige Ende zuerst. Die Mission mischt Fragen und Antworttasten separat und zieht ohne Zurücklegen. |
+| `src/massQuest.js` | Verbindung zu Spiel, Kamera und Ton, Sitzplan für 40 Gäste, Mesmer, Aufstehen, Gedränge, Klettern und Rückkehr zur Rotunde |
+| `src/nave.js`, `src/rococo.js`, `src/naveModels.js` | Kirchenraum, Flammen, Dielen, Flaschen, Zielkreis, Mikrofon, fliegendes Gesangbuch, Protokoll und Licht bei Lärm und Stromausfall |
+| `src/infectedModels.js`, `src/infectedMotion.js` | Kleidung des Mesmers, Blickrichtung, Gesten und Bewegungen der Gemeinde |
+| `src/servicePanel.js`, `src/hud.js`, `src/map.js` | Spielhinweise, Untertitel, Reaktionszeit, Tasten und Orientierung im Gang |
+| `src/sound.js`, `src/organ.js`, `src/radio.js` | Orgel, Herzschlag, Applaus, Störungen und zwei getrennte Abspieler für Funk und Kirche |
+| `src/mesmer.js`, `assets/mesmer.bin` | Texte, Zeitbereiche, 15 vorbereitete Sprachclips und ein mehrstimmiges Amen |
 
-**Sehen.** `seen()` prüft einen Kegel von `view.wide` × `view.high` Radiant und die Sichtlinie. Im Dunkeln zählt nur der engere Kegel der Taschenlampe (`view.torch`) oder Nähe unter 1,6 m. Wer gesehen wird, bekommt `statue`. `infectedModels.js` überspringt dann die Pose, die Figur bleibt mitten in der Bewegung stehen. Das Totenbild zählt als zweites Auge, sobald es spiegelt.
+**Ablauf.** `service(random, emit)` erhält Simulationszeit und Position in Kirchenkoordinaten. Das Intro startet unter der Empore bei x = −42,65 m. Beim Schleichen begrenzt `motion.js` das Gehtempo auf 0,82 m/s. Drei Lärmfehler führen zum Portal. Beim goldenen Kreis übernimmt `mass.scene` die Kamera. Die Bewegung auf die Kanzel dauert 5,6 s. Pro Frage gibt es 1,35 s zum Lesen und 4 s für die Antwort. Pro richtiger Antwort folgt ein Zwischenfall. Fehler aus beiden Arten von Aufgaben zählen auf der Kanzel zusammen. Nach drei Fehlern wiederholt E nur die Predigt. Q bricht ab. Nach fünf richtigen Antworten und dem letzten Zwischenfall folgen das gemeinsame Amen, drei Sekunden Dunkelheit, die leere Kirche, das Protokoll und das Flüstern. `game.dismiss()` entfernt beim Stromausfall die Gäste. Der Fortschritt innerhalb des Versuchs bleibt im Arbeitsspeicher.
 
-**Spiegel.** Das Glas ist ein `Reflector` aus `three/addons`. Die Gestalt hinter dem Spieler (`corpse(root, 5)`) ist nur während `onBeforeRender` des Glases sichtbar und rückt mit jedem Blick näher. Sie erscheint deshalb nur im Spiegel.
+**Sprache.** Die Mesmerstimme stammt wie der Funk aus Piper 1.9.2 mit [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium). Die Modellkarte nennt den [Thorsten-Datensatz](https://github.com/thorstenMueller/Thorsten-Voice) unter CC0. Die Eingabe wurde lautlich an die Mundart angenähert. Hall, das gedoppelte Flüstern und der Chor sind vorab eingerechnet. Das Spiel lädt lokal eine zlib-komprimierte Mono-WAV-Datei mit 16 kHz und 16 Bit. Start und Länge in `remarks` zählen Samples ab Beginn der Audiodaten. `receiver` spielt den Bereich zur sichtbaren Zeile, senkt dabei die Umgebung ab und berücksichtigt Pause und Stummschaltung. Die Untertitel funktionieren auch ohne Ton. Zum Mitsingen ist nur eine Taste nötig.
 
-**Schreck.** Nach «Lesen» am Namensschild übernimmt `quest.mass.scene` die Kamera (`film()` in `main.js`, HUD über die Klasse `cinema` aus). Bei `scare.burst` springt der Deckel weg, der Tote richtet sich direkt vor die Kamera auf, `#scare` blitzt weiss und dann schwarz. Danach kommt der Tote als Gegner mit `leben.toter`.
-
-**Schwierigkeit.** Simulierte Testspieler, die sich alle 2,6 s umschauen, den Deckel halten und sich wehren, gewinnen in rund 50 s ohne Treffer. Wer nur hämmert, verliert nach rund 30 s. Stellgrössen: `hammer`, `lid`, `dirge`, `omenAt` in `coffin.js` und `stalk`, `view`, `scare` in `massQuest.js`.
+**Prüfung.** Der letzte Block von `check.mjs` prüft die Clipgrenzen, die Fragen, den Weg im echten Grundriss, die Reaktionen, den Kanzel-Neustart, das Finale und die gespeicherte Belohnung. Im Desktop-Browser wurden Web- und Offline-Prüfkopien mit vorgegebenen Positionen und beschleunigter Zeit kontrolliert.
 
 ### Innenraum und Bildquellen vom 20. Dezember 2026
 
@@ -46,11 +44,11 @@ Die Dateien sind verkleinerte Fassungen der Fotos. Das Spiel verwendet Ausschnit
 
 **Rahmen.** Die Kirche hat ein eigenes Koordinatensystem: Ursprung unter der Kuppel, x nach Osten zum Chor, z nach Süden, gedreht um `church.angle` (0,31). `churchXY` rechnet Stadt in Kirche um, `inCity` zurück. `player.p` bleibt in Stadtkoordinaten, `player.church` hält die Lage im Raum. Die Bühne der Szene ist um `−church.angle` gedreht und um die Bodenhöhe 24,72 m gesenkt, damit die Figuren in Stadtkoordinaten bleiben können.
 
-**Licht.** Draussen sichtbare Modelle, die nach `mist()` entstehen, brauchen `haze.attach(root)`, sonst bleiben Lambert-Materialien unsichtbar. Das Nordportal hängt deshalb über `drawPortal(..., haze.attach)`. Die Figuren drinnen bekommen ein Halbkugellicht, die drei nächsten Flammen, die Flamme in der Hand und die Taschenlampe.
+**Licht.** Draussen sichtbare Modelle, die nach `mist()` entstehen, brauchen `haze.attach(root)`, sonst bleiben Lambert-Materialien unsichtbar. Das Nordportal hängt deshalb über `drawPortal(..., haze.attach)`. Die Figuren drinnen bekommen ein Halbkugellicht, die drei nächsten Flammen, das Licht am Zielkreis oder an der Kanzel und beim Gehen die Taschenlampe.
 
 **Reihenfolge.** Die Kathedrale steht vor dem Bratwurst-Alarm. Spielstände mit Grill-Medaille überspringen sie zunächst und führen nach der GBS in die Kathedrale. Das Leuchtfeld auf dem Marktplatz bleibt dunkel, solange weder Kathedrale noch Grill geschafft sind. Die Medaille heisst intern weiter `mass`.
 
-**Waffe und Rad.** `waffen.json` hat neu `weihrauchfass`, `rauch` (Dauer, Anteil des Tempos) und `leben.toter` (bis 20. Dezember `leben.mesmer`). Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte bleibt leer.
+**Waffe und Rad.** `waffen.json` enthält `weihrauchfass` und `rauch` (Dauer und Anteil des Tempos). `leben.toter` bleibt aus Kompatibilitätsgründen im Schema, spielt aber beim Gottesdienst keine Rolle. Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte bleibt leer.
 
 ## Funk und Durchsagen am 20. Dezember 2026
 

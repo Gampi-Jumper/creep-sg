@@ -2,9 +2,9 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**20. Dezember 2026 · Innenraum der Kathedrale.** Vom Mittelgang aus siehst du die Westorgel über der Empore, rechts die vergoldete Kanzel. Auf den Gewölben und in der Kuppel sind die echten St. Galler Deckengemälde zu sehen. Durch die hohen Fenster fällt kaltes Mondlicht auf die Steinplatten. An den Pfeilern leuchten einzelne warme Lampen. Die sieben Kerzen brennen an den gewohnten Orten und gehen bei der Mission «Wer ist im Sarg?» auch einmal alle zugleich aus.
+**21. Dezember 2026 · Ruhe bitte! Der Gottesdienst läuft.** Du kommst zu spät. Vierzig Infizierte sitzen in den Bänken. Ausgerechnet jetzt ruft Mama an. Schleich dich bis zum Mesmer durch und übernimm oben auf der Kanzel die Predigt. Die erste Mission ersetzt «Wer ist im Sarg?». Der Mesmer hat 15 vertonte Sprüche, die Gemeinde ein gemeinsames «Amen».
 
-**21. Dezember 2026 · Wer ist im Sarg?** Statt Kerzen anzuzünden, nagelst du einen Sarg zu. In der Rotunde steht ein geschlossener Sarg, und darin klopft jemand. Schlag mit **E** gedrückt sechs Nägel in den Deckel, bevor die Orgel nach 2 Minuten 50 Sekunden verstummt. Die Trauergemeinde steht nach und nach auf. Sie bewegt sich nur, wenn du nicht hinsiehst, und zieht dir die Nägel wieder heraus. Drückt der Deckel von innen, hältst du ihn mit der rechten Maustaste zu. Unterwegs spiegelt das Totenbild, alle Kerzen gehen aus, und die Orgel spielt den Hochzeitsmarsch. Am Ende liest du das Namensschild, dann richtet sich der Tote auf. Er trägt deine Handschuhe. Der Mesmer und die sieben Kerzen der «Letzten Messe» sind entfernt. Als Belohnung gibt es weiterhin das Weihrauchfass, und das Inventarrad hat acht Plätze.
+**20. Dezember 2026 · Innenraum der Kathedrale.** Vom Mittelgang aus siehst du die Westorgel über der Empore, rechts die vergoldete Kanzel. Auf den Gewölben und in der Kuppel sind die echten St. Galler Deckengemälde zu sehen. Durch die hohen Fenster fällt kaltes Mondlicht auf die Steinplatten. An den Pfeilern leuchten einzelne warme Lampen. Die sieben Kerzen beleuchten den Weg durch die Kirche.
 
 **20. Dezember 2026 · Schläge passen zur Reichweite.** Der Hartschalenkoffer schwingt nicht mehr weit nach vorne, sondern kurz und wuchtig vor dem Körper und sinkt danach schwer ab. Der Massstab kommt von oben über die Schulter und schiesst am gestreckten Arm nach vorne, dazu machst du einen kleinen Ausfallschritt. Beide Bewegungen richten sich nach der Reichweite in [work/waffen.json](work/waffen.json). Zurzeit sind das 2,2 m beim Koffer und 3,6 m beim Massstab.
 
@@ -122,19 +122,19 @@ Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem
 
 Geh nach dem Betreten der Kathedrale rechts ins Langhaus. Zwischen den beiden Bankblöcken blickst du direkt zur Orgel. Wenn du dich umdrehst, siehst du durch die Rotunde zum Hochaltar. Die Empore, die Pfeifentürme, die Kanzel mit Schalldeckel und die geschnitzten Bankwangen sind räumlich modelliert. Fotos aus der St. Galler Kathedrale liefern die Feindetails. Die Quellen stehen in der [technischen Dokumentation](work/README.md).
 
-### Wer ist im Sarg?
+### Ruhe bitte! Der Gottesdienst läuft.
 
-[Nordportal](outputs/Nachtfall-Nordportal.jpg) · [Der Sarg](outputs/Nachtfall-Sarg.jpg) · [Das Totenbild](outputs/Nachtfall-Totenbild.jpg) · [Alle Kerzen aus](outputs/Nachtfall-Stromausfall.jpg) · [Er ist wach](outputs/Nachtfall-Schreck.jpg) · [Orgelempore](outputs/Nachtfall-Orgelempore.jpg) · [Weihrauchfass](outputs/Nachtfall-Weihrauchfass.jpg)
+[Mittelgang](outputs/Nachtfall-Mittelgang.jpg) · [Die erste Frage](outputs/Nachtfall-Predigt.jpg) · [Besuch auf der Kanzel](outputs/Nachtfall-Kanzel.jpg)
 
-Die erste Mission. Vom Klosterplatz zeigt der Pfeil zum Nordportal der Kathedrale. Geh mit **E** hinein. Gleich hinter dem Portal liegt das Leuchtfeld. Unter der Kuppel steht ein Sarg auf seinem Gestell, mit vier Kerzenständern, einem Kranz und einem Totenbild auf der Staffelei. In den Bänken sitzt die Trauergemeinde. Aus dem Sarg klopft es.
+Folge nach dem Erwachen dem Pfeil zum Nordportal der Kathedrale. Geh mit **E** hinein, tritt ins Leuchtfeld hinter dem Portal und starte mit **E**. Du kannst mit leeren Händen antreten. Hast du die frühere Kathedralenmission bereits geschafft, wählst du auf dem Feld zuerst mit **E** «Wiederholen». Deine Medaille und das Weihrauchfass bleiben erhalten.
 
-Schau auf einen der sechs Nägel im Deckel und halte **E**. Nach fünf Schlägen sitzt er. Die Orgel spielt 2 Minuten 50 Sekunden lang. Bis dahin müssen alle sechs Nägel sitzen. Jeder Nagel weckt jemanden aus der Gemeinde. Wer steht, erstarrt, solange du hinschaust, und kommt näher, sobald du dich abwendest. Am Sarg zieht er einen Nagel heraus und wirft ihn auf den Boden. Heb ihn mit **E** auf und schlag ihn wieder ein. Kommt dir einer zu nahe, ohne dass du hinsiehst, greift er an.
+**I · Unter der Orgel.** Geh mit **WASD** zum goldenen Kreis vor der ersten Bank. Du schleichst automatisch. Achte auf die rot markierten Flaschen und losen Dielen. Drücke **E** beim Handyklingeln, tippe die **Leertaste** beim Niesreiz an und halte sie bei Schluckauf gedrückt. Auch Rennen macht Lärm. Beim dritten Geräusch stürmt die Gemeinde in den Gang und du landest wieder am Portal.
 
-Knarrt der Deckel, drückt jemand von innen. Dann stellst du dich an den Sarg, schaust darauf und hältst die rechte Maustaste. Sonst springt ein Nagel heraus. Ab dem zweiten Nagel geschieht in zufälliger Reihenfolge Folgendes: Das Glas des Totenbilds spiegelt, und hinter dir steht jemand, der sich nur dort zeigt. Alle Kerzen gehen aus, und nur die Taschenlampe (**F**) zeigt die Gemeinde. Die Orgel spielt den Hochzeitsmarsch, und aus dem Sarg sagt jemand «Ja, ich will.» Beim fünften Nagel steht die ganze Gemeinde auf.
+**II · Die Sonntagspredigt.** Vorne schickt dich der Mesmer direkt auf die Kanzel. Du hast vier Sekunden, um mit **1**, **2** oder **3** die passende Antwort zu wählen. Fünf Treffer aus 30 wechselnden Fragen bringen dich bis zum gemeinsamen Amen. Nach jeder richtigen Antwort passiert etwas. Schalte das pfeifende Mikrofon ab, wecke den Schläfer, duck dich unter dem Gesangbuch, triff den Einsatz im Chor oder verscheuche den ungebetenen Gast auf der Kanzel. Die jeweilige Taste erscheint im Bild. Beim Gesang zählt der goldene Bereich. Dein Mikrofon bleibt aus.
 
-Sitzen alle sechs, bricht die Orgel ab. Lies am Kopfende das Namensschild. Dann folgt ein Schreckmoment, und der Tote kämpft. Verlässt du die Kirche, verlierst du gegen die Gemeinde oder verstummt die Orgel, versuchst du es im Leuchtfeld erneut.
+Drei Fehler bei der Predigt oder ihren Zwischenfällen? Mit **E** versuchst du es direkt auf der Kanzel erneut, mit **Q** gehst du zum Ausgang. Nach dem letzten Amen erfährst du mehr über SG/01. Unter der Kuppel wartet das Weihrauchfass. Danach führt der nächste Auftrag zum Marktplatz.
 
-Danach liegt unter der Kuppel das Weihrauchfass. Es trifft bis zu sechs Infizierte rundherum mit halber Kraft, und sein Rauch macht sie vier Sekunden lang langsamer. Die Krypta hinter dem Hochaltar bleibt verschlossen, unter der Tür dringt kaltes blaues Licht hervor. Spielstände von früher spielen erst die anderen Missionen weiter und führen danach in die Kathedrale.
+Für Gold musst du beide Teile fehlerfrei schaffen. Ein oder zwei Fehler insgesamt bringen Silber. Ab drei Fehlern insgesamt oder nach einem Neustart auf der Kanzel gibt es Bronze. Beim erneuten Durchspielen zählt deine beste Medaille. Für eine Verbesserung erhältst du die Differenz in Franken.
 
 ### Ruhe im Schulzimmer!
 
@@ -390,7 +390,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen, Reaktion auf Treffer und berechnetem Fallen, bei dem jeder anders liegen bleibt. |
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
-| Missionen | Wer ist im Sarg? in der Kathedrale, Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
+| Missionen | Ruhe bitte! in der Kathedrale, Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 54 Automaten mit je 20 Fächern, davon 5 bis 7 gefüllt, neun Artikeln und klemmender Ausgabe. Gekauftes bleibt auch nach dem Laden weg. |
 | Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
@@ -398,7 +398,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Inventar | Acht Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass, eines bleibt frei. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Das Weihrauchfass trifft rundherum schwach und bremst mit Rauch. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zur Orgel in der Kathedrale und weiter zum Rauch über dem Marktplatz. |
-| Kathedrale innen | Rotunde und Gewölbe mit St. Galler Fresken, Langhaus, Rundbogenfenster, Stuckpfeiler, Kanzel, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Westempore mit Pfeifenorgel, Beichtstühle, 16 Reihen Holzbänke, Kerzen, Ewiges Licht, Sarg mit Totenbild als spiegelndem Glas, verschlossene Krypta. Eigene Orgelmusik mit Trauerchoral und Hochzeitsmarsch. |
+| Kathedrale innen | Rotunde und Gewölbe mit St. Galler Fresken, Langhaus, Rundbogenfenster, Stuckpfeiler, Kanzel, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Westempore mit Pfeifenorgel, Beichtstühle, 16 Reihen Holzbänke, Kerzen, Ewiges Licht, verschlossene Krypta. Eigene Orgelmusik, Mesmer, vierzig Gäste und Kanzel mit Mikrofon. |
 | Stiftsbezirk | Klosterplatz und modellierte Kathedrale mit Türmen und texturierter Ostfassade. |
 | Fahrgäste | Einstieg an den offenen Türen, Mitfahrt in der Egoperspektive, Haltestellenanzeige, vorgemerkter oder manueller Ausstieg. |
 | Schienennetz | Rund 54,4 km Gleisachsen an der Oberfläche und auf Brücken ausserhalb der bisherigen Tramstrecke. Weitere 3,8 km Tunnelverlauf auf der Karte. |
@@ -413,7 +413,8 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 ## Steuerung
 
 - **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
-- **1** bis **4** isst den Artikel vom jeweiligen Platz im Proviantbeutel.
+- **1** bis **4** wählt ausserhalb des Gottesdienstes den jeweiligen Artikel im Proviantbeutel.
+- In der Kathedrale beantwortest du die Predigtfragen mit **1 / 2 / 3**. **E** und **Leertaste** lösen die eingeblendeten Aktionen aus. Inventarrad und Kampf ruhen während der Mission.
 - **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
@@ -424,7 +425,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Waffen selbst einstellen
 
-Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers, der Rauch des Weihrauchfasses (Dauer in Sekunden und Anteil des Tempos) und die Leben der Infizierten, von SG/02, vom Lehrer und vom Toten aus dem Sarg (`toter`, früher `mesmer`). Infizierte haben 3 Leben.
+Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers, der Rauch des Weihrauchfasses (Dauer in Sekunden und Anteil des Tempos) und die Leben der Infizierten, von SG/02, vom Lehrer. Infizierte haben 3 Leben. Der ältere Wert `toter` hat in der neuen Kathedralenmission keine Wirkung.
 
 1. Datei auf [GitHub](https://github.com/Gampi-Jumper/creep-sg/edit/main/work/waffen.json) öffnen, nur die Zahlen ändern, Kommastellen mit Punkt schreiben.
 2. Mit «Commit changes» auf `main` speichern. Cloudflare baut das Spiel neu, nach etwa einer Minute gilt der neue Wert online.
@@ -435,7 +436,7 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 
 - Die Stimmen sind vorab synthetisiert. Gewöhnliche Meldungen, Aufgaben und Einblendungen in der Bildmitte bleiben Text. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
 
-- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in die Kathedrale nur bis «Wer ist im Sarg?». Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
+- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in der Kathedrale spielt eine eigene Gemeinde bei «Ruhe bitte!» mit. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
@@ -457,10 +458,13 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
 - Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
-- Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Sarg, Totenbild, Gemeinde und Orgelmusik sind erfunden.
+- Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Der Gottesdienst und die Gemeinde sind erfunden. Die Kanzel ist nur im zweiten Teil der Mission zugänglich.
+- Der Mesmer spricht mit einer synthetischen deutschen Stimme. Die Aussprache ist der St. Galler Mundart angenähert. Die 40 Gäste teilen sich acht Gesichter. Der zweite Versuch auf der Kanzel gilt für die laufende Partie und wird beim Neuladen nicht gespeichert.
 - Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+21. Dezember 2026 · «Ruhe bitte!» Beide Builds, `npm test` und `git diff --check` bestanden. Geprüft wurden die Sprachdatei und alle 16 Clipbereiche, die 30 Fragen, ein durchgehender leiser Weg zwischen den Bänken, drei Geräusche, Zeitablauf und Fehlantworten, der zweite Versuch, acht Zwischenfälle, das Finale, die Belohnung und die Wiederholung aus einem vorhandenen Spielstand. In Brave liefen geführte Desktop-Prüfkopien mit Tasten, gesetzten Positionen und beschleunigter Spielzeit bis Silber im Web-Build und bis Bronze nach einem Neustart in der Offline-Datei. Tonwiedergabe, Schleichweg, Kanzel, Lesbarkeit des Protokolls und Rauswurf kontrolliert. Ein freier Echtzeitdurchlauf zur Beurteilung der Schwierigkeit steht aus.
 
 21. Dezember 2026 · Erstarrte Trauergäste fallen beim Tod um. Vorher blieb die Figur stehen, bis sie verschwand, obwohl man sie nicht mehr treffen konnte. `npm test` mit neuer Prüfung dafür, beide Builds und `git diff --check` bestanden. In einer lokalen Prüfkopie in Brave angeschaut: Der Getroffene bricht zusammen.
 
@@ -572,7 +576,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die Mission «Wer ist im Sarg?» in der Kathedrale statt der «Letzten Messe», den überarbeiteten Kirchenraum, das Weihrauchfass und dem Inventarrad mit acht Plätzen, die vertonten Funksprüche und Bahnhofsdurchsagen, die neuen Automaten mit Fächern und Proviantbeutel, die Mission «Ruhe im Schulzimmer!» mit dem Massstab, die Mission «Billettkontrolle» mit dem Nothammer, die Infizierten und den Auftragspfeil auf der Mini-Map, die Mission «Anschluss verpasst» mit dem Hartschalenkoffer, die aufgenommenen Laute der Infizierten, die Anzeigen über den Würsten, die Stadt ohne Regen, den Bratwurst-Alarm mit Grillzange, Franken und Automaten, die neuen Brücken und Tunnelportale, die Details in den Quartieren, das Blocken, die zufällig verteilten Infizierten, die schrittweise aufgedeckte Stadtkarte, den Launcher und die Spielstände. Die Touch-Steuerung und die Handy-Layouts sind entfernt. Offen ist eine Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten «Ruhe bitte!» mit der vertonten Predigtbegleitung. Die vorherige Sargmission ist abgelöst. Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde für das Zeitgefühl bei den Fragen und die Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

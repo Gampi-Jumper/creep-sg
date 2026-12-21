@@ -11,7 +11,7 @@ Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Pri
   - [x] Auf dem Marktplatz: Bratwurst-Alarm (19. Dezember 2026)
   - [x] In einem fahrenden Tram: Billettkontrolle (20. Dezember 2026)
   - [x] In der Aula der GBS: Ruhe im Schulzimmer! (20. Dezember 2026)
-  - [x] In der Kathedrale als erste Mission überhaupt: «Wer ist im Sarg?» mit Sarg zunageln, Trauergemeinde, die nur ungesehen näher kommt, Deckeldruck, spiegelndem Totenbild, Stromausfall, Hochzeitsmarsch und Schreckmoment. Ersetzt die «Letzte Messe» mit Kerzen und Mesmer, die zu lang und zu gleichförmig war (Wunsch vom 20. Dezember 2026, umgesetzt am 21. Dezember 2026)
+  - [x] Erste Mission in der Kathedrale «Ruhe bitte! Der Gottesdienst läuft.» Unter der Orgel beginnen, an 40 Infizierten vorbeischleichen und direkt auf der Kanzel die Predigt übernehmen. 30 wechselnde Fragen, acht Zwischenfälle, vertonter Mesmer, gemeinsames Amen und ein Hinweis auf SG/01 (21. Dezember 2026).
   - [ ] Idee, nicht beauftragt: Im Stadion «Nachspielzeit», erreichbar mit einem Extrabus ab der GBS, Belohnung Megafon (20. Dezember 2026)
   - [ ] Idee, nicht beauftragt: Abschluss der Geschichte mit SG/03 in der Krypta der Kathedrale, «Rückfahrt nicht vorgesehen» (20. Dezember 2026)
 - [ ] **Belohnungen für weitere Missionen.** Nach jedem geschafften Minispiel liegt eine zusätzliche Waffe am Boden, Münzen gibt es automatisch. Bei allen fünf Missionen umgesetzt. Das Inventarrad hat acht Plätze, der achte ist für das Megafon aus dem Stadion vorgesehen. (20. Dezember 2026)
@@ -22,14 +22,14 @@ Reihenfolge der Ideen: Kathedrale (umgesetzt), dann Stadion mit Extrabus, dann F
 
 | Wunsch | Schon spielbar | Noch offen |
 | --- | --- | --- |
-| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, «Wer ist im Sarg?» in der Kathedrale mit dem Namensschild SG/01, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
-| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Weihrauchfass nach «Wer ist im Sarg?», Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Massstab nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Ein Platz im Rad ist noch frei. |
+| Herausfinden, was mit St. Gallen passiert ist | Erwachen in der Kapsel am Klosterplatz, «Ruhe bitte!» mit dem Evakuierungsprotokoll SG/01 in der Kathedrale, Bratwurst-Alarm, erster Funkspruch, Anschluss verpasst mit dem eigenen Koffer, Billettkontrolle mit SG/02, Ruhe im Schulzimmer mit dem Bauplan, freie Erkundung | Fortsetzung und Abschluss der Suche nach der Ursache |
+| Weitere Fundstücke und Waffen in der Stadt | Baseballschläger vor der Kapsel, Weihrauchfass nach «Ruhe bitte!», Grillzange nach dem Bratwurst-Alarm, Hartschalenkoffer nach Anschluss verpasst, Nothammer nach der Billettkontrolle, Massstab nach Ruhe im Schulzimmer, Aufheben, Ausrüsten und Verstauen im runden Inventar | Weitere Gegenstände und Fundorte in der Stadt. Ein Platz im Rad ist noch frei. |
 | St. Gallen im Massstab 1:1 erkunden | Stadtgebiet, Strassen, Gebäude, Bahnlinien, Gartengrenzen, Mauern, Treppen, Brücken, Tunnelportale und ausgewählte begehbare Orte | Ortsgenauigkeit an steilen Wegen und verzweigten Übergängen verbessern. Bahnhof, GBS, Stadion und Shopping Arena weiter mit Vorlagen abgleichen. Offene Prüfungen stehen in der [README](README.md#laufende-arbeiten-und-offene-punkte). |
 
 ## Bereits umgesetzt
 
-- [x] Fehler behoben: Trauergäste, die im erstarrten Zustand sterben, fallen sofort um statt stehen zu bleiben (21. Dezember 2026).
-- [x] «Wer ist im Sarg?» statt «Letzte Messe»: psychologischer Horror mit Erstarren unter Blick, Spiegel, Dunkelheit und einem Jumpscare. `leben.mesmer` heisst jetzt `leben.toter` (21. Dezember 2026).
+- [x] «Ruhe bitte!» ersetzt «Wer ist im Sarg?». Schleichweg und Predigt gehen direkt ineinander über. Bei einem zweiten Versuch kann man auf der Kanzel weitermachen. Die bisherige Kathedralenmedaille bleibt gültig (21. Dezember 2026).
+- [x] Frühere Sargmission, inzwischen abgelöst. Trauergäste fielen nach der Korrektur auch aus der Erstarrung heraus um (21. Dezember 2026).
 - [x] Innenraum der Kathedrale nach Fotovorlage mit echten St. Galler Fresken, gestaffelter Westorgel, vergoldeter Kanzel, Stuckpfeilern, Rundbogenfenstern, Holzbankreihen, Beichtstühlen, Hochaltar und nächtlichem Licht (20. Dezember 2026).
 - [x] Weihrauchfass als Waffe: trifft bis zu sechs rundherum schwach, Rauch verlangsamt sie (20. Dezember 2026).
 - [x] Inventarrad mit acht Plätzen (20. Dezember 2026).

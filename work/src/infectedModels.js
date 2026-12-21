@@ -454,26 +454,20 @@ function dress(model) {
   return model
 }
 
-// The dead from the coffin: a white shroud over the clothes, and on the hands the
-// same worn work gloves the player wears.
-function burial(model) {
-  const { pelvis, chest, arms } = model
-  const linen = new T.MeshLambertMaterial({ color: 0xcfc8b8, emissive: 0x141210 })
-  const shroud = mesh(pelvis, new T.CylinderGeometry(0.2, 0.3, 0.9, 18, 1, true), linen, 0, -0.38, 0)
-  shroud.material.side = T.DoubleSide
-  mesh(chest, new T.CylinderGeometry(0.175, 0.205, 0.44, 16), linen, 0, 0.22, -0.01)
-  const leather = new T.MeshLambertMaterial({ color: 0x5a3a22, emissive: 0x0c0704 })
-  for (const { hand } of arms) hand.traverse((part) => part.isMesh && (part.material = leather))
-  return model
-}
-// A body for scripted scenes, posed by hand: the one in the coffin.
-export function corpse(parent, faces, kind = 3) {
-  const model = burial(character(parent, faces, kind, textile(631, true), new T.MeshBasicMaterial({ visible: false })))
-  model.pool.visible = false
-  model.root.traverse((part) => {
-    if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
-  })
-  return model
+// Faded cassock, collar, brass buttons, cross and the Mesmer's ring of keys.
+function verger({chest,pelvis}){
+  const cloth=new T.MeshLambertMaterial({color:0x282126,side:T.DoubleSide})
+  const linen=new T.MeshLambertMaterial({color:0xeee2bd,emissive:0x2b2421})
+  const brass=new T.MeshLambertMaterial({color:0xd4a156,emissive:0x392910})
+  mesh(pelvis,new T.CylinderGeometry(.22,.316,.86,16,1,true),cloth,0,-.336,0)
+  mesh(chest,new T.CylinderGeometry(.193,.211,.49,16),cloth,0,.239,0)
+  mesh(chest,new T.CylinderGeometry(.125,.139,.062,16),linen,0,.495,.025)
+  mesh(chest,new T.BoxGeometry(.079,.069,.067),linen,0,.465,.166)
+  mesh(chest,new T.BoxGeometry(.022,.128,.017),brass,0,.324,.209)
+  mesh(chest,new T.BoxGeometry(.079,.018,.02),brass,0,.348,.209)
+  for(let j=0;j<4;j++)mesh(chest,new T.SphereGeometry(.012,7,5),brass,0,.216-j*.056,.211)
+  mesh(pelvis,new T.TorusGeometry(.049,.007,5,14),brass,.15,-.008,.17)
+  for(let j=-1;j<=1;j++)mesh(pelvis,new T.BoxGeometry(.017,.116,.012),brass,.15+j*.025,-.099,.17).rotation.z=.25*j
 }
 
 // Limit the incident light, not the printed colours of fabric and skin.
@@ -504,7 +498,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   const floors = new Map()
-  const shape = (a) => (a.dead ? 10 : a.tutor ? 9 : a.kind)
+  const shape = (a) => (a.mesmer ? 10 : a.tutor ? 9 : a.kind)
   return (game, player, t) => {
     haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
     // Far down the tram the seats hide whoever sits there.
@@ -529,7 +523,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         built = true
         model = character(scene, faces, a.kind, dirt, shadow)
         if (a.tutor) dress(model)
-        if (a.dead) burial(model)
+        if (a.mesmer) verger(model)
         models.set(a, model)
         model.casters = []
         model.root.traverse((part) => {
@@ -545,9 +539,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         for (const part of model.casters) part.castShadow = !a.deck
       }
       if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
-      // Whoever is watched in the cathedral freezes mid-step, in the last pose.
-      if (!a.statue || !a.health || model.owner !== a) pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
-      model.owner = a
+      pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
     }
   }
 }

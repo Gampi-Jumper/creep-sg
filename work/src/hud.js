@@ -5,7 +5,7 @@ import { here, bank, stadiumRadius } from './arenaPlan.js'
 import { mallDoor, enterMall, mallLabel } from './mallPlan.js'
 import { schoolDoor, schoolLabel, useDoor } from './schoolPlan.js'
 import { churchDoor, churchLabel, useChurch } from './cathedralPlan.js'
-import { nails as nailCount } from './coffin.js'
+import { servicePanel } from './servicePanel.js'
 import { address } from './address'
 import { schoolXY } from './venuePlan.js'
 import { sites } from './sites'
@@ -62,7 +62,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     game.hold(false)
   }
   let noteUntil = 0
-  const wheel = inventoryWheel(bag, quest, () => !mode && !story.locked && !game.dying, (active, back) => {
+  const wheel = inventoryWheel(bag, quest, () => !mode && !story.locked && !game.dying && !quest.mass.run, (active, back) => {
     release()
     noteUntil = 0
     sound.pause(active || document.hidden)
@@ -225,12 +225,13 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !game.dying && !wheel.active && !cursorReleased)
+    if (!mode && !game.dying && !wheel.active && !cursorReleased && !quest.mass.locked)
       player.turn(e.movementX, e.movementY)
   }
   view.onmousedown = (e) => {
     if (mode || wheel.active || game.dying || (e.button !== 0 && e.button !== 2)) return
     if (!document.pointerLockElement) lockMouse()
+    if (quest.mass.run) return
     if (e.button) game.hold(true)
     else game.strike()
   }
@@ -248,8 +249,6 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     'ArrowRight',
     'ArrowUp',
     'ArrowDown',
-    // Held in the cathedral to drive a nail.
-    'KeyE',
   ])
   function rideAction() {
     if (mode === 'shop') return leave()
@@ -278,7 +277,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     } else if (!player.school && !player.mall && !player.church) interact(player)
     // Both hands stay on the trolley, and the keys stay pressed.
     if (quest.shop) return shopping()
-    if (!game.busy) release()
+    if (!game.busy && !quest.mass.run?.sneaking) release()
     view.focus({ preventScroll: true })
   }
   $('rideAction').onclick = rideAction
@@ -397,6 +396,14 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       return
     }
     const digit = !mode && /^(?:Digit|Numpad)([1-4])$/.exec(k)
+    if (!mode && quest.mass.run && (digit || k==='KeyQ' || k==='Space' || k==='KeyH')) {
+      e.preventDefault()
+      if (!e.repeat) {
+        if(k==='Space')player.keys.add(k)
+        quest.mass.run.key(k)
+      }
+      return
+    }
     if (digit) {
       e.preventDefault()
       if (!e.repeat) quest.eat(digit[1] - 1)
@@ -547,26 +554,14 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
           : '',
     )
   }
-  // The coffin in words, because the eyes are busy with the dark.
+  const drawService = servicePanel($, set)
   function massPanel(run, brief) {
-    const left = Math.ceil(run.clock), boss = run.phase === 'boss', still = run.phase === 'still' || run.phase === 'reveal'
-    const errand = quest.mass.errand
-    set('grillWave', brief ? 'So geht es' : boss ? 'Der Tote' : 'Nägel ' + run.count + '/' + nailCount)
-    set('grillLeft', brief || boss || still ? '' : errand)
-    set('grillScore', brief || boss || still ? '' : 'Orgel ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'))
-    $('grillScore').classList.toggle('tight', !brief && !still && left <= 30)
-    const busy = !brief && !boss && !still
-    const mood = !busy ? null
-      : run.lid === 'push' ? ['stop', 'Es drückt! Rechte Maustaste halten, am Sarg']
-        : run.lid === 'warn' ? ['wait', 'Der Deckel knarrt …']
-          : run.dark > 0 ? ['wait', player.lamp ? 'Dunkel. Leuchte sie an' : 'Dunkel! Taschenlampe mit F']
-            : quest.mass.behind > 0.35 ? ['wait', 'Hinter dir bewegt sich etwas'] : null
-    $('gaze').hidden = !mood
-    if (mood) {
-      if ($('gaze').className !== mood[0]) $('gaze').className = mood[0]
-      set('gaze', mood[1])
-    }
-    warn(quest.strayed ? 'Zurück in die Kirche!' : busy && left <= 20 ? 'Die Orgel verstummt bald!' : '')
+    $('grill').hidden = !brief
+    $('gaze').hidden = true
+    set('grillWave', 'Ruhe bitte! Der Gottesdienst läuft.')
+    set('grillLeft', '')
+    set('grillScore', '')
+    warn('')
   }
   function missionPanels(unseen) {
     const { run, banner } = quest
@@ -632,6 +627,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       t = time
       vitals()
       missionPanels(unseen)
+      if (quest.mass.run) $('hud').hidden=false
+      drawService(quest.mass)
       const [title,task]=story.phase==='explore'?quest.objective:objectives[story.phase]
       if(lastGoal!==task){
         lastGoal=task
@@ -643,7 +640,6 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         $('hud').classList.toggle('sealed',story.locked)
         if(lastPhase==='exit')hintsUntil=t+10
       }
-      document.body.classList.toggle('cinema', !!quest.mass.scene)
       if (!$('hud').hidden) chart.mini(time)
       hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
       const label =

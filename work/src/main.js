@@ -14,7 +14,7 @@ import { shocks } from './shock.js'
 import { encounters } from './encounters.js'
 import { patrols } from './patrols.js'
 import names from '../assets/names.json'
-import { corpse, infectedModels } from './infectedModels.js'
+import { infectedModels } from './infectedModels.js'
 import { churchFloor, inCity } from './cathedralPlan.js'
 import { inventory, weapons } from './inventory.js'
 import { lunge } from './glove.js'
@@ -82,7 +82,7 @@ async function run() {
   resize()
   window.addEventListener('resize', resize)
   const scene = new T.Scene()
-  const [land, city, panorama, facade, metal, moon, faces, objects, voices, radio, paintings] = await Promise.all([
+  const [land, city, panorama, facade, metal, moon, faces, objects, voices, radio, paintings, mesmer] = await Promise.all([
     createTerrain(scene),
     createCity(scene),
     photo('sky'),
@@ -94,6 +94,7 @@ async function run() {
     readBinary('voices'),
     readBinary('radio').catch(() => null),
     churchArt(),
+    readBinary('mesmer').catch(() => null),
   ])
   const atmosphere = sky(scene, panorama, moon, quality)
   quality.onchange = () => {
@@ -121,7 +122,7 @@ async function run() {
   // The stage of the room the player is in, or nothing outside.
   const room = (p) => (p.church ? nave.stage : p.school ? school.stage : null)
   const gear = inventoryModel(scene, land, bag, (inside) => (inside === 'church' ? nave.stage : school.stage))
-  const sound = soundEngine(voices, radio)
+  const sound = soundEngine(voices, radio, mesmer)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
   const quest = createQuest({ player, bag, game, sound })
   const labels = grillLabels(document.getElementById('sausages'), drawQuest.meat)
@@ -141,7 +142,7 @@ async function run() {
   const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room && !a.deck.church)
   const animateNave = infectedModels(nave.stage, land, faces, () => {}, (a) => !!a.deck?.church)
   const drawSchool = schoolModels(school, glowField)
-  const drawNave = naveModels(nave, glowField, (parent, kind) => corpse(parent, faces, kind))
+  const drawNave = naveModels(nave, glowField)
   const drawPortal = portalModel(scene, land, glowField, streetLights.bulbs, haze.attach)
   const explored = exploration()
   const vending = vendingView(quest, player, sound, scene, school.stage)
@@ -195,7 +196,7 @@ async function run() {
     paused = false
     while (remaining >= step) {
       t += step
-      if (!game.dying) player.step(step)
+      if (!game.dying && !quest.mass.locked) player.step(step)
       remaining -= step
     }
     player.trains.tick(elapsed, player)
@@ -203,7 +204,7 @@ async function run() {
     const steps = Math.ceil(elapsed * 30)
     for (let i = 0; i < steps; i++) game.step(elapsed / steps)
     quest.tick(elapsed)
-    sound.broadcast(quest.broadcast, hud.frozen)
+    sound.broadcast(quest.broadcast, hud.frozen, quest.mass.line)
     sound.organ(...quest.mass.organ)
     animateInfected(game, player, t)
     journey.tick(elapsed)
@@ -213,7 +214,7 @@ async function run() {
     roofs.details.visible = nearby < 810
     player.lunge = still ? 0 : lunge(game.swing, weapons[bag.equipped])
     player.frame(camera)
-    // The last scene in the cathedral takes the camera.
+    // The pulpit sequence takes over the first-person camera.
     const shot = player.church && quest.mass.scene
     if (shot) film(camera, shot)
     updateImpacts(elapsed)
@@ -234,7 +235,7 @@ async function run() {
       }
       const interior = player.mall ? player.shopping : player.church ? nave : school
       interior.render(renderer, camera, player, t)
-      if (!vending.closeness && !shot) gear.draw(renderer, camera, player, t, elapsed, game)
+      if (!vending.closeness && !quest.mass.run) gear.draw(renderer, camera, player, t, elapsed, game)
       hud.paint(t)
       requestAnimationFrame(render)
       return

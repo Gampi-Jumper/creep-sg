@@ -1110,6 +1110,45 @@ svg.packet { fill: none }
   }
 }
 
-/* The last scene in the cathedral: no panels, a flash, then black. */
-#scare { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 40; background: #000 }
-.cinema #hud { visibility: hidden }
+/* A prayer slip under the sight line, leaving the nave and the crowd visible. */
+.inService #hud :is(#hint,#provisions,#purse,#reticle,#guard,#backpack),
+.cinema #hud > :not(#service,#pulse,nav) {visibility:hidden}
+#service {position:fixed;inset:0;pointer-events:none;text-align:center;--ink:#0b0f12f2;--rim:#cfa96880}
+#service[data-phase="blackout"] {background:#000;z-index:4}
+#service[data-phase="intro"] {background:linear-gradient(to top,#05090e99,transparent 48%)}
+#service[data-phase="uproar"] {background:radial-gradient(ellipse,transparent 18%,#750d09aa)}
+#serviceTop,#serviceCard {background:linear-gradient(110deg,#191b1cec,var(--ink) 44%,#12191cf5);box-shadow:0 8px 40px #0007,inset 0 0 0 4px #1115;border:1px solid var(--rim);border-radius:5px}
+#serviceTop {position:absolute;left:50%;top:28px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:9px 19px;white-space:nowrap}
+#service small,#mesmerLine b {font:700 13px/1.2 barlow,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ecc688}
+#serviceTop b {font:22px Georgia,serif;color:#fff2d8;padding-left:16px;border-left:1px solid var(--rim)}
+#serviceTop span {font-size:15px;font-weight:700}
+#service .danger,#service .danger small {color:#ff9679}
+#serviceLower {position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:min(890px,76vw);display:grid;justify-items:center;gap:13px}
+#service[data-phase="sneak"] #serviceLower,#service[data-phase="intro"] #serviceLower {width:min(655px,54vw);bottom:8%}
+#service[data-phase="sneak"] #serviceLower {top:92px;bottom:auto}
+#serviceCard {padding:16px 23px 19px;min-width:min(390px,50vw);max-width:100%;position:relative}
+#serviceCard strong {display:block;margin-top:6px;font:clamp(21px,2.05vw,32px)/1.16 Georgia,serif;color:#fff5de;text-wrap:balance}
+#service .approved small {color:#aad9b3}
+#serviceCard.urgent {border-color:#e08252}
+#serviceCard.urgent small {color:#ffab7c}
+#serviceCard:has(#endings:not([hidden])) {width:100%}
+#endings {margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+#endings li {display:flex;gap:12px;align-items:center;background:#f4ebd50d;border:1px solid #ddd4bf45;border-radius:4px;padding:12px;font-size:clamp(16px,1.32vw,21px);line-height:1.15;min-height:65px}
+#endings li.right {background:#3d693c66;border-color:#b7d69b}
+#endings li.wrong {background:#952f2866;border-color:#ed947f}
+#endings li.dim {opacity:.51}
+#service kbd {display:inline-block;background:#eac68d;color:#1d1712;border-radius:4px;padding:5px 10px;font:700 18px/1 barlow,sans-serif;text-shadow:none;box-shadow:0 3px #94673b;border:0}
+#cue {margin-top:15px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:700}
+#serviceTrack {margin-top:16px;background:#ffffff1a;height:5px;position:relative}
+#serviceTrack i {display:block;background:var(--gold);height:100%;width:var(--beat)}
+#serviceCard.urgent i {background:#fc8760}
+#serviceCard.music #serviceTrack {background:linear-gradient(to right,#ffffff24 50%,#eebe60 50%);height:10px}
+#serviceCard.music i {position:absolute;top:-4px;left:var(--beat);height:18px;width:4px;background:white;box-shadow:0 0 5px black}
+#mesmerLine {display:flex;gap:14px;align-items:center;background:#080a0ddd;border-radius:4px;padding:9px 17px;font-size:clamp(17px,1.44vw,23px);line-height:1.23;max-width:100%;text-wrap:balance}
+#service[data-phase="whisper"] #mesmerLine {font:italic 26px/1.2 Georgia,serif}
+#protocol {position:absolute;left:50%;top:49%;transform:translate(-50%,-50%) rotate(-2deg);width:min(472px,78vw);padding:39px 40px 48px;color:#261f18;background:radial-gradient(ellipse at 98% 105%,#977244,transparent 32%),linear-gradient(110deg,#c7b899,#eee1c0 48%,#d5c5a5);box-shadow:0 9px 65px 10px #0009,inset 0 0 36px #54311550;font:18px/1.5 'Courier New',monospace;text-align:left;text-shadow:none}
+#protocol header {letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-size:14px;border-bottom:3px double;padding-bottom:9px}
+#protocol header span {float:right}
+#protocol h2 {font:bold 27px Georgia,serif;margin:26px 0}
+#protocol p {color:inherit;font:inherit;margin:18px 0}
+#protocol footer {font-weight:bold;letter-spacing:.18em;color:#8d2d23;display:inline-block;transform:rotate(6deg);padding:2px 10px;border:3px double;margin:12px 0 0 32%}

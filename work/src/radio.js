@@ -16,7 +16,7 @@ export const radioRate = 16000
 
 // One receiver for the currently visible subtitle. A paused source cannot be
 // restarted, so resume with a new one at the playhead of the same message.
-export function receiver(ctx, recordings, master, ambience) {
+export function receiver(ctx, recordings, master, ambience, index = clips) {
   let audio, current, source, started, offset = 0
   ctx.decodeAudioData(recordings).then((buffer) => { audio = buffer }, () => {
     console.warn('Funkton nicht lesbar. Untertitel bleiben aktiv.')
@@ -45,7 +45,7 @@ export function receiver(ctx, recordings, master, ambience) {
       return
     }
     if (source) return
-    const [first, count] = clips[note.clip]
+    const [first, count] = index[note.clip]
     const duration = count / radioRate
     if (offset >= duration) return
     started = ctx.currentTime

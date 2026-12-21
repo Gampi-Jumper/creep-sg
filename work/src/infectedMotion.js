@@ -261,6 +261,34 @@ function live(model, a, t, ground, eye) {
     goal[TILT] = mix(goal[TILT], 0.2 * sin(a.id * 2.1), a.stare)
     spring(NOD, SIDE, 17, 0.8)
   }
+  // A congregation with the same uncanny beat. These targets go through
+  // the same joint springs as the classroom, including the recovery.
+  if(a.deck?.church) {
+    const g=a.gesture, beat=sin(t*14), lift=a.lookUp||0
+    goal[NOD]-=lift*.74
+    if(g==='sleep'||g==='bow') {
+      goal[NOD]=.76
+      goal[LEAN]=g==='sleep'?.61+.07*sin(t*6):.34
+    }
+    if(g==='nod')goal[NOD]+=.38*sin(t*8)
+    if(g==='laugh'||g==='sing'){
+      goal[NOD]-=.28
+      goal[LEAN]+=(g==='laugh'?.134*beat:.064*sin(t*3))
+      goal[ROLL]+=.09*sin(t*6)
+    }
+    for(const [i,at] of ARMS.entries()){
+      if(g==='clap'){
+        goal[at+RAISE]=-.83
+        goal[at+ROUND]=.41+.32*beat
+        goal[at+OUT]=.025
+        goal[at+BEND]=-1.02
+      }else if(g==='climb'||g==='growl'||g==='point'&&!i||g==='throw'&&!i){
+        goal[at+RAISE]=g==='climb'?-2.4+.52*sin(t*11+i*PI):g==='throw'?-2.31:-1.41-lift*.85
+        goal[at+BEND]=-.23
+      }
+    }
+    if(g)spring(NOD,SIZE,26,.82)
+  }
   if (a.tutor) {
     // Small strokes on the board, or an arm stretched out at whoever moved.
     const { writes = 0, points = 0 } = a, at = ARMS[0], busy = max(writes, points)

@@ -39,17 +39,6 @@ export const place = {
   reward: { x: 2.4, z: -2.2 },
 }
 export const flameHeight = 1.78
-// The coffin of the funeral in the west of the rotunda, the head towards the altar.
-// top is the height of the lid above the floor. The holes for the six nails lie on it.
-export const coffin = { x: -5.2, z: 0, length: 2.1, width: 0.74, bier: 0.62, top: 1.17 }
-export const holes = [-0.72, 0, 0.72].flatMap((dx) => [-1, 1].map((s) => ({ x: coffin.x + dx, z: s * 0.26 })))
-// The brass plate with the name, at the head end. A black ribbon hides it until the end.
-export const plate = { x: coffin.x + 0.86, z: 0 }
-// The photograph of the dead on an easel at the head, facing the pews.
-export const easel = { x: -3.55, z: 0, glass: -3.62, half: 0.23, low: 1.25, high: 1.87 }
-// Four tall candlesticks at the corners.
-export const tapers = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => ({ x: coffin.x + a * 1.32, z: b * 0.62 }))
-export const taperHeight = 1.62
 // The surveyed wall stands 2.5 m outside of the plaster. Steps lead down from the portal.
 export const portal = { x: 0, z: -20.09 }
 export const doorstep = inCity({ x: 0, z: -22 }, Math.PI)
@@ -83,9 +72,6 @@ for (let i = 0; i < pews.rows; i++)
   for (const s of mirror) block(pewX(i), (s * (pews.from + pews.to)) / 2, pews.depth, pews.to - pews.from)
 for (const { x, z } of candles) post(x, z, 0.24)
 post(place.source.x, place.source.z, 0.62)
-block(coffin.x, coffin.z, coffin.length + 0.12, coffin.width + 0.14)
-post(easel.x, easel.z, 0.3)
-for (const { x, z } of tapers) post(x, z, 0.13)
 // Wrought-iron screen of the choir: the gate in the middle and a small one in the south aisle.
 const grille = hall.bays[0]
 export const screens = [[-6.65, -1.35], [1.35, 6.65], [-13, -8.55], [8.55, 9.9], [11.7, 13]]

@@ -1,9 +1,10 @@
+import { remarks } from './mesmer.js'
 import { receiver } from './radio.js'
 import { pipeOrgan } from './organ.js'
 import { times } from './timetable.js'
 import { groan, street } from './groan.js'
 // Procedural wind and shoe impacts, recorded voices. An explicit user gesture starts audio.
-export function soundEngine(recordings, radio) {
+export function soundEngine(recordings, radio, mesmer) {
   let ctx,
     bed,
     windVolume,
@@ -14,6 +15,8 @@ export function soundEngine(recordings, radio) {
     out,
     master,
     play,
+    speech,
+    sermon,
     message,
     noise,
     voices,
@@ -43,6 +46,10 @@ export function soundEngine(recordings, radio) {
     master.connect(ctx.destination)
     out.connect(master)
     if (radio) play = receiver(ctx, radio, master, out)
+    if (mesmer) {
+      const index = Object.fromEntries(Object.entries(remarks).map(([key,c]) => [key,[c.start,c.length]]))
+      speech = receiver(ctx, mesmer, master, out, index)
+    }
     noise = ctx.createBuffer(2, ctx.sampleRate * 6, ctx.sampleRate)
     for (let ch = 0; ch < 2; ch++) {
       const samples = noise.getChannelData(ch)
@@ -153,7 +160,10 @@ export function soundEngine(recordings, radio) {
     clearTimeout(suspendTimer)
     if (audible) ctx.resume()
     else suspendTimer = setTimeout(() => ctx.suspend(), 610)
-    if (!audible) play?.(enabled ? message : null, false)
+    if (!audible) {
+      play?.(enabled ? message : null, false)
+      speech?.(enabled ? sermon : null, false)
+    }
     master.gain.setTargetAtTime(audible ? 0.67 : 0, ctx.currentTime, 0.1)
   }
   function step(speed, finish, distance, timber, corridor = false) {
@@ -259,9 +269,14 @@ export function soundEngine(recordings, radio) {
     deny: [[196, 0, 0.14, 0.05, 'square'], [196, 0.18, 0.2, 0.05, 'square']],
     kindle: [[1760, 0.05, 0.25, 0.012, 'sine']],
     snuff: [[131, 0, 0.35, 0.03, 'triangle']],
-    // The coffin: the hammer on a nail, knocks from inside, the creaking lid, the scare.
-    hammer: [[2350, 0, 0.05, 0.05, 'square'], [3120, 0.004, 0.04, 0.03, 'triangle'], [118, 0, 0.16, 0.12, 'triangle']],
-    knock: [[92, 0, 0.16, 0.15, 'triangle'], [88, 0.2, 0.16, 0.13, 'triangle']],
+    // Interruptions and short organ cadences in the nave.
+    hiccup: [[174,0,.071,.084,'triangle'],[361,.059,.12,.079,'triangle']],
+    snore: [[82,0,1.14,.086,'sawtooth'],[81,.06,1.27,.065,'triangle'],[426,1.3,.42,.024,'sine']],
+    glass: [[1840,0,.42,.04,'sine'],[2391,.024,.26,.033,'sine'],[953,.22,.46,.065,'triangle']],
+    thud: [[129,0,.15,.1,'triangle']],
+    major: [[131,0,1.75,.048,'sawtooth'],[330,.07,1.32,.074,'triangle'],[392,.13,1.53,.06,'triangle'],[523,.18,1.5,.065,'triangle']],
+    minor: [[98,0,1.7,.056,'sawtooth'],[138,.01,1.42,.045,'sawtooth'],[311,.16,1.52,.066,'triangle']],
+    choir: [[196,0,1.4,.054,'triangle'],[293,.04,1.36,.048,'sine'],[220,.87,1,.05,'triangle'],[330,.89,1.03,.055,'sine'],[247,1.6,1.6,.061,'triangle'],[370,1.62,1.6,.048,'sine']],
     creak: [[61, 0, 1.5, 0.035, 'sawtooth'], [67, 0.3, 1.3, 0.03, 'sawtooth']],
     push: [[88, 0, 0.12, 0.15, 'triangle'], [95, 0.15, 0.12, 0.15, 'triangle'], [84, 0.3, 0.12, 0.15, 'triangle'], [90, 0.45, 0.12, 0.15, 'triangle'], [86, 0.6, 0.14, 0.16, 'triangle']],
     held: [[70, 0, 0.3, 0.13, 'triangle']],
@@ -273,7 +288,7 @@ export function soundEngine(recordings, radio) {
     organ: [[73, 0, 3.2, 0.07, 'sawtooth'], [110, 0, 2.8, 0.05, 'sawtooth'], [147, 0.05, 2.4, 0.035, 'triangle'], [69, 0.3, 3, 0.05, 'sawtooth']],
   }
   // Noise bursts: [filter Hz, length, level].
-  const rustle = { zap: [5600, 0.45, 1.5], eat: [2900, 0.5, 0.8], drink: [520, 0.55, 0.9], ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3], kindle: [3300, 0.4, 0.55], snuff: [850, 0.5, 0.9], draught: [380, 2.2, 1.1], gust: [520, 1.5, 1.9], hammer: [1400, 0.09, 1.5], knock: [420, 0.42, 1.1], creak: [260, 1.6, 1.4], push: [300, 0.9, 1.8], held: [200, 0.3, 1.2], pop: [2600, 0.18, 1.4], blackout: [700, 1.2, 1.4], scare: [900, 1.3, 3.4] }
+  const rustle = { thud:[460,.12,1.5],glass:[3200,.35,.67],snore:[460,1.2,.96],sneeze:[3800,.55,1.53],zap: [5600, 0.45, 1.5], eat: [2900, 0.5, 0.8], drink: [520, 0.55, 0.9], ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3], kindle: [3300, 0.4, 0.55], snuff: [850, 0.5, 0.9], draught: [380, 2.2, 1.1], gust: [520, 1.5, 1.9], hammer: [1400, 0.09, 1.5], knock: [420, 0.42, 1.1], creak: [260, 1.6, 1.4], push: [300, 0.9, 1.8], held: [200, 0.3, 1.2], pop: [2600, 0.18, 1.4], blackout: [700, 1.2, 1.4], scare: [900, 1.3, 3.4] }
   function chime(kind) {
     if (!enabled || paused) return
     const t = ctx.currentTime
@@ -289,6 +304,16 @@ export function soundEngine(recordings, radio) {
       fade(filtered(osc, 'lowpass', 3800, 0.6, 0), t + delay, length, level)
       osc.start(t + delay)
       osc.stop(t + delay + length)
+    }
+    if (kind==='applause') {
+      for (let i=0;i<28;i++) {
+        const at=t+.11*(i%4)+.34*Math.floor(i/4)+Math.random()*.078
+        const tap=ctx.createBufferSource()
+        tap.buffer=noise
+        fade(filtered(tap,'bandpass',960+Math.random()*1300,.7,0),at,.095,.23)
+        tap.start(at,Math.random()*2)
+        tap.stop(at+.1)
+      }
     }
     if (!rustle[kind]) return
     const [hz, length, level] = rustle[kind]
@@ -323,9 +348,11 @@ export function soundEngine(recordings, radio) {
       pipes ||= pipeOrgan(ctx, out)
       pipes(enabled && !paused ? level : 0, wear, muffle, tune)
     },
-    broadcast(note, frozen) {
-      message = note
-      play?.(enabled ? note : null, !paused && !frozen)
+    broadcast(note, frozen, line) {
+      message = line ? null : note
+      sermon = line
+      play?.(enabled ? message : null, !paused && !frozen)
+      speech?.(enabled ? line : null, !paused && !frozen)
     },
     // Small hard wheels on tiles
     roll(level, stairs = false) {

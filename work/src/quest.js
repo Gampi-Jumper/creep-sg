@@ -36,12 +36,12 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.run?.kind === 'train') return ['Anschluss verpasst', station.objective()]
       if (q.run?.kind === 'tram') return ['Billettkontrolle', tram.objective()]
       if (q.run?.kind === 'school') return ['Ruhe im Schulzimmer!', school.objective()]
-      if (q.run?.kind === 'mass') return ['Wer ist im Sarg?', mass.objective()]
+      if (q.run?.kind === 'mass') return ['Ruhe bitte!', mass.objective()]
       if (q.run) return ['Bratwurst-Alarm', step(q.run)]
       if (upcoming() === 'mass')
         return q.medals.school
-          ? ['Wer spielt da Orgel?', 'In der Kathedrale am Klosterplatz ist eine Beerdigung. Niemand hat dich eingeladen.']
-          : ['Wo sind alle hin?', player.church ? 'Die Orgel spielt einen Trauermarsch. Das Leuchtfeld liegt gleich hinter dem Portal.' : 'In der Kathedrale spielt jemand Orgel. Das Nordportal steht offen.']
+          ? ['Wer spielt da Orgel?', 'Am Klosterplatz hat der Gottesdienst begonnen. Der Mesmer kennt dich.']
+          : ['Wo sind alle hin?', player.church ? 'Du kommst zu spät zur Messe. Das Leuchtfeld liegt gleich hinter dem Portal.' : 'In der Kathedrale spielt jemand Orgel. Das Nordportal steht offen.']
       if (!q.medals.grill)
         return ['Was ist mit St. Gallen passiert?', 'Suche nach Lebenszeichen. Über dem Marktplatz steigt Rauch auf.']
       if (!q.medals.train)
@@ -133,10 +133,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const school = schoolMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.tram && !q.medals.school })
   const cry = (mood, near) => sound.groan?.({ near, pan: 0, behind: false, hidden: false, mood, kind: 3 })
   const mass = massMission({ player, game, show, tell, chime, cry, random, open: () => !q.medals.mass, done: () => !!q.medals.mass })
-  game.onStrike = () => q.run?.kind === 'tram' && tram.accuse()
+  game.onStrike = () => !!mass.run || q.run?.kind === 'tram' && tram.accuse()
   function start(kind) {
     armed[kind] = false
-    if (!bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case', 'censer'].some((id) => bag.select(id))) {
+    if (kind !== 'mass' && !bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case', 'censer'].some((id) => bag.select(id))) {
       tell('Du brauchst eine Waffe', 'Der Baseballschläger liegt vor deiner Kapsel am Klosterplatz.')
       return
     }
@@ -167,7 +167,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (kind === 'mass') {
       q.run = mass.begin()
       chime('start')
-      show('Wer ist im Sarg?', 'Vorne steht ein Sarg. Die Trauergemeinde sitzt in den Bänken, und von innen klopft es.', 5)
+      q.banner = null
+      q.note = null
       return
     }
     if (kind === 'school') {
@@ -284,16 +285,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run.phase === 'lost') {
       game.health = Math.max(50, before)
       chime('fail')
-      show('Die Beerdigung ist aus', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
+      show('Hausverbot bis nächsten Sonntag', run.reason + '. Tritt hinter dem Portal wieder ins Leuchtfeld, um es nochmals zu versuchen.', 7)
       return
     }
-    const lost = run.popped + run.pulled
-    if (!honour('mass', run, `Der Sarg ist zu, ${lost === 1 ? 'ein Nagel' : lost + ' Nägel'} verloren.`)) return
+    if (!honour('mass', run, 'Fünf Pointen. Kein einziger Überlebender im Publikum.')) return
     bag.drop('censer', censerSpot)
-    tell('Neue Waffe', 'Unter der Kuppel liegt ein Weihrauchfass. Es trifft alle rundherum, und sein Rauch macht sie langsam.', 8)
+    tell('Weihrauchfass', 'Unter der Kuppel liegt ein Weihrauchfass. Mit E aufheben. Sein Rauch bremst die Infizierten.', 8)
     queue.push(
-      ['Auf dem Namensschild', 'SG/01. Gestorben am 19. Dezember 2026. Gestern. Gestern lagst du noch in der Kapsel.', 9],
-      ['Im Kondolenzbuch', 'Nur ein Eintrag, in deiner eigenen Handschrift: «Damit er nicht aufwacht.»', 9],
       ['Vor der Krypta', 'Ein neues Schloss an der alten Tür. Darunter dringt kaltes, blaues Licht hervor. Dasselbe Licht wie in deiner Kapsel.', 9],
       ['Durch das Portal', 'Draussen riecht es nach Bratwurst. Über dem Marktplatz steigt Rauch auf.', 7],
     )
@@ -388,6 +386,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run?.kind === 'tram') return tram.prompt()
     if (run?.kind === 'school') return school.prompt()
     if (run?.kind === 'mass') return mass.prompt()
+    if (!run && mass.replay) return { line: 'Ruhe bitte!', info: 'Die Orgel spielt wieder', verb: 'Wiederholen' }
     if (run) {
       if (nearMustard() && !nearGrill()) return { line: 'Senftube', info: 'Einmal kräftig auf die Wurst?', verb: 'Senf dazu' }
       if (!nearGrill()) return null
@@ -417,6 +416,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run?.kind === 'tram') return tram.action()
     if (run?.kind === 'school') return school.action()
     if (run?.kind === 'mass') return mass.action()
+    if (!run && mass.replay) { start('mass'); return true }
     if (run) {
       if (nearMustard() && !nearGrill()) run.fail('Senf auf eine St. Galler Bratwurst? Niemals')
       else if (nearGrill()) {
@@ -551,6 +551,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (q.run) return mission(dt)
     for (const [kind, field] of missions) {
       // The very first mission waits in the cathedral, see upcoming().
+      if (kind === 'mass' && q.medals.mass) continue
       if (kind === 'grill' && !q.medals.mass && !q.medals.grill) continue
       // The tram only comes for somebody who knows about the capsules.
       if (kind === 'tram' && !q.medals.train) continue

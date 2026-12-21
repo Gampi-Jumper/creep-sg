@@ -1,43 +1,40 @@
 # creep-sg · Übergabe
 
-**Claude Code · Abgeschlossen · 21. Dezember 2026**
+**Codex · Abgeschlossen · 21. Dezember 2026**
 
-Aufgabe zuletzt: Fehler behoben, bei dem erstarrte Trauergäste nach dem Tod stehen blieben. `massQuest.js` setzt `statue` beim Tod zurück, `infectedModels.js` posiert Tote immer. Test in `check.mjs` ergänzt, im Spiel angesehen.
+«Ruhe bitte! Der Gottesdienst läuft.» ersetzt die Sargmission. Leise durch den Mittelgang, direkt auf die Kanzel, fünf richtige Antworten aus 30 Fragen, acht Zwischenfälle, 15 Mesmer-Sprüche und ein Chor. Mit E auf dem Feld hinter dem Nordportal können ältere Spielstände die neue Mission wiederholen. Medaille und Weihrauchfass bleiben erhalten.
 
-Davor: Das Kerzenspiel «Letzte Messe» in der Kathedrale ist durch «Wer ist im Sarg?» ersetzt. Gewünscht waren psychologischer Horror, ein Jumpscare und ein Bezug zur Geschichte. Den Innenraum von Codex habe ich unverändert gelassen.
+Web- und Offline-Build, npm test und git diff --check bestanden. Geführte Desktop-Durchläufe in Brave mit Audio und Bildkontrolle bis Silber und bis Bronze nach dem Kanzel-Neustart. Rauswurf und erneuter Start geprüft. release.py ausgeführt, Offline-Kopie und ZIP-Inhalt abgeglichen. README, Technik, FEATURES und drei neue Spielbilder sind aktuell. Die grossen Offline-Ausgaben bleiben wie bisher lokal in outputs/.
 
-Ergebnis:
-- Neue Regeln in `work/src/coffin.js`. `messe.js` ist entfernt.
-- Die Mission steckt in `massQuest.js`.
-- Sarg, Spiegel und Schreckmoment entstehen in `naveModels.js`.
-- `nave.js` hat neu `gloom` für den Stromausfall.
-- Die Orgel spielt zusätzlich den Hochzeitsmarsch.
-- Neue Leichenfigur in `infectedModels.js`.
-- `leben.mesmer` heisst in `work/waffen.json` jetzt `leben.toter`. Der Wert 6 ist geblieben.
-
-Prüfungen:
-- `npm test` bestanden, mit neuem Abschnitt für die Mission.
-- Beide Builds und `git diff --check` bestanden.
-- In Brave bei 1440 × 860 Pixeln angesehen: Sarg, Spiegel mit der Gestalt, Stromausfall, Schreckmoment und der Tote, mit 61 Bildern pro Sekunde.
-- Testspieler: Wer gut spielt, gewinnt in rund 50 s. Wer nur hämmert, verliert nach rund 30 s.
-
-Offen:
-- Ton, Hochzeitsmarsch und Safari sind nicht geprüft.
-- Kein Mensch hat die Mission durchgespielt.
-
-Nächste Idee, nicht beauftragt: «Nachspielzeit» im Stadion mit Extrabus, siehe FEATURES.md.
+Kein offener Implementierungsauftrag. Für weitere Abstimmung das Fragezeitfenster im freien Spiel beurteilen. Die Mundart ist mit Piper angenähert. Bei der nächsten Übergabe Git und origin/main abgleichen und auf einen neuen Auftrag warten.
 
 Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-21T15:51:39+01:00 · Ausgangscommit `9c0edeb`
+2026-12-21T19:57:35+01:00 · Ausgangscommit `e4e744e`
 
-Geänderte Pfade ohne HANDOVER.md (5)
+Geänderte Pfade ohne HANDOVER.md (27)
 
 - `FEATURES.md`
 - `README.md`
+- `outputs/Nachtfall-Kanzel.jpg`
+- `outputs/Nachtfall-Mittelgang.jpg`
+- `outputs/Nachtfall-Predigt.jpg`
+- `work/README.md`
+- `work/assets/mesmer.bin`
 - `work/check.mjs`
+- `work/src/cathedralPlan.js`
+- `work/src/coffin.js`
+- `work/src/hud.js`
+- `work/src/index.html`
 - `work/src/infectedModels.js`
+- `work/src/infectedMotion.js`
+- `work/src/main.js`
+- `work/src/map.js`
 - `work/src/massQuest.js`
+- `work/src/mesmer.js`
+- `work/src/motion.js`
+- `work/src/naveModels.js`
+- Weitere 7 Pfade über `git show --stat HEAD`

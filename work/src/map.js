@@ -11,7 +11,7 @@ import { routes, sections, stopNames } from './timetable'
 import { inTown } from './terrain'
 import { machines } from './questSites.js'
 import { place } from './schulzimmer.js'
-import { candles, church, coffin, hall, rounds, solids } from './cathedralPlan.js'
+import { candles, church, hall, rounds, solids } from './cathedralPlan.js'
 
 const hallSpot = place.machine
 import border from '../assets/edge.json'
@@ -237,23 +237,14 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       c.arc(0, 0, 0.7, 0, 7)
       c.fillStyle = '#e0352b'
       c.fill()
-      // The coffin, and the nails that lie around it.
-      c.fillStyle = '#6a4a32'
-      c.fillRect(coffin.x - coffin.length / 2, coffin.z - coffin.width / 2, coffin.length, coffin.width)
-      c.fillStyle = '#ffd98a'
-      for (const n of quest.mass.loose) c.fillRect(n.x - 0.3, n.z - 0.3, 0.6, 0.6)
-      // In the dark the map knows no more than the eyes.
-      const dark = quest.mass.run?.dark > 0
-      for (const a of game.guests) {
-        if (dark || !a.deck?.church || !a.health || a.gone || !a.p.at || (a.calm && !a.dead)) continue
-        c.beginPath()
-        c.arc(a.p.at.x, a.p.at.z, a.dead ? 0.7 : 0.45, 0, 7)
-        c.fillStyle = '#ff4a35'
-        c.fill()
-        if (a.dead) {
-          c.strokeStyle = '#fff0e8'
-          c.lineWidth = 0.2
-          c.stroke()
+      const run = quest.mass.run
+      if (run?.sneaking) {
+        for (const h of [run.goal,...run.hazards]) {
+          if (h.spent) continue
+          c.beginPath()
+          c.arc(h.x,h.z,h.r,0,Math.PI*2)
+          c.fillStyle = h===run.goal?'#ffcd69':'#e16c42'
+          c.fill()
         }
       }
       c.restore()
