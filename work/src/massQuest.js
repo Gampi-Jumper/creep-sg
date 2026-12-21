@@ -140,7 +140,8 @@ export function massMission({ player, game, show, tell, chime, cry, random, open
     return true
   }
   const settle = (a, dt) => {
-    if (!a.health) return false
+    // Whoever dies while watched falls like everybody else.
+    if (!a.health) return (a.statue = false)
     if (a.dead) return run?.phase !== 'boss'
     if (a.sit > 0) {
       if (!a.calm) rise(a, dt)

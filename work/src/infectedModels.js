@@ -546,7 +546,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
       }
       if (a.tunnel && !floors.has(a.tunnel)) floors.set(a.tunnel, floorOf(a.tunnel))
       // Whoever is watched in the cathedral freezes mid-step, in the last pose.
-      if (!a.statue || model.owner !== a) pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
+      if (!a.statue || !a.health || model.owner !== a) pose(model, a, t, a.deck ? () => a.p.y - 0.018 : a.tunnel ? floors.get(a.tunnel) : land.ground, player.p)
       model.owner = a
     }
   }

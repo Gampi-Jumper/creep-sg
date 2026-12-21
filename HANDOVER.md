@@ -2,7 +2,9 @@
 
 **Claude Code · Abgeschlossen · 21. Dezember 2026**
 
-Aufgabe: Das Kerzenspiel «Letzte Messe» in der Kathedrale ist durch «Wer ist im Sarg?» ersetzt. Gewünscht waren psychologischer Horror, ein Jumpscare und ein Bezug zur Geschichte. Den Innenraum von Codex habe ich unverändert gelassen.
+Aufgabe zuletzt: Fehler behoben, bei dem erstarrte Trauergäste nach dem Tod stehen blieben. `massQuest.js` setzt `statue` beim Tod zurück, `infectedModels.js` posiert Tote immer. Test in `check.mjs` ergänzt, im Spiel angesehen.
+
+Davor: Das Kerzenspiel «Letzte Messe» in der Kathedrale ist durch «Wer ist im Sarg?» ersetzt. Gewünscht waren psychologischer Horror, ein Jumpscare und ein Bezug zur Geschichte. Den Innenraum von Codex habe ich unverändert gelassen.
 
 Ergebnis:
 - Neue Regeln in `work/src/coffin.js`. `messe.js` ist entfernt.
@@ -30,28 +32,12 @@ Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automate
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-21T00:54:25+01:00 · Ausgangscommit `d7bf4db`
+2026-12-21T15:51:39+01:00 · Ausgangscommit `9c0edeb`
 
-Geänderte Pfade ohne HANDOVER.md (28)
+Geänderte Pfade ohne HANDOVER.md (5)
 
 - `FEATURES.md`
 - `README.md`
-- `outputs/Nachtfall-Mesmer.jpg`
-- `outputs/Nachtfall-Sarg.jpg`
-- `outputs/Nachtfall-Schreck.jpg`
-- `outputs/Nachtfall-Stromausfall.jpg`
-- `outputs/Nachtfall-Totenbild.jpg`
-- `work/README.md`
 - `work/check.mjs`
-- `work/src/balance.js`
-- `work/src/cathedralPlan.js`
-- `work/src/censer.js`
-- `work/src/coffin.js`
-- `work/src/hud.js`
-- `work/src/index.html`
 - `work/src/infectedModels.js`
-- `work/src/inventory.js`
-- `work/src/main.js`
-- `work/src/map.js`
 - `work/src/massQuest.js`
-- Weitere 8 Pfade über `git show --stat HEAD`

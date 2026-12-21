@@ -2386,7 +2386,10 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   standInChurch(player, player.church, Math.atan2(seen.p.at.x - player.church.x, -(seen.p.at.z - player.church.z)) + Math.PI)
   for (let i = 0; i < 30; i++) seen.deck.settle(seen, 1 / 30)
   assert.ok(!seen.statue && Math.hypot(seen.p.at.x - was.x, seen.p.at.z - was.z) > 1, 'Hinter dem Rücken bewegt sie sich')
+  lookAt(seen)
+  seen.deck.settle(seen, 1 / 30)
   seen.health = 0
+  assert.ok(seen.statue && seen.deck.settle(seen, 1 / 30) === false && !seen.statue, 'Wer erstarrt stirbt, fällt um')
   for (const a of up) a.health = 0
   // A mourner beside hole 0 pulls the nail out while the player looks away.
   game.board(seen.deck, beside(holes[0]).x, beside(holes[0]).z, 2, { health: 3, sit: 0, slot: -1 })

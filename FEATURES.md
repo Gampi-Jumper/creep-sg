@@ -28,6 +28,7 @@ Reihenfolge der Ideen: Kathedrale (umgesetzt), dann Stadion mit Extrabus, dann F
 
 ## Bereits umgesetzt
 
+- [x] Fehler behoben: Trauergäste, die im erstarrten Zustand sterben, fallen sofort um statt stehen zu bleiben (21. Dezember 2026).
 - [x] «Wer ist im Sarg?» statt «Letzte Messe»: psychologischer Horror mit Erstarren unter Blick, Spiegel, Dunkelheit und einem Jumpscare. `leben.mesmer` heisst jetzt `leben.toter` (21. Dezember 2026).
 - [x] Innenraum der Kathedrale nach Fotovorlage mit echten St. Galler Fresken, gestaffelter Westorgel, vergoldeter Kanzel, Stuckpfeilern, Rundbogenfenstern, Holzbankreihen, Beichtstühlen, Hochaltar und nächtlichem Licht (20. Dezember 2026).
 - [x] Weihrauchfass als Waffe: trifft bis zu sechs rundherum schwach, Rauch verlangsamt sie (20. Dezember 2026).
