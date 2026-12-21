@@ -513,10 +513,10 @@ export function streets(scene, land, city) {
         b = bulbs[j]
       // A slow voltage dip on individual worn fixtures, shared by halo and light.
       const phase = b?.fadePhase
-      const power = b?.blink ? Number(Math.sin(time * 7.4) > 0)
+      const power = (b?.dim ?? 1) * (b?.blink ? Number(Math.sin(time * 7.4) > 0)
         : b?.flame ? 0.8 + 0.13 * Math.sin(time * 9.1 + b.position.x) + 0.07 * Math.sin(time * 23 + b.position.z)
         : phase == null ? 1 : 1 - 0.71 * T.MathUtils.smoothstep(
-        Math.sin(time * .69 + phase) * .7 + Math.sin(time * 1.79 + phase * 2) * .3, .64, .99)
+        Math.sin(time * .69 + phase) * .7 + Math.sin(time * 1.79 + phase * 2) * .3, .64, .99))
       m.visible = !!b && b.d2 < 16900
       if (m.visible) {
         const d = Math.sqrt(b.d2)

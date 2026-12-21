@@ -293,6 +293,69 @@ function live(model, a, t, ground, eye) {
     }
     if(g)spring(NOD,SIZE,26,.82)
   }
+  // The visitors of the match. One beat for the whole block, as they have practised it for years.
+  let hop = 0
+  if (a.deck?.fans && a.gesture) {
+    const g = a.gesture, song = sin(t * 3.3), clap = sin(t * 8.4), own = sin(t * 7.2 + a.id * 1.3), k = a.breathing || 0
+    const set = (at, raise, round, out, bend, wrist = 0.2) => {
+      goal[at + RAISE] = raise
+      goal[at + ROUND] = round
+      goal[at + OUT] = out
+      goal[at + BEND] = bend
+      goal[at + WRIST] = wrist
+    }
+    const [right, left] = ARMS
+    if (g === 'sing') {
+      goal[NOD] -= 0.3
+      goal[ROLL] += 0.13 * song
+      goal[SIDE] += 0.05 * song
+      for (const at of ARMS) set(at, -2.62 + 0.12 * own, 0.1, 0.24, -0.3, -0.2)
+    } else if (g === 'clap') {
+      goal[NOD] -= 0.12
+      for (const at of ARMS) set(at, -2.2, 0.34 + 0.3 * clap, 0.02, -0.62)
+    } else if (g === 'cheer') {
+      hop = 0.26 * abs(own)
+      goal[NOD] -= 0.35
+      for (const at of ARMS) set(at, -2.7 + 0.3 * own, 0, 0.42, -0.25, -0.3)
+    } else if (g === 'chase') {
+      goal[LEAN] += 0.12
+      for (const [i, at] of ARMS.entries()) set(at, mix(goal[at + RAISE], -1.35 + 0.3 * sin(phase + i * PI), 0.8), 0, 0.14, -0.42, 0.5)
+    } else if (g === 'growl') {
+      goal[LEAN] += 0.2
+      for (const [i, at] of ARMS.entries()) set(at, -1.62 + 0.24 * sin(t * 9 + i * 2 + a.id), 0.05, 0.12, -0.2, 0.6)
+    } else if (g === 'ready' || g === 'dive') {
+      const dive = min(1, abs(a.tip || 0) * 1.6)
+      goal[LEAN] = mix(0.42 + 0.03 * own, 0, dive)
+      goal[NOD] = mix(-0.2, -0.05, dive)
+      goal[DROP] = mix(-0.13 + 0.015 * own, 0, dive)
+      for (const at of ARMS) set(at, mix(-0.62, -2.85, dive), -0.1, mix(0.62, 0.1, dive), mix(-0.75, -0.05, dive), -0.2)
+    } else if (g === 'drum') {
+      const hit = sin(t * 20.94)
+      goal[LEAN] = 0.02 + 0.05 * hit
+      goal[NOD] += 0.14 * hit
+      const up = 0.5 + 0.5 * hit
+      set(right, mix(-0.26, -0.95, up), mix(-0.52, -0.35, up), mix(0.42, 0.18, up), mix(-1.88, -1.75, up), 0.1)
+      set(left, -0.81, -0.66, 0.22, -2.03, 0.05)
+    } else if (g === 'breathe') {
+      // He grows, the shoulders come up, then everything goes into the megaphone.
+      goal[LEAN] = -0.3 * k
+      goal[NOD] = -0.05 - 0.3 * k
+      goal[DROP] = 0.03 * k
+      goal[LOOK] = -goal[TURN]
+      goal[TILT] = 0
+      set(right, -0.35 - 0.5 * k, -0.2, 0.55 + 0.35 * k, -0.7)
+      set(left, -0.81, -0.66, 0.22, -2.03, 0.05)
+    } else if (g === 'dizzy') {
+      goal[LEAN] = 0.36 + 0.1 * sin(t * 2.7)
+      goal[ROLL] = 0.24 * sin(t * 4.1)
+      goal[NOD] = 0.42 + 0.2 * sin(t * 5.3)
+      goal[TILT] = 0.4 * sin(t * 3.2)
+      goal[SIDE] += 0.05 * sin(t * 4.1)
+      for (const at of ARMS) set(at, -0.15 + 0.2 * sin(t * 3.7), 0.1, 0.32, -0.3)
+    }
+    if (g !== 'dizzy' && g !== 'sing') spring(0, SIZE, g === 'drum' ? 34 : 22, 0.85)
+  }
+  if (a.deck?.fans && a.lookUp) goal[NOD] -= a.lookUp * 0.9
   if (a.tutor) {
     // Small strokes on the board, or an arm stretched out at whoever moved.
     const { writes = 0, points = 0 } = a, at = ARMS[0], busy = max(writes, points)
@@ -369,8 +432,10 @@ function live(model, a, t, ground, eye) {
       const far = (THIGH + SHIN - 0.008) ** 2 - (at.z - forwards) ** 2
       high = min(high, at.y + sqrt(max(0.02, far)) + 0.25 * at.free)
     }
-  root.position.set(p.x, m.rise, p.z)
-  root.rotation.y = m.yaw
+  // A keeper throws himself flat through the air, around the soles.
+  const flat = clamp((a.tip || 0) * 1.35, -1.42, 1.42)
+  root.position.set(p.x, m.rise + hop + 0.16 * abs(sin(flat)), p.z)
+  root.rotation.set(0, m.yaw, -flat)
   pelvis.position.set(x[SIDE], high, forwards)
   pelvis.rotation.set(
     0.05 * chase,
@@ -459,7 +524,7 @@ function drop(model, a, t, ground, eye) {
   body.show(model)
   // Long after the fight the ground takes them back.
   root.position.set(p.x, (a.deck ? p.y : body.rise) - 0.45 * smooth(12.5, 15, a.fall), p.z)
-  root.rotation.y = a.deck ? a.yaw + body.turned : body.yaw
+  root.rotation.set(0, a.deck ? a.yaw + body.turned : body.yaw, 0)
   v.set(0, 0.3, 0).applyQuaternion(chest.quaternion).applyQuaternion(pelvis.quaternion)
   pool.position.set(pelvis.position.x + v.x, 0.018, pelvis.position.z + v.z)
   pool.scale.set(1 + 2 * abs(v.x), 1 + 2 * abs(v.z), 1)

@@ -50,6 +50,11 @@ export function mallInterior() {
     time = { value: 0 },
     torch = { value: 0 }
   scene.background = new T.Color(0x10212a)
+  // Figures keep their place in the city, the halls have the frame of the stadium.
+  const stage = new T.Group(), c = Math.cos(arena.angle), s = Math.sin(arena.angle)
+  stage.rotation.y = -arena.angle
+  stage.position.set(s * arena.z - c * arena.x, -shop.level, -s * arena.x - c * arena.z)
+  scene.add(stage)
   let levels, grain
   function load() {
     if (!levels) {
@@ -95,5 +100,5 @@ export function mallInterior() {
     }
     renderer.render(scene, camera)
   }
-  return { load, render }
+  return { load, render, scene, stage }
 }

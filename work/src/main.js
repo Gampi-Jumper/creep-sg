@@ -28,6 +28,8 @@ import { schoolInterior } from './school.js'
 import { churchInterior, churchArt } from './nave.js'
 import { naveModels, portalModel } from './naveModels.js'
 import { incense } from './censer.js'
+import { coachInterior } from './coach.js'
+import { busStops, hallModels, pitchModels } from './fanModels.js'
 import { inBore } from './ruckhalde.js'
 import * as T from 'three'
 import { createHud } from './hud'
@@ -119,8 +121,12 @@ async function run() {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const school = schoolInterior()
   const nave = churchInterior(paintings)
-  // The stage of the room the player is in, or nothing outside.
-  const room = (p) => (p.church ? nave.stage : p.school ? school.stage : null)
+  const mall = mallInterior()
+  const coach = coachInterior()
+  // The place with a scene of its own, for a player and for the deck of an infected.
+  const placeOf = (p) => (p.church ? nave : p.school ? school : p.mall ? mall : p.coach ? coach : null)
+  const sceneOf = (deck) => (deck?.church ? nave : deck?.mall ? mall : deck?.coach ? coach : deck?.room ? school : null)
+  const room = (p) => placeOf(p)?.stage
   const gear = inventoryModel(scene, land, bag, (inside) => (inside === 'church' ? nave.stage : school.stage))
   const sound = soundEngine(voices, radio, mesmer)
   const game = encounters(player, bag, sound, undefined, undefined, (seed) => patrols(seed, names))
@@ -129,7 +135,7 @@ async function run() {
   const tickets = ticketView(document.getElementById('sausages'))
   const updateImpacts = impacts(scene, land, game, player, room)
   const updateShocks = shocks(scene, game, player, room)
-  const smoke = incense((a) => (a.deck?.church ? nave.stage : a.deck?.room ? school.stage : scene))
+  const smoke = incense((a) => sceneOf(a.deck)?.stage || scene)
   const drift = vapour(scene, land)
   const haze = mist(scene, land, city, streetLights.bulbs, lunar)
   const tracks = railNetwork(scene, land, haze.attach)
@@ -137,13 +143,15 @@ async function run() {
   const puddles = waterPass(renderer, scene, land, quality)
   player.interior = school
   player.cathedral = nave
-  player.shopping = mallInterior()
+  player.shopping = mall
   const animateInfected = infectedModels(scene, land, faces, haze.attach)
-  const animateClass = infectedModels(school.stage, land, faces, () => {}, (a) => !!a.deck?.room && !a.deck.church)
-  const animateNave = infectedModels(nave.stage, land, faces, () => {}, (a) => !!a.deck?.church)
+  const crowds = new Map([school, nave, mall, coach].map((one) => [one, infectedModels(one.stage, land, faces, () => {}, (a) => sceneOf(a.deck) === one)]))
   const drawSchool = schoolModels(school, glowField)
   const drawNave = naveModels(nave, glowField)
   const drawPortal = portalModel(scene, land, glowField, streetLights.bulbs, haze.attach)
+  const drawStops = busStops(scene, land, city, streetLights.bulbs, haze.attach)
+  const drawHall = hallModels(mall)
+  const drawPitch = pitchModels(scene, land, arena, haze.attach, renderer, faces)
   const explored = exploration()
   const vending = vendingView(quest, player, sound, scene, school.stage)
   const hud = createHud(player, land, sound, bag, game, quest, explored, () => {
@@ -163,7 +171,7 @@ async function run() {
     if (document.hidden) journey.save()
   })
   player.onStep = (speed) => {
-    if (player.school || player.mall || player.church) return sound.step(speed, 140, 255, false, true)
+    if (placeOf(player)) return sound.step(speed, 140, 255, false, true)
     const { x, z } = player.p
     const inner = x >= -704 && x < 320 && Math.abs(z) < 384
     const finish = inner ? land.survey.read(x, z, 2) : land.district.finish(x, z)
@@ -196,7 +204,7 @@ async function run() {
     paused = false
     while (remaining >= step) {
       t += step
-      if (!game.dying && !quest.mass.locked) player.step(step)
+      if (!game.dying && !quest.locked) player.step(step)
       remaining -= step
     }
     player.trains.tick(elapsed, player)
@@ -217,25 +225,22 @@ async function run() {
     // The pulpit sequence takes over the first-person camera.
     const shot = player.church && quest.mass.scene
     if (shot) film(camera, shot)
+    if (quest.fans.scene) stare(camera, quest.fans.scene)
     updateImpacts(elapsed)
     updateShocks(elapsed, camera)
     smoke(game, t)
     vending.update(camera, dt)
     gear.update(player, haze.attach)
-    if (player.school || player.mall || player.church) {
+    const interior = placeOf(player)
+    if (interior) {
       sound.shelter(true, true)
       sound.rail(player)
-      if (player.school) {
-        animateClass(game, player, t)
-        drawSchool(quest, player, t)
-      }
-      if (player.church) {
-        animateNave(game, player, t)
-        drawNave(quest, player, t, camera)
-      }
-      const interior = player.mall ? player.shopping : player.church ? nave : school
+      crowds.get(interior)(game, player, t)
+      if (player.school) drawSchool(quest, player, t)
+      if (player.church) drawNave(quest, player, t, camera)
+      if (player.mall) drawHall(quest, player, t)
       interior.render(renderer, camera, player, t)
-      if (!vending.closeness && !quest.mass.run) gear.draw(renderer, camera, player, t, elapsed, game)
+      if (!vending.closeness && !quest.mass.run && !player.coach) gear.draw(renderer, camera, player, t, elapsed, game, quest.fans)
       hud.paint(t)
       requestAnimationFrame(render)
       return
@@ -243,8 +248,10 @@ async function run() {
     updateCapsule(p)
     drawQuest(quest, player, t)
     drawPortal(quest, p, t)
+    drawStops(quest, p, t)
     tracks(p)
     arena(p)
+    drawPitch(quest, player, t, elapsed)
     const air = arenaAir(p)
     const bore = player.bore || (!!player.ride && inBore(p))
     const indoor = bore || (!!player.tunnel && p.y < 17.64)
@@ -259,7 +266,7 @@ async function run() {
     puddles.trains(player.trains.visible)
     if (!indoor) puddles(camera, t, dt)
     renderer.render(scene, camera)
-    if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game)
+    if (!vending.closeness) gear.draw(renderer, camera, player, t, elapsed, game, quest.fans)
     tickets(quest, camera)
     hud.paint(t, labels(quest, camera))
     requestAnimationFrame(render)
@@ -274,6 +281,17 @@ run().catch((e) => {
   )
 })
 
+// Draws the eyes of the player towards a place, and closer to it.
+const gaze = new T.Matrix4(), aim = new T.Quaternion(), focus = new T.Vector3()
+function stare(camera, { x, y, z, k, zoom, wide }) {
+  gaze.lookAt(camera.position, focus.set(x, y, z), camera.up)
+  camera.quaternion.slerp(aim.setFromRotationMatrix(gaze), k)
+  // As close as it takes to see the whole width.
+  const fov = 2 * T.MathUtils.RAD2DEG * Math.atan(wide / camera.aspect / camera.position.distanceTo(focus))
+  camera.fov = T.MathUtils.lerp(camera.fov, fov, zoom)
+  camera.updateProjectionMatrix()
+  camera.updateMatrixWorld()
+}
 // Places the camera of a scripted shot, given in the frame of the church.
 function film(camera, { p, l }) {
   const at = inCity(p), to = inCity(l)

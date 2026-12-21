@@ -2,8 +2,9 @@
 // publishing a game with a broken weapon.
 const weapon = { reichweite: [0.5, 12], schaden: [0.05, 100], schlagdauer: [0.2, 5], ziele: [1, 20, true], blockkosten: [0, 5] }
 export const limits = {
-  waffen: { baseballschlaeger: weapon, grillzange: weapon, hartschalenkoffer: weapon, nothammer: weapon, massstab: weapon, weihrauchfass: weapon },
+  waffen: { baseballschlaeger: weapon, grillzange: weapon, hartschalenkoffer: weapon, nothammer: weapon, massstab: weapon, weihrauchfass: weapon, megafon: weapon },
   rauch: { dauer: [0, 30], tempo: [0.05, 1] },
+  schallstoss: { stossweite: [0, 12], laerm: [0, 120] },
   stromschlag: {
     laehmung: [0, 20],
     laehmungAnfuehrer: [0, 20],
@@ -12,7 +13,7 @@ export const limits = {
     laehmungSprung: [0, 20],
     ladezeit: [0, 120],
   },
-  leben: { infizierte: [0.5, 200], sg02: [0.5, 200], lehrer: [0.5, 200], toter: [0.5, 200] },
+  leben: { infizierte: [0.5, 200], sg02: [0.5, 200], lehrer: [0.5, 200], toter: [0.5, 200], capo: [0.5, 200] },
 }
 export function problems(data, rule = limits, path = '') {
   const at = (key) => (path ? path + ' → ' : '') + key

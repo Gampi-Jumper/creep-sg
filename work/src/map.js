@@ -3,6 +3,7 @@ import {arena} from './arenaPlan.js'
 import {belts,doors as shoppingDoors} from './mallPlan.js'
 import {flights, run, halfWidth} from './schoolPlan.js'
 import {gbs,schoolDoors} from './venuePlan.js'
+import { stops as halts } from './extraBus.js'
 import { columns, rows, mapArea } from './exploration.js'
 import names from '../assets/names.json'
 import { sites } from './sites'
@@ -201,6 +202,45 @@ function miniMap(player, land, stops, drawRails, game, quest) {
   shade.addColorStop(1, '#04131faa')
   return time => {
     const { p, yaw } = player
+    if (player.coach) {
+      // Behind the dark windows only the way to the next stop is known.
+      const { from, to, age, length } = player.coach.ride
+      const { x, z } = halts[from].field, dx = halts[to].field.x - x, dz = halts[to].field.z - z
+      const k = Math.min(1, age / length), size = 236 / Math.hypot(dx, dz)
+      const at = (s) => [(s - 0.5) * dx * size, (s - 0.5) * dz * size]
+      c.fillStyle = '#0d1c23'
+      c.fillRect(0, 0, 400, 400)
+      c.save()
+      c.translate(200, 200)
+      c.rotate(-yaw)
+      c.lineCap = 'round'
+      for (const [color, width, end] of [['#4c6472', 15, 1], ['#e8b04a', 9, k]]) {
+        c.beginPath()
+        c.moveTo(...at(0))
+        c.lineTo(...at(end))
+        c.strokeStyle = color
+        c.lineWidth = width
+        c.stroke()
+      }
+      for (const s of [0, 1]) {
+        c.beginPath()
+        c.arc(...at(s), 15, 0, 7)
+        c.fillStyle = '#ffeed1'
+        c.fill()
+        c.strokeStyle = '#122234'
+        c.lineWidth = 6
+        c.stroke()
+      }
+      c.translate(...at(k))
+      c.rotate(yaw)
+      pin(c, 0, 0, 26)
+      c.restore()
+      c.fillStyle = shade
+      c.fillRect(0, 0, 400, 400)
+      // Afterwards the streets have to be drawn anew.
+      origin = null
+      return
+    }
     if (player.church) {
       const { x, z } = player.church
       c.fillStyle = '#0d1c23'
@@ -281,8 +321,16 @@ function miniMap(player, land, stops, drawRails, game, quest) {
       c.fillStyle='#17252b'
       for(const [u,v,w,h] of levels[floor].solids)c.fillRect(u-w/2,v-h/2,w,h)
       if(player.school && !floor)for(const m of machines)if(m.indoors)stand(c,m,hallSpot.x,hallSpot.z,yaw+gbs.angle,scale)
-      if(player.school && !floor)for(const a of game.guests) {
+      if(!floor)for(const a of game.guests) {
         if(!a.deck?.room || !a.health || a.gone || !a.p.at)continue
+        // Whoever follows the megaphone has the colour of the scarf.
+        if(a.fan){
+          c.beginPath()
+          c.arc(a.p.at.x,a.p.at.z,a.fan==='wild'?.95:.75,0,7)
+          c.fillStyle={wild:'#ff4a35',led:'#58d67f',lured:'#ffb347'}[a.fan]||'#b9b4a6'
+          c.fill()
+          continue
+        }
         c.beginPath()
         c.arc(a.p.at.x,a.p.at.z,a.tutor?.62:.4,0,7)
         c.fillStyle=a.calm && !a.tutor?'#a8262c':'#ff4a35'

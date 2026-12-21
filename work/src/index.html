@@ -123,6 +123,14 @@
           <li>Weiche kippenden Gegenständen aus. Achte auf die Tastensymbole.</li>
           <li>Beim <b>dritten Geräusch</b> fliegst du raus.</li>
         </ol>
+        <ol id="fanSteps" hidden>
+          <li><b>Klick: Ins Megafon rufen.</b> Wer dich hört, läuft dir nach.</li>
+          <li>Halte die Stimmung im <b>grünen Bereich</b>. Zu leise: Sie gehen weg. Zu laut: Einer wird wild.</li>
+          <li>Hör auf die <b>Durchsagen</b>. Sie locken deine Fans in die Läden. Ruf sie zurück.</li>
+          <li>Fällt ein <b>Brandschutztor</b>, kurble es mit <kbd>E</kbd> an der Nordwand auf.</li>
+          <li>Bring mindestens <b>20 von 30</b> zum <b>Ausgang West</b>. Dann beginnt das Spiel.</li>
+        </ol>
+        <div id="mood" hidden><i></i><span id="moodText"></span></div>
         <ul id="tramRules" hidden></ul>
         <p id="grillWarning" role="alert" hidden></p>
       </section>
@@ -195,6 +203,7 @@
       </div>
     </div>
     <div id="injury"></div>
+    <div id="veil" aria-hidden="true"></div>
     <div id="signal" role="status" hidden>
       <small>SG / 01</small>
       <span>Signal verloren</span>

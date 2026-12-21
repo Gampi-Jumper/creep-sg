@@ -7,6 +7,7 @@ import { head } from './infectedHead.js'
 import { cloth, textile, form, cord, stitch } from './tailor.js'
 import { gap } from './streetNavigation.js'
 import { pose } from './infectedMotion.js'
+import { capo, keeper, wardrobe } from './fanWear.js'
 
 function boot(shin, leather, rubber, trim) {
   const foot = group(shin, 0, -0.419, 0)
@@ -423,7 +424,13 @@ function character(scene, faces, id, dirt, shadow) {
   const pool = mesh(root, new T.PlaneGeometry(1.43, 1.09), shadow, 0, 0.018, 0)
   pool.rotation.x = -Math.PI / 2
   pool.castShadow = false
-  return { root, pelvis, chest, skull, legs, arms, pool, tag, scale }
+  return { root, pelvis, chest, skull, legs, arms, pool, tag, scale, wear: m }
+}
+// One of them without a life of its own, for a scene in which every bone is set by hand.
+export function figure(scene, faces, id) {
+  const model = character(scene, faces, id, textile(631, true), new T.MeshBasicMaterial({ visible: false }))
+  model.root.traverse((part) => (part.castShadow = part.receiveShadow = false))
+  return model
 }
 
 // The teacher of the evening class: tall, tie, and round glasses that catch the light.
@@ -475,7 +482,7 @@ function verger({chest,pelvis}){
 // This keeps detail under the player's very close, high-intensity torch.
 // Inside a tram there is hardly any of the fog from outside.
 const haze = { value: 1 }
-function expose(shader) {
+export function expose(shader) {
   shader.uniforms.haze = haze
   shader.fragmentShader = '#define IN_CABIN\nuniform float haze;\n' + shader.fragmentShader.replace(
     '#include <opaque_fragment>',
@@ -520,7 +527,7 @@ function apparitionEyes(model, id, faces) {
 // mine tells whose bodies belong to this scene. The class sits in the one of the school.
 export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck?.room) {
   // A handful of bodies serves the whole city: they pass on to the next one of the same kind.
-  const models = new Map(), idle = Array.from({ length: 11 }, () => [])
+  const models = new Map(), idle = Array.from({ length: 13 }, () => [])
   const dirt = textile(631, true)
   const c = canvas(128)
   const shade = c.createRadialGradient(64, 64, 3, 64, 64, 64)
@@ -529,8 +536,8 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
   c.fillStyle = shade
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
-  const floors = new Map()
-  const shape = (a) => (a.mesmer ? 10 : a.tutor ? 9 : a.kind)
+  const floors = new Map(), scarf = wardrobe(expose)
+  const shape = (a) => (a.keeper ? 12 : a.capo ? 11 : a.mesmer ? 10 : a.tutor ? 9 : a.kind)
   return (game, player, t) => {
     haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
     // Far down the tram the seats hide whoever sits there.
@@ -556,17 +563,21 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         model = character(scene, faces, a.kind, dirt, shadow)
         if (a.tutor) dress(model)
         if (a.mesmer) verger(model)
+        if (a.capo) capo(model)
+        if (a.keeper) keeper(model)
         models.set(a, model)
         model.casters = []
         model.root.traverse((part) => {
           if (part.castShadow) model.casters.push(part)
           if (part.material?.isMeshLambertMaterial) part.material.onBeforeCompile = expose
         })
-        if (a.mesmer) apparitionEyes(model, a.kind, faces)
+        if (a.mesmer || a.capo) apparitionEyes(model, a.kind, faces)
         attach(model.root)
       }
+      if (a.scarf && !model.scarf) attach((model.scarf = scarf(model, a.id)))
+      if (model.scarf) model.scarf.visible = !!a.scarf
       model.root.visible = true
-      if (model.apparition) model.apparition.value = a.gesture === 'growl' ? 1 : 0
+      if (model.apparition) model.apparition.value = a.capo ? a.breathing || 0 : a.gesture === 'growl' ? 1 : 0
       // The painted cabin shows no shadows, so a full tram does without them.
       if (model.aboard !== !!a.deck) {
         model.aboard = !!a.deck

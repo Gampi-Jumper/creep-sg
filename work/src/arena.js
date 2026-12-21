@@ -699,8 +699,9 @@ function podium(site) {
   mesh(site, base, concrete, 0, -12, 0)
 }
 export function stadium(scene, land, city, bulbs, attachMist) {
-  let model
-  return (eye) => {
+  let model, shade = 1, lamps = []
+  const painted = new Map()
+  function update(eye) {
     const distance = Math.hypot(eye.x - arena.x, eye.z - arena.z)
     if (!model && distance < 380) {
       const kit = transitKit(scene, land, city, bulbs)
@@ -718,7 +719,19 @@ export function stadium(scene, land, city, bulbs, attachMist) {
       chairs.finish(model)
       football(part(model, arena.x, deck, arena.z, arena.angle))
       attachMist(model)
+      lamps = bulbs.filter((b) => b.arena)
+      // Grass, seats and signs shine by themselves, see dim().
+      model.traverse(({ material }) => material?.isMeshBasicMaterial && painted.set(material, material.color.clone()))
     }
     if (model) model.visible = distance < 410
   }
+  // 0 while the floodlights have failed, 1 as always.
+  update.dim = (power) => {
+    if (!model || power === shade) return
+    shade = power
+    for (const lamp of lamps) lamp.dim = power
+    bulbs.changed = true
+    for (const [material, color] of painted) material.color.copy(color).multiplyScalar(0.045 + 0.955 * power)
+  }
+  return update
 }

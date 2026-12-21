@@ -218,3 +218,13 @@ export function mallStep(player, dt) {
   v.set((c * (a.x - x) + s * (a.z - z)) / dt, 0, (-s * (a.x - x) + c * (a.z - z)) / dt)
   player.grounded = true
 }
+// Puts the player on the ground floor, for a mission that starts over.
+export function standInMall(player, x, z, look) {
+  const at = point(x, z, look)
+  Object.assign(player.mall, { x, z, floor: 0, rise: 0, belt: null })
+  player.p.set(at.x, shop.level + 0.018, at.z)
+  player.eyeY = player.p.y
+  player.yaw = at.yaw
+  player.v.setScalar(0)
+  player.clear()
+}

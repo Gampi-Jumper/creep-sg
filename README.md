@@ -2,6 +2,10 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**21. Dezember 2026 · Fanmarsch.** Nach der Schulmission brennt vor der GBS Licht in einem Extrabus. Am Steuer sitzt niemand, die Fahrgäste tragen grün-weisse Schals. Er bringt dich zur Shopping Arena, wo SG/03 aus allen Lautsprechern spricht. Nimm im FCSG Fanshop das Megafon, sammle mindestens 20 von 30 infizierten Fans ein und führ sie ins Stadion. Dort brauchst du zwei Goals in der Nachspielzeit. Dann geht das Licht aus. Auf der Videowand siehst du, wer dich jede Nacht zurück in die Kapsel trägt. Am Schluss warten der Capo mit seiner Trommel und die Flucht durch den Spielertunnel. Das Megafon ist die achte Waffe. [So geht die Mission](#fanmarsch)
+
+[Extrabus](outputs/Nachtfall-Extrabus.jpg) · [Fans in der Halle](outputs/Nachtfall-Fanmarsch.jpg) · [Der Capo](outputs/Nachtfall-Capo.jpg)
+
 **21. Dezember 2026 · Grosse Funkuntertitel.** Sobald SG/03 spricht oder am Bahnhof eine Durchsage ertönt, erscheinen Absender und Text unten in der Mitte. Der Auftrag bleibt oben links. Hinweise wie «Einsteigen» haben unter dem Text Platz. Auch mit ausgeblendeten Anzeigen (**H**) oder ausgeschaltetem Ton (**T**) kannst du mitlesen.
 
 [Funkspruch im Spiel ansehen](outputs/Nachtfall-Funkspruch.jpg)
@@ -119,6 +123,30 @@ Für die vorherige Version geprüft wurden Web- und Offline-Build, npm test und 
 Du erkundest St. Gallen zu Fuss bei Vollmond, auf nassen Strassen und in dichtem Bodennebel. Die HTML-Datei enthält alle Spieldaten und läuft offline in einem Browser mit WebGL 2. Der Massstab ist 1:1. Ein Meter in der Spielwelt entspricht einem Meter im Schweizer Koordinatensystem LV95.
 
 ## Neu in dieser Ausgabe
+
+### Fanmarsch
+
+[Extrabus vor der GBS](outputs/Nachtfall-Extrabus.jpg) · [Auf der Fahrt](outputs/Nachtfall-Extrabus-Fahrt.jpg) · [Fans in der Halle](outputs/Nachtfall-Fanmarsch.jpg) · [Nachspielzeit](outputs/Nachtfall-Nachspielzeit.jpg) · [Videowand](outputs/Nachtfall-Videowand.jpg) · [Der Capo](outputs/Nachtfall-Capo.jpg) · [Spielertunnel](outputs/Nachtfall-Spielertunnel.jpg) · [Megafon](outputs/Nachtfall-Megafon.jpg)
+
+Nach «Ruhe im Schulzimmer!» zeigt der Pfeil zum Extrabus vor der GBS. Steig mit **E** ein. Die erste Fahrt dauert 22 Sekunden, jede weitere 9. Nach drei Sekunden kannst du sie mit **E** überspringen. Der Bus fährt danach jederzeit in beide Richtungen und hält beim Südeingang der Shopping Arena. Drinnen gehst du nach links zum FCSG Fanshop. Im Leuchtfeld stehen die Regeln, mit **E** nimmst du das Megafon.
+
+**I · Durch die Halle.** Mit **Linksklick** rufst du. Wer dich hört, folgt dir. Jeder Ruf heizt die Stimmung an, danach sinkt sie von selbst. Halte sie im grünen Bereich. Ist es zu ruhig, laufen Fans davon. Wird es zu laut, dreht einer durch und greift an. Du hast dreieinhalb Minuten, um mindestens 20 Fans zum Ausgang West zu bringen. Unterwegs gibt es drei Störungen in wechselnder Reihenfolge:
+
+| Störung | Was hilft |
+| --- | --- |
+| Die Fans stimmen ein Lied an | Nicht rufen, bis die Anzeige sinkt |
+| Eine Durchsage lockt sie in einen Laden | Hingehen und zurückrufen |
+| Ein Brandschutztor schliesst | An der Notkurbel an der Nordwand viermal **E** |
+
+**II · Nachspielzeit.** Schiess in knapp zwei Minuten zwei Goals ins Tor gegenüber. Lauf in den Ball und schiess mit **Linksklick**, am besten aus der Nähe in eine Ecke. Nach dem ersten Goal ist der Goalie wach. Ohne Ball stösst der Klick die Fans zurück.
+
+**III · Der Capo.** Er hat 16 Leben, und seine Trommel schützt ihn von vorn. Schlag links, blocke rechts. Holt er Luft, zeigt ein Kegel am Boden, wohin er schreit. Weich zur Seite aus oder schrei mit **E** zurück, sobald der Kegel golden wird. Dann taumelt er, deine Schläge zählen doppelt, und die Kurve singt dir 12 Lebenspunkte zu. Mit der Trommel weckt er einzelne Fans. Unter der Hälfte seiner Leben schreit er zweimal hintereinander.
+
+**IV · Raus hier.** Nach dem Kampf ist es still. Dann rennen alle auf dich zu. Lauf in den Spielertunnel unter der Haupttribüne und zieh das Rolltor mit **E** herunter. Steht jemand darunter, stoss ihn mit **Linksklick** zurück.
+
+Wer nach dem Einlass verliert, macht mit denselben Fans beim Sektor D weiter, auch nach dem Laden eines Spielstands. Nach zwei Goals beginnt der neue Versuch direkt beim Capo. Nach jeder Niederlage gegen ihn ist er etwas heiserer und hat weniger Leben. Gold gibt es für mindestens 27 Fans und höchstens drei Treffer im ersten Anlauf, Silber für 23 Fans und höchstens sieben Treffer.
+
+Das Megafon liegt danach im Tunnel. Es macht fast keinen Schaden, stösst aber bis zu acht Infizierte auf 5 m weg. Der Lärm lockt alle im Umkreis von 26 m an.
 
 ### Innenraum der Kathedrale
 
@@ -385,8 +413,9 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
-| Funk und Durchsagen | Neun Funksprüche und zwei Bahnhofsdurchsagen mit deutschen Sprachaufnahmen und grossen Untertiteln unten in der Mitte. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
+| Funk und Durchsagen | Neun Funksprüche, zwei Bahnhofsdurchsagen und 15 Ansagen beim Fanmarsch mit deutschen Sprachaufnahmen und grossen Untertiteln unten in der Mitte. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
 | Shopping Arena | Süd- und Westzugang, 34 Ladenflächen im EG, 21 im 1. UG und 8 im 2. UG. Darunter Gastronomie, Dienstleistungen und eine kleine IKEA-Ausstellung. |
+| Extrabus | Fährt nach der Schulmission zwischen der GBS und dem Südeingang der Shopping Arena. Fahrt im Innenraum mit Fahrgästen, vorbeiziehender Nacht und eigener Mini-Map. |
 | Berit Sitterstadion | Schnellziel bei D, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
 | GBS innen | Technik vom 1. UG bis ins 5. OG, Gestaltung vom 1. UG bis ins 2. OG, 15 Treppenverbindungen, Aula, Mensa und Verbindungsgang im EG zwischen den Trakten. |
 | GBS Riethüsli | Zwei Schnellziele, Fensterbänder, Vordächer, Wegweiser, Velounterstand und gepflasterte Eingangsbereiche. |
@@ -406,12 +435,12 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 | Infizierte | Neun Arten, rund 1150 Figuren in der ganzen Stadt, mit eigenen Gesichtern, abgenutzter Kleidung, Verfolgung, Wegfindung, drei Angriffsbewegungen, Reaktion auf Treffer und berechnetem Fallen, bei dem jeder anders liegen bleibt. |
 | Laute | 24 echte Aufnahmen für Stöhnen, Verfolgung, Angriff, Treffer und Sturz bis 32 m, mit Entfernung, Richtung, Wänden und Strassenecho. Dazu ein leiser Wind. |
 | Schlagen | Linksklick oder Q. Hand und Ärmel bewegen sich mit. Blutspritzer erscheinen nur bei Treffern. |
-| Missionen | Ruhe bitte! in der Kathedrale, Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram und Ruhe im Schulzimmer in der GBS, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
+| Missionen | Ruhe bitte! in der Kathedrale, Bratwurst-Alarm auf dem Marktplatz, Anschluss verpasst am Hauptbahnhof, Billettkontrolle im fahrenden Tram, Ruhe im Schulzimmer in der GBS und Fanmarsch in der Shopping Arena und im Stadion, je mit drei Medaillen, eigener Waffe und Fortsetzung der Geschichte. |
 | Münzen und Automaten | Franken aus Missionen und von Infizierten. 54 Automaten mit je 20 Fächern, davon 5 bis 7 gefüllt, neun Artikeln und klemmender Ausgabe. Gekauftes bleibt auch nach dem Laden weg. |
 | Proviantbeutel | Vier Plätze für je drei gleiche Artikel. Nahrung und fünf Boosts werden erst beim Essen verbraucht. |
 | Blocken | Rechte Maustaste halten. Schützt rund 50° nach beiden Seiten. Die Deckung bricht nach zwei bis drei Treffern und erholt sich mit gesenktem Schläger. |
 | Spielstände | Drei Plätze im Browser. Ort, Lebenspunkte, Zyklus, Inventar, Proviant, Franken, Vorrat der Automaten, Medaillen, Boosts, besiegte Infizierte und Taschenlampe bleiben erhalten. |
-| Inventar | Acht Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass, eines bleibt frei. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Das Weihrauchfass trifft rundherum schwach und bremst mit Rauch. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
+| Inventar | Acht Fächer für leere Hände, Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab, Weihrauchfass und Megafon. Die Zange schlägt schneller, aber schwächer und mit kürzerer Reichweite. Der Koffer ist langsam, macht am meisten Schaden und trifft mehrere auf einmal. Der Nothammer lähmt mit Strom, aber nur aus der Nähe. Der Massstab reicht am weitesten, trifft aber schwach. Das Weihrauchfass trifft rundherum schwach und bremst mit Rauch. Das Megafon stösst eine ganze Gruppe weg, macht aber Lärm. Die Auswahl bleibt bei Schnellreisen, im Tram und in Innenräumen erhalten. |
 | Mini-Map | Dreht sich mit dem Blick. Rote Punkte für alle Infizierten der Umgebung, hellblauer Pfeil am Rand zum aktuellen Auftrag, dazu Selectod-Automaten, Gleise, Haltestellen und Trams. |
 | Spielbeginn | Kapsel mit beweglicher Glashaube, Anzeigen und wechselndem Auftrag. Der Auftrag führt danach zur Orgel in der Kathedrale und weiter zum Rauch über dem Marktplatz. |
 | Kathedrale innen | Rotunde und Gewölbe mit St. Galler Fresken, Langhaus, Rundbogenfenster, Stuckpfeiler, Kanzel, Seitenschiffe, Chor mit Gitter und Gestühl, Hochaltar, Westempore mit Pfeifenorgel, Beichtstühle, 16 Reihen Holzbänke, Kerzen, Ewiges Licht, verschlossene Krypta. Eigene Orgelmusik, Mesmer, vierzig Gäste und Kanzel mit Mikrofon. |
@@ -428,10 +457,10 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 ## Steuerung
 
-- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
+- **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Beim Fanmarsch dreht es die Notkurbel, schreit gegen den Capo an und zieht das Rolltor herunter. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
 - **1** bis **4** wählt ausserhalb des Gottesdienstes den jeweiligen Artikel im Proviantbeutel.
 - Auf der Kanzel antwortest du je nach Aufgabe mit Ziffern oder **← / →**. **E** und **Leertaste** lösen die eingeblendeten Aktionen aus. Inventarrad und Kampf ruhen während der Mission.
-- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer».
+- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer». Beim Fanmarsch ruft er ins Megafon und schiesst den Ball.
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 
@@ -441,7 +470,7 @@ Mit **W A S D** gehen, mit **Umschalt** rennen und mit **Leertaste** springen. Z
 
 ## Waffen selbst einstellen
 
-Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers, der Rauch des Weihrauchfasses (Dauer in Sekunden und Anteil des Tempos) und die Leben der Infizierten, von SG/02, vom Lehrer. Infizierte haben 3 Leben. Der ältere Wert `toter` hat in der neuen Kathedralenmission keine Wirkung.
+Alle Werte stehen in [work/waffen.json](work/waffen.json): Reichweite in Metern, Schaden, Schlagdauer in Sekunden, Ziele pro Schlag und Blockkosten für jede Waffe, dazu der Stromschlag des Nothammers, der Rauch des Weihrauchfasses (Dauer in Sekunden und Anteil des Tempos), der Schallstoss des Megafons (`stossweite` und `laerm` in Metern) und die Leben der Infizierten, von SG/02, vom Lehrer und vom Capo. Infizierte haben 3 Leben. Der ältere Wert `toter` hat in der neuen Kathedralenmission keine Wirkung.
 
 1. Datei auf [GitHub](https://github.com/Gampi-Jumper/creep-sg/edit/main/work/waffen.json) öffnen, nur die Zahlen ändern, Kommastellen mit Punkt schreiben.
 2. Mit «Commit changes» auf `main` speichern. Cloudflare baut das Spiel neu, nach etwa einer Minute gilt der neue Wert online.
@@ -452,7 +481,7 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 
 - Die Stimmen sind vorab synthetisiert. Für jeden Funkspruch erscheint der ganze Satz mit etwas Nachlesezeit. Aufträge und gewöhnliche Hinweise bleiben unvertont. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
 
-- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in der Kathedrale spielt eine eigene Gemeinde bei «Ruhe bitte!» mit. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
+- Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in die Shopping Arena und aufs Spielfeld nur für den «Fanmarsch», in der Kathedrale spielt eine eigene Gemeinde bei «Ruhe bitte!» mit. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
 
 - Die [offiziellen Centerpläne](https://shopping-arena.ch/centerplan/) zeigen die Ladenverteilung. Die Passage ist im Spiel begradigt. Masse, einzelne Ladenpositionen, Einrichtung und Verfall sind angenähert. Der Ostzugang, das Parkhaus, Nebenräume und der übrige IKEA fehlen. Die Rollbänder stehen still.
@@ -465,20 +494,23 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Von den neuen Details in den Quartieren stammen nur Lage und Umriss aus der Vermessung. Höhen, Materialien, Zaunarten und Treppenstufen sind geschätzt. Welche Unterstände Bushaltestellen sind, leitet das Spiel aus Grösse und Lage am Trottoir ab. Autos, Balkone, Kamine, Anschläge und alle Spuren der Flucht sind erfunden. An schmalen Wegen bleibt eine Seite ohne Zaun.
 - Markierungen, Lampen und Schilder sind aus den Strassenrändern und Beschriftungspunkten abgeleitet. Vereinzelt können Namen an Kreuzungen abweichen. Brückenhöhen, Zufahrten, Pfeilerabstände, Farben und das Aussehen der Tunnelportale sind angenähert. Kleine Stege und mehrstöckige Verkehrsknoten sind nicht vollständig ausmodelliert. An vier verzweigten Übergängen endet der gerade Weg an einem Geländer. Die Portale der Mühleggbahn fehlen.
 - Die fünf Schauplätze haben eine höhere Detailstufe als die umgebenden Quartiere. Die zusätzlichen Wege und Ufer folgen Vermessungsdaten. Pavillon, Steg, Fassadendetails, Skulptur und Requisiten sind für das Spiel gestaltet. Gebäudeinnenräume sind hier geschlossen. Schwimmen ist nicht möglich. Bei einem Klick auf Wasser sucht das Spiel eine begehbare Stelle in der Nähe.
-- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab und Weihrauchfass. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
+- Der verlassene Zustand, die Beleuchtung und alle zurückgelassenen Gegenstände sind frei gestaltet. Aufheben lassen sich bisher Baseballschläger, Grillzange, Hartschalenkoffer, Nothammer, Massstab, Weihrauchfass und Megafon. Der Tod nimmt dir den Schläger, die anderen Waffen, Franken und Medaillen bleiben. Im Nebel ist die Fernsicht absichtlich eingeschränkt.
 - Der Nebel und die Spiegelungen beanspruchen die Grafikkarte. Bei stockender Darstellung hilft **Esc → Bildqualität → Flüssig**.
 - Die Gleishöhen folgen Gelände und Brückenmodell. Weichen sind vereinfacht. Neue Bahntunnel sind nur auf der Karte erfasst. Der Zugbetrieb bleibt auf die bisherige Tramstrecke beschränkt.
 - Die Vermessung bestimmt die Lage der Gleise und viele Bauwerksumrisse. Unterschiedliche Aufnahmejahre, vereinfachte Fassaden und nachgebildete Einrichtungen begrenzen die Übereinstimmung mit dem heutigen Stadtbild.
 - Der Marktplatz orientiert sich am Luftbild von 2025. Die Innenräume der Unterführungen, ihre Tiefe und einzelne Treppenverläufe sind Annäherungen. Lifte und Rolltreppen sind nicht simuliert.
 - Der Spieltakt beträgt sieben Minuten je Richtung. Die Fahrzeiten und Begegnungen sind simuliert. Die Zielanzeigen nennen auch Orte ausserhalb der Spielwelt. Nur der Stadtabschnitt ist nachgebildet.
 - Fahrzeugdetails, Haltepositionen, Perronhöhen, Fahrleitungen und Tunnelportale sind angenähert. Die seitlichen Laufstege und die Beleuchtung des Ruckhaldetunnels sind frei gestaltet. Im Tram sind alle Gänge und Türbereiche begehbar. Die Führerstände bleiben geschlossen. Kurz vor Türschluss wird der automatische Weg zum Ausgang beschleunigt. Es gibt keine Sitzplatzwahl, und weitere Fahrgäste sitzen nur während der «Billettkontrolle» im Tram. Beim Aufstehen können sie kurz durch die Sitze ragen.
-- Der Bus am Bahnhof steht still. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
-- Die meisten Gebäude sind nur von aussen zu sehen. Nach «Ruhe im Schulzimmer!» endet die Geschichte vorerst mit dem Funkspruch von SG/03. Wer die Kapseln geschlossen hat, ist noch offen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS.
+- Der Bus am Bahnhof steht still. Den Extrabus siehst du nur an seinen zwei Haltestellen. Während der Fahrt bist du im Innenraum, die Stadt zieht als gestaltete Kulisse vorbei. Er fährt nicht durch die begehbaren Strassen. Weiter entfernte Buskanten ausserhalb des Bahnhofplatzes fehlen.
+- Die meisten Gebäude sind nur von aussen zu sehen. Nach dem «Fanmarsch» endet die Geschichte vorerst mit der Einladung von SG/03 in die Krypta. Sie ist noch verschlossen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS sowie Extrabus, Durchsagen, Capo und Spiel im Stadion.
 - Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Der Gottesdienst und die Gemeinde sind erfunden. Die Kanzel ist nur im zweiten Teil der Mission zugänglich.
 - Der Mesmer spricht mit derselben synthetischen hochdeutschen Stimme wie der Funk. Die Aussprache einzelner Ortsnamen kann abweichen. Die Hindernisse haben vereinfachte Kollisionsflächen. Der Leuchter kippt nach einer vorbereiteten Bewegung. Die 40 Gäste teilen sich acht Gesichter. Der zweite Versuch auf der Kanzel gilt für die laufende Partie und wird beim Neuladen nicht gespeichert.
-- Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
+- Beim «Fanmarsch» bleibt das Erdgeschoss bis zur Südpassage offen, die Rollbänder gehören nicht dazu. Die 30 Fans teilen sich neun Gesichter und weichen einander nur grob aus. Der Goalie und der Ball folgen vereinfachten Regeln ohne Abseits und Einwurf.
+- Die Schwierigkeit der sechs Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+21. Dezember 2026 · Fanmarsch. `npm test`, beide Builds und `git diff --check` bestanden. Der neue Test spielt die ganze Mission mit einem simulierten Spieler durch, vom Extrabus über Halle, Nachspielzeit, Videowand und Capo bis zum geschlossenen Rolltor. Er prüft auch Niederlagen, den zweiten Anlauf ab Sektor D, Medaillen, Spielstand, alle 15 Sprachaufnahmen und das Megafon als Waffe. In lokalen Prüfkopien in Brave bei 1440 × 860 Pixeln sind Bus, Halle, Störungen, Spielfeld, Film, Kampf, Tunnel, Belohnung und Inventarrad angeschaut. Keine Browserfehler. Bus und Halle liefen mit 60 Bildern pro Sekunde, das Stadion mit rund 50. Dort waren es ohne Mission knapp 54. Simulierte Testspieler: Ein guter gewann 7 von 13 ganzen Missionen, ein mittlerer 6 von 14 Kämpfen gegen den Capo, ein schwacher keinen. Die Sprachaufnahmen sind nicht im Zusammenhang angehört. Ein freier Durchgang von Hand steht aus.
 
 21. Dezember 2026 · Funkuntertitel. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave bei 1440 × 860 alle elf Meldungen gezielt im Spiel ausgelöst und Text, Absender und Zentrierung geprüft. Die Untertitel blieben mit H sichtbar, pausierten mit der Karte und liessen 14 Pixel Abstand zum Hinweis «Einsteigen». Danach erschien der wartende Hinweis wieder oben links.
 
@@ -596,7 +628,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten die grossen Funkuntertitel, den neuen Schleichweg, die hochdeutsche Predigt und das interaktive Finale von «Ruhe bitte!». Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde zur Beurteilung der Engstellen und der drei Sekunden Antwortzeit und die Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten den «Fanmarsch» mit Extrabus, Megafon und Capo, dazu die grossen Funkuntertitel und «Ruhe bitte!» mit Schleichweg und Predigt. Vorhandene Spielstände, Medaillen und Belohnungen bleiben gültig. Offen sind ein freier Durchgang des «Fanmarschs» zur Beurteilung der Schwierigkeit, eine Spielrunde in der Kathedrale mit Blick auf Engstellen und Antwortzeit und die Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
@@ -606,7 +638,7 @@ Web-Build, Offline-Datei und Quellcode-Paket enthalten die drei Angriffsmuster, 
 
 Für später vorgemerkt, noch nicht umgesetzt oder beauftragt
 
-- Eine Mission im Stadion mit Extrabus ab der GBS und dem Megafon als Waffe für den freien achten Platz, danach der Abschluss der Geschichte in der Krypta. Siehe [FEATURES.md](FEATURES.md).
+- Der Abschluss der Geschichte in der Krypta der Kathedrale. Siehe [FEATURES.md](FEATURES.md).
 
 Noch offen sind Sichtprüfungen der kleineren Brückenanschlüsse, der verzweigten Übergänge und der Weichen. Für den nächsten Abgleich fehlen vermasste Ladenpläne und aktuelle Innenaufnahmen einzelner Geschäfte. Offen bleiben die Prüfung der Schilder und Wege vor Ort, der Ostzugang und weitere Stadionzugänge. Für einen genaueren Abgleich fehlen aktuelle Einzelpläne der oberen Geschosse und Aufnahmen der heutigen Eingänge, Treppen und Möblierung. Ein Hörtest ist noch offen. Weitere Sichtkontrollen sind an verzweigten Auffahrten und steilen Wegen offen. Die zusätzlichen Dachformen sollen mit Fotos abgeglichen werden. Die Mini-Map bleibt aktiv. Sie zeigt auch in Unterführungen den Stadtplan an der Oberfläche. Offen ist die Kontrolle der Mausfreigabe in Safari. Offen bleibt die Feinabstimmung der Nebeldarstellung auf schwächeren Geräten. Für mehr Ortsgenauigkeit bleiben die einzelnen Perrons, die Tunnelportale und die Zugänge zu den Bahnhofspassagen mit Vor-Ort-Aufnahmen abzugleichen.
 

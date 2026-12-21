@@ -22,6 +22,7 @@ import { bite } from './quest.js'
 import { allowed, waves } from './bratwurst.js'
 import { allowed as slips } from './kontrolle.js'
 import { allowed as entries } from './schulstunde.js'
+import { crowd, goals, spirit } from './fanmarsch.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -62,7 +63,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     game.hold(false)
   }
   let noteUntil = 0
-  const wheel = inventoryWheel(bag, quest, () => !mode && !story.locked && !game.dying && !quest.mass.run, (active, back) => {
+  const wheel = inventoryWheel(bag, quest, () => !mode && !story.locked && !game.dying && !quest.mass.run && !quest.locked && !player.coach, (active, back) => {
     release()
     noteUntil = 0
     sound.pause(active || document.hidden)
@@ -226,7 +227,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
 
   view.oncontextmenu = (e) => e.preventDefault()
   view.onmousemove = (e) => {
-    if (!mode && !game.dying && !wheel.active && !cursorReleased && !quest.mass.locked)
+    if (!mode && !game.dying && !wheel.active && !cursorReleased && !quest.locked)
       player.turn(e.movementX, e.movementY)
   }
   view.onmousedown = (e) => {
@@ -299,7 +300,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     const door = player.mall ? null : schoolDoor(player)
     const nave = !player.mall && !player.school && churchDoor(player)
     const offer = quest.prompt()
-    if (offer || quest.run) {
+    if (offer || quest.run || player.coach) {
       $('rideBar').hidden = !offer
       $('rideAction').hidden = !offer?.verb
       if (!offer) return true
@@ -557,6 +558,25 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
           : '',
     )
   }
+  // How the crowd feels, how many of them follow, and later how much the Capo can still take.
+  function fanPanel(run, brief) {
+    const { fans } = quest, hall = run.phase === 'hall', match = run.phase === 'match', duel = run.phase === 'capo' && fans.capo
+    const left = Math.ceil(run.clock)
+    set('grillWave', brief ? (run.stage ? 'Fanmarsch · Zweiter Anlauf' : 'Fanmarsch · So geht es') : hall ? fans.following + ' von ' + crowd + ' folgen dir' : duel ? 'Der Capo' : ['flight', 'shut'].includes(run.phase) ? 'Zum Spielertunnel' : 'Nachspielzeit')
+    set('grillLeft', match || run.phase === 'cheer' ? run.goals + ' von ' + goals + ' Goals' : '')
+    set('grillScore', hall || match ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '')
+    $('grillScore').classList.toggle('tight', left <= 30)
+    $('mood').hidden = !hall && !duel
+    $('mood').classList.toggle('foe', !!duel)
+    $('mood').style.setProperty('--at', (hall ? run.mood : duel ? duel.health / duel.full : 0) * 100 + '%')
+    if (hall) {
+      const word = run.mood > spirit.high ? 'Zu laut' : run.mood < spirit.low ? 'Zu leise' : 'Gute Stimmung'
+      set('moodText', word)
+      $('mood').dataset.level = run.mood > spirit.high ? 'high' : run.mood < spirit.low ? 'low' : 'good'
+    } else set('moodText', '')
+    warn(brief ? '' : fans.warning())
+    if (['dark', 'film', 'hush', 'shut'].includes(run.phase)) $('grill').hidden = true
+  }
   const drawService = servicePanel($, set)
   function massPanel(run, brief) {
     $('grill').hidden = !brief
@@ -587,24 +607,27 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       set('bannerText', banner.text)
     }
     const active = Object.entries(quest.boosts).filter(([, left]) => left > 0)
-    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.mass && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !active.length)
+    $('purse').hidden = story.phase !== 'explore' || (!quest.coins && !quest.medals.mass && !quest.medals.grill && !quest.medals.train && !quest.medals.tram && !quest.medals.school && !quest.medals.fans && !active.length)
     set('coins', quest.coins + ' Fr.')
     set('boosts', active.map(([key, left]) => boosts[key].name + ' ' + Math.ceil(left) + ' s').join(' · '))
     $('grill').hidden = !run
     if (run?.kind !== 'school' && run?.kind !== 'mass') $('gaze').hidden = true
     if (!run) return
-    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram', school = run.kind === 'school', mass = run.kind === 'mass'
-    $('grillSteps').hidden = !brief || train || tram || school || mass
+    const brief = run.phase === 'brief', train = run.kind === 'train', tram = run.kind === 'tram', school = run.kind === 'school', mass = run.kind === 'mass', fans = run.kind === 'fans'
+    $('grillSteps').hidden = !brief || train || tram || school || mass || fans
+    $('fanSteps').hidden = !brief || !fans || !!run.stage
+    $('mood').hidden = !fans
     $('schoolSteps').hidden = !brief || !school
     $('massSteps').hidden = !brief || !mass
     $('trainSteps').hidden = !brief || !train
     $('tramSteps').hidden = !brief || !tram
-    $('grill').classList.toggle('board', (train || tram || school || mass) && !brief)
+    $('grill').classList.toggle('board', (train || tram || school || mass || fans) && !brief)
     if (!tram) $('tramRules').hidden = true
     if (train) return stationPanel(run, brief)
     if (tram) return tramPanel(run, brief)
     if (school) return schoolPanel(run, brief)
     if (mass) return massPanel(run, brief)
+    if (fans) return fanPanel(run, brief)
     set('grillWave', brief ? 'So geht es' : 'Welle ' + (run.wave + 1) + ' von ' + waves.length)
     const open = run.sausages.filter((s) => s.state === 'raw' || s.state === 'cooking').length
     const foes = run.plan.foes - run.sent + game.guests.filter((a) => a.health).length
@@ -636,6 +659,8 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       t = time
       vitals()
       missionPanels(unseen)
+      $('veil').style.opacity = String(quest.veil)
+      $('hud').classList.toggle('watching', !!quest.fans.scene)
       if (quest.mass.run) $('hud').hidden=false
       drawService(quest.mass)
       const [title,task]=story.phase==='explore'?quest.objective:objectives[story.phase]
@@ -657,6 +682,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         (player.school && schoolLabel(player.school)) ||
         (player.church && churchLabel(player.church)) ||
         (player.ride ? 'Im Tram' : null) ||
+        (player.coach ? 'Im Extrabus' : null) ||
         (player.bore ? 'Ruckhaldetunnel' : null) ||
         player.tunnel?.name ||
         stopLabel(player.p) ||

@@ -55,7 +55,7 @@ export class Movement {
   reset(place = this.home) {
     const { x, z, yaw = 0, pitch = 0 } = place
     if(place!==pod)this.story.travel()
-    this.school = this.mall = this.church = null
+    this.school = this.mall = this.church = this.coach = null
     this.cart?.release()
     this.ride = null
     this.bore = false
@@ -114,7 +114,7 @@ export class Movement {
     this.pitch = clamp(this.pitch - dy * 0.003, -1.39, 1.44)
   }
   jump() {
-    if (this.ride || this.school || this.mall || this.church || this.cart?.held || !this.grounded || this.story.locked) return
+    if (this.ride || this.coach || this.school || this.mall || this.church || this.cart?.held || !this.grounded || this.story.locked) return
     const {u,v}=localPod(this.p.x,this.p.z)
     if(Math.abs(u)<1.24 && v> -3.5 && v<1.2)return
     this.grounded = false
@@ -129,7 +129,7 @@ export class Movement {
     this.yaw += (down('ArrowRight') - down('ArrowLeft')) * dt * 1.62
     this.pitch = clamp(this.pitch + (down('ArrowUp') - down('ArrowDown')) * dt * 1.2, -1.39, 1.44)
     this.story.tick(dt)
-    if (this.ride || this.story.locked) return
+    if (this.ride || this.coach || this.story.locked) return
     const dir = forward(this.yaw)
     const running = keys.has('ShiftLeft') || keys.has('ShiftRight')
     const speed = this.sneaking ? (running ? 2.9 : .82) : this.guarding ? 1.05 : running ? 4.83 : 1.76
@@ -157,7 +157,10 @@ export class Movement {
     v.x = mix(v.x, walk.x, k)
     v.z = mix(v.z, walk.z, k)
     if (this.school || this.mall || this.church) {
-      if (this.mall) mallStep(this, dt)
+      if (this.mall) {
+        this.avoidContact?.(p, v, dt)
+        mallStep(this, dt)
+      }
       else if (this.church) {
         this.avoidContact?.(p, v, dt)
         churchStep(this, dt)
@@ -276,6 +279,7 @@ export class Movement {
   }
   frame(camera) {
     if (this.ride) return this.ride.frame(this, camera)
+    if (this.coach) return this.coach.frame(this, camera)
     const { p, yaw, pitch } = this
     const f = forward(yaw)
     const side = vec(-f.z, 0, f.x)

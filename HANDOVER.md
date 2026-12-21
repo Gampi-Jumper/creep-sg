@@ -1,26 +1,46 @@
 # creep-sg · Übergabe
 
-**Codex · Abgeschlossen · 21. Dezember 2026**
+**Claude Code · Abgeschlossen · 21. Dezember 2026**
 
-Die neun Funksprüche und zwei Bahnhofsdurchsagen erscheinen mit Absender gross unten mittig. Die Aktionsleiste sitzt darunter. Auftrag und stumme Hinweise bleiben oben links. Die Untertitel bleiben auch bei H und ohne Ton lesbar. Die Mesmer-Anzeige und die Sprachspuren sind unverändert.
+Aufgabe: sechste Mission «Fanmarsch» in der Shopping Arena und im Stadion, passend zur Geschichte, mit Extrabus ab der GBS und einem Kampf am Schluss.
 
-Beide Builds, npm test und git diff --check bestanden. In Brave bei 1440 × 860 alle elf Texte mit ihren Clip-Kennungen ausgelöst, Absender, Zentrierung, Umbruch von SG-01, H, Karte, Aktionsleiste und Rückkehr zum wartenden Hinweis geprüft. Screenshot in outputs/Nachtfall-Funkspruch.jpg. Beide READMEs und FEATURES.md aktualisiert. python3 release.py ausgeführt, Offline-Spiel und Inhalt des ZIP abgeglichen.
+Ergebnis: Der Extrabus fährt nach der Schulmission in beide Richtungen. Im Fanshop liegt das Megafon. Es folgen 30 Fans in der Halle mit drei Störungen, zwei Goals in der Nachspielzeit, der Film auf der Videowand, der Kampf gegen den Capo, die Flucht und das Rolltor im Spielertunnel. Nach dem Einlass geht es bei einer Niederlage beim Sektor D weiter, auch aus dem Spielstand. Belohnung ist das Megafon als achte Waffe. Die Geschichte endet vorerst mit der Einladung in die Krypta.
 
-Keine offene Umsetzung zu den Funkuntertiteln. Beim nächsten Auftrag zuerst Git-Stand prüfen.
+Geprüft: `npm test` mit einem simulierten Durchgang der ganzen Mission, beide Builds, `git diff --check`, Sichtprüfung aller Abschnitte in lokalen Prüfkopien in Brave ohne Browserfehler. Ein guter Testspieler gewinnt rund die Hälfte der Durchgänge, ein schwacher verliert gegen den Capo.
 
-Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
+Offen: ein freier Durchgang von Hand mit Ton. Falls der Capo zu schwer oder zu leicht ist, `leben.capo` in work/waffen.json ändern oder `breath` in work/src/fanmarsch.js.
+
+Ausgaben: Web-Build, Offline-Datei und Quellcode-Paket enthalten diesen Stand.
+
+Nächste Aktion: keine offene Aufgabe. Das Finale in der Krypta ist eine Idee in FEATURES.md und nicht beauftragt.
+
+Wichtig: Änderungen an work/waffen.json vorab per Git abgleichen, der Nutzer ändert sie direkt auf GitHub. Neue Automaten hinten anfügen. Neue Funksprüche brauchen eine Sprachspur. Vorschläge in FEATURES.md sind keine Aufträge.
 
 <!-- git-stand -->
 ## Git-Stand beim Commit
 
-2026-12-21T20:54:47+01:00 · Ausgangscommit `deeb39a`
+2026-12-21T23:30:51+01:00 · Ausgangscommit `aa96d7c`
 
-Geänderte Pfade ohne HANDOVER.md (7)
+Geänderte Pfade ohne HANDOVER.md (52)
 
 - `FEATURES.md`
 - `README.md`
-- `outputs/Nachtfall-Funkspruch.jpg`
+- `outputs/Nachtfall-Capo.jpg`
+- `outputs/Nachtfall-Extrabus-Fahrt.jpg`
+- `outputs/Nachtfall-Extrabus.jpg`
+- `outputs/Nachtfall-Fanmarsch.jpg`
+- `outputs/Nachtfall-Megafon.jpg`
+- `outputs/Nachtfall-Nachspielzeit.jpg`
+- `outputs/Nachtfall-Spielertunnel.jpg`
+- `outputs/Nachtfall-Videowand.jpg`
 - `work/README.md`
-- `work/src/hud.js`
-- `work/src/index.html`
-- `work/src/ui.css`
+- `work/assets/radio.bin`
+- `work/check.mjs`
+- `work/src/arena.js`
+- `work/src/balance.js`
+- `work/src/capsuleFilm.js`
+- `work/src/censer.js`
+- `work/src/coach.js`
+- `work/src/curtain.js`
+- `work/src/encounters.js`
+- Weitere 32 Pfade über `git show --stat HEAD`

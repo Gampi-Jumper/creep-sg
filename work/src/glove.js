@@ -291,7 +291,7 @@ export function lunge(swing, weapon) {
   return way.step * mix(from, to, k * k * (3 - 2 * k))
 }
 export function swingPose(hand, swing, weapon, narrow, reduced) {
-  if (!swing || !weapon) return
+  if (!swing || !weapon || weapon.shout) return
   const way = strokeOf(weapon), poses = way.keys, time = beat(swing, weapon, way)
   const i = poses.findIndex((row) => row[0] >= time)
   if (i < 1) return

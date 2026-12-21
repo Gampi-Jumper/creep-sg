@@ -1,5 +1,6 @@
 import { glove, guardPose, phaseOf, swingPose } from './glove.js'
 import { censerModel, heldCenser } from './censer.js'
+import { heldMegaphone, length as bell, megaphoneModel } from './megaphone.js'
 import * as T from 'three'
 import { asTexture, ball, canvas, group, matte, mesh, rng, vec } from './utils.js'
 import { pickup, weapons } from './inventory.js'
@@ -218,7 +219,7 @@ export function inventoryModel(scene, land, bag, indoors) {
   const item = batModel()
   const dropped = { bat: floorItem(scene, land, item, pickup) }
   const tongs = tongsModel(), luggage = suitcaseModel(), breaker = hammerModel(true), square = rulerModel()
-  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01], censer: [censerModel(), 0.42, 0.06] }
+  const finds = { tongs: [tongs, 0.5], case: [luggage, 0.36, 0.045], hammer: [breaker, 0.37, -0.024], ruler: [square, ruler, -0.01], censer: [censerModel(), 0.42, 0.06], horn: [megaphoneModel(), bell, -0.115] }
   const layer = new T.Scene()
   const eye = new T.PerspectiveCamera(55, 1, 0.02, 3)
   const hand = group(layer)
@@ -251,8 +252,11 @@ export function inventoryModel(scene, land, bag, indoors) {
   hand.add(thurible)
   thurible.position.set(0, 0.06, 0)
   const swingCenser = heldCenser(thurible)
-  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat, censer: thurible }
-  let shown = 'bat'
+  const trumpet = new T.Group()
+  hand.add(trumpet)
+  const holdHorn = heldMegaphone(trumpet)
+  const grips = { bat: held, tongs: pliers, case: trunk, hammer: mallet, ruler: slat, censer: thurible, horn: trumpet }
+  let shown = 'bat', lift = 0, since = 9
   const fitArm = glove(layer, hand)
   const battery = wiring(layer, mallet, fitArm.sleeve)
   const key = new T.DirectionalLight(0xffe1b5, 1.5)
@@ -266,9 +270,9 @@ export function inventoryModel(scene, land, bag, indoors) {
     update(player, attach) {
       for (const id in bag.floor)
         if (!dropped[id] && finds[id]) {
-          const inside = bag.floor[id].indoors
+          const { indoors: inside, level } = bag.floor[id]
           const floor = inside === 'church' ? churchFloor : schoolOrigin
-          dropped[id] = floorItem(inside ? indoors(inside) : scene, inside ? { ground: () => floor } : land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
+          dropped[id] = floorItem(inside ? indoors(inside) : scene, inside ? { ground: () => floor } : level != null ? { ground: () => level } : land, finds[id][0], bag.floor[id], finds[id][1], finds[id][2])
           if (!inside) attach(dropped[id])
         }
       for (const id in dropped) {
@@ -276,10 +280,15 @@ export function inventoryModel(scene, land, bag, indoors) {
         dropped[id].visible = !!place && !bag.has(id) && Math.hypot(player.p.x - place.x, player.p.z - place.z) < 48
       }
     },
-    draw(renderer, camera, player, t, dt, { swing, raise, jolt, busy, charge }) {
-      const weapon = weapons[bag.equipped]
-      const wanted = weapon && !busy ? 1 : 0
-      if (weapon && !busy) shown = bag.equipped
+    draw(renderer, camera, player, t, dt, { swing, raise, jolt, busy, charge }, fans) {
+      // With the crowd behind them the player holds the megaphone, unless they have to block.
+      const calling = !!fans?.horn && raise < 0.02, id = calling ? 'horn' : bag.equipped
+      const weapon = weapons[id]
+      const wanted = weapon && (calling || !busy) && !fans?.locked ? 1 : 0
+      if (wanted && shown !== id) {
+        if (visible > 0.4) visible = 0.4
+        shown = id
+      }
       for (const id in grips) grips[id].visible = id === shown
       visible = reduced ? wanted : T.MathUtils.damp(visible, wanted, 16, dt)
       if (visible < 0.01) return
@@ -287,12 +296,21 @@ export function inventoryModel(scene, land, bag, indoors) {
         eye.aspect = camera.aspect
         eye.updateProjectionMatrix()
       }
+      // A shout: up to the mouth at once, and slowly down again.
+      const shouting = calling ? fans.raise : shown === 'horn' && swing > weapons.horn.contact * 0.35 ? 1 - swing / weapons.horn.time : 0
+      since = shouting > 0.3 && (calling ? fans.raise > 0.97 : swing >= weapons.horn.contact && swing < weapons.horn.contact + 0.04) ? 0 : since + dt
+      lift = reduced ? 0 : T.MathUtils.damp(lift, shouting > 0.12 ? 1 : 0, shouting > 0.12 ? 26 : 8, dt)
       const narrow = Math.min(1, eye.aspect / 1.38)
       const bob = reduced
         ? 0
         : 0.004 * Math.sin(t * 1.7) + player.lean * 0.012 * Math.sin(player.phase * Math.PI)
       hand.position.set(0.175 * narrow, -0.197 + bob - (1 - visible) * 0.95, -0.44 - (1 - narrow) * 0.095)
       hand.rotation.set(-0.8 + bob, -0.09 * narrow, -(0.3 + 0.095 * narrow) * narrow, 'YXZ')
+      if (shown === 'horn') {
+        hand.position.x = T.MathUtils.lerp(hand.position.x, 0.085 * narrow, lift)
+        hand.position.y = T.MathUtils.lerp(hand.position.y - 0.02, -0.235, lift)
+        hand.position.z = T.MathUtils.lerp(hand.position.z, -0.33, lift)
+      }
       swingPose(hand, swing, weapon, narrow, reduced)
       guardPose(hand, raise, jolt, narrow, reduced)
       fitArm(narrow)
@@ -302,6 +320,7 @@ export function inventoryModel(scene, land, bag, indoors) {
         hand.position.x -= 0.03
       }
       swingCenser(shown === 'censer', reduced ? 0 : phaseOf(swing, weapon), t, dt)
+      holdHorn(shown === 'horn', lift, since, calling ? !fans.run?.ready : !swing, t)
       const clear = renderer.autoClear
       renderer.autoClear = false
       renderer.clearDepth()

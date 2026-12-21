@@ -26,7 +26,8 @@ export function beginAttack(a, p, d, nav) {
   a.previous = move
   a.side = a.side ? -a.side : a.id % 2 ? 1 : -1
   a.attack = 0.001
-  a.cooldown = 1.28 + a.random() * 0.22
+  // With a drum in front of the belly it takes longer to get ready again.
+  a.cooldown = (1.28 + a.random() * 0.22) * (a.heavy || 1)
   a.route = []
   a.search = null
   return true

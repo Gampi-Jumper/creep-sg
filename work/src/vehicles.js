@@ -18,7 +18,7 @@ import {
 const pane = matte(0x131e26, { emissive: 0x0a141e }),
   seat = matte(0x25435a)
 // Parked articulated bus. Longitudinal axis +X from the cab towards the rear.
-export function bus(kit, parent, x, y, z, angle = 0) {
+export function bus(kit, parent, x, y, z, angle = 0, title = '1   Winkeln') {
   const paint = worn(matte(0xe4e2cf, { emissive: 0x282624 }), 'vehicle', { base: y })
   const g = part(parent, x, y, z, angle),
     lengths = [10.35, 7.65]
@@ -71,7 +71,7 @@ export function bus(kit, parent, x, y, z, angle = 0) {
           block(bay, glass, 0, 1.875, 0.036, ww, 1.166, 0.017)
           block(bay, steel, 0, 2.157, 0.051, ww, 0.034, 0.025)
           if (j === Math.floor(n / 2))
-            kit.sign(bay, 0, 2.22, 0.072, ww, 0.223, '1   Winkeln', 0, '#11171a', '#ffb042')
+            kit.sign(bay, 0, 2.22, 0.072, ww, 0.223, title, 0, '#11171a', '#ffb042')
         }
       }
       kit.sign(side, 0, 0.607, 0.022, 1.51, 0.28, 'VBSG', 0, '#b7c4cb', '#172836')
@@ -80,9 +80,9 @@ export function bus(kit, parent, x, y, z, angle = 0) {
       for (const s of [-1, 1]) {
         const r = 0.484
         const outer = 1.262
-        rod(car, rubber, [axle, r, s * (outer - 0.229)], [axle, r, s * outer], r)
-        rod(car, steel, [axle, r, s * outer], [axle, r, s * (outer + 0.019)], r * 0.59)
-        rod(car, dark, [axle, r, s * outer], [axle, r, s * (outer + 0.021)], r * 0.285)
+        rod(car, rubber, [axle, r, s * (outer - 0.229)], [axle, r, s * outer], r, 36)
+        rod(car, steel, [axle, r, s * outer], [axle, r, s * (outer + 0.019)], r * 0.59, 30)
+        rod(car, dark, [axle, r, s * outer], [axle, r, s * (outer + 0.021)], r * 0.285, 20)
       }
     }
     for (let d = 0.83; d < l; d += 0.64) kit.solid(car, d, 0, 1.24)
@@ -94,7 +94,7 @@ export function bus(kit, parent, x, y, z, angle = 0) {
       wind.rotation.x = -0.064
       block(wind, pane, 0, 0, 0, 2.276, 1.582, 0.156)
       block(wind, glass, 0, -0.063, 0.087, 2.098, 1.227, 0.018)
-      kit.sign(wind, 0, 0.546, 0.104, 1.957, 0.297, '1   Winkeln', 0, '#0d171b', '#ffb43b')
+      kit.sign(wind, 0, 0.546, 0.104, 1.957, 0.297, title, 0, '#0d171b', '#ffb43b')
       rod(wind, dark, [-0.75, -0.63, 0.118], [0.38, -0.453, 0.118], 0.022)
       block(cab, white, 0, 2.831, -0.622, 2.33, 0.339, 0.752)
       for (const s of [-1, 1]) {

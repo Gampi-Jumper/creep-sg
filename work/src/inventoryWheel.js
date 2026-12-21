@@ -32,6 +32,11 @@ const icons = {
     <path fill="currentColor" fill-opacity=".16" d="M-13 -5H13Q13 6 6 11H-6Q-13 6 -13 -5Z"/>
     <path d="M-4 11V15H4V11M-8 17H8M15 -14q4 -4 0 -8t0 -8M20 -3q3 -3 0 -6"/>
   </g>`,
+  horn: `<g transform="rotate(-18)" stroke-width="2">
+    <path fill="currentColor" fill-opacity=".16" d="M-14 -7L12 -20V16L-14 5Z"/>
+    <path fill="currentColor" fill-opacity=".16" d="M-23 -7H-14V5H-23Q-26 5 -26 2V-4Q-26 -7 -23 -7Z"/>
+    <path d="M-19 5L-16 18H-9L-12 6M17 -9q5 7 0 14M22 -15q9 13 0 26"/>
+  </g>`,
   hands: `<g transform="rotate(-12) scale(.92)" stroke-width="2.1">
     <path fill="currentColor" fill-opacity=".11" d="M-11 24C-11 14 -24 5 -24 -1Q-23 -6 -19 -4L-12 3V-16C-12 -22 -5 -22 -5 -16V-22C-5 -28 2 -28 2 -22V-19C2 -25 9 -25 9 -19V-13C9 -19 16 -19 16 -13V4C16 12 11 15 11 24Z"/>
     <path d="M-5 -16V-3M2 -19V-4M9 -13V-2M-12 3Q-4 6 -4 12M-11 19H11"/>

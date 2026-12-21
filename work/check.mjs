@@ -1154,11 +1154,11 @@ function hear(q, expected) {
   const heard = []
   for (let i = 0; i < 9 && (q.note || q.broadcast); i++) {
     const line = q.broadcast || q.note
-    if (line.title.startsWith('Funkgerät')) {
+    if (line.clip) {
       assert.equal(line, q.broadcast)
       assert.ok(radioClips[line.clip][1] / radioRate < line.time)
       heard.push(line.clip)
-    } else assert.ok(!line.clip)
+    } else assert.ok(!line.title.startsWith('Funkgerät'))
     q.tick(line.time + 0.01)
   }
   assert.deepEqual(heard, expected)
@@ -1744,6 +1744,18 @@ import { depot } from './src/questSites.js'
   assert.match(spoil((v) => (v.waffen.massstab.ziele = 1.5)), /ganze Zahl/)
   assert.match(spoil((v) => delete v.leben.lehrer), /leben → lehrer: Der Wert fehlt/)
   assert.match(spoil((v) => (v.stromschlag.ladezeitt = 2)), /kennt das Spiel nicht/)
+  assert.match(spoil((v) => (v.schallstoss.laerm = 900)), /schallstoss → laerm: 900 liegt nicht/)
+  // The megaphone hardly hurts anybody. It throws a whole group back and wakes up the rest.
+  {
+    story.travel()
+    const group = ring('horn', [[0, 1.4], [0.8, 2.2], [-0.9, 2.4], [0, -2]]), stood = group.map((a) => a.p.clone())
+    const { alarm } = game, woken = []
+    game.alarm = (p, radius) => woken.push(radius)
+    assert.deepEqual([blow(), woken], [[...Array(3).fill(weapons.horn.damage), 0], [voice.noise]])
+    game.alarm = alarm
+    for (const [i, a] of group.entries()) assert.ok(i === 3 ? gap(a.p, stood[i]) < 0.8 : gap(a.p, player.p) > gap(stood[i], player.p) + voice.push * 0.8, 'Der Ruf stösst nur nach vorne')
+    game.dismiss()
+  }
   console.log('Waffen · Reichweite, zwei in einer Reihe, Stromschlag, Ladezeit und Wertedatei')
   console.log('Anschluss verpasst · Regeln, Treppen, Wege, Verfolgung, Kofferklau, Belohnung und Kofferhieb')
 }
@@ -1854,7 +1866,7 @@ import { depot as trainSite, tramway } from './src/questSites.js'
   const q = quest({ player, bag, game, sound: {}, random: voiceDice(11) })
   // The arrow follows the story.
   // Games from before the cathedral was built find it once everything else is done.
-  for (const [medals, target] of [[{}, doorstep], [{ mass: 1 }, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, entrance], [{ grill: 1, train: 1, tram: 1, school: 1 }, doorstep], [{ mass: 1, grill: 1, train: 1, tram: 1, school: 1 }, null]]) {
+  for (const [medals, target] of [[{}, doorstep], [{ mass: 1 }, grill.field], [{ grill: 1 }, trainSite.field], [{ grill: 1, train: 1 }, tramway.field], [{ grill: 1, train: 1, tram: 1 }, entrance], [{ grill: 1, train: 1, tram: 1, school: 1 }, doorstep], [{ mass: 1, grill: 1, train: 1, tram: 1, school: 1 }, busStops[0].field], [{ mass: 1, grill: 1, train: 1, tram: 1, school: 1, fans: 1 }, null]]) {
     q.load({ medals })
     assert.equal(q.target, target)
   }
@@ -2251,6 +2263,8 @@ import { schoolXY } from './src/venuePlan.js'
 
 import { slidePast, tipStand, aisleRoute } from './src/aisle.js'
 import { service, aisleStart } from './src/service.js'
+import { stops as busStops } from './src/extraBus.js'
+import { voice } from './src/inventory.js'
 import { sermons, pulpitDeck } from './src/sermons.js'
 import { remarks } from './src/mesmer.js'
 import { churchStep, churchXY, doorstep, free as churchFree, inCity, place as nave, standInChurch } from './src/cathedralPlan.js'
@@ -2316,8 +2330,8 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   const there = inCity(nave.altar), back = churchXY(there.x, there.z)
   assert.ok(Math.hypot(back.x - nave.altar.x, back.z - nave.altar.z) < 1e-9)
 
-  // The wheel has eight places. The censer is at the top, the last one stays free.
-  assert.deepEqual([wheelSlots.length, wheelSlots[wheelAt(0, -1, 0.1)], wheelSlots[wheelAt(1, 0, 0.1)], wheelSlots.at(-1)], [8, 'censer', 'bat', null])
+  // The wheel has eight places. The censer is at the top, the megaphone the last one.
+  assert.deepEqual([wheelSlots.length, wheelSlots[wheelAt(0, -1, 0.1)], wheelSlots[wheelAt(1, 0, 0.1)], wheelSlots.at(-1)], [8, 'censer', 'bat', 'horn'])
   assert.ok(arsenal.censer.sweep >= Math.PI && arsenal.censer.smoke && arsenal.censer.targets >= 5 && arsenal.censer.damage < arsenal.bat.damage)
 
   // The mission with the real floor plan.
@@ -2525,4 +2539,441 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
     assert.ok(hit.every((a) => a.health === stamina.infected - arsenal.censer.damage && a.slowed > incenseSmoke.time - 1.5))
   }
   console.log('Ruhe bitte! · Stimmen, Lärm, Schleichweg, Kanzel, zweiter Versuch, acht Zwischenfälle, Finale und Spielstand')
+}
+
+import { breath, crowd as fanCount, fanmarsch, film, goals as goalsNeeded, horn as megaphone, kickoff, need as fansNeeded, spirit, stoppage, troubles } from './src/fanmarsch.js'
+import { goal as goalmouth, nachspielzeit } from './src/nachspielzeit.js'
+import { hallFloor, pitchFloor, tunnel as playersTunnel } from './src/fanDeck.js'
+import { entrance as southDoor, field as fanField, hall as fanHall, pitch as fanPitch, reward as hornSpot, sector } from './src/fanQuest.js'
+import { mallStep, standInMall } from './src/mallPlan.js'
+import { here as arenaLocal } from './src/arenaPlan.js'
+{
+  const frame = 1 / 30
+  // Rules. facts: how many follow, how many are wild, whether there is a gate ahead.
+  const play = (run, seconds, facts, act) => {
+    const seen = []
+    for (let t = 0; t < seconds && !run.over; t += frame) {
+      act?.(run)
+      seen.push(...run.tick(frame, facts))
+    }
+    return seen
+  }
+  const count = (list, what) => list.filter(([kind]) => kind === what).length
+  const patient = (run) => run.mood < (run.trouble?.kind === 'song' ? spirit.low + 0.03 : 0.46) && run.call()
+  for (let seed = 1; seed < 30; seed++) {
+    const run = fanmarsch(voiceDice(seed))
+    assert.ok(!run.call() && !run.enter(fansNeeded) && run.start() && !run.start())
+    const seen = play(run, 100, { led: 20, gate: true }, patient)
+    const order = seen.filter(([kind]) => kind === 'trouble').map(([, kind]) => kind)
+    assert.equal(count(seen, 'bored'), 0, 'Wer rechtzeitig ruft, verliert niemanden')
+    assert.ok(count(seen, 'wild') < 8 && order.length > 3 && new Set(order.slice(0, 3)).size === 3 && order.every((kind, i) => kind !== order[i - 1]), order.join())
+    assert.deepEqual([run.enter(fansNeeded - 1), run.phase, run.enter(fansNeeded + 4), run.phase, run.fans, run.clock], [false, 'hall', true, 'match', fansNeeded + 4, stoppage])
+  }
+  {
+    const loud = fanmarsch(voiceDice(4)), quiet = fanmarsch(voiceDice(4)), heard = new Set()
+    loud.start()
+    quiet.start()
+    assert.ok(count(play(loud, 40, { led: 20 }, (run) => heard.add(run.call())), 'wild') > 8 && heard.has('deaf'), 'Dauernd rufen macht wild und stösst niemanden mehr weg')
+    assert.ok(count(play(quiet, 40, { led: 20 }), 'bored') > 10)
+    assert.ok(!play(quiet, 40, { led: 20 }).some(([, kind]) => kind === 'gate'), 'Ohne Tor in der Nähe schliesst auch keines')
+    play(quiet, kickoff, { led: 20 })
+    assert.ok(quiet.phase === 'lost' && quiet.reason.includes('ohne euch'))
+    quiet.fail('Zu spät')
+    assert.ok(quiet.reason.includes('ohne euch'), 'Der erste Grund bleibt')
+  }
+  {
+    // The duel: too early, in time, rage below half of the voice, then two breaths in a row.
+    const run = fanmarsch(voiceDice(5), { stage: 2, fans: 24 })
+    run.start()
+    assert.deepEqual([run.phase, run.goals, run.resumed, run.medal(0)], ['capo', goalsNeeded, true, 2], 'Gold gibt es nur in einem Zug')
+    let health = 1
+    const seen = [], step = () => seen.push(...run.tick(1 / 60, { health, close: 3 }))
+    const until = (state) => {
+      for (let i = 0; i < 6000 && run.capo.state !== state; i++) step()
+      assert.equal(run.capo.state, state)
+    }
+    until('breathe')
+    assert.deepEqual([run.answer(), run.capo.state], ['early', 'breathe'])
+    while (run.capo.left > breath.window) step()
+    assert.deepEqual([run.answer(), run.capo.state, run.capo.left, count(seen, 'shout')], ['parried', 'stunned', breath.stun, 0])
+    until('stalk')
+    assert.equal(run.answer(), null)
+    health = 0.4
+    until('breathe')
+    assert.equal(count(seen, 'rage'), 1)
+    while (!count(seen, 'shout')) step()
+    assert.deepEqual([run.capo.state, run.capo.left > breath.time], ['breathe', true], 'In der Wut folgt gleich der zweite Ruf')
+    until('stalk')
+    assert.deepEqual([count(seen, 'shout'), count(seen, 'rage')], [2, 1])
+    health = 0
+    step()
+    assert.deepEqual([seen.at(-1), run.phase, run.pull(false)], [['fallen'], 'hush', null])
+    play(run, 3)
+    assert.deepEqual([run.phase, run.pull(true), run.gate > 0.8], ['flight', 'blocked', true])
+    run.pull(false)
+    const { gate } = run
+    run.tick(1)
+    assert.ok(run.gate > gate, 'Das Tor rutscht wieder hoch')
+    let pulls = 0
+    while (run.phase === 'flight') pulls += !!run.pull(false)
+    assert.ok(pulls > 6 && pulls < 14)
+    play(run, 5)
+    assert.deepEqual([run.phase, run.over], ['won', true])
+    const fresh = Object.assign(fanmarsch(voiceDice(1)), { fans: 27 })
+    assert.deepEqual([fresh.medal(3), fresh.medal(4), fresh.medal(8)], [3, 2, 1])
+  }
+  // The ball: close and into the corner, everything else belongs to the keeper.
+  const shots = (away, aim, side = 0) => {
+    let hits = 0
+    for (let i = 0; i < 40; i++) {
+      const match = nachspielzeit(voiceDice(i * 7 + 3)), me = { u: goalmouth.u - away - 0.6, v: side, pace: 3, look: { u: 1, v: 0 } }
+      match.place(me.u + 0.5, side)
+      for (let k = 0; k < 40; k++) match.tick(1 / 60, me)
+      assert.ok(match.ball.held)
+      const u = goalmouth.u - match.ball.u, v = aim - match.ball.v, d = Math.hypot(u, v)
+      match.shoot({ u: u / d, v: v / d }, 0, 3)
+      assert.ok(!match.shoot({ u: 1, v: 0 }))
+      for (let k = 0; k < 150; k++) hits += match.tick(1 / 60, { u: 0, v: 0, pace: 0, look: { u: 1, v: 0 } }).includes('goal')
+      assert.ok(Math.abs(match.ball.u) < 56 && Math.abs(match.ball.v) < 42)
+    }
+    return hits / 40
+  }
+  assert.ok(shots(10, 3) > 0.8 && shots(10, -3.1, 5) > 0.7 && shots(10, 0) < 0.15 && shots(22, 3) < 0.2)
+  {
+    const match = nachspielzeit(voiceDice(8)), me = { u: 0, v: 0, pace: 0, look: { u: 1, v: 0 } }
+    match.place(0.5, 0)
+    while (!match.ball.held) match.tick(1 / 60, me)
+    const seen = []
+    for (let k = 0; k < 90; k++) seen.push(...match.tick(1 / 60, me, [{ u: match.ball.u + 0.2, v: 0.1 }]))
+    assert.ok(seen.includes('stolen'), 'Wer stehen bleibt, verliert den Ball')
+  }
+  // Everybody in the hall gets out of every corner, unless a fire door is in the way.
+  const levels = Object.fromEntries([0, -1, -2].map((n) => [n, mallFloor(n)]))
+  {
+    const floor = hallFloor(levels[0], () => true), { exit, gates, offers, table, field, retry } = fanHall
+    floor.chase.aim(exit.x, exit.z)
+    let places = 0
+    for (let x = -112; x < 14; x += 1.7)
+      for (let z = -7.5; z < 8; z += 1.3) {
+        if (!floor.free(x, z, 0.4)) continue
+        places++
+        assert.ok(floor.chase.far(x, z) < 400, `Von ${x}/${z} führt kein Weg hinaus`)
+      }
+    assert.ok(places > 500)
+    for (const [name, spot] of Object.entries({ field, retry, ...offers })) assert.ok(floor.free(spot.x, spot.z, 0.25) && floor.chase.far(spot.x, spot.z) < 400, name)
+    assert.ok(Math.hypot(table.x - field.x, table.z - field.z) < 3.5)
+    for (const u of gates) {
+      floor.bar(u, true)
+      floor.chase.aim(exit.x, exit.z)
+      assert.deepEqual([floor.chase.far(u + 3, 0), floor.chase.far(u - 3, 0) < 400, floor.sees(u + 3, 0, u - 3, 0)], [Infinity, true, false])
+      for (const side of [-1, 1]) assert.ok(floor.free(u + side * 0.8, fanHall.crank + 0.6, 0.25), 'Die Kurbel ist von beiden Seiten erreichbar')
+      floor.bar(u, false)
+      floor.chase.aim(exit.x, exit.z)
+      assert.ok(floor.chase.far(u + 3, 0) < 400)
+    }
+    // On the pitch from Sektor D to both goals and, once it is open, into the tunnel.
+    let open = false
+    const grass = pitchFloor(() => true, () => open), { gate, end } = playersTunnel
+    grass.chase.aim(0, end + 4)
+    assert.equal(grass.chase.far(0, 0), Infinity)
+    open = true
+    grass.survey()
+    grass.chase.aim(0, end + 4)
+    for (const [u, v] of [[-62, 0], [-61, 1.4], [0, 0], [49, 3], [-49, -30], [40, 30], [0, gate + 1]]) assert.ok(grass.chase.far(u, v) < 300, u + '/' + v)
+    assert.ok(!grass.free(goalmouth.u + 1, 3.6, 0.2) && !grass.free(60, 0, 0.2) && !grass.free(0, 45, 0.2))
+  }
+
+  // The mission with the real floor plans.
+  const story = awakening(false)
+  story.travel()
+  const flat = { update() {}, ground: () => 0 }
+  const player = {
+    p: new Vector3(), v: new Vector3(), yaw: 0, pitch: 0, lamp: true, story, keys: new Set(), clear() { this.keys.clear() }, tunnel: null, ride: null, school: null, mall: null, coach: null, city: flat, land: flat,
+    get speed() { return Math.hypot(this.v.x, this.v.z) },
+    reset(q) {
+      this.p.set(q.x, q.y ?? arena.level, q.z)
+      this.yaw = q.yaw ?? this.yaw
+      this.school = this.mall = this.coach = null
+    },
+  }
+  const open = { spawn: (q) => new Vector3(q.x, 0, q.z), sight: () => true, walk: () => true, release() {}, move: () => true, *route(a, b) { return [b] } }
+  const bag = inventory(), chimes = [], shouts = []
+  const sound = { effect() {}, chime: (kind) => chimes.push(kind), shout: (name) => shouts.push(name) }
+  const game = encounters(player, bag, sound, open, [{ x: 5000, z: 5000 }])
+  game.begin({})
+  story.travel()
+  bag.restore(['bat'], 'bat')
+  const q = quest({ player, bag, game, sound, random: voiceDice(12) })
+  const tick = (to = null, pace = 2.9, dt = frame) => {
+    player.v.set(0, 0, 0)
+    if (to) {
+      const x = to.x - player.p.x, z = to.z - player.p.z, d = Math.hypot(x, z) || 1
+      player.v.set((x / d) * Math.min(pace, d / dt), 0, (z / d) * Math.min(pace, d / dt))
+    }
+    player.avoidContact(player.p, player.v, dt)
+    if (player.mall) mallStep(player, dt)
+    else if (!player.coach) player.p.addScaledVector(player.v, dt)
+    player.barrier(player.p)
+    game.step(dt)
+    q.tick(dt)
+  }
+  const pass = (seconds, act) => {
+    for (let t = 0; t < seconds; t += frame) {
+      act?.()
+      tick()
+    }
+  }
+  player.lamp = true
+  const medals = { mass: 1, grill: 1, train: 1, tram: 1, school: 1 }
+  const lines = [], { tick: beat } = q
+  q.tick = (dt) => {
+    beat(dt)
+    const { clip } = q.broadcast || {}
+    if (clip && lines.at(-1) !== clip) lines.push(clip)
+  }
+  const into = (x, z) => {
+    player.mall = { levels, x, z, floor: 0, rise: 0 }
+    standInMall(player, x, z, 0)
+    tick()
+  }
+
+  // The bus: dark before the time, a full one to the arena, an almost empty one back.
+  const [atSchool, atArena] = busStops
+  const board = (stop) => {
+    player.reset({ ...stop.field, y: 0 })
+    tick()
+  }
+  q.load({ medals: { ...medals, school: 0 } })
+  board(atSchool)
+  assert.deepEqual([q.bus.open, q.prompt()], [false, null])
+  q.load({ medals })
+  board(atSchool)
+  assert.deepEqual([q.target, q.prompt().verb], [atSchool.field, 'Einsteigen'])
+  assert.ok(q.objective[1].includes('Extrabus'))
+  q.action()
+  pass(2)
+  assert.ok(player.coach && game.guests.length === 13 && game.guests.every((a) => a.sit === 1 && a.calm && a.scarf))
+  assert.equal(new Set(game.guests.map((a) => [a.p.at.x, a.p.at.z].join())).size, 13)
+  let standing = 0, dark = 0
+  pass(23, () => {
+    if (game.guests.some((a) => !a.sit)) standing++
+    if (q.bus.ride?.power < 0.1) dark++
+  })
+  assert.ok(standing > 20 && dark > 20 && !player.coach && !game.guests.length && !game.siege, 'Unterwegs steht jemand im Gang')
+  assert.ok(gap(player.p, atArena.out) < 0.1 && q.target === southDoor && player.lamp)
+  assert.deepEqual(lines.splice(0), ['bus', 'count'])
+  board(atArena)
+  assert.equal(q.prompt().info, 'Zurück zur GBS')
+  q.action()
+  pass(5)
+  assert.ok(player.coach && game.guests.length === 3 && game.health === 100)
+  q.action()
+  pass(2)
+  assert.ok(!player.coach && gap(player.p, atSchool.out) < 0.1, 'Mit E lässt sich die Fahrt überspringen')
+
+  // The hall: thirty fans on free places, nothing begins before the field.
+  into(10, 30)
+  assert.deepEqual([game.guests.length, q.run, q.target], [fanCount, null, fanField])
+  const fans = game.guests
+  assert.ok(fans.every((a, i) => a.calm && a.scarf && q.fans.deck.free(a.p.at.x, a.p.at.z, 0.3) && fans.every((b, j) => i === j || Math.hypot(a.p.at.x - b.p.at.x, a.p.at.z - b.p.at.z) > 0.8)))
+  into(-60, 0)
+  pass(3)
+  assert.ok(lines.includes('sector') && !q.run)
+  const start = () => {
+    into(fanHall.retry.x, fanHall.retry.z)
+    into(fanHall.field.x, fanHall.field.z)
+    assert.deepEqual([q.run?.kind, q.run.phase, q.prompt().verb], ['fans', 'brief', 'Nehmen'])
+    q.action()
+    assert.deepEqual([q.run.phase, q.fans.horn, q.objective[0]], ['hall', true, 'Fanmarsch'])
+  }
+  start()
+  // Back out through the southern door: the fans stay behind.
+  player.mall = null
+  player.p.set(southDoor.x, arena.level, southDoor.z)
+  tick()
+  assert.ok(q.run === null && q.banner.text.includes('im Stich gelassen') && !game.guests.length)
+  start()
+  // Follows the arrow until enough of them are there. Calls when they lose interest, cranks closed doors.
+  {
+    const { exit, crank } = fanHall, tide = q.fans.deck.tide()
+    let aim = null, turns = 0, sampled = 0
+    for (let t = 0; t < kickoff && q.run?.phase === 'hall'; t += frame) {
+      const { run, deck, gates } = q.fans, m = player.mall, arrow = arenaLocal(q.target.x, q.target.z), goal = { x: arrow.u, z: arrow.v }
+      const shut = gates.find((g) => g.solid && (g.u - m.x) * (g.u - goal.x) < 0)
+      const to = shut ? { x: shut.u + (m.x > shut.u ? 0.9 : -0.9), z: crank + 0.7 } : goal
+      if (!aim || (sampled -= frame) <= 0) {
+        tide.aim(to.x, to.z)
+        aim = to
+        sampled = 0.5
+      }
+      game.health = 100
+      const wild = game.guests.some((a) => a.fan === 'wild' && gap(a.p, player.p) < 3)
+      if (run.mood < (wild ? spirit.high : run.trouble?.kind === 'song' ? spirit.low : 0.5)) q.fans.strike()
+      if (q.prompt()?.verb === 'Kurbeln' && ++turns % 8 === 0) q.action()
+      if (q.fans.following >= fansNeeded && Math.hypot(m.x - exit.x, m.z - exit.z) < 1.5) break
+      const near = Math.hypot(m.x - to.x, m.z - to.z), way = near < 1.2 || deck.sees(m.x, m.z, to.x, to.z) ? to : tide.next(m.x, m.z) || to
+      tick(near < 0.3 ? null : arenaPoint(way.x, way.z), 2.7)
+    }
+  }
+  assert.equal(q.run?.phase, 'hall', q.banner?.text)
+  assert.ok(q.fans.following >= fansNeeded, `Nur ${q.fans.following} Fans am Ausgang`)
+  assert.ok(shouts.length > 3 && (shouts.includes('chant') || ['beer', 'trousers', 'hand', 'shutter'].some((id) => lines.includes(id))))
+  const led = q.fans.following
+  assert.deepEqual([q.prompt().verb, q.save().march], ['Einlass', undefined])
+  q.action()
+  pass(2)
+
+  // Stoppage time: over the line twice. Nobody leaves the grass before the end.
+  assert.deepEqual([q.run.phase, player.mall, q.run.fans, q.save().march], ['match', null, led, [1, led]])
+  assert.equal(game.guests.length, led + 1)
+  assert.equal(q.target.x, arenaPoint(q.fans.match.ball.u, q.fans.match.ball.v).x)
+  player.p.copy(player.p).set(arenaPoint(-70, 0).x, arena.level, arenaPoint(-70, 0).z)
+  player.barrier(player.p)
+  assert.ok(arenaLocal(player.p.x, player.p.z).u > -58.3, 'Der Weg zurück ist versperrt')
+  const score = () => {
+    Object.assign(q.fans.match.ball, { u: goalmouth.u - 1.5, v: 3, y: 0.3, du: 20, dv: 0, dy: 0, held: false })
+    const { goals } = q.run
+    pass(0.3, () => (game.health = 100))
+    assert.equal(q.run.goals, goals + 1)
+  }
+  score()
+  assert.equal(q.run.phase, 'match')
+  pass(3, () => (game.health = 100))
+  score()
+  assert.deepEqual([q.run.phase, q.save().march], ['cheer', [2, led]])
+  while (q.run.phase !== 'film') tick()
+  assert.ok(q.fans.power < 0.05 && !player.lamp && q.locked && game.guests.every((a) => a.calm))
+  pass(film / 2)
+  assert.ok(q.fans.scene.k > 0.95 && q.fans.scene.zoom > 0.95)
+  while (q.run.phase === 'film') tick()
+  assert.ok(player.lamp && !q.locked && q.fans.power < 0.05)
+  assert.ok(['kickoff', 'goal', 'film', 'capo'].every((id) => lines.includes(id)))
+
+  // The leader: his drum takes most of it, unless he has been answered in time.
+  const { capo } = q.fans
+  assert.equal(capo.health, stamina.capo)
+  const stand = (away, behind = 0) => {
+    const { x, z } = capo.p, w = capo.yaw + behind
+    player.p.set(x + Math.sin(w) * away, player.p.y, z + Math.cos(w) * away)
+    player.yaw = Math.atan2(x - player.p.x, player.p.z - z)
+    game.health = 100
+  }
+  const wait = (state, more = () => true) => {
+    for (let i = 0; i < 3000 && !(q.run.capo.state === state && more()); i++) {
+      stand(2.4, i % 2 ? 0.02 : 0)
+      for (const a of game.guests) if (a !== capo && !a.calm) a.health = 0
+      tick()
+    }
+    assert.equal(q.run.capo.state, state)
+  }
+  wait('stalk')
+  assert.equal(capo.tender < 1, true)
+  const hit = () => {
+    const { health } = capo
+    while (game.swing) tick()
+    stand(1.5)
+    game.strike()
+    while (game.swing) (stand(1.5), tick())
+    return +(health - capo.health).toFixed(3)
+  }
+  const dull = hit()
+  assert.ok(dull > 0 && dull < weapons.bat.damage / 2 && chimes.includes('drum'))
+  wait('breathe', () => q.fans.cone && !q.fans.cone.hot)
+  assert.ok(gap(q.fans.capo.p, player.p) < 3)
+  wait('breathe', () => q.fans.cone?.hot)
+  assert.deepEqual([q.prompt().verb, q.prompt().info], ['Schreien', 'JETZT!'])
+  q.action()
+  assert.deepEqual([q.run.capo.state, chimes.includes('parry')], ['stunned', true])
+  tick()
+  assert.equal(hit(), weapons.bat.damage * 2)
+  // A breath without an answer hurts, but only in front of him.
+  const roar = (behind) => {
+    wait('breathe', () => q.fans.cone?.hot)
+    const { shout } = q.run.capo
+    for (let i = 0; i < 40 && q.run.capo.state === 'breathe' && !q.fans.wave; i++) {
+      const w = capo.yaw + behind
+      player.p.set(capo.p.x + Math.sin(w) * 4, player.p.y, capo.p.z + Math.cos(w) * 4)
+      game.health = 100
+      tick()
+    }
+    return [100 - game.health, shout]
+  }
+  assert.ok(roar(Math.PI)[0] === 0 && roar(0)[0] >= breath.harm)
+
+  // Lost: back to the gate with everybody who came along, and he has become a little hoarse.
+  game.health = 5
+  game.bruise(50, capo.p)
+  assert.deepEqual([q.run, q.fans.resumes, q.save().march, game.guests.length, q.fans.capo], [null, true, [2, led], 0, null])
+  assert.ok(q.banner.text.includes('Sektor D') && gap(player.p, arenaPoint(fanPitch.retry.x, fanPitch.retry.z)) < 0.1 && q.target === sector && !q.medals.fans)
+  for (const march of [[3, 25], [1, fansNeeded - 1], [1, 99], 'x', [2]]) {
+    q.load({ medals, march })
+    assert.deepEqual([q.fans.resumes, q.save().march], [false, undefined])
+  }
+  q.load(JSON.parse(JSON.stringify({ medals, march: [2, led] })))
+  assert.deepEqual([q.fans.resumes, q.target], [true, sector])
+  const resume = () => {
+    player.reset(arenaPoint(fanPitch.retry.x - 4, 0))
+    tick()
+    player.reset(sector)
+    tick()
+    assert.deepEqual([q.run?.phase, q.prompt().verb], ['brief', 'Hinein'])
+    q.action()
+    pass(2)
+    assert.deepEqual([q.run.phase, q.run.fans, q.run.goals], ['capo', led, goalsNeeded])
+  }
+  resume()
+  q.run.fail('Du wurdest überrannt')
+  tick()
+  resume()
+  assert.ok(q.fans.capo.health < stamina.capo && q.fans.capo.health > stamina.capo / 2, 'Mit jedem Anlauf wird er heiserer')
+  // Beaten with the last blow, in the middle of a tick.
+  q.fans.capo.health = 0.1
+  for (let i = 0; i < 900 && q.fans.capo?.health; i++) {
+    const { p, yaw } = q.fans.capo
+    player.p.set(p.x + Math.sin(yaw) * 1.5, player.p.y, p.z + Math.cos(yaw) * 1.5)
+    player.yaw = Math.atan2(p.x - player.p.x, player.p.z - p.z)
+    game.health = 100
+    game.strike()
+    tick()
+  }
+  for (let i = 0; i < 200 && q.run.phase !== 'flight'; i++) tick()
+  assert.equal(q.run.phase, 'flight')
+  // Runs for the tunnel and pulls the shutter down. Whoever stands below it is pushed away.
+  const inside = arenaPoint(0, playersTunnel.gate - 1.2)
+  let pulls = 0
+  for (let i = 0; i < 1800 && q.run?.phase === 'flight'; i++) {
+    game.health = 100
+    const at = arenaLocal(player.p.x, player.p.z), through = at.v < playersTunnel.gate - 0.9
+    if (q.prompt()?.verb === 'Zuziehen' && through) {
+      if (q.prompt().info.includes('Jemand')) q.fans.strike()
+      else if (i % 4 === 0) (q.action(), pulls++)
+    } else if (i % 30 === 0) q.fans.strike()
+    tick(through ? null : Math.abs(at.u) > 1.2 && at.v < playersTunnel.mouth + 5 ? arenaPoint(0, playersTunnel.mouth + 5) : at.v > playersTunnel.mouth + 5 ? arenaPoint(0, playersTunnel.mouth + 4) : inside, 5.2)
+  }
+  assert.ok(q.run?.phase === 'shut' && pulls > 6, q.banner?.text)
+  assert.ok(game.guests.every((a) => a.calm || !a.health), 'Hinter dem Tor greift niemand mehr an')
+  player.p.set(arenaPoint(0, playersTunnel.gate + 0.1).x, player.p.y, arenaPoint(0, playersTunnel.gate + 0.1).z)
+  player.barrier(player.p)
+  assert.ok(Math.abs(arenaLocal(player.p.x, player.p.z).v - playersTunnel.gate) > 0.35, 'Das Tor ist zu')
+  player.p.set(inside.x, player.p.y, inside.z)
+  while (q.run) tick()
+  assert.deepEqual([q.medals.fans > 0, q.coins > 0, q.target, q.fans.resumes, q.save().march, game.siege, game.aboard], [true, true, null, false, undefined, false, null])
+  assert.ok(q.objective[0].includes('Krypta') && q.fans.gate === 0)
+  assert.equal(bag.floor.horn, hornSpot)
+  player.p.set(hornSpot.x, arena.level, hornSpot.z)
+  assert.ok(bag.near(player) === 'horn' && bag.take(player) && bag.select('horn') && bag.slots?.length !== 0)
+  hear(q, ['closed', 'crypt'])
+  player.reset(arenaPoint(0, 20))
+  tick()
+  assert.equal(q.fans.gate, 1, 'Wer weit weg ist, findet das Tor wieder offen')
+  const copy = JSON.parse(JSON.stringify(q.save()))
+  q.load()
+  assert.deepEqual([q.medals.fans, q.bus.open], [undefined, false])
+  q.load(copy)
+  assert.ok(q.medals.fans && bag.floor.horn && q.bus.open)
+  // Everybody has gone home: the hall is quiet, and it can be played again.
+  into(-60, 0)
+  assert.ok(game.guests.length === fanCount || game.guests.length === 0)
+  assert.ok(megaphone.shove < megaphone.reach && troubles.song > 5)
+  console.log('Fanmarsch · Regeln, Extrabus, Halle, Brandschutztore, Nachspielzeit, Videowand, Capo, Flucht, zweiter Anlauf, Spielstand und Megafon')
 }

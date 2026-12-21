@@ -1,5 +1,5 @@
 import { remarks } from './mesmer.js'
-import { receiver } from './radio.js'
+import { receiver, shouts } from './radio.js'
 import { pipeOrgan } from './organ.js'
 import { times } from './timetable.js'
 import { groan, street } from './groan.js'
@@ -280,6 +280,20 @@ export function soundEngine(recordings, radio, mesmer) {
     minor: [[98,0,1.7,.056,'sawtooth'],[138,.01,1.42,.045,'sawtooth'],[311,.16,1.52,.066,'triangle']],
     choir: [[196,0,1.4,.054,'triangle'],[293,.04,1.36,.048,'sine'],[220,.87,1,.05,'triangle'],[330,.89,1.03,.055,'sine'],[247,1.6,1.6,.061,'triangle'],[370,1.62,1.6,.048,'sine']],
     creak: [[61, 0, 1.5, 0.035, 'sawtooth'], [67, 0.3, 1.3, 0.03, 'sawtooth']],
+    // The march of the fans: the ball, the shutters, and two megaphones against each other.
+    kick: [[118, 0, 0.09, 0.2, 'sine'], [74, 0.015, 0.16, 0.17, 'sine']],
+    touch: [[142, 0, 0.05, 0.07, 'sine']],
+    post: [[811, 0, 0.7, 0.07, 'triangle'], [1623, 0, 0.45, 0.03, 'sine'], [2390, 0.01, 0.3, 0.02, 'sine']],
+    goal: [[466, 0, 1.5, 0.055, 'sawtooth'], [349, 0, 1.5, 0.05, 'sawtooth'], [587, 0.02, 1.4, 0.035, 'sawtooth'], [466, 1.65, 0.9, 0.05, 'sawtooth'], [349, 1.65, 0.9, 0.045, 'sawtooth']],
+    crank: [[96, 0, 0.13, 0.11, 'square'], [84, 0.17, 0.12, 0.1, 'square'], [101, 0.34, 0.12, 0.1, 'square']],
+    inhale: [[1180, 0, 1.25, 0.012, 'sine'], [2950, 0.2, 1.05, 0.01, 'sine']],
+    drum: [[71, 0, 0.3, 0.26, 'sine'], [108, 0, 0.09, 0.16, 'triangle']],
+    blast: [[233, 0, 0.75, 0.1, 'sawtooth'], [247, 0, 0.8, 0.1, 'sawtooth'], [1870, 0, 0.35, 0.035, 'square'], [52, 0, 0.9, 0.2, 'triangle']],
+    parry: [[1976, 0, 0.5, 0.05, 'square'], [2637, 0.03, 0.7, 0.045, 'sine'], [988, 0, 0.9, 0.055, 'triangle'], [61, 0, 0.5, 0.2, 'triangle']],
+    silence: [[220, 0, 2.6, 0.05, 'sine'], [58, 0, 1.4, 0.16, 'triangle']],
+    empty: [[330, 0, 0.05, 0.035, 'square']],
+    stare: [[1244, 0, 1.5, 0.035, 'sawtooth'], [1319, 0, 1.5, 0.035, 'sawtooth'], [1397, 0.02, 1.4, 0.03, 'sawtooth'], [55, 0, 1.1, 0.24, 'sine']],
+    coachdoor: [[78, 0.1, 0.5, 0.07, 'triangle'], [740, 0, 0.09, 0.025, 'sine'], [740, 0.16, 0.09, 0.025, 'sine']],
     push: [[88, 0, 0.12, 0.15, 'triangle'], [95, 0.15, 0.12, 0.15, 'triangle'], [84, 0.3, 0.12, 0.15, 'triangle'], [90, 0.45, 0.12, 0.15, 'triangle'], [86, 0.6, 0.14, 0.16, 'triangle']],
     held: [[70, 0, 0.3, 0.13, 'triangle']],
     pop: [[1760, 0, 0.08, 0.04, 'square'], [880, 0.03, 0.2, 0.03, 'triangle']],
@@ -290,7 +304,7 @@ export function soundEngine(recordings, radio, mesmer) {
     organ: [[73, 0, 3.2, 0.07, 'sawtooth'], [110, 0, 2.8, 0.05, 'sawtooth'], [147, 0.05, 2.4, 0.035, 'triangle'], [69, 0.3, 3, 0.05, 'sawtooth']],
   }
   // Noise bursts: [filter Hz, length, level].
-  const rustle = { thud:[460,.12,1.5],glass:[3200,.35,.67],snore:[460,1.2,.96],sneeze:[3800,.55,1.53],zap: [5600, 0.45, 1.5], eat: [2900, 0.5, 0.8], drink: [520, 0.55, 0.9], ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3], kindle: [3300, 0.4, 0.55], snuff: [850, 0.5, 0.9], draught: [380, 2.2, 1.1], gust: [520, 1.5, 1.9], hammer: [1400, 0.09, 1.5], knock: [420, 0.42, 1.1], creak: [260, 1.6, 1.4], push: [300, 0.9, 1.8], held: [200, 0.3, 1.2], pop: [2600, 0.18, 1.4], blackout: [700, 1.2, 1.4], scare: [900, 1.3, 3.4] }
+  const rustle = { kick: [560, 0.09, 1.5], touch: [700, 0.05, 0.5], post: [2400, 0.08, 0.5], goal: [900, 2.6, 0.7], crank: [2100, 0.46, 0.8], static: [3600, 1.7, 0.75], inhale: [1500, 1.25, 1.3], drum: [240, 0.16, 1.1], blast: [1250, 0.8, 2.2], parry: [2900, 0.5, 1.3], silence: [180, 1.1, 1.1], coachdoor: [1900, 0.9, 0.75], thud:[460,.12,1.5],glass:[3200,.35,.67],snore:[460,1.2,.96],sneeze:[3800,.55,1.53],zap: [5600, 0.45, 1.5], eat: [2900, 0.5, 0.8], drink: [520, 0.55, 0.9], ticket: [3900, 0.16, 0.7], foil: [5200, 0.22, 0.9], chalk: [2600, 0.07, 1.8], flicker: [7400, 0.14, 0.5], punch: [1900, 0.06, 1.6], power: [240, 0.9, 0.9], crash: [520, 0.5, 1.7], clunk: [250, 0.13, 0.9], heave: [170, 0.17, 0.6], ram: [185, 0.34, 2.2], sizzle: [4800, 1.5, 0.3], turn: [4300, 0.7, 0.34], burnt: [3600, 1.2, 0.4], bang: [145, 0.4, 2.1], drop: [310, 0.22, 1.3], kindle: [3300, 0.4, 0.55], snuff: [850, 0.5, 0.9], draught: [380, 2.2, 1.1], gust: [520, 1.5, 1.9], hammer: [1400, 0.09, 1.5], knock: [420, 0.42, 1.1], creak: [260, 1.6, 1.4], push: [300, 0.9, 1.8], held: [200, 0.3, 1.2], pop: [2600, 0.18, 1.4], blackout: [700, 1.2, 1.4], scare: [900, 1.3, 3.4] }
   function chime(kind) {
     if (!enabled || paused) return
     const t = ctx.currentTime
@@ -344,6 +358,21 @@ export function soundEngine(recordings, radio, mesmer) {
   return {
     effect,
     chime,
+    // Megaphones and the crowd. The recordings already carry the sound of the horn.
+    shout(name, level = 1) {
+      if (!enabled || paused || !play) return
+      const voice = ctx.createGain()
+      voice.gain.value = level * (name === 'chant' ? 0.7 : 0.9)
+      voice.connect(out)
+      play.once(...shouts[name], voice)
+      // Once more from the walls.
+      const back = ctx.createDelay(1), far = ctx.createGain()
+      back.delayTime.value = 0.21
+      far.gain.value = 0.24
+      voice.connect(back)
+      back.connect(far)
+      far.connect(out)
+    },
     // The organ of the cathedral, see organ.js.
     organ(level, wear = 0, muffle = 0, tune = 'dirge') {
       if (!ctx || (!level && !pipes)) return

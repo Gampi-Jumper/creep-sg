@@ -723,6 +723,10 @@ body:has(#menu[open]) #radioCaption { visibility: hidden }
   height: 100%;
   pointer-events: none;
 }
+/* Nothing in front of the video wall */
+#hud > * { transition: opacity 0.5s }
+#hud.watching > :not(#banner) { opacity: 0 }
+#veil { position: fixed; inset: 0; opacity: 0; background: #000; pointer-events: none }
 #injury,
 #signal {
   position: fixed;
@@ -976,6 +980,14 @@ svg.packet { fill: none }
 .wurst.serve i, .wurst.burnt i, .wurst.stolen i { visibility: hidden }
 @keyframes urge { 50% { background: #7d170df0 } }
 @media (prefers-reduced-motion: reduce) { .wurst.alarm { animation: none } }
+/* Where the mood of the crowd is, with the good part of it in green. */
+#grill #mood { position: relative; display: block; height: 14px; margin: 11px 2px 25px; border-radius: 8px; background: linear-gradient(90deg, #44525c 28%, #3f9a54 32%, #3f9a54 73%, #b3271c 77%) }
+#mood i { position: absolute; top: -5px; left: var(--at); width: 7px; height: 24px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 6px #000 }
+#mood span { position: absolute; top: 17px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 700; color: #b8eaa9 }
+#mood[data-level='high'] span { color: #ff8975 }
+#mood[data-level='low'] span { color: #c3ccd0 }
+#grill #mood.foe { margin-bottom: 5px; background: linear-gradient(90deg, #d23a26 var(--at), #ffffff24 var(--at)) }
+#mood.foe i { display: none }
 #tramRules { display: flex; justify-content: center; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none }
 #tramRules[hidden], #grill ol[hidden] { display: none }
 #tramRules li { padding: 5px 12px 6px; background: #ffffff12; border-radius: 8px; font-size: 12px; color: #c3ccd0; white-space: nowrap }

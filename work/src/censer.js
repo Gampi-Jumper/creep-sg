@@ -5,7 +5,7 @@ import { asTexture, canvas, matte, rng } from './utils.js'
 // A censer from the cathedral: a bronze bowl with a pierced lid on three chains. Along +Y,
 // the foot at the origin and the ring at the top, at chain metres.
 const bronze = new T.Color(0x8c6a33), dark = new T.Color(0x3b2c16), soot = new T.Color(0x1c1610)
-function tint(geo, color) {
+export function tint(geo, color) {
   const g = geo.index ? geo.toNonIndexed() : geo
   g.deleteAttribute('uv')
   const c = new Float32Array(g.attributes.position.count * 3)

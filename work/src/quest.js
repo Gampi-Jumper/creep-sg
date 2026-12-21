@@ -8,10 +8,12 @@ import { stationMission } from './stationQuest.js'
 import { tramMission } from './tramQuest.js'
 import { field as classField, reward as square, schoolMission } from './schoolQuest.js'
 import { field as massField, massMission, reward as censerSpot } from './massQuest.js'
+import { entrance as southDoor, fanMission, field as fanField, reward as hornSpot } from './fanQuest.js'
+import { extraBus } from './extraBus.js'
 
 export const medalNames = ['', 'Bronze', 'Silber', 'Gold']
 const prize = [0, 5, 10, 20]
-const outside = (p) => p.story.phase === 'explore' && !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride
+const outside = (p) => p.story.phase === 'explore' && !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride && !p.coach
 const front = (m, d = 0.95) => ({ x: m.x + Math.sin(m.yaw) * d, z: m.z + Math.cos(m.yaw) * d })
 // Seconds until something is eaten. Both hands are busy for so long.
 export const bite = 1
@@ -37,6 +39,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (q.run?.kind === 'tram') return ['Billettkontrolle', tram.objective()]
       if (q.run?.kind === 'school') return ['Ruhe im Schulzimmer!', school.objective()]
       if (q.run?.kind === 'mass') return ['Ruhe bitte!', mass.objective()]
+      if (q.run?.kind === 'fans') return ['Fanmarsch', fans.objective()]
       if (q.run) return ['Bratwurst-Alarm', step(q.run)]
       if (upcoming() === 'mass')
         return q.medals.school
@@ -50,19 +53,31 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
         return ['Wohin fuhr der Sonderzug?', 'Am Bahnhof AB fährt ein Tram ohne Fahrer. Aber es sitzen Leute drin.']
       if (!q.medals.school)
         return ['Was hast du in der Schule noch offen?', player.school ? 'In der Aula im Erdgeschoss kratzt Kreide über eine Tafel. Das Leuchtfeld liegt rechts neben der Tür.' : 'SG/02 trug einen Schulausweis der GBS beim Riethüsli. In der Aula brennt noch Licht.']
-      return ['Wo ist SG/03?', 'Er ist wach, und er kennt dich. Erkunde die Stadt, bis er sich wieder meldet.']
+      if (!q.medals.fans)
+        return ['Wo ist SG/03?', player.coach
+          ? 'Der Extrabus fährt zur Shopping Arena. Am Steuer sitzt niemand.'
+          : fans.resumes
+            ? 'Beim Sektor D des Stadions warten deine Fans. Dort geht es weiter.'
+            : player.mall
+              ? 'Er spricht aus allen Lautsprechern. Im FCSG Fanshop am westlichen Ende liegt ein Megafon.'
+              : close()
+                ? 'In der Shopping Arena läuft seine Durchsage. Der Südeingang ist offen.'
+                : 'Vor der GBS brennt plötzlich Licht in einem Extrabus. Er bringt Matchbesucher zur Shopping Arena.']
+      return ['Was liegt in der Krypta?', 'SG/03 hat dich jede Nacht zurückgetragen. An der Krypta hängt ein neues Schloss. Erkunde die Stadt, bis er es öffnet.']
     },
     // Where the current task takes place. The mini-map points there.
     get target() {
       if (player.story.phase !== 'explore') return null
       if (!q.run) {
         const kind = upcoming(), [, field] = missions.find(([k]) => k === kind) || []
+        if (kind === 'fans') return player.coach ? null : player.mall || close() ? fans.target : bus.stop
         return kind === 'school' ? school.target : kind === 'mass' ? mass.target : field || null
       }
       if (q.run.kind === 'mass') return mass.target
       if (q.run.kind === 'train') return station.target
       if (q.run.kind === 'tram') return tram.target
       if (q.run.kind === 'school') return school.target
+      if (q.run.kind === 'fans') return fans.target
       return grill
     },
     get danger() {
@@ -90,6 +105,20 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     get mass() {
       return mass
     },
+    get fans() {
+      return fans
+    },
+    get bus() {
+      return bus
+    },
+    // A scene or a journey in which the player can only watch.
+    get locked() {
+      return !!(mass.locked || fans.locked || bus.locked)
+    },
+    // How black the picture is while somebody is taken somewhere else.
+    get veil() {
+      return Math.max(fans.veil, bus.veil)
+    },
     prompt, action, shelf, buy, eat, tick, load, save,
   }
   // One instruction at a time, always the next thing to do.
@@ -105,11 +134,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     return s.side ? 'Zweite Seite golden! Am Grill mit E servieren.' : 'Erste Seite golden! Am Grill mit E wenden.'
   }
   // A field starts its mission once per visit, not again while standing in it.
-  const armed = { mass: true, grill: true, train: true, tram: true, school: true }
-  const missions = [['mass', massField], ['grill', grill.field], ['train', depot.field], ['tram', tramway.field], ['school', classField]]
+  const armed = { mass: true, grill: true, train: true, tram: true, school: true, fans: true }
+  const missions = [['mass', massField], ['grill', grill.field], ['train', depot.field], ['tram', tramway.field], ['school', classField], ['fans', fanField]]
   // The cathedral comes first. Games from before it was built go on where they were
   // and find it again once everything else is done.
-  const upcoming = () => (missions.find(([kind]) => !q.medals[kind] && (kind !== 'mass' || !q.medals.grill)) || missions.find(([kind]) => !q.medals[kind]) || [])[0]
+  const upcoming = () => (missions.find(([kind]) => !q.medals[kind] && (kind !== 'mass' || !q.medals.grill) && (kind !== 'fans' || q.medals.mass)) || missions.find(([kind]) => !q.medals[kind]) || [])[0]
+  // From here the arena is a walk away, from anywhere else the bus is the better way.
+  const close = () => gap(player.p, southDoor) < 600
   let before = 100, hits = 0
   let lures = []
   // The machine that holds an article back: { m, cell, id }.
@@ -133,10 +164,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   const school = schoolMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.tram && !q.medals.school })
   const cry = (mood, near) => sound.groan?.({ near, pan: 0, behind: false, hidden: false, mood, kind: 3 })
   const mass = massMission({ player, game, show, tell, chime, cry, random, open: () => !q.medals.mass, done: () => !!q.medals.mass })
-  game.onStrike = () => !!mass.run || q.run?.kind === 'tram' && tram.accuse()
+  // The fans wait in the Shopping Arena for somebody who has seen the plan of the capsules.
+  const fans = fanMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.school && !q.medals.fans })
+  const bus = extraBus({ player, game, tell, chime, random, open: () => !!q.medals.school, first: () => !q.medals.fans })
+  game.onStrike = () => !!mass.run || !!player.coach || bus.locked || (q.run?.kind === 'tram' && tram.accuse()) || (q.run?.kind === 'fans' && fans.strike())
   function start(kind) {
     armed[kind] = false
-    if (kind !== 'mass' && !bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case', 'censer'].some((id) => bag.select(id))) {
+    if (kind !== 'mass' && !bag.armed && !['bat', 'hammer', 'ruler', 'tongs', 'case', 'censer', 'horn'].some((id) => bag.select(id))) {
       tell('Du brauchst eine Waffe', 'Der Baseballschläger liegt vor deiner Kapsel am Klosterplatz.')
       return
     }
@@ -177,6 +211,11 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       show('Ruhe im Schulzimmer!', 'Vorn steht ein Lehrer und schreibt. Der Kurs läuft seit drei Wochen.', 5)
       return
     }
+    if (kind === 'fans') {
+      q.run = fans.begin()
+      chime('start')
+      return
+    }
     q.run = bratwurst()
     game.besiege()
     lures = [0, 1, 2, 3, 4, 5].flatMap((i) => {
@@ -193,6 +232,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run.kind === 'tram') return alight(run)
     if (run.kind === 'school') return dismissed(run)
     if (run.kind === 'mass') return ended(run)
+    if (run.kind === 'fans') return whistled(run)
     game.dismiss()
     if (run.kind === 'train') return depart(run)
     if (run.phase === 'lost') {
@@ -296,6 +336,24 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       ['Durch das Portal', 'Draussen riecht es nach Bratwurst. Über dem Marktplatz steigt Rauch auf.', 7],
     )
   }
+  function whistled(run) {
+    q.broadcast = null
+    fans.end()
+    if (run.phase === 'lost') {
+      game.health = Math.max(50, before)
+      chime('fail')
+      show('Abgepfiffen', run.reason + '. ' + (fans.resumes ? 'Beim Sektor D geht es weiter, deine Fans warten drinnen.' : 'Tritt im Fanshop wieder ins Leuchtfeld, um es nochmals zu versuchen.'), 7)
+      return
+    }
+    if (!honour('fans', run, `${run.fans} Fans ins Stadion geführt, den Capo besiegt.`)) return
+    bag.drop('horn', hornSpot)
+    tell('Neue Waffe', 'Für das Tor hast du beide Hände gebraucht. Das Megafon liegt hinter dir am Boden.', 8)
+    queue.push(
+      ['Lautsprecher im Tunnel', '«… krrz … Ja. Ich habe sie geschlossen. Jedes Mal.»', 7, 'closed'],
+      ['Lautsprecher im Tunnel', '«Komm in die Krypta, SG-01. Diesmal schliesst du sie selb… krrz …»', 7, 'crypt'],
+      ['Extrabus', 'Vor dem Südeingang der Shopping Arena wartet der Extrabus zurück zur GBS.', 8],
+    )
+  }
   const suitcase = () => {
     const { x, z } = depot.tracks[q.found].doors.D, { x: ax, z: az } = depot.tracks[q.found].doors.A
     const d = Math.hypot(ax - x, az - z)
@@ -328,9 +386,10 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
       if (run.over) finish()
       return
     }
-    if (run.kind === 'mass') {
-      mass.tick(dt)
-      if (run.over) finish()
+    if (run.kind === 'mass' || run.kind === 'fans') {
+      q[run.kind].tick(dt)
+      // A last blow inside of it has already ended the mission.
+      if (run.over && q.run === run) finish()
       return
     }
     const away = gap(player.p, grill)
@@ -386,6 +445,9 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run?.kind === 'tram') return tram.prompt()
     if (run?.kind === 'school') return school.prompt()
     if (run?.kind === 'mass') return mass.prompt()
+    if (run?.kind === 'fans') return fans.prompt()
+    const ride = !run && bus.prompt()
+    if (ride || player.coach) return ride
     if (!run && mass.replay) return { line: 'Ruhe bitte!', info: 'Die Orgel spielt wieder', verb: 'Wiederholen' }
     if (run) {
       if (nearMustard() && !nearGrill()) return { line: 'Senftube', info: 'Einmal kräftig auf die Wurst?', verb: 'Senf dazu' }
@@ -416,6 +478,8 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (run?.kind === 'tram') return tram.action()
     if (run?.kind === 'school') return school.action()
     if (run?.kind === 'mass') return mass.action()
+    if (run?.kind === 'fans') return fans.action()
+    if (!run && bus.action()) return true
     if (!run && mass.replay) { start('mass'); return true }
     if (run) {
       if (nearMustard() && !nearGrill()) run.fail('Senf auf eine St. Galler Bratwurst? Niemals')
@@ -548,17 +612,21 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (q.run?.kind !== 'tram') tram.idle(dt)
     if (q.run?.kind !== 'school') school.idle(dt)
     if (q.run?.kind !== 'mass') mass.idle(dt)
+    if (q.run?.kind !== 'fans') fans.idle(dt)
+    bus.tick(dt)
     if (q.run) return mission(dt)
-    for (const [kind, field] of missions) {
+    for (const [kind, spot] of missions) {
       // The very first mission waits in the cathedral, see upcoming().
       if (kind === 'mass' && q.medals.mass) continue
       if (kind === 'grill' && !q.medals.mass && !q.medals.grill) continue
       // The tram only comes for somebody who knows about the capsules.
       if (kind === 'tram' && !q.medals.train) continue
       if (kind === 'school' && !q.medals.tram) continue
+      if (kind === 'fans' && !q.medals.school) continue
+      const field = kind === 'fans' ? fans.field : spot
       const d = gap(player.p, field)
       if (d > field.r + 0.8) armed[kind] = true
-      else if (armed[kind] && d < field.r && (kind === 'school' ? player.school?.floor === 0 : kind === 'mass' ? !!player.church : outside(player)) && !game.dying) return start(kind)
+      else if (armed[kind] && d < field.r && (kind === 'school' ? player.school?.floor === 0 : kind === 'mass' ? !!player.church : kind === 'fans' ? fans.ready(player) : outside(player)) && !game.dying) return start(kind)
     }
   }
   function load(state) {
@@ -578,11 +646,13 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     const hung = machines[at] && stock(at)[cell]
     stuck = hung ? { m: machines[at], cell, id: hung.id } : null
     // A game saved inside the field must not start the mission by itself.
-    armed.mass = armed.grill = armed.train = armed.tram = armed.school = false
+    for (const kind in armed) armed[kind] = false
     mass.reset()
     station.reset()
     tram.reset()
     school.reset()
+    fans.reset()
+    bus.reset()
     q.coins = Math.floor(clean(state?.coins, 9999))
     q.medals = {}
     for (const kind in armed) {
@@ -595,13 +665,15 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
     if (q.medals.grill) bag.drop('tongs', grill.reward)
     if (q.medals.train) bag.drop('case', suitcase())
     if (q.medals.tram) bag.drop('hammer', tramway.reward)
+    if (q.medals.fans) bag.drop('horn', hornSpot)
+    else if (q.medals.school) fans.march = state?.march
     if (q.medals.school) {
       bag.drop('ruler', square)
       school.parts = 3
     }
   }
   function save() {
-    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts }, food: q.food.save(), sold, ...(stuck && { stuck: [machines.indexOf(stuck.m), stuck.cell] }), ...(q.medals.train && { found: q.found }) }
+    return { coins: q.coins, medals: { ...q.medals }, boosts: { ...q.boosts }, food: q.food.save(), sold, ...(stuck && { stuck: [machines.indexOf(stuck.m), stuck.cell] }), ...(q.medals.train && { found: q.found }), ...(fans.march && { march: fans.march }) }
   }
   // While a mission runs, a save keeps the health from before it.
   Object.defineProperty(q, 'health', { get: () => (q.run ? before : game.health) })

@@ -11,6 +11,32 @@ export const clips = {
   sealed: [720290, 115117],
   minute: [837007, 72049],
   seconds: [910656, 80203],
+  bus: [992459, 91560],
+  count: [1085619, 78241],
+  sector: [1165460, 100286],
+  horn: [1267346, 49669],
+  beer: [1318615, 54585],
+  trousers: [1374800, 81459],
+  hand: [1457859, 70368],
+  shutter: [1529827, 84209],
+  kickoff: [1615636, 97949],
+  goal: [1715185, 59408],
+  film: [1776193, 90828],
+  capo: [1868621, 93107],
+  home: [1963328, 58034],
+  closed: [2022962, 68200],
+  crypt: [2092762, 80462],
+}
+// Shouts without a subtitle: three through the megaphone of the player, three from the
+// leader of the choir, and the crowd itself. Played on top of everything else.
+export const shouts = {
+  hopp: [2174824, 24418],
+  follow: [2200842, 21260],
+  inside: [2223702, 24047],
+  loud: [2249349, 30799],
+  louder: [2281748, 24658],
+  sing: [2308006, 46470],
+  chant: [2356076, 68800],
 }
 export const radioRate = 16000
 
@@ -30,7 +56,16 @@ export function receiver(ctx, recordings, master, ambience, index = clips) {
     source = null
     ambience.gain.setTargetAtTime(1, ctx.currentTime, 0.14)
   }
-  return function broadcast(note, audible) {
+  // On top of everything else, without a subtitle and as often as wanted.
+  broadcast.once = (first, count, output) => {
+    if (!audio) return
+    const shot = ctx.createBufferSource()
+    shot.buffer = audio
+    shot.connect(output)
+    shot.start(0, first / radioRate, count / radioRate)
+  }
+  return broadcast
+  function broadcast(note, audible) {
     if (note !== current) {
       stop()
       current = note

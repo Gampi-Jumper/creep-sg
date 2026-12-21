@@ -118,10 +118,10 @@ export function mist(scene, land, city, lights, moon) {
     if (
       origin.distanceToSquared(camera.position) > 0.09 ||
       direction.dot(previous) < 0.997 ||
-      moving ||
+      moving || lights.changed ||
       lights.slice(0, 10).some((b) => b.moving)
     ) {
-      moving = false
+      moving = lights.changed = false
       previous.copy(direction)
       origin.copy(camera.position)
       let count = 0
@@ -139,7 +139,7 @@ export function mist(scene, land, city, lights, moon) {
           axis.y -= 0.056
           axis.normalize()
         } else axis.copy(down)
-        const level = lamp.moving ? 1.05 : Math.min(1.5, lamp.level / 32)
+        const level = (lamp.dim ?? 1) * (lamp.moving ? 1.05 : Math.min(1.5, lamp.level / 32))
         lamps[count++].set(
           lamp.position.x,
           lamp.position.y,

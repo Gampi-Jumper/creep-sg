@@ -6,7 +6,7 @@ import { vec, clamp, angleDelta, rng, TAU } from './utils.js'
 import { world } from './hub.js'
 import { venues } from './venuePlan.js'
 import { newSeed } from './patrols.js'
-import { current, smoke, vigour, weapons } from './inventory.js'
+import { current, smoke, vigour, voice, weapons } from './inventory.js'
 import { mouths, underNavigation } from './underNavigation.js'
 
 const along = (p, d) => ({ x: p.x + d * Math.sin(p.yaw), z: p.z - d * Math.cos(p.yaw) })
@@ -24,7 +24,7 @@ export const origins = [
   { x: -953, z: 718 },
 ]
 const direction = (a, b) => Math.atan2(b.x - a.x, b.z - a.z)
-const outside = (p) => !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride
+const outside = (p) => !p.school && !p.mall && !p.church && !p.tunnel && !p.bore && !p.ride && !p.coach
 
 // The raised bat stops every hit from the front, but two or three of them use up
 // the strength. A broken guard has to recover before it can be raised again.
@@ -73,6 +73,9 @@ function actor(home, id, kind) {
     sit: 0,
     calm: false,
     restless: false,
+    // Follows a script of the mission instead of the player. thrown: pushed away for a moment.
+    scripted: false,
+    thrown: null,
     turning: 0,
     // Seconds until the next groan. Staggered, or a whole group would start at once.
     breath: 0.4 + (id % 7) * 0.6,
@@ -193,6 +196,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     },
     visible: (a) => level(a) && navOf(a).sight(player.p, a.p),
     shove: (a, dx, dz) => navOf(a).move(a.p, dx, dz),
+    hurl,
     knock(a, amount) {
       hurt(a, amount)
       if (a.health) a.stagger = a.recoilTime = Math.max(0.85, a.shocked)
@@ -239,7 +243,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
         z = p.z - a.p.z
       const distance = Math.hypot(x, z)
       // Somebody who sits in class lets others squeeze past.
-      const room = a.calm && a.deck?.room ? 0.46 : 1.06
+      const room = a.calm && (a.deck?.room || a.deck?.slim) ? 0.46 : 1.06
       if (distance > room + 0.1 || distance < 0.0001) continue
       const speed = (x * velocity.x + z * velocity.z) / distance
       const separation = Math.min(2.2, (room - distance) / dt)
@@ -337,7 +341,15 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     targets.sort((a, b) => a.score - b.score)
     // A thrust goes on in a straight line, behind the first one.
     const struck = targets.filter((t) => !blow.line || Math.abs(angleDelta(targets[0].bearing, t.bearing)) < blow.line).slice(0, blow.targets)
-    for (const { a } of struck) hurt(a, blow.damage * (game.power || 1))
+    for (const { a } of struck) {
+      hurt(a, blow.damage * (game.power || 1) * (a.tender || 1))
+      if (blow.shout && a.health) hurl(a, p, voice.push, 0.8)
+    }
+    // Everybody within earshot knows now where the voice came from.
+    if (blow.shout) {
+      game.onShout?.()
+      game.alarm(p, voice.noise)
+    }
     if (blow.shock && struck.length && game.charge >= 1) discharge(struck[0].a)
     // The smoke reaches further than the censer, and also those it did not hit.
     if (blow.smoke) {
@@ -358,14 +370,24 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
     game.onShock?.(a, others)
     sound.chime?.('zap')
   }
+  // Pushes somebody away from a place, by so many metres. Those on their feet reel for a while.
+  function hurl(a, from, metres, daze = 0) {
+    const x = a.p.x - from.x, z = a.p.z - from.z, d = Math.hypot(x, z) || 1, time = 0.34
+    a.thrown = { x: ((x / d) * metres) / time, z: ((z / d) * metres) / time, left: time }
+    if (a.calm || a.shocked > daze) return
+    Object.assign(a, { action: null, attack: 0, stagger: Math.max(a.stagger, daze), recoilTime: daze, cooldown: daze + 0.3, route: [], search: null })
+  }
   function hurt(a, amount) {
     const { p } = player
     game.hit = 0.23
-    game.onImpact?.(a.p, false)
+    // Whoever has something in front of the belly hardly notices a blow.
+    const dull = a.tender < 1 && a.health > amount
+    if (dull) sound.chime?.('drum')
+    else game.onImpact?.(a.p, false)
     sound.effect('impact')
     a.health = a.health - amount < 0.01 ? 0 : a.health - amount
     a.lure = null
-    interrupt(a, blow.time)
+    if (!dull) interrupt(a, blow.time)
     a.pace = 0
     a.last = p.clone()
     a.forget = 4
@@ -497,6 +519,11 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       a.slowed = Math.max(0, a.slowed - dt)
       dt *= smoke.pace
     }
+    if (a.thrown) {
+      const { x, z, left } = a.thrown, t = Math.min(dt, left)
+      if (a.health) navOf(a).move(a.p, x * t, z * t)
+      if ((a.thrown.left -= dt) <= 0) a.thrown = null
+    }
     if (a.deck?.settle(a, dt)) return
     if (!a.health) {
       a.fall += dt
@@ -558,7 +585,7 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       return
     }
     const walking = next && !inReach && Math.abs(angleDelta(a.yaw, direction(a.p, next))) < 1.24
-    const speed = walking ? (a.alert ? (a.deck ? 2.2 : 2.91) : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
+    const speed = walking ? (a.alert ? (a.deck ? a.hurry || 2.2 : 2.91) : 0.68) * (0.96 + 0.08 * Math.cos(a.stride)) : 0
     a.pace += (speed - a.pace) * (1 - Math.exp(-dt * 12))
     if (!walking) return
     const l = gap(a.p, next)

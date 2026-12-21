@@ -2,6 +2,38 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+## Fanmarsch und Extrabus · 21. Dezember 2026
+
+Die sechste Mission heisst intern `fans` und wird nach «Ruhe im Schulzimmer!» (`school`) frei. Der Pfeil zeigt zum Extrabus, ab 600 m vor dem Südeingang direkt zur Shopping Arena. Halle und Stadion teilen sich das Koordinatensystem aus `arenaPlan.js` mit u nach Osten und v nach Süden. `point(u, v)` rechnet in die Stadt um, `here(x, z)` zurück.
+
+| Datei | Aufgabe |
+| --- | --- |
+| `src/fanmarsch.js` | Regeln ohne Orte und Bilder: Stimmung, Störungen, Uhr, Goals, Capo, Rolltor, Medaillen, zweiter Anlauf |
+| `src/fanQuest.js` | Mission im Spiel: Orte, 30 Fans, Durchsagen, Brandschutztore, Ablauf im Stadion, Tastenhinweise |
+| `src/fanDeck.js` | Böden für Halle und Spielfeld mit Kollision und gemeinsamer Wegsuche |
+| `src/nachspielzeit.js` | Ball, Goalie, Pfosten und Goals |
+| `src/extraBus.js`, `src/coach.js`, `src/curtain.js` | Haltestellen, Fahrt, Fahrgäste, Innenraum mit vorbeiziehender Nacht, Schwarzblende |
+| `src/fanModels.js`, `src/fanWear.js`, `src/megaphone.js` | Bus an den Haltestellen, Leuchtfelder, Schallringe, Tore, Anzeigetafel, Warnkegel, Rolltor, Schals, Trommel, Megafon |
+| `src/capsuleFilm.js` | Film auf der Videowand |
+
+**Phasen.** `brief → hall → match → cheer → dark → film → capo → hush → flight → shut → won` oder `lost`. `fanmarsch(random, { stage, fans })` beginnt mit Stufe 1 auf dem Spielfeld und mit Stufe 2 beim Capo. Der Spielstand speichert dafür `march: [Stufe, Fans]`. Die Zahlen für Uhr, Ruf, Stimmung und Capo stehen als Konstanten am Anfang von `fanmarsch.js`.
+
+**Fans.** `game.besiege(true)` räumt die Umgebung, `game.aboard` setzt den aktiven Boden. Ein Fan ist `idle`, `led`, `lured`, `wild` oder im Stadion `crowd` und `block`. Zahme Fans gehören der Mission (`calm`), wilde kämpfen mit der normalen Verfolgung aus `encounters.js`. In der Halle gilt ein Raster von 0,9 m, auf dem Spielfeld 1 m. `tide().aim(x, z)` füllt es vom Ziel aus mit Laufwegen. Alle Fans lesen dieselben Werte, darum braucht es keine 30 einzelnen Suchen. Ein geschlossenes Brandschutztor sperrt eine Spalte über `bar(u, true)`.
+
+**Capo.** Beim Trommeln und Gehen zählt ein Treffer von vorn nur zu 30 Prozent (`tender`), beim Luftholen ganz und nach dem Gegenschrei doppelt. Der Schrei trifft im Umkreis von 11 m innerhalb eines Kegels von 0,5 rad nach beiden Seiten und kostet 20 Lebenspunkte. Der Gegenschrei gilt in den letzten 0,46 s. Jede Niederlage senkt seine Leben um 12 Prozent, höchstens auf 60 Prozent. Der Wert gilt bis zum Laden oder bis zum Sieg.
+
+**Videowand.** `capsuleFilm()` baut beim ersten Bild eine eigene kleine Szene mit Kapsel und zwei Figuren und zeichnet 13 Bilder pro Sekunde in eine Textur von 960 × 351 Pixeln. Ein Shader ergänzt Rauschen, Zeilen und Bildsprünge. Die fünf Einstellungen stehen in `cuts`, der Film dauert 19 s. `mission.scene` führt solange die Kamera.
+
+**Licht.** `dim(0…1)` am Stadionmodell aus `arena.js` senkt Flutlicht und selbstleuchtende Flächen des Stadions. Lampen in `bulbs` haben dafür `dim`, nach einer Änderung muss `bulbs.changed` gesetzt sein.
+
+**Extrabus.** Die zwei Halte stehen in `stops`. Während der Fahrt liegt der Innenraum in einer eigenen Szene (`player.coach`), Karte, Speichern des Standorts und Automaten ruhen. Die Mini-Map zeigt nur die Strecke. Erste Fahrt 22 s, danach 9 s.
+
+**Megafon.** `waffen.json` enthält `megafon`, `schallstoss` (`stossweite` und `laerm` in Metern) und `leben.capo`. Ein Treffer ruft `hurl()` in `encounters.js` auf, danach weckt `game.alarm()` alle Infizierten in Hörweite. Das Rad ist damit voll.
+
+**Sprache.** 15 neue Ansagen und sieben Rufe liegen in `assets/radio.bin`. Sie stammen lokal aus Piper 1.9.2 mit Thorsten Emotional Medium, siehe [Funk und Durchsagen](#funk-und-durchsagen-am-21-dezember-2026). Halle, Stadion, Bus und Megafon haben eigene Filter und Echos. Der Chor besteht aus übereinandergelegten Aufnahmen derselben Stimme. Rufe laufen über `sound.shout()` ohne Untertitel.
+
+**Prüfung.** Der letzte Block in `check.mjs` prüft Regeln, Ball, Wege, Busfahrt, den ganzen Ablauf mit einem simulierten Spieler, Niederlagen, den zweiten Anlauf, Spielstand und Megafon. Geprüft und offen steht in der [README](../README.md#letzte-prüfung).
+
 ## Ruhe bitte! Der Gottesdienst läuft. · 21. Dezember 2026
 
 Die zweiteilige Mission ersetzt «Wer ist im Sarg?». Die erste Mission behält die Kennung `mass`. Im Feld hinter dem Nordportal kann ein vorhandener Spielstand mit Medaille die Mission über E erneut starten. Die Belohnung wird nur beim ersten Erfolg ausgelegt. Für eine bessere Medaille zahlt `honour` die Differenz aus.
@@ -55,7 +87,7 @@ Die Dateien sind verkleinerte Fassungen der Fotos. Das Spiel verwendet Ausschnit
 
 **Reihenfolge.** Die Kathedrale steht vor dem Bratwurst-Alarm. Spielstände mit Grill-Medaille überspringen sie zunächst und führen nach der GBS in die Kathedrale. Das Leuchtfeld auf dem Marktplatz bleibt dunkel, solange weder Kathedrale noch Grill geschafft sind. Die Medaille heisst intern weiter `mass`.
 
-**Waffe und Rad.** `waffen.json` enthält `weihrauchfass` und `rauch` (Dauer und Anteil des Tempos). `leben.toter` bleibt aus Kompatibilitätsgründen im Schema, spielt aber beim Gottesdienst keine Rolle. Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte bleibt leer.
+**Waffe und Rad.** `waffen.json` enthält `weihrauchfass` und `rauch` (Dauer und Anteil des Tempos). `leben.toter` bleibt aus Kompatibilitätsgründen im Schema, spielt aber beim Gottesdienst keine Rolle. Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte gehört dem Megafon.
 
 ## Funk und Durchsagen am 21. Dezember 2026
 
@@ -63,7 +95,7 @@ Die neun Zeilen von SG/03 stammen aus `src/quest.js`, die beiden Zeitansagen aus
 
 Die Aufnahmen entstanden lokal mit Piper 1.9.2 und [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium) für das Funkgerät sowie [Thorsten High](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) für den Bahnhof. Beide Modellkarten nennen den [deutschen Thorsten-Datensatz](https://github.com/thorstenMueller/Thorsten-Voice) unter CC0. Die Funkspuren kombinieren die Sprechweisen «surprised» und «whisper», individuelle Pausen, einen Bandpass von 205 bis 4120 Hz, leichte Sättigung und Rauschimpulse. Abbrüche sind geschnitten. Die Bahnhofsstimme hat eine kurze Hallfahne und Platz für den Gong.
 
-`assets/radio.bin` enthält eine mit zlib gepackte PCM-WAV-Datei mit einem Kanal, 16 Bit und 16 kHz. Die Bereiche in `src/radio.js` sind Start und Länge in Samples. Die elf fertigen Clips sind in beiden Builds enthalten. Der Browser benötigt weder ein Sprachmodell noch einen Sprachdienst. Für weitere Zeilen den Ton vorab erstellen, an die entpackte Aufnahme anhängen, die WAV-Datei neu packen und die Kennung mit Start und Länge ergänzen. In der Warteschlange steht sie hinter der Anzeigedauer.
+`assets/radio.bin` enthält eine mit zlib gepackte PCM-WAV-Datei mit einem Kanal, 16 Bit und 16 kHz. Die Bereiche in `src/radio.js` sind Start und Länge in Samples. Alle Clips, inzwischen auch 15 Ansagen und sieben Rufe für den «Fanmarsch», sind in beiden Builds enthalten. Der Browser benötigt weder ein Sprachmodell noch einen Sprachdienst. Für weitere Zeilen den Ton vorab erstellen, an die entpackte Aufnahme anhängen, die WAV-Datei neu packen und die Kennung mit Start und Länge ergänzen. In der Warteschlange steht sie hinter der Anzeigedauer.
 
 `src/sound.js` senkt die übrigen Geräusche während der Sprache auf 48 Prozent ab. Die Lautstärke des Hauptausgangs steuert alle Kanäle. Beim Pausieren merkt sich der Empfänger die Abspielposition. Am Automaten pausiert die Sprache, während die Geräusche des Geräts weiterlaufen. Die Untertitel funktionieren auch ohne Audiodatei.
 
@@ -402,6 +434,9 @@ Ein frei begehbarer Nachtspaziergang durch St. Gallen. In der Schmiedgasse siehs
 | Am Grill wenden und servieren | E |
 | Automat öffnen und schliessen | E, schliessen auch mit Esc |
 | Proviant essen | 1 bis 4 oder Klick im Inventar |
+| In den Extrabus einsteigen, Fahrt überspringen | E |
+| Beim Fanmarsch rufen, schiessen, zurückstossen | Linksklick oder Q |
+| Notkurbel, Schrei gegen den Capo, Rolltor | E |
 | Billett verlangen und für gültig erklären | E |
 | Schwarzfahrer melden | Linksklick oder Q bei offenem Billett |
 | Am Automaten kaufen | Fach anklicken oder Pfeiltasten und Enter |
