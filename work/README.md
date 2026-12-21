@@ -57,9 +57,9 @@ Die Dateien sind verkleinerte Fassungen der Fotos. Das Spiel verwendet Ausschnit
 
 **Waffe und Rad.** `waffen.json` enthält `weihrauchfass` und `rauch` (Dauer und Anteil des Tempos). `leben.toter` bleibt aus Kompatibilitätsgründen im Schema, spielt aber beim Gottesdienst keine Rolle. Der Schlag `whirl` in `glove.js` dreht einmal um den Körper. Getroffene erhalten `slowed`, `encounters.js` verlangsamt ihr `dt`. Das Rad in `inventoryWheel.js` hat acht Keile zu 45°, der achte bleibt leer.
 
-## Funk und Durchsagen am 20. Dezember 2026
+## Funk und Durchsagen am 21. Dezember 2026
 
-Die neun Zeilen von SG/03 stammen aus `src/quest.js`, die beiden Zeitansagen aus `src/stationQuest.js`. Nur diese Nachrichten im Feld unter dem Auftrag haben eine Clip-Kennung. `quest.broadcast` hält Text und Kennung zusammen. Gewöhnliche Hinweise warten bis zum Ende der Einblendung. Wird eine neue Mission betreten, kommt der unterbrochene Funkspruch wieder an den Anfang der Warteschlange.
+Die neun Zeilen von SG/03 stammen aus `src/quest.js`, die beiden Zeitansagen aus `src/stationQuest.js`. `quest.broadcast` hält Text, Absender, Anzeigedauer und Clip-Kennung zusammen. `src/hud.js` verwendet dieselbe Meldung wie die Tonwiedergabe. `#radioCaption` steht ausserhalb des mit H ausblendbaren HUD und teilt sich den unteren Bildschirmbereich mit der Aktionsleiste. `src/ui.css` setzt den Text je nach Fensterbreite auf 22 bis 32 Pixel. Gewöhnliche Hinweise warten bis zum Ende der Einblendung. Wird eine neue Mission betreten, kommt der unterbrochene Funkspruch wieder an den Anfang der Warteschlange.
 
 Die Aufnahmen entstanden lokal mit Piper 1.9.2 und [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium) für das Funkgerät sowie [Thorsten High](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) für den Bahnhof. Beide Modellkarten nennen den [deutschen Thorsten-Datensatz](https://github.com/thorstenMueller/Thorsten-Voice) unter CC0. Die Funkspuren kombinieren die Sprechweisen «surprised» und «whisper», individuelle Pausen, einen Bandpass von 205 bis 4120 Hz, leichte Sättigung und Rauschimpulse. Abbrüche sind geschnitten. Die Bahnhofsstimme hat eine kurze Hallfahne und Platz für den Gong.
 

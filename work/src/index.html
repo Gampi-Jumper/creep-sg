@@ -159,10 +159,6 @@
         >
         <span><kbd>M</kbd> Karte</span>
       </div>
-      <div id="rideBar" hidden>
-        <div><strong id="rideLine"></strong><span id="rideInfo" aria-live="polite"></span></div>
-        <button id="rideAction"><kbd>E</kbd> <span id="rideVerb"></span></button>
-      </div>
       <div id="reticle" hidden></div>
       <section id="service" hidden aria-label="Ruhe bitte!">
         <div id="serviceTop"><small id="servicePart"></small><b id="serviceCount"></b><span id="serviceFaults"></span></div>
@@ -184,6 +180,19 @@
           <footer>WIEDER ERWACHT</footer>
         </article>
       </section>
+    </div>
+    <div id="lowerCenter">
+      <section id="radioCaption" role="status" aria-atomic="true" hidden>
+        <header>
+          <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 8v4m4-7v10m4-13v16m4-12v8m4-10v12m4-8v4" /></svg>
+          <span id="radioSource"></span>
+        </header>
+        <span id="radioText"></span>
+      </section>
+      <div id="rideBar" hidden>
+        <div><strong id="rideLine"></strong><span id="rideInfo" aria-live="polite"></span></div>
+        <button id="rideAction"><kbd>E</kbd> <span id="rideVerb"></span></button>
+      </div>
     </div>
     <div id="injury"></div>
     <div id="signal" role="status" hidden>

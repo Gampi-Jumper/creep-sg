@@ -147,6 +147,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     mode = 'title'
     sound.pause(true)
     $('hud').hidden = true
+    $('radioCaption').hidden = true
     onMenu()
   }
   function wake() {
@@ -443,6 +444,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       release()
       noteUntil = 0
       $('hud').inert = dead
+      $('rideBar').inert = dead
       if (!dead) {
         $('hud').hidden = false
         press('torch', player.lamp)
@@ -565,14 +567,20 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     warn('')
   }
   function missionPanels(unseen) {
-    const { run, banner } = quest
-    const note = quest.broadcast || quest.note
+    const { run, banner, broadcast, note } = quest
+    const caption = mode || quest.mass.line ? null : broadcast
+    if (caption) {
+      set('radioSource', caption.title)
+      // Keep call signs like SG-01 on one line.
+      set('radioText', caption.text.replaceAll('SG-', 'SG-\u2060'))
+    }
+    $('radioCaption').hidden = !caption
     provisions()
     if (note) {
       set('noteTitle', note.title)
       set('noteText', note.text)
     }
-    $('findNote').hidden = !note && t >= noteUntil
+    $('findNote').hidden = !!broadcast || (!note && t >= noteUntil)
     $('banner').hidden = !banner
     if (banner) {
       set('bannerTitle', banner.title)
@@ -642,7 +650,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
         if(lastPhase==='exit')hintsUntil=t+10
       }
       if (!$('hud').hidden) chart.mini(time)
-      hint.classList.toggle('out', ridePanel() || t > hintsUntil || !!player.ride)
+      hint.classList.toggle('out', ridePanel() || !!quest.broadcast || t > hintsUntil || !!player.ride)
       const label =
         (Math.hypot(player.p.x-pod.x,player.p.z-pod.z)<20?'Klosterplatz':null) ||
         (player.mall && mallLabel(player.mall)) ||

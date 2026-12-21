@@ -39,7 +39,8 @@ Reihenfolge der Ideen: Kathedrale (umgesetzt), dann Stadion mit Extrabus, dann F
 - [x] Schlagbewegungen passend zur Reichweite: Koffer kurz und wuchtig, Massstab weit nach vorne. Sie folgen Änderungen in `work/waffen.json` von selbst (20. Dezember 2026).
 - [x] Natürlicheres Fallen und Liegen der besiegten Infizierten mit Körperphysik statt fester Bewegung (20. Dezember 2026).
 - [x] Flüssigere Bewegungen der Infizierten beim Laufen, Schlagen, Getroffenwerden und Sterben, weiterhin schlurfend und unheimlich (20. Dezember 2026).
-- [x] Deutsche Stimme für alle neun Funksprüche unter dem aktuellen Auftrag und die beiden dort angezeigten Bahnhofsdurchsagen. Die Untertitel bleiben erhalten (20. Dezember 2026).
+- [x] Deutsche Stimme für alle neun Funksprüche und beide Bahnhofsdurchsagen (20. Dezember 2026).
+- [x] Alle elf gesprochenen Meldungen mit Absender gross unten mittig anzeigen, auch mit ausgeblendetem HUD. Oben links bleiben Auftrag und stumme Hinweise (21. Dezember 2026).
 - [x] Waffen mit eigenen Stärken und Schwächen: Koffer kürzer und stärker, Nothammer mit Kabel und Stromschlag, Reissschiene als Massstab mit mehr Reichweite (20. Dezember 2026).
 - [x] Waffenwerte selbst ändern in `work/waffen.json` (20. Dezember 2026).
 - [x] GBS: Treppe ins Nichts auf dem Vorplatz entfernt, Windfang am Ausgang geschlossen, Leuchtfeld aus der Tür der Aula versetzt, auf Wunsch gleich rechts daneben (20. Dezember 2026).

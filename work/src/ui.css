@@ -39,6 +39,7 @@ body,
   touch-action: none;
 }
 #hud,
+#lowerCenter,
 #source {
   pointer-events: none;
   text-shadow:
@@ -504,11 +505,50 @@ a {
   }
 }
 
-#rideBar {
+/* Keep the interaction prompt below the subtitles, even when it wraps. */
+#lowerCenter {
   position: fixed;
   bottom: 62px;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+#hud[hidden] + #lowerCenter #rideBar, #rideBar[inert] { display: none }
+#lowerCenter:has(#rideBar[inert]) { z-index: 1 }
+.choosing #lowerCenter, .cinema #lowerCenter,
+body:has(#menu[open]) #radioCaption { visibility: hidden }
+#radioCaption {
+  width: max-content;
+  max-width: min(880px, 60vw);
+  padding: 12px 26px 16px;
+  border: 1px solid #e7c78b4d;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #0c161fec, #060b11e6);
+  box-shadow: 0 6px 28px #0006;
+  text-align: center;
+}
+#radioCaption header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 5px;
+  color: var(--gold);
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#radioText {
+  display: block;
+  font-size: clamp(22px, 1.85vw, 32px);
+  line-height: 1.26;
+  text-wrap: balance;
+}
+#rideBar {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -566,7 +606,7 @@ a {
 }
 #question { display:block; margin:5px 0 3px; font: 19px/1.22 Georgia,serif; }
 #goal { display:block; font-size:15px; color:#e2eced; }
-.sealed #rideBar { bottom:10%;top:auto; }
+.sealed + #lowerCenter { bottom: 10% }
 .sealed #hint {display:none}
 @media (prefers-reduced-motion:no-preference) {
   #view.awake {animation:awake 1.7s ease-out;}

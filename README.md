@@ -2,6 +2,10 @@
 
 **21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
+**21. Dezember 2026 · Grosse Funkuntertitel.** Sobald SG/03 spricht oder am Bahnhof eine Durchsage ertönt, erscheinen Absender und Text unten in der Mitte. Der Auftrag bleibt oben links. Hinweise wie «Einsteigen» haben unter dem Text Platz. Auch mit ausgeblendeten Anzeigen (**H**) oder ausgeschaltetem Ton (**T**) kannst du mitlesen.
+
+[Funkspruch im Spiel ansehen](outputs/Nachtfall-Funkspruch.jpg)
+
 **21. Dezember 2026 · Ruhe bitte! Der Gottesdienst läuft.** Du kommst zu spät. Vierzig Infizierte sitzen in den Bänken. Ausgerechnet jetzt ruft Mama an. Zwischen dir und dem Mesmer stehen sieben Hindernisse. Eines davon kippt, wenn du dich näherst. Auf der Kanzel liest dir der Mesmer die Fragen auf Hochdeutsch vor. Erst nach der Bedenkzeit beginnt die dreisekündige Antwortphase. Nach dem Amen fehlt jemand bei der Anwesenheitskontrolle.
 
 **20. Dezember 2026 · Innenraum der Kathedrale.** Vom Mittelgang aus siehst du die Westorgel über der Empore, rechts die vergoldete Kanzel. Auf den Gewölben und in der Kuppel sind die echten St. Galler Deckengemälde zu sehen. Durch die hohen Fenster fällt kaltes Mondlicht auf die Steinplatten. An den Pfeilern leuchten einzelne warme Lampen. Die sieben Kerzen beleuchten den Weg durch die Kirche.
@@ -12,7 +16,7 @@
 
 **20. Dezember 2026 · Infizierte bewegen sich flüssiger.** Sie ziehen ein Bein nach, setzen die Füsse fest auf und strecken auf der Jagd die Arme nach dir aus, jeder auf seine Art. Schläge holen sichtbar aus und schwingen nach. Ein Treffer geht durch den ganzen Körper: Der Kopf fliegt zur Seite, oder die Figur klappt zusammen und stolpert zurück. Nach dem Sterben zuckt manchmal noch etwas. Reichweite, Schaden und Zeitpunkt der Schläge sind gleich geblieben.
 
-**20. Dezember 2026 · Die Stimme am Funkgerät.** Nach dem ersten Erfolg am Grill, am Bahnhof, im Tram und in der GBS hörst du die neun Funksprüche von SG/03. Die Stimme stockt, flüstert und bricht mit der Verbindung ab. Auch die Durchsagen eine Minute und dreissig Sekunden vor Abfahrt des Sonderzugs sind vertont. Die Texte bleiben oben links unter dem Auftrag lesbar. **T** schaltet den gesamten Ton um.
+**20. Dezember 2026 · Die Stimme am Funkgerät.** Nach dem ersten Erfolg am Grill, am Bahnhof, im Tram und in der GBS hörst du die neun Funksprüche von SG/03. Die Stimme stockt, flüstert und bricht mit der Verbindung ab. Auch die Durchsagen eine Minute und dreissig Sekunden vor Abfahrt des Sonderzugs sind vertont. **T** schaltet den gesamten Ton um.
 
 **20. Dezember 2026 · Jede Waffe kämpft anders.** Der Hartschalenkoffer reicht nur noch gut 2 m weit, macht dafür doppelt so viel Schaden. Der Nothammer hängt an einem Kabel mit Akku: Ein Treffer mit voller Ladung lähmt den Infizierten, und der Strom springt auf andere in der Nähe über. Die Reissschiene heisst jetzt Massstab, reicht am weitesten. Alle Werte stehen in [work/waffen.json](work/waffen.json) und lassen sich [von Hand ändern](#waffen-selbst-einstellen).
 
@@ -381,7 +385,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
-| Funk und Durchsagen | Neun Funksprüche und zwei Bahnhofsdurchsagen mit deutschen Sprachaufnahmen. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
+| Funk und Durchsagen | Neun Funksprüche und zwei Bahnhofsdurchsagen mit deutschen Sprachaufnahmen und grossen Untertiteln unten in der Mitte. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
 | Shopping Arena | Süd- und Westzugang, 34 Ladenflächen im EG, 21 im 1. UG und 8 im 2. UG. Darunter Gastronomie, Dienstleistungen und eine kleine IKEA-Ausstellung. |
 | Berit Sitterstadion | Schnellziel bei D, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
 | GBS innen | Technik vom 1. UG bis ins 5. OG, Gestaltung vom 1. UG bis ins 2. OG, 15 Treppenverbindungen, Aula, Mensa und Verbindungsgang im EG zwischen den Trakten. |
@@ -446,7 +450,7 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 
 ## Bekannte Grenzen
 
-- Die Stimmen sind vorab synthetisiert. Gewöhnliche Meldungen, Aufgaben und Einblendungen in der Bildmitte bleiben Text. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
+- Die Stimmen sind vorab synthetisiert. Für jeden Funkspruch erscheint der ganze Satz mit etwas Nachlesezeit. Aufträge und gewöhnliche Hinweise bleiben unvertont. Freigespielte Funksprüche werden beim Laden eines Spielstands nicht wiederholt.
 
 - Die Infizierten bleiben im Freien. Sie betreten weder Gebäude noch Trams. In die Unterführung Ost kommen sie nur während der Mission «Anschluss verpasst», ins Tram nur während der «Billettkontrolle», in die GBS nur für «Ruhe im Schulzimmer!», in der Kathedrale spielt eine eigene Gemeinde bei «Ruhe bitte!» mit. Die lokale Wegsuche kann an Engpässen oder bei beweglichen Hindernissen abbrechen. Einzelne kleine Dekorationen haben keine eigene Kollision.
 - Die neun Gesichter verwenden bereitgestellte Fotos auf modellierten Köpfen. Augen, Mund, Kiefer und Gesichtsbreite sind pro Kopf angepasst. Profil und Haare bleiben angenähert. Zwei etwa 100 Pixel breite Vorlagen ergeben aus der Nähe weniger Details.
@@ -475,6 +479,8 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Die Schwierigkeit der fünf Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+21. Dezember 2026 · Funkuntertitel. Beide Builds, `npm test` und `git diff --check` bestanden. In Brave bei 1440 × 860 alle elf Meldungen gezielt im Spiel ausgelöst und Text, Absender und Zentrierung geprüft. Die Untertitel blieben mit H sichtbar, pausierten mit der Karte und liessen 14 Pixel Abstand zum Hinweis «Einsteigen». Danach erschien der wartende Hinweis wieder oben links.
 
 21. Dezember 2026 · Neuer Mittelgang und hochdeutsche Predigt. Web- und Offline-Build, `npm test` und `git diff --check` bestanden. Geprüft wurden der durchgehende Weg mit Kollisionen im Kirchenraum, drei Anstösse, das Kippen nach beiden Seiten und die verbleibende Lücke, 49 Sprachabschnitte, die Lösungen aller 30 Fragen, Eingaben vor dem Signal, Antwortzeit, fünf Aufgabenarten, Neustart, Schreckmoment und gespeicherte Belohnung. Einzelne Aufnahmen angehört. Sichtkontrolle am Desktop in Brave mit gesetzten Positionen und beschleunigter Spielzeit. In der Offline-Prüfkopie mit W ein Hindernis angestossen und danach alle fünf Formate und das Finale bis Silber gespielt. Ohne Browserfehler.
 
@@ -590,7 +596,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten den neuen Schleichweg, die hochdeutsche Predigt und das interaktive Finale von «Ruhe bitte!». Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde zur Beurteilung der Engstellen und der drei Sekunden Antwortzeit und die Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten die grossen Funkuntertitel, den neuen Schleichweg, die hochdeutsche Predigt und das interaktive Finale von «Ruhe bitte!». Die übrigen vier Missionen, Spielstände und Belohnungen bleiben erhalten. Offen sind eine freie Spielrunde zur Beurteilung der Engstellen und der drei Sekunden Antwortzeit und die Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 
