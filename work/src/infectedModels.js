@@ -7,7 +7,7 @@ import { head } from './infectedHead.js'
 import { cloth, textile, form, cord, stitch } from './tailor.js'
 import { gap } from './streetNavigation.js'
 import { pose } from './infectedMotion.js'
-import { capo, keeper, wardrobe } from './fanWear.js'
+import { capo, keeper, visitor, wardrobe } from './fanWear.js'
 
 function boot(shin, leather, rubber, trim) {
   const foot = group(shin, 0, -0.419, 0)
@@ -527,7 +527,7 @@ function apparitionEyes(model, id, faces) {
 // mine tells whose bodies belong to this scene. The class sits in the one of the school.
 export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck?.room) {
   // A handful of bodies serves the whole city: they pass on to the next one of the same kind.
-  const models = new Map(), idle = Array.from({ length: 13 }, () => [])
+  const models = new Map(), idle = Array.from({ length: 14 }, () => [])
   const dirt = textile(631, true)
   const c = canvas(128)
   const shade = c.createRadialGradient(64, 64, 3, 64, 64, 64)
@@ -537,7 +537,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
   c.fillRect(0, 0, 128, 128)
   const shadow = new T.MeshBasicMaterial({ map: asTexture(c), transparent: true, depthWrite: false })
   const floors = new Map(), scarf = wardrobe(expose)
-  const shape = (a) => (a.keeper ? 12 : a.capo ? 11 : a.mesmer ? 10 : a.tutor ? 9 : a.kind)
+  const shape = (a) => (a.guest ? 13 : a.keeper ? 12 : a.capo ? 11 : a.mesmer ? 10 : a.tutor ? 9 : a.kind)
   return (game, player, t) => {
     haze.value = player.ride && game.guests.some((a) => a.deck) ? 0.2 : 1
     // Far down the tram the seats hide whoever sits there.
@@ -565,6 +565,7 @@ export function infectedModels(scene, land, faces, attach, mine = (a) => !a.deck
         if (a.mesmer) verger(model)
         if (a.capo) capo(model)
         if (a.keeper) keeper(model)
+        if (a.guest) visitor(model, a.guest)
         models.set(a, model)
         model.casters = []
         model.root.traverse((part) => {

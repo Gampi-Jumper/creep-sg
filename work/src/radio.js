@@ -26,6 +26,9 @@ export const clips = {
   home: [1963328, 58034],
   closed: [2022962, 68200],
   crypt: [2092762, 80462],
+  against: [2426476, 64793],
+  last: [2492869, 71707],
+  streaker: [2566176, 88151],
 }
 // Shouts without a subtitle: three through the megaphone of the player, three from the
 // leader of the choir, and the crowd itself. Played on top of everything else.

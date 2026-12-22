@@ -4,13 +4,14 @@ export const crowd = 30
 // Sektor D opens for this many. The rest of them only counts for the medal.
 export const need = 20
 export const kickoff = 210
-export const stoppage = 110
-export const goals = 2
+// The guests have been leading for a long time. A draw is not enough.
+export const stoppage = 120
+export const deficit = 1
 export const horn = {
   // In the hall: how much a call stirs them up, seconds between two calls, metres it carries.
   stir: 0.17, pause: 1.05, reach: 13, back: 9,
   // Everybody closer than this is pushed back. The battery is weaker in the stadium.
-  shove: 4.4, reload: 1.9,
+  shove: 4.4, reload: 1.9, match: 4.5,
 }
 export const spirit = { start: 0.5, fade: 0.031, low: 0.3, high: 0.75, calm: 0.6 }
 const singing = { warn: 2.4, time: 8.6, lift: 0.056 }
@@ -26,8 +27,8 @@ export function fanmarsch(random, { stage = 0, fans = 0 } = {}) {
     // 0 starts in the hall, 1 on the pitch, 2 with the leader of the choir.
     stage, resumed: stage > 0, fans,
     clock: kickoff, mood: spirit.start, ready: 0, trouble: null,
-    goals: 0, capo: null, gate: 0.82,
-    start, call, tick, enter, score, answer, pull, fail, go,
+    goals: 0, away: deficit, capo: null, gate: 0.82,
+    start, call, tick, enter, score, concede, answer, pull, fail, go,
     get stadium() {
       return ['match', 'cheer', 'dark', 'film', 'capo', 'hush', 'flight', 'shut'].includes(run.phase)
     },
@@ -52,7 +53,7 @@ export function fanmarsch(random, { stage = 0, fans = 0 } = {}) {
     go(['hall', 'match', 'capo'][run.stage])
     run.clock = run.stage ? stoppage : kickoff
     if (run.stage === 2) {
-      run.goals = goals
+      run.goals = deficit + 1
       challenge()
     }
     return true
@@ -79,7 +80,7 @@ export function fanmarsch(random, { stage = 0, fans = 0 } = {}) {
       return deaf ? 'deaf' : 'heard'
     }
     if (!['match', 'capo', 'flight'].includes(run.phase)) return false
-    run.ready = horn.reload
+    run.ready = run.phase === 'match' ? horn.match : horn.reload
     return 'heard'
   }
   function hall(dt, { led = 0, wild = 0, gate = false }) {
@@ -131,11 +132,19 @@ export function fanmarsch(random, { stage = 0, fans = 0 } = {}) {
   function score() {
     if (run.phase !== 'match') return false
     run.goals++
-    // A little more time for the second one, as the keeper has woken up.
+    // A little more time for the next one, as the keeper has woken up.
     run.clock = Math.max(run.clock, 55)
-    if (run.goals < goals) return false
+    if (run.goals <= run.away) return false
     run.stage = 2
     go('cheer')
+    return true
+  }
+  // False if there is still a chance.
+  function concede() {
+    if (run.phase !== 'match') return false
+    run.away++
+    if (run.away - run.goals < 3) return false
+    fail('Die Gäste sind davongezogen')
     return true
   }
   function challenge() {
@@ -208,10 +217,13 @@ export function fanmarsch(random, { stage = 0, fans = 0 } = {}) {
     run.ready = Math.max(0, run.ready - dt)
     if (run.phase === 'hall') return hall(dt, facts)
     if (run.phase === 'match') {
-      run.clock -= dt
+      // Celebrations and kick-offs are free.
+      if (!facts.still) run.clock -= dt
       if (run.clock > 0) return []
       run.clock = 0
-      fail('Abpfiff. Du hast das zweite Goal nicht geschossen'.replace('zweite ', run.goals ? 'zweite ' : ''))
+      // The whistle waits for a ball that is still on its way.
+      if (facts.flying) return []
+      fail(run.goals === run.away ? 'Abpfiff. Unentschieden reicht nicht' : 'Abpfiff. Die Gäste haben gewonnen')
       return []
     }
     const after = (time, phase) => (run.age < time ? [] : (go(phase), [[phase]]))

@@ -1,8 +1,8 @@
 import { arena, here, point, shop, stadiumRadius } from './arenaPlan.js'
 import { doors, standInMall } from './mallPlan.js'
 import { hallFloor, pitchFloor, tunnel } from './fanDeck.js'
-import { breath, crowd, fanmarsch, film, goals, horn, kickoff, need, spirit, troubles } from './fanmarsch.js'
-import { nachspielzeit } from './nachspielzeit.js'
+import { breath, crowd, fanmarsch, film, horn, kickoff, need, spirit, troubles } from './fanmarsch.js'
+import { nachspielzeit, shot } from './nachspielzeit.js'
 import { paces } from './infectedAttack.js'
 import { clips, radioRate } from './radio.js'
 import { vigour } from './inventory.js'
@@ -36,6 +36,8 @@ export const pitch = {
   field: { x: -86.6, z: 0, r: 1.6 },
   retry: { x: -92, z: 0 },
   start: { x: -47, z: 9 },
+  // Where the player stands at every other kick-off.
+  kickoff: { x: -9.4, z: 1 },
   reward: { x: 0.4, z: -53.5 },
   // Middle of the video wall above the eastern stand, metres above the grass.
   wall: { x: 77.4, y: 17.7, z: 0 },
@@ -52,7 +54,8 @@ const ringSize = 12
 // Connects the rules of „Fanmarsch“ with the Shopping Arena, the stadium and thirty fans.
 export function fanMission({ player, game, sound, show, tell, chime, random, open }) {
   let run = null, kept = null, deck = null, fans = [], gates = [], begun = false
-  let match = null, keeper = null, capo = null, ring = null, wave = null, cone = null
+  let match = null, guests = [], keeper = null, pressed = false, pause = 0, blackout = 0, streak = 0, thump = 0
+  let capo = null, ring = null, wave = null, cone = null
   const cloth = curtain()
   let tries = 0
   let aimed = 0, raise = 0, power = 1, dark = 0, sealed = false, offer = null
@@ -62,9 +65,10 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
   const dice = (n) => floor(random() * n)
   const pick = (list) => list[dice(list.length)]
   const say = (title, text, clip) => tell(title, text, clips[clip][1] / radioRate + 0.6, clip)
-  const once = (key, title, text, time = 5) => {
-    if (!warned[key]) tell(title, text, time)
-    warned[key] = true
+  const once = (key, title, text, time = 5, clip) => {
+    if (warned[key]) return false
+    tell(title, text, time, clip)
+    return (warned[key] = true)
   }
   const me = () => {
     if (player.mall) return { x: player.mall.x, z: player.mall.z }
@@ -155,6 +159,7 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     raise = 1
     wave = { x: m.x, z: m.z, age: 0, reach: run.phase === 'hall' ? horn.reach : horn.shove + 1 }
     sound.shout?.(pick(['hopp', 'follow', 'inside']), 1)
+    if (run.phase === 'match') match.blast({ u: m.x, v: m.z }, horn.shove)
     for (const a of alive()) {
       const d = dist(at(a), m)
       if (run.phase !== 'hall') {
@@ -334,53 +339,168 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
       } else fan(-61 - floor(i / 3) * 1.45 - 0.4 * random(), ((i % 3) - 1) * 1.45 + 0.3 * random(), { fan: 'crowd', wait: i * 0.06 })
     }
     match = nachspielzeit(random)
-    match.place(0, 0)
     keeper = game.board(deck, match.keeper.u, 0, 5, { keeper: true, yaw: deck.facing(-1, 0), stare: 0, gesture: 'ready' })
     game.health = min(100, game.health + 30)
     power = 1
     dark = 0
-    if (last) return challenge()
+    if (last) {
+      match.still = true
+      return challenge()
+    }
+    // Nobody moves until the player has reached the ball. They only watch.
+    match.kickoff('us', 13)
+    guests = match.guests.map((g, i) => game.board(deck, g.u, g.v, [2, 7, 0, 4, 6][i], { guest: [9, 7, 10, 4, 66][i], health: 3, habit: random(), stare: 1, gesture: '', slide: 0, yaw: deck.facing(-1, 0) }))
+    blackout = 16 + 8 * random()
+    streak = 26 + 8 * random()
     say('Stadionsprecher', '«Meine Damen und Herren, die Nachspielzeit! Nummer eins ist zurück auf dem Platz.»', 'kickoff')
-    show('Nachspielzeit', 'Zwei Goals ins Tor gegenüber. Lauf in den Ball, dann schiesst du mit der linken Maustaste.', 7)
-    for (const [i, time] of [5, 15, 27].entries()) later(time, () => run?.phase === 'match' && are('crowd')[i] && enrage(are('crowd').sort((a, b) => dist(at(a), me()) - dist(at(b), me()))[0], 0.6, 3.1))
+    show('0 : 1 in der Nachspielzeit', 'Du musst gewinnen. Lauf in den Ball. Halte die linke Maustaste und lass sie im goldenen Bereich los: So schiesst du.', 9)
+  }
+  // Everybody back to their places, while nobody can see anything.
+  function again(side) {
+    const m = pitch.kickoff, to = point(m.x, m.z)
+    match.kickoff(side)
+    match.still = false
+    player.p.set(to.x, player.p.y, to.z)
+    player.v.set(0, 0, 0)
+    player.yaw = point(m.x, m.z, PI / 2).yaw
+    player.pitch = -0.04
+    for (const a of guests) Object.assign(a, { slide: 0, stare: 1 }).p.at.x = 1e3
+    figures(0, m)
+    for (const a of are('streaker')) soothe(a, 'crowd')
+    blackout = 12 + 10 * random()
+    pressed = false
+    chime('whistle')
   }
   function football(dt, m) {
     const f = turned(sin(player.yaw), -cos(player.yaw)), v = turned(player.v.x, player.v.z), { ball } = match
-    const who = { u: m.x, v: m.z, pace: hypot(v.x, v.z), look: { u: f.x, v: f.z } }
+    const who = { u: m.x, v: m.z, pace: hypot(v.x, v.z), look: { u: f.x, v: f.z }, pitch: player.pitch }
     const others = alive().filter((a) => !a.thrown && hypot(at(a).x - ball.u, at(a).z - ball.v) < 3).map((a) => ({ u: at(a).x, v: at(a).z }))
     const n = ceil(dt * 60)
     for (let i = 0; i < n; i++)
       for (const what of match.tick(dt / n, who, others)) {
-        if (what === 'goal') scored(m)
-        else if (what === 'saved') {
-          chime('held')
-          once('saved', 'Gehalten!', 'Aus der Nähe und in eine Ecke. Oder von der Seite in die weite Ecke.', 5)
-        } else if (what === 'stolen') {
-          chime('stolen')
-          once('stolen', 'Ball verloren', 'Ohne Ball ruft die linke Maustaste ins Megafon und stösst sie zurück.', 5)
-        } else chime({ post: 'post', board: 'held', blocked: 'kick', taken: 'touch' }[what])
+        happens(what, m)
+        if (!run || run.over || !match) return
       }
-    const k = match.keeper, moved = k.v - (keeper.last ?? k.v)
+    figures(dt, m)
+    if (run.phase !== 'match') return
+    if (pause > 0) {
+      if ((pause -= dt) > 0) return
+      chime('power')
+      cloth.drop(() => run?.phase === 'match' && again(kicks))
+      return
+    }
+    if (match.hold > 0) return
+    // The floodlight fails. As soon as it is back, one of them stands in the way.
+    if ((blackout -= dt) <= 0 && ball.held && m.x < 34) {
+      blackout = 24 + 14 * random()
+      dark = 1.15
+      chime('power')
+      later(0.85, () => {
+        if (run?.phase !== 'match' || match.still || !match.scare({ u: me().x, v: me().z })) return
+        chime('stare')
+        figures(0, me())
+      })
+    }
+    if ((streak -= dt) <= 0) {
+      streak = 34 + 12 * random()
+      const a = are('crowd').sort((a, b) => dist(at(a), m) - dist(at(b), m))[0]
+      if (a) {
+        a.fan = 'streaker'
+        a.wait = 0
+        if (once('streaker', 'Stadionsprecher', '«Ein Flitzer auf dem Platz. Er hat alles an. Aber nicht mehr alles dran.»', clips.streaker[1] / radioRate + 0.6, 'streaker')) sound.shout?.('chant', 0.5)
+        later(13, () => a.fan === 'streaker' && soothe(a, 'crowd'))
+      }
+    }
+    // The last seconds
+    if (run.clock > 22) return void (warned.last = false)
+    if (run.clock > 20) return
+    if (!warned.last) {
+      warned.last = true
+      say('Stadionsprecher', '«Noch zwanzig Sekunden. Dann geht das Licht aus.»', 'last')
+    }
+    if ((thump -= dt) <= 0) {
+      thump = 3
+      chime('heart')
+    }
+    if (random() < dt * (run.clock < 10 ? 2.4 : 1)) {
+      power = min(power, 0.25 + 0.3 * random())
+      chime('flicker')
+    }
+  }
+  let kicks = 'us'
+  function happens(what, m) {
+    if (what === 'goal' || what === 'against') return scored(what)
+    if (what === 'golden' || what === 'soft' || what === 'wild') {
+      pressed = false
+      chime(what === 'golden' ? 'volley' : 'kick')
+      if (what === 'wild') once('wild', 'Zu lange gehalten', 'Lass die Maustaste im goldenen Bereich los, sonst fliegt der Ball über das Tor.', 5)
+    } else if (what === 'saved') {
+      chime('held')
+      once('saved', 'Gehalten!', 'Geh bis auf etwa zehn Meter heran und ziel in eine Ecke.', 5)
+    } else if (what === 'crouch') {
+      const a = guests.filter((a, i) => match.guests[i].state === 'crouch').sort((a, b) => dist(at(a), m) - dist(at(b), m))[0]
+      if (a) game.cry(a, 'attack')
+      once('crouch', 'Grätsche!', 'Geht einer in die Hocke, weich zur Seite aus. Danach liegt er am Boden.', 5)
+    } else if (what === 'slide') chime('slide')
+    else if (what === 'felled') {
+      chime('stolen')
+      player.tripped = 0.6
+      const g = match.guests.filter((g) => g.hit).sort((a, b) => hypot(a.u - m.x, a.v - m.z) - hypot(b.u - m.x, b.v - m.z))[0]
+      game.bruise(8, g ? guests[g.id].p : player.p)
+    } else if (what === 'stolen' || what === 'theirs') {
+      chime('stolen')
+      once('stolen', 'Die Gäste haben den Ball', 'Lauf in den Ball oder stoss sie mit der linken Maustaste weg. Unser Tor ist leer!', 6)
+    } else if (what === 'taken') {
+      chime('touch')
+      if (pressed) match.press()
+    } else if (what === 'threat') {
+      const a = guests[match.guests.findIndex((g) => g.state === 'aim')]
+      if (a) game.cry(a, 'attack')
+    } else chime({ post: 'post', board: 'held', blocked: 'kick', cleared: 'kick', pass: 'touch', shot: 'kick' }[what])
+  }
+  // The bodies follow the rules: where everybody is, and what they are about to do.
+  function figures(dt, m) {
+    const { ball } = match, cheer = pause > 0 && kicks === 'us', watching = pause > 0 || match.hold > 0
+    const k = match.keeper, moved = abs(k.v - (keeper.last ?? k.v))
     keeper.last = k.v
     deck.put(keeper.p, k.u, k.v)
     keeper.tip = k.side * k.dive
     keeper.gesture = k.dive > 0.2 ? 'dive' : 'ready'
-    keeper.stride += (abs(moved) * PI) / paces.walk
+    keeper.stride += (moved * PI) / paces.walk
     keeper.yaw = deck.facing(ball.u - k.u, ball.v - k.v)
+    guests.forEach((a, i) => {
+      const g = match.guests[i], p = at(a), way = hypot(g.u - p.x, g.v - p.z), far = way > 1.5
+      const down = g.state === 'slide' || (g.state === 'lie' && g.left > 0.5)
+      deck.put(a.p, g.u, g.v)
+      const speed = far || !dt ? 0 : way / dt
+      a.pace = speed
+      a.leave = speed > 1.05
+      if (g.state !== 'slide' && !far) a.stride += (way * PI) / (a.leave ? paces.chase : paces.walk)
+      const look = run.phase === 'match' && !watching ? deck.facing(g.look.u, g.look.v) : deck.facing(m.x - g.u, m.z - g.v)
+      a.yaw = far || !dt ? look : a.yaw + clamp(angleDelta(a.yaw, look), -9 * dt, 9 * dt)
+      a.slide = ease(a.slide, down ? 1 : 0, (down ? 7 : 2.4) * dt)
+      a.stare = ease(a.stare, watching && !cheer ? 1 : 0, 3 * dt)
+      a.gesture = down || a.slide > 0.4 ? 'slide' : g.state === 'crouch' || g.state === 'aim' ? 'crouch' : g.state === 'reel' ? 'dizzy' : cheer ? 'cheer' : speed > 1.4 && match.ball.owner !== g ? 'chase' : ''
+    })
   }
-  function scored(m) {
-    chime('goal')
-    sound.shout?.('chant', 0.9)
-    say('Stadionsprecher', '«Tor! Tor für den FC St. Gallen!»', 'goal')
-    if (run.score()) {
-      show('Zwei zu null!', 'Sie jubeln. Einen Moment lang sind alle glücklich.', 3)
+  function scored(what) {
+    const ours = what === 'goal'
+    kicks = ours ? 'guests' : 'us'
+    pressed = false
+    match.still = true
+    pause = 2.6
+    chime(ours ? 'goal' : 'whistle')
+    if (ours) {
+      sound.shout?.('chant', 0.9)
+      say('Stadionsprecher', '«Tor! Tor für den FC St. Gallen!»', 'goal')
+    } else say('Stadionsprecher', '«Tor für die Gäste. Niemand ist überrascht.»', 'against')
+    const over = ours ? run.score() : run.concede(), result = run.goals + ' : ' + run.away
+    if (over) {
+      if (ours) show(result + '!', 'Sie jubeln. Einen Moment lang sind alle glücklich.', 3)
       return
     }
-    show('Eins zu null!', 'Der Ball liegt wieder in der Mitte. Der Goalie ist jetzt wach, und einige bleiben hinten.', 6)
-    // Some of them have learned from it.
-    const back = are('crowd').sort((a, b) => at(b).x - at(a).x).slice(0, 7)
-    back.forEach((a, i) => Object.assign(a, { fan: 'back', line: i }))
-    later(2.3, () => run?.phase === 'match' && match.place(-6 + 12 * random(), (m.z > 0 ? -1 : 1) * (9 + 11 * random())))
+    if (ours) show(result, (run.goals === run.away ? 'Unentschieden reicht nicht. ' : 'Weiter! ') + 'Der Goalie ist jetzt wach, und die Gäste haben Anstoss.', 6)
+    else show(result, `Du brauchst noch ${run.away + 1 - run.goals} Goals. Anstoss für dich.`, 5)
   }
   // Around the player, everybody at the place that is closest to their own direction.
   function surround(m, size, vary = 0) {
@@ -509,21 +629,29 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     const m = me(), { phase } = run
     if (!here(player.p.x, player.p.z) || player.mall) return run.fail('Du hast das Stadion verlassen')
     if (phase === 'capo') duel(dt, m)
-    else for (const [what] of run.tick(dt)) enterPhase(what, m)
+    else for (const [what] of run.tick(dt, { flying: match?.flying, still: pause > 0 || match?.hold > 0 })) enterPhase(what, m)
     if (!run || run.over || !deck) return
     if (['match', 'cheer'].includes(phase)) football(dt, m)
     else if (keeper) keeper.gesture = 'ready'
     if (phase === 'dark') player.lamp = false
     if (phase === 'flight') flee(dt, m)
     const wall = pitch.wall, turn = phase === 'film' && run.age > film - 2.6
-    for (const a of are('crowd', 'back', 'block')) {
+    for (const a of are('crowd', 'streaker', 'block')) {
       if (a.thrown || phase === 'flight' || !a.calm) continue
       if (phase === 'match') {
         if ((a.wait = (a.wait || 0) - dt) > 0) continue
         const { ball } = match, b = { x: ball.u, z: ball.v }
-        const lie = a.fan === 'back' && dist(at(a), b) > 9 ? { x: 41.5 + 3.4 * a.habit, z: (a.line - 3) * 2.5 + 0.3 * ball.v } : b
-        a.gesture = 'chase'
-        stroll(a, dt, lie, 2.45 + 0.85 * a.habit, { stop: 0.2, face: b, m })
+        if (a.fan === 'streaker') {
+          a.gesture = 'cheer'
+          stroll(a, dt, b, 3.5, { stop: 0.2, face: b, m })
+          continue
+        }
+        // They walk along both lines with the ball and kick it back when it gets there.
+        const i = fans.indexOf(a), side = i % 2 ? 1 : -1, row = floor(i / 2) % 2
+        const lie = { x: clamp(ball.u * 0.72 + (floor(i / 2) - run.fans / 4) * 1.75, -45, 45), z: side * (35.1 + 0.95 * row) }
+        const settled = dist(at(a), lie) < 6
+        a.gesture = !settled ? 'chase' : match.still ? (kicks === 'us' ? 'growl' : 'cheer') : ball.owner ? 'growl' : a.habit > 0.5 ? 'clap' : 'sing'
+        stroll(a, dt, lie, settled ? 1.9 : 3.6, { stop: 0.5, face: b, m })
         continue
       }
       const looks = phase === 'film' ? !turn : false
@@ -546,6 +674,9 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
       chime('power')
       lamp = player.lamp
       player.lamp = false
+      // The guests are gone, as if they had never been there.
+      for (const a of guests) Object.assign(a, { health: 0, fall: 99 })
+      guests = []
       for (const a of alive()) if (a !== keeper) soothe(a, 'crowd')
       surround(m, 3.6, 2.6)
       later(1.6, () => chime('heart'))
@@ -618,8 +749,11 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
   function clear() {
     for (const g of gates) if (g.solid) bar(g, false)
     fans = []
+    guests = []
     gates = []
     plans.length = 0
+    pressed = false
+    pause = player.tripped = 0
     deck = match = keeper = capo = ring = wave = cone = offer = null
     raise = strayed = 0
   }
@@ -641,6 +775,13 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     },
     get keeper() {
       return keeper
+    },
+    get guests() {
+      return guests
+    },
+    // Crosshair and load of the shot
+    get aim() {
+      return run?.phase === 'match' && begun && match ? { charge: match.charge, ...shot } : null
     },
     get cone() {
       return cone
@@ -664,6 +805,10 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     get horn() {
       return !!run && begun && !['shut', 'won', 'lost', 'film'].includes(run.phase) && (run.phase !== 'capo' || raise > 0)
     },
+    // With the ball at the feet the megaphone only gets in the way.
+    get dribbling() {
+      return run?.phase === 'match' && !!match?.ball.held && raise < 0.1
+    },
     get raise() {
       return raise
     },
@@ -680,7 +825,7 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     get wall() {
       if (!run?.stadium) return null
       if (run.phase === 'film') return { film: run.age }
-      return { score: run.goals, clock: run.clock, off: run.phase === 'dark' || run.phase === 'flight', word: { cheer: 'ABPFIFF', capo: 'LAUTER!', hush: 'STILLE' }[run.phase] }
+      return { score: run.goals, away: run.away, clock: run.clock, off: run.phase === 'dark' || run.phase === 'flight', word: { cheer: 'ABPFIFF', capo: 'LAUTER!', hush: 'STILLE' }[run.phase] }
     },
     get following() {
       return deck && player.mall ? following() : 0
@@ -795,7 +940,7 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
         p.act()
       }
       const out = run.phase === 'dark' || run.phase === 'film' || dark > 0
-      power = ease(power, out ? 0 : ['hush', 'flight', 'shut'].includes(run.phase) ? 0.5 : 1, (out ? 6 : 1.7) * dt)
+      power = ease(power, out ? 0 : ['hush', 'flight', 'shut'].includes(run.phase) ? 0.5 : 1, (out ? 6 : run.phase === 'match' ? 5 : 1.7) * dt)
       if (run.phase === 'brief') {
         if (run.stage ? dist(me(), pitch.field) > 14 : !player.mall || player.mall.floor) return run.fail('Du hast die Fans im Stich gelassen')
         if (!run.stage) for (const a of fans) if (a.calm) loiter(a, dt, me())
@@ -815,11 +960,16 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
     strike() {
       if (!run || cloth.busy) return cloth.busy
       if (run.phase === 'capo') return false
-      if (run.phase === 'match' && match.ball.held) {
-        const f = turned(sin(player.yaw), -cos(player.yaw))
-        if (match.shoot({ u: f.x, v: f.z }, player.pitch, player.speed)) chime('kick')
-      } else if (begun && !bellow() && ['hall', 'match', 'flight'].includes(run.phase)) chime('empty')
+      pressed = run.phase === 'match'
+      if (pressed && (pause > 0 || match.press())) return true
+      if (begun && !bellow() && ['hall', 'match', 'flight'].includes(run.phase)) chime('empty')
       return true
+    },
+    // The button is up again: whatever has been loaded goes off.
+    release() {
+      pressed = false
+      const what = run?.phase === 'match' && match?.release()
+      if (what) happens(what, me())
     },
     prompt() {
       if (cloth.busy) return null
@@ -908,7 +1058,7 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
         if (gates.some((g) => g.solid) && following() < need) return 'Ein Tor ist zu. Öffne es an der Notkurbel an der Nordwand.'
         return following() < need ? `Ruf mindestens ${need} Fans zusammen.` : 'Führ sie zum Ausgang West beim Fanshop.'
       }
-      if (phase === 'match') return match?.ball.held ? 'Schiess mit der linken Maustaste. Nah ran und in die Ecke.' : `Hol den Ball. Noch ${goals - run.goals} ${goals - run.goals === 1 ? 'Goal' : 'Goals'}.`
+      if (phase === 'match') return match?.ball.held ? 'Maustaste halten, im goldenen Bereich loslassen. Ziel in die Ecke.' : match?.ball.owner ? 'Hol dir den Ball zurück! Unser Tor ist leer.' : run.away - run.goals ? 'Hol den Ball und schiess ein Goal.' : 'Noch ein Goal zum Sieg.'
       if (phase === 'cheer') return 'Tor!'
       if (phase === 'dark') return 'Das Licht ist aus. Bleib, wo du bist.'
       if (phase === 'film') return 'Schau auf die Videowand.'
@@ -928,6 +1078,11 @@ export function fanMission({ player, game, sound, show, tell, chime, random, ope
         if (gates.some((g) => g.state === 'closing')) return 'Ein Brandschutztor schliesst!'
         if (run.mood > spirit.high) return 'Zu laut! Lass sie abkühlen.'
         if (run.mood < spirit.low && are('led').length) return 'Sie verlieren das Interesse. Ruf!'
+      }
+      if (run.phase === 'match' && match && !match.still) {
+        if (match.guests.some((g) => g.state === 'aim')) return 'Er schiesst! Stell dich in den Weg!'
+        if (match.ball.owner && match.ball.u < -8) return 'Unser Tor ist leer!'
+        if (run.clock <= 20) return run.goals === run.away ? 'Unentschieden reicht nicht!' : 'Gleich ist Schluss!'
       }
       return ''
     },

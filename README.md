@@ -1,8 +1,12 @@
 # creep-sg · St. Gallen
 
-**21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**22. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
-**21. Dezember 2026 · Fanmarsch.** Nach der Schulmission brennt vor der GBS Licht in einem Extrabus. Am Steuer sitzt niemand, die Fahrgäste tragen grün-weisse Schals. Er bringt dich zur Shopping Arena, wo SG/03 aus allen Lautsprechern spricht. Nimm im FCSG Fanshop das Megafon, sammle mindestens 20 von 30 infizierten Fans ein und führ sie ins Stadion. Dort brauchst du zwei Goals in der Nachspielzeit. Dann geht das Licht aus. Auf der Videowand siehst du, wer dich jede Nacht zurück in die Kapsel trägt. Am Schluss warten der Capo mit seiner Trommel und die Flucht durch den Spielertunnel. Das Megafon ist die achte Waffe. [So geht die Mission](#fanmarsch)
+**22. Dezember 2026 · Nachspielzeit mit Gegnern.** Das Fussballspiel im «Fanmarsch» ist spannender und schwieriger. Die Gäste führen 1 : 0 und spielen zu fünft auf dein leeres Tor. Du musst gewinnen, ein Unentschieden reicht nicht. Halte die linke Maustaste und lass sie im goldenen Bereich los, dann wird der Schuss hart und genau. Geht ein Gegner in die Hocke, zeigt eine leuchtende Bahn, wohin er grätscht. Zwischendurch fällt das Flutlicht aus, und danach steht jemand näher als vorher. [So geht die Nachspielzeit](#fanmarsch)
+
+[Nachspielzeit](outputs/Nachtfall-Nachspielzeit.jpg)
+
+**21. Dezember 2026 · Fanmarsch.** Nach der Schulmission brennt vor der GBS Licht in einem Extrabus. Am Steuer sitzt niemand, die Fahrgäste tragen grün-weisse Schals. Er bringt dich zur Shopping Arena, wo SG/03 aus allen Lautsprechern spricht. Nimm im FCSG Fanshop das Megafon, sammle mindestens 20 von 30 infizierten Fans ein und führ sie ins Stadion. Dort musst du in der Nachspielzeit ein 0 : 1 drehen. Dann geht das Licht aus. Auf der Videowand siehst du, wer dich jede Nacht zurück in die Kapsel trägt. Am Schluss warten der Capo mit seiner Trommel und die Flucht durch den Spielertunnel. Das Megafon ist die achte Waffe. [So geht die Mission](#fanmarsch)
 
 [Extrabus](outputs/Nachtfall-Extrabus.jpg) · [Fans in der Halle](outputs/Nachtfall-Fanmarsch.jpg) · [Der Capo](outputs/Nachtfall-Capo.jpg)
 
@@ -138,13 +142,23 @@ Nach «Ruhe im Schulzimmer!» zeigt der Pfeil zum Extrabus vor der GBS. Steig mi
 | Eine Durchsage lockt sie in einen Laden | Hingehen und zurückrufen |
 | Ein Brandschutztor schliesst | An der Notkurbel an der Nordwand viermal **E** |
 
-**II · Nachspielzeit.** Schiess in knapp zwei Minuten zwei Goals ins Tor gegenüber. Lauf in den Ball und schiess mit **Linksklick**, am besten aus der Nähe in eine Ecke. Nach dem ersten Goal ist der Goalie wach. Ohne Ball stösst der Klick die Fans zurück.
+**II · Nachspielzeit.** Es steht 0 : 1, und du hast zwei Minuten. Du brauchst ein Goal mehr als die Gäste, im besten Fall also zwei. Lauf in den Ball, um ihn mitzunehmen. Halte dann die **linke Maustaste** oder **Q**. Unter dem Fadenkreuz lädt der Schuss:
+
+| Loslassen | Wirkung |
+| --- | --- |
+| Zu früh | Schwacher Ball, gut für kurze Distanz |
+| Im goldenen Bereich | Hart und genau, bis etwa zehn Meter vor dem Tor in eine Ecke meistens drin |
+| Zu spät | Über die Latte. Hältst du weiter, geht er von selbst los |
+
+Fünf Gäste in roten Trikots decken ab, passen und schiessen auf dein Tor, in dem niemand steht. Geht einer in die Hocke, leuchtet seine Bahn auf dem Rasen. Weich zur Seite aus, danach liegt er am Boden. Trifft er dich, verlierst du den Ball und 8 Lebenspunkte. Ohne Ball stösst der Linksklick alle Gegner in der Nähe zurück, der Akku braucht danach viereinhalb Sekunden. Du holst den Ball auch zurück, indem du hineinläufst oder dich vor den Schuss stellst.
+
+Nach jedem Goal gibt es Anstoss, und die Uhr steht bis dahin still. Nach einem Goal von dir bleiben mindestens 55 Sekunden, dafür ist der Goalie wach und die Gäste sind schneller. Die Fans singen an den Seitenlinien. Ab und zu rennt einer als Flitzer aufs Feld und stolpert in den Ball. Ein Schuss, der beim Schlusspfiff noch fliegt, zählt. Liegst du drei Goals zurück, ist Schluss.
 
 **III · Der Capo.** Er hat 16 Leben, und seine Trommel schützt ihn von vorn. Schlag links, blocke rechts. Holt er Luft, zeigt ein Kegel am Boden, wohin er schreit. Weich zur Seite aus oder schrei mit **E** zurück, sobald der Kegel golden wird. Dann taumelt er, deine Schläge zählen doppelt, und die Kurve singt dir 12 Lebenspunkte zu. Mit der Trommel weckt er einzelne Fans. Unter der Hälfte seiner Leben schreit er zweimal hintereinander.
 
 **IV · Raus hier.** Nach dem Kampf ist es still. Dann rennen alle auf dich zu. Lauf in den Spielertunnel unter der Haupttribüne und zieh das Rolltor mit **E** herunter. Steht jemand darunter, stoss ihn mit **Linksklick** zurück.
 
-Wer nach dem Einlass verliert, macht mit denselben Fans beim Sektor D weiter, auch nach dem Laden eines Spielstands. Nach zwei Goals beginnt der neue Versuch direkt beim Capo. Nach jeder Niederlage gegen ihn ist er etwas heiserer und hat weniger Leben. Gold gibt es für mindestens 27 Fans und höchstens drei Treffer im ersten Anlauf, Silber für 23 Fans und höchstens sieben Treffer.
+Wer nach dem Einlass verliert, macht mit denselben Fans beim Sektor D weiter, auch nach dem Laden eines Spielstands. Nach dem gewonnenen Spiel beginnt der neue Versuch direkt beim Capo. Nach jeder Niederlage gegen ihn ist er etwas heiserer und hat weniger Leben. Gold gibt es für mindestens 27 Fans und höchstens drei Treffer im ersten Anlauf, Silber für 23 Fans und höchstens sieben Treffer.
 
 Das Megafon liegt danach im Tunnel. Es macht fast keinen Schaden, stösst aber bis zu acht Infizierte auf 5 m weg. Der Lärm lockt alle im Umkreis von 26 m an.
 
@@ -413,7 +427,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 
 | Bereich | Umsetzung |
 | --- | --- |
-| Funk und Durchsagen | Neun Funksprüche, zwei Bahnhofsdurchsagen und 15 Ansagen beim Fanmarsch mit deutschen Sprachaufnahmen und grossen Untertiteln unten in der Mitte. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
+| Funk und Durchsagen | Neun Funksprüche, zwei Bahnhofsdurchsagen und 18 Ansagen beim Fanmarsch mit deutschen Sprachaufnahmen und grossen Untertiteln unten in der Mitte. Währenddessen wird die Umgebung leiser. Karte und Inventar pausieren die Wiedergabe. |
 | Shopping Arena | Süd- und Westzugang, 34 Ladenflächen im EG, 21 im 1. UG und 8 im 2. UG. Darunter Gastronomie, Dienstleistungen und eine kleine IKEA-Ausstellung. |
 | Extrabus | Fährt nach der Schulmission zwischen der GBS und dem Südeingang der Shopping Arena. Fahrt im Innenraum mit Fahrgästen, vorbeiziehender Nacht und eigener Mini-Map. |
 | Berit Sitterstadion | Schnellziel bei D, Ladentreppe, Plattform, vier Sektoren mit je zwei Treppengängen, Rasen mit Toren, Logenfassade und Auswechselbänke. |
@@ -460,7 +474,7 @@ Die roten Gelenkzüge der S21 und S22 fahren auf dem rund 8,4 km langen Stadtabs
 - **E** oder **Aufheben** nimmt eine Waffe ins Inventar. Am Grill wendet und serviert **E**, am Gepäckwagen greift es zu und stemmt ihn die Treppe hinauf, im Tram verlangt es das Billett und erklärt es für gültig, am Automaten tritt es ans Glas und wieder weg. Beim Fanmarsch dreht es die Notkurbel, schreit gegen den Capo an und zieht das Rolltor herunter. Dort wählst und kaufst du mit der Maus oder mit den Pfeiltasten und **Enter**.
 - **1** bis **4** wählt ausserhalb des Gottesdienstes den jeweiligen Artikel im Proviantbeutel.
 - Auf der Kanzel antwortest du je nach Aufgabe mit Ziffern oder **← / →**. **E** und **Leertaste** lösen die eingeblendeten Aktionen aus. Inventarrad und Kampf ruhen während der Mission.
-- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer». Beim Fanmarsch ruft er ins Megafon und schiesst den Ball.
+- **Linksklick**, **Q** oder die Schaltfläche mit dem Schläger löst bei ausgerüstetem Gegenstand einen Schlag aus. Mit offenem Billett heisst der Klick «Schwarzfahrer». Beim Fanmarsch ruft er ins Megafon. Mit dem Ball am Fuss lädst du durch Halten den Schuss und löst ihn beim Loslassen aus.
 - **Mittlere Maustaste** halten, zum gewünschten Fach bewegen und loslassen.
 - **I**, ein kurzer Mittelklick oder der Rucksack öffnen das Rad und den Proviantbeutel zur Auswahl per Klick oder mit **← / →** und **Enter**. **Esc** bricht die Auswahl ab.
 
@@ -505,10 +519,12 @@ Bei einem ungültigen Wert bricht der Build mit einer Meldung ab, und online ble
 - Die meisten Gebäude sind nur von aussen zu sehen. Nach dem «Fanmarsch» endet die Geschichte vorerst mit der Einladung von SG/03 in die Krypta. Sie ist noch verschlossen. Der Sonderzug ist erfunden und nur während seiner Mission zu sehen. Zone, Tarif und Billette im Tram sind ebenfalls erfunden, ebenso Lehrer, Kurs und Bauplan in der GBS sowie Extrabus, Durchsagen, Capo und Spiel im Stadion.
 - Der Innenraum der Kathedrale folgt dem vermessenen Grundriss mit Rotunde, Langhaus und Chor. Höhen, Proportionen und Ausstattung sind nach Fotos angenähert. Einige Ornamente und Nebenfelder verwenden wiederholte Bildausschnitte. Die Nachtbeleuchtung ist für das Spiel gestaltet. Die Krypta, die Sakristei und die Emporen sind nicht begehbar. Der Gottesdienst und die Gemeinde sind erfunden. Die Kanzel ist nur im zweiten Teil der Mission zugänglich.
 - Der Mesmer spricht mit derselben synthetischen hochdeutschen Stimme wie der Funk. Die Aussprache einzelner Ortsnamen kann abweichen. Die Hindernisse haben vereinfachte Kollisionsflächen. Der Leuchter kippt nach einer vorbereiteten Bewegung. Die 40 Gäste teilen sich acht Gesichter. Der zweite Versuch auf der Kanzel gilt für die laufende Partie und wird beim Neuladen nicht gespeichert.
-- Beim «Fanmarsch» bleibt das Erdgeschoss bis zur Südpassage offen, die Rollbänder gehören nicht dazu. Die 30 Fans teilen sich neun Gesichter und weichen einander nur grob aus. Der Goalie und der Ball folgen vereinfachten Regeln ohne Abseits und Einwurf.
+- Beim «Fanmarsch» bleibt das Erdgeschoss bis zur Südpassage offen, die Rollbänder gehören nicht dazu. Die 30 Fans teilen sich neun Gesichter und weichen einander nur grob aus. Ball, Goalie und Gäste folgen vereinfachten Regeln ohne Abseits, Einwurf und Fouls. Am Spielfeldrand prallt der Ball von den Fans und Banden ab.
 - Die Schwierigkeit der sechs Missionen ist mit simulierten Testspielern abgestimmt, nicht mit Menschen. Die Automaten sind erfunden und stehen an Wänden, die der Platz zulässt. Preise und Vorrat sind geschätzt und nicht über ein ganzes Spiel abgestimmt.
 
 ## Letzte Prüfung
+
+22. Dezember 2026 · Nachspielzeit mit Gegnern. `npm test`, beide Builds und `git diff --check` bestanden. Neue Tests prüfen Rückstand, Unentschieden, Schlusspfiff bei fliegendem Ball, die drei Schussarten und ihre Trefferquote, Grätsche mit und ohne Ausweichen, Gegenstösse aufs leere Tor, Megafon, Anstoss nach jedem Goal und die Maustaste. In lokalen Prüfkopien in Brave bei 1440 × 860 Pixeln sind Anstoss, Ladeanzeige, Grätsche, Gegentor, Fans am Rand und Lichtausfall angeschaut. Keine Browserfehler. Der Platz lief mit 52 bis 55 Bildern pro Sekunde. Simulierte Testspieler im Spiel: Ein guter gewann 8 von 13 Partien, ein mittlerer 12 von 14. In der reinen Rechnung mit 100 Partien gewann der schwache 39 Prozent. Der gute schaffte 8 von 14 Durchgängen vom Anpfiff bis zum Rolltor. Die drei neuen Durchsagen sind nicht im Zusammenhang angehört, und ein Durchgang von Hand steht aus.
 
 21. Dezember 2026 · Fanmarsch. `npm test`, beide Builds und `git diff --check` bestanden. Der neue Test spielt die ganze Mission mit einem simulierten Spieler durch, vom Extrabus über Halle, Nachspielzeit, Videowand und Capo bis zum geschlossenen Rolltor. Er prüft auch Niederlagen, den zweiten Anlauf ab Sektor D, Medaillen, Spielstand, alle 15 Sprachaufnahmen und das Megafon als Waffe. In lokalen Prüfkopien in Brave bei 1440 × 860 Pixeln sind Bus, Halle, Störungen, Spielfeld, Film, Kampf, Tunnel, Belohnung und Inventarrad angeschaut. Keine Browserfehler. Bus und Halle liefen mit 60 Bildern pro Sekunde, das Stadion mit rund 50. Dort waren es ohne Mission knapp 54. Simulierte Testspieler: Ein guter gewann 7 von 13 ganzen Missionen, ein mittlerer 6 von 14 Kämpfen gegen den Capo, ein schwacher keinen. Die Sprachaufnahmen sind nicht im Zusammenhang angehört. Ein freier Durchgang von Hand steht aus.
 
@@ -628,7 +644,7 @@ Im vorherigen Stand wurde die Mitfahrt im Offline-Browser vom Marktplatz zum Spi
 
 Der Innenausbau der Kathedrale ist für diese Ausgabe abgeschlossen. Für eine genauere Rekonstruktion fehlen vermessene Innenhöhen und Einzelaufnahmen der Seitenfelder.
 
-Web-Build, Offline-Datei und Quellcode-Paket enthalten den «Fanmarsch» mit Extrabus, Megafon und Capo, dazu die grossen Funkuntertitel und «Ruhe bitte!» mit Schleichweg und Predigt. Vorhandene Spielstände, Medaillen und Belohnungen bleiben gültig. Offen sind ein freier Durchgang des «Fanmarschs» zur Beurteilung der Schwierigkeit, eine Spielrunde in der Kathedrale mit Blick auf Engstellen und Antwortzeit und die Prüfung der Spielstände in Safari.
+Web-Build, Offline-Datei und Quellcode-Paket enthalten den «Fanmarsch» mit Extrabus, Megafon, Nachspielzeit gegen fünf Gäste und Capo, dazu die grossen Funkuntertitel und «Ruhe bitte!» mit Schleichweg und Predigt. Vorhandene Spielstände, Medaillen und Belohnungen bleiben gültig. Offen sind ein freier Durchgang des «Fanmarschs» zur Beurteilung der Schwierigkeit, eine Spielrunde in der Kathedrale mit Blick auf Engstellen und Antwortzeit und die Prüfung der Spielstände in Safari.
 
 [Geplante und bereits umgesetzte Features](FEATURES.md) · [Übergabe](HANDOVER.md)
 

@@ -1,6 +1,6 @@
 # creep-sg · Geplante Features
 
-Stand 21. Dezember 2026 · [Spielstand](README.md) · [Aktuelle Aufgabe](HANDOVER.md)
+Stand 22. Dezember 2026 · [Spielstand](README.md) · [Aktuelle Aufgabe](HANDOVER.md)
 
 Hier stehen die Wünsche für spätere Versionen. Die Reihenfolge legt keine Priorität fest. Erst auf Auftrag mit der Umsetzung beginnen. Bei neuen Wünschen, Änderungen oder Abschluss die Liste im selben Commit nachführen.
 
@@ -28,6 +28,7 @@ Reihenfolge der Ideen: Kathedrale und Stadion mit Extrabus sind umgesetzt, als N
 
 ## Bereits umgesetzt
 
+- [x] Fussballspiel im Fanmarsch spannender und etwas anspruchsvoller: Rückstand 0 : 1, fünf Gäste mit angekündigten Grätschen und Gegenstössen aufs leere Tor, Schuss mit Halten und Loslassen, Anstoss nach jedem Goal, Flitzer und Lichtausfall (22. Dezember 2026).
 - [x] Fanmarsch in der Shopping Arena und im Stadion: Fans mit dem Megafon sammeln und führen, drei Störungen, zwei Goals in der Nachspielzeit, Film auf der Videowand, Kampf gegen den Capo mit Gegenschrei, Flucht und Rolltor. Nach dem Einlass geht es bei einer Niederlage im Stadion weiter (21. Dezember 2026).
 - [x] Extrabus zwischen der GBS und der Shopping Arena in beide Richtungen, mit Fahrt im Innenraum (21. Dezember 2026).
 - [x] Megafon als achte Waffe: stösst bis zu acht Infizierte weg, lockt mit dem Lärm aber andere an (21. Dezember 2026).

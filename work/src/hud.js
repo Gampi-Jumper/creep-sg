@@ -22,7 +22,7 @@ import { bite } from './quest.js'
 import { allowed, waves } from './bratwurst.js'
 import { allowed as slips } from './kontrolle.js'
 import { allowed as entries } from './schulstunde.js'
-import { crowd, goals, spirit } from './fanmarsch.js'
+import { crowd, spirit } from './fanmarsch.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -239,6 +239,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
   }
   window.addEventListener('mouseup', (e) => {
     if (e.button === 2) game.hold(false)
+    else if (!e.button) game.release()
   })
   const held = new Set([
     'KeyW',
@@ -427,7 +428,10 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
       if (!e.repeat) action[k]()
     }
   })
-  window.addEventListener('keyup', (e) => player.keys.delete(e.code))
+  window.addEventListener('keyup', (e) => {
+    player.keys.delete(e.code)
+    if (e.code === 'KeyQ') game.release()
+  })
   window.addEventListener('blur', () => {
     release()
     sound.pause(true)
@@ -470,7 +474,14 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     guard.style.setProperty('--guard', Math.round(game.guard * 100) + '%')
     set('guardText', game.spent ? 'Deckung gebrochen' : 'Deckung')
     $('reticle').classList.toggle('guarding', game.blocking)
-    $('reticle').hidden = mode === 'shop' || (!game.ready && !game.hit)
+    const { aim } = quest.fans
+    $('reticle').hidden = mode === 'shop' || (!game.ready && !game.hit && !aim)
+    // How far the shot is loaded, right below the crosshair.
+    $('charge').hidden = !!mode || aim?.charge == null
+    if (aim?.charge != null) {
+      $('charge').style.setProperty('--at', Math.min(100, (aim.charge / aim.most) * 100) + '%')
+      $('charge').dataset.level = aim.charge < aim.gold[0] ? 'low' : aim.charge <= aim.gold[1] ? 'gold' : 'high'
+    }
     $('reticle').classList.toggle('landed', game.hit > 0)
     $('injury').style.opacity = String(Math.min(1, game.hurt * 2 + (health <= 25 ? .17 : 0)))
     $('signal').hidden = !dead
@@ -563,7 +574,7 @@ export function createHud(player, land, sound, bag, game, quest, explored, onMen
     const { fans } = quest, hall = run.phase === 'hall', match = run.phase === 'match', duel = run.phase === 'capo' && fans.capo
     const left = Math.ceil(run.clock)
     set('grillWave', brief ? (run.stage ? 'Fanmarsch · Zweiter Anlauf' : 'Fanmarsch · So geht es') : hall ? fans.following + ' von ' + crowd + ' folgen dir' : duel ? 'Der Capo' : ['flight', 'shut'].includes(run.phase) ? 'Zum Spielertunnel' : 'Nachspielzeit')
-    set('grillLeft', match || run.phase === 'cheer' ? run.goals + ' von ' + goals + ' Goals' : '')
+    set('grillLeft', match || run.phase === 'cheer' ? 'FCSG ' + run.goals + ' : ' + run.away + ' Gäste' : '')
     set('grillScore', hall || match ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '')
     $('grillScore').classList.toggle('tight', left <= 30)
     $('mood').hidden = !hall && !duel

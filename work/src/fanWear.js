@@ -147,6 +147,29 @@ export function keeper(model) {
   return model
 }
 
+// The other team. They have been wearing the same shirts since the last away match.
+export function visitor(model, number) {
+  const { chest, wear } = model
+  wear.coat.color.setHex(0xcf2428)
+  wear.cuff.color.setHex(0x9a7a68)
+  wear.pants.color.setHex(0x23201f)
+  wear.coat.emissive?.setHex(0x47070a)
+  for (const [text, size, y, z, turn] of [[number, 0.31, 0.27, -0.155, PI], [number, 0.12, 0.33, 0.187, 0]]) {
+    const c = canvas(128), r = rng(number * 7 + 1)
+    c.fillStyle = '#e8e1cf'
+    c.font = 'bold 112px Barlow, sans-serif'
+    c.textAlign = 'center'
+    c.fillText(text, 64, 104, 124)
+    // Rubbed off, and not only by the washing
+    c.globalCompositeOperation = 'destination-out'
+    for (let i = 0; i < 90; i++) c.fillRect(r() * 128, r() * 128, 2 + 9 * r(), 1 + 3 * r())
+    const print = mesh(chest, new T.PlaneGeometry(size, size), new T.MeshLambertMaterial({ map: asTexture(c), transparent: true, depthWrite: false, emissive: 0x6a6455 }), 0, y, z)
+    print.rotation.y = turn
+    print.castShadow = false
+  }
+  return model
+}
+
 // Nothing to be seen of the face but what the lamp of the camera finds.
 export function hood({ skull, chest }) {
   const black = cloth(0x14181a, { side: T.DoubleSide })

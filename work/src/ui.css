@@ -774,6 +774,32 @@ body:has(#menu[open]) #radioCaption { visibility: hidden }
   background: #fff6daaf;
   box-shadow: 0 1px 4px #070e18;
 }
+/* The shot: let go inside the golden part. Its place comes from „shot“ in nachspielzeit.js. */
+#charge {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 92px);
+  width: 212px;
+  height: 13px;
+  margin-left: -106px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #dfe8e0b0 59.6%, #ffc53d 59.6% 77.2%, #c9301ce0 77.2%);
+  box-shadow: 0 0 0 2px #0b1210c0, 0 2px 9px #000a;
+}
+#charge i {
+  position: absolute;
+  top: -6px;
+  left: var(--at);
+  width: 6px;
+  height: 25px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 6px #000;
+}
+#charge[data-level='gold'] {
+  box-shadow: 0 0 0 2px #ffe08a, 0 0 18px #ffc53dcc;
+}
 #reticle.guarding {
   width: 30px;
   height: 24px;

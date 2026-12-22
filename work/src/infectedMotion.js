@@ -329,6 +329,18 @@ function live(model, a, t, ground, eye) {
       goal[NOD] = mix(-0.2, -0.05, dive)
       goal[DROP] = mix(-0.13 + 0.015 * own, 0, dive)
       for (const at of ARMS) set(at, mix(-0.62, -2.85, dive), -0.1, mix(0.62, 0.1, dive), mix(-0.75, -0.05, dive), -0.2)
+    } else if (g === 'crouch') {
+      // The announcement of a tackle: low, both arms far back, the face on the ball.
+      goal[LEAN] = 0.72 + 0.03 * sin(t * 31)
+      goal[NOD] = -0.52
+      goal[LOOK] = goal[TILT] = 0
+      goal[DROP] = -0.3
+      for (const at of ARMS) set(at, 0.95 + 0.06 * sin(t * 27), 0.05, 0.42, -0.28, 0.5)
+    } else if (g === 'slide') {
+      goal[LEAN] = 0.34
+      goal[NOD] = 0.42
+      goal[TILT] = 0
+      for (const [i, at] of ARMS.entries()) set(at, i ? -0.7 : 0.5, 0, i ? 0.5 : 0.95, -0.4, 0.3)
     } else if (g === 'drum') {
       const hit = sin(t * 20.94)
       goal[LEAN] = 0.02 + 0.05 * hit
@@ -434,8 +446,10 @@ function live(model, a, t, ground, eye) {
     }
   // A keeper throws himself flat through the air, around the soles.
   const flat = clamp((a.tip || 0) * 1.35, -1.42, 1.42)
-  root.position.set(p.x, m.rise + hop + 0.16 * abs(sin(flat)), p.z)
-  root.rotation.set(0, m.yaw, -flat)
+  // Whoever slides lies on the back, with the soles ahead.
+  const slide = a.slide || 0
+  root.position.set(p.x, m.rise + hop + 0.16 * abs(sin(flat)) - 0.07 * slide, p.z)
+  root.rotation.set(-1.24 * slide, m.yaw, -flat, 'YXZ')
   pelvis.position.set(x[SIDE], high, forwards)
   pelvis.rotation.set(
     0.05 * chase,

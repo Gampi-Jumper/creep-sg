@@ -167,6 +167,7 @@ export function quest({ player, bag, game, sound, random = Math.random }) {
   // The fans wait in the Shopping Arena for somebody who has seen the plan of the capsules.
   const fans = fanMission({ player, game, sound, show, tell, chime, random, open: () => !!q.medals.school && !q.medals.fans })
   const bus = extraBus({ player, game, tell, chime, random, open: () => !!q.medals.school, first: () => !q.medals.fans })
+  game.onRelease = () => q.run?.kind === 'fans' && fans.release()
   game.onStrike = () => !!mass.run || !!player.coach || bus.locked || (q.run?.kind === 'tram' && tram.accuse()) || (q.run?.kind === 'fans' && fans.strike())
   function start(kind) {
     armed[kind] = false

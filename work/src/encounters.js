@@ -141,6 +141,8 @@ export function encounters(player, bag, sound, nav = streetNavigation(player), f
       game.swing = 0.0001
       blow = weapons[bag.equipped]
     },
+    // The left button is up again.
+    release: () => game.onRelease?.(),
     step,
     // Hunted by a mission: the ordinary patrols step aside until dismiss().
     siege: false,

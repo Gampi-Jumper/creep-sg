@@ -1,6 +1,6 @@
 # creep-sg · St. Gallen
 
-**21. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
+**22. Dezember 2026 · [creep-sg online spielen](https://play.creep-sg.workers.dev/)**
 
 ## Fanmarsch und Extrabus · 21. Dezember 2026
 
@@ -11,7 +11,7 @@ Die sechste Mission heisst intern `fans` und wird nach «Ruhe im Schulzimmer!» 
 | `src/fanmarsch.js` | Regeln ohne Orte und Bilder: Stimmung, Störungen, Uhr, Goals, Capo, Rolltor, Medaillen, zweiter Anlauf |
 | `src/fanQuest.js` | Mission im Spiel: Orte, 30 Fans, Durchsagen, Brandschutztore, Ablauf im Stadion, Tastenhinweise |
 | `src/fanDeck.js` | Böden für Halle und Spielfeld mit Kollision und gemeinsamer Wegsuche |
-| `src/nachspielzeit.js` | Ball, Goalie, Pfosten und Goals |
+| `src/nachspielzeit.js` | Die Partie ohne Bild: Ball, Schuss mit Ladung, fünf Gäste mit Grätsche, Pass und Gegenstoss, Goalie, Anstoss |
 | `src/extraBus.js`, `src/coach.js`, `src/curtain.js` | Haltestellen, Fahrt, Fahrgäste, Innenraum mit vorbeiziehender Nacht, Schwarzblende |
 | `src/fanModels.js`, `src/fanWear.js`, `src/megaphone.js` | Bus an den Haltestellen, Leuchtfelder, Schallringe, Tore, Anzeigetafel, Warnkegel, Rolltor, Schals, Trommel, Megafon |
 | `src/capsuleFilm.js` | Film auf der Videowand |
@@ -19,6 +19,16 @@ Die sechste Mission heisst intern `fans` und wird nach «Ruhe im Schulzimmer!» 
 **Phasen.** `brief → hall → match → cheer → dark → film → capo → hush → flight → shut → won` oder `lost`. `fanmarsch(random, { stage, fans })` beginnt mit Stufe 1 auf dem Spielfeld und mit Stufe 2 beim Capo. Der Spielstand speichert dafür `march: [Stufe, Fans]`. Die Zahlen für Uhr, Ruf, Stimmung und Capo stehen als Konstanten am Anfang von `fanmarsch.js`.
 
 **Fans.** `game.besiege(true)` räumt die Umgebung, `game.aboard` setzt den aktiven Boden. Ein Fan ist `idle`, `led`, `lured`, `wild` oder im Stadion `crowd` und `block`. Zahme Fans gehören der Mission (`calm`), wilde kämpfen mit der normalen Verfolgung aus `encounters.js`. In der Halle gilt ein Raster von 0,9 m, auf dem Spielfeld 1 m. `tide().aim(x, z)` füllt es vom Ziel aus mit Laufwegen. Alle Fans lesen dieselben Werte, darum braucht es keine 30 einzelnen Suchen. Ein geschlossenes Brandschutztor sperrt eine Spalte über `bar(u, true)`.
+
+**Nachspielzeit (22. Dezember 2026).** `nachspielzeit(random)` rechnet in 60 Schritten pro Sekunde und meldet Ereignisse wie `crouch`, `slide`, `felled`, `threat`, `shot`, `goal` und `against`. `fanQuest.js` macht daraus in `happens()` Ton, Hinweis und Schaden, `figures()` stellt die Figuren an die berechneten Plätze. `press()` lädt, `release()` schiesst. Im Spiel laufen dafür `game.strike()` und neu `game.release()` beim Loslassen von Maustaste oder Q. Einstellen lässt sich die Partie über die Konstanten:
+
+| Konstante | Bedeutung |
+| --- | --- |
+| `shot` | Ladezeit 0,95 s, goldener Bereich 0,68 bis 0,88, bei 1,14 geht der Schuss von selbst los. Der Verlauf von `#charge` in `ui.css` muss dazu passen |
+| `tackle` | Ansage 0,62 s, nach dem ersten Goal 0,52 s. In den letzten 0,2 s steht die Richtung fest. Rutschen 3,4 m, liegen rund 1,35 s |
+| `stoppage`, `deficit`, `horn.match` | Spielzeit, Rückstand zu Beginn, Ladezeit des Megafons, alle in `fanmarsch.js` |
+
+`match.still` hält die Gäste nach einem Goal an, `match.hold` bis zum Anstoss. Beides stoppt auch die Uhr. `match.flying` lässt einen Schuss nach dem Schlusspfiff zu Ende fliegen. Beim Lichtausfall setzt `scare()` den entferntesten Gast 4,4 m vor den Spieler.
 
 **Capo.** Beim Trommeln und Gehen zählt ein Treffer von vorn nur zu 30 Prozent (`tender`), beim Luftholen ganz und nach dem Gegenschrei doppelt. Der Schrei trifft im Umkreis von 11 m innerhalb eines Kegels von 0,5 rad nach beiden Seiten und kostet 20 Lebenspunkte. Der Gegenschrei gilt in den letzten 0,46 s. Jede Niederlage senkt seine Leben um 12 Prozent, höchstens auf 60 Prozent. Der Wert gilt bis zum Laden oder bis zum Sieg.
 
@@ -30,7 +40,7 @@ Die sechste Mission heisst intern `fans` und wird nach «Ruhe im Schulzimmer!» 
 
 **Megafon.** `waffen.json` enthält `megafon`, `schallstoss` (`stossweite` und `laerm` in Metern) und `leben.capo`. Ein Treffer ruft `hurl()` in `encounters.js` auf, danach weckt `game.alarm()` alle Infizierten in Hörweite. Das Rad ist damit voll.
 
-**Sprache.** 15 neue Ansagen und sieben Rufe liegen in `assets/radio.bin`. Sie stammen lokal aus Piper 1.9.2 mit Thorsten Emotional Medium, siehe [Funk und Durchsagen](#funk-und-durchsagen-am-21-dezember-2026). Halle, Stadion, Bus und Megafon haben eigene Filter und Echos. Der Chor besteht aus übereinandergelegten Aufnahmen derselben Stimme. Rufe laufen über `sound.shout()` ohne Untertitel.
+**Sprache.** 18 neue Ansagen und sieben Rufe liegen in `assets/radio.bin`. Sie stammen lokal aus Piper 1.9.2 mit Thorsten Emotional Medium, siehe [Funk und Durchsagen](#funk-und-durchsagen-am-21-dezember-2026). Halle, Stadion, Bus und Megafon haben eigene Filter und Echos. Der Chor besteht aus übereinandergelegten Aufnahmen derselben Stimme. Rufe laufen über `sound.shout()` ohne Untertitel.
 
 **Prüfung.** Der letzte Block in `check.mjs` prüft Regeln, Ball, Wege, Busfahrt, den ganzen Ablauf mit einem simulierten Spieler, Niederlagen, den zweiten Anlauf, Spielstand und Megafon. Geprüft und offen steht in der [README](../README.md#letzte-prüfung).
 
@@ -95,7 +105,7 @@ Die neun Zeilen von SG/03 stammen aus `src/quest.js`, die beiden Zeitansagen aus
 
 Die Aufnahmen entstanden lokal mit Piper 1.9.2 und [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium) für das Funkgerät sowie [Thorsten High](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) für den Bahnhof. Beide Modellkarten nennen den [deutschen Thorsten-Datensatz](https://github.com/thorstenMueller/Thorsten-Voice) unter CC0. Die Funkspuren kombinieren die Sprechweisen «surprised» und «whisper», individuelle Pausen, einen Bandpass von 205 bis 4120 Hz, leichte Sättigung und Rauschimpulse. Abbrüche sind geschnitten. Die Bahnhofsstimme hat eine kurze Hallfahne und Platz für den Gong.
 
-`assets/radio.bin` enthält eine mit zlib gepackte PCM-WAV-Datei mit einem Kanal, 16 Bit und 16 kHz. Die Bereiche in `src/radio.js` sind Start und Länge in Samples. Alle Clips, inzwischen auch 15 Ansagen und sieben Rufe für den «Fanmarsch», sind in beiden Builds enthalten. Der Browser benötigt weder ein Sprachmodell noch einen Sprachdienst. Für weitere Zeilen den Ton vorab erstellen, an die entpackte Aufnahme anhängen, die WAV-Datei neu packen und die Kennung mit Start und Länge ergänzen. In der Warteschlange steht sie hinter der Anzeigedauer.
+`assets/radio.bin` enthält eine mit zlib gepackte PCM-WAV-Datei mit einem Kanal, 16 Bit und 16 kHz. Die Bereiche in `src/radio.js` sind Start und Länge in Samples. Alle Clips, inzwischen auch 18 Ansagen und sieben Rufe für den «Fanmarsch», sind in beiden Builds enthalten. Der Browser benötigt weder ein Sprachmodell noch einen Sprachdienst. Für weitere Zeilen den Ton vorab erstellen, an die entpackte Aufnahme anhängen, die WAV-Datei neu packen und die Kennung mit Start und Länge ergänzen. In der Warteschlange steht sie hinter der Anzeigedauer.
 
 `src/sound.js` senkt die übrigen Geräusche während der Sprache auf 48 Prozent ab. Die Lautstärke des Hauptausgangs steuert alle Kanäle. Beim Pausieren merkt sich der Empfänger die Abspielposition. Am Automaten pausiert die Sprache, während die Geräusche des Geräts weiterlaufen. Die Untertitel funktionieren auch ohne Audiodatei.
 

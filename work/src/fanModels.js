@@ -5,7 +5,7 @@ import { height as H } from './mallPlan.js'
 import { tunnel } from './fanDeck.js'
 import { breath, need } from './fanmarsch.js'
 import { hall, pitch } from './fanQuest.js'
-import { radius } from './nachspielzeit.js'
+import { radius, tackle } from './nachspielzeit.js'
 import { stops, door } from './extraBus.js'
 import { glowField } from './questModels.js'
 import { megaphoneModel } from './megaphone.js'
@@ -448,7 +448,7 @@ function scoreboard() {
     map,
     show(wall) {
       const left = Math.ceil(max(0, wall.clock || 0))
-      const text = wall.off ? '' : `${wall.score}|${wall.word || 'NACHSPIELZEIT  ' + floor(left / 60) + ':' + String(left % 60).padStart(2, '0')}`
+      const text = wall.off ? '' : `${wall.score} : ${wall.away}|${wall.word || 'NACHSPIELZEIT  ' + floor(left / 60) + ':' + String(left % 60).padStart(2, '0')}`
       if (text === shown) return
       shown = text
       c.fillStyle = wall.off ? '#020304' : '#071318'
@@ -462,7 +462,7 @@ function scoreboard() {
         c.fillText('GAST', 854, 118)
         c.font = 'bold 190px Barlow, sans-serif'
         c.fillStyle = '#eaf3e4'
-        c.fillText(wall.score + ' : 0', 512, 132)
+        c.fillText(text.split('|')[0], 512, 132)
         c.font = 'bold 74px Barlow, sans-serif'
         c.fillStyle = '#ffb347'
         c.fillText(text.split('|')[1], 512, 300)
@@ -527,6 +527,23 @@ export function pitchModels(scene, land, stadium, attach, renderer, faces) {
       }`,
   })))
   cone.renderOrder = 4
+  // Where a guest is about to slide, filling up until he does.
+  const lanes = Array.from({ length: 5 }, () => {
+    const lane = quiet(mesh(root, new T.PlaneGeometry(1.05, 1).rotateX(-PI / 2).translate(0, 0, 0.5), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { k: { value: 0 } },
+      vertexShader: 'varying vec2 at;void main(){at=vec2(position.x/.525,position.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec2 at;uniform float k;
+        void main(){
+          float edge=smoothstep(.8,.92,abs(at.x)),tip=1.-smoothstep(.82,1.,at.y);
+          float arrow=step(.62,fract(at.y*5.-abs(at.x)*.55-k*2.));
+          gl_FragColor=vec4(mix(vec3(.95,.13,.05),vec3(1.,.5,.12),k),(.16+.42*step(at.y,k)+.5*edge+.2*arrow)*tip*smoothstep(0.,.12,at.y));
+          #include <colorspace_fragment>
+        }`,
+    })))
+    lane.renderOrder = 4
+    lane.visible = false
+    return lane
+  })
   const drawWave = waves(root)
   // For everybody who has been in there before
   const again = quiet(glowField(scene, land, { ...point(pitch.field.x, pitch.field.z), r: pitch.field.r }, arena.level + 0.03))
@@ -555,7 +572,18 @@ export function pitchModels(scene, land, stadium, attach, renderer, faces) {
       shade.material.opacity = 1 / (1 + y)
       ring.position.set(u, 0.036, v)
       ring.scale.setScalar(1 + 0.14 * sin(t * 5))
+      ring.material.color.setHex(match.ball.owner ? 0xff4a2e : 0xffd27c)
     }
+    lanes.forEach((lane, i) => {
+      const g = match && run.phase === 'match' && !match.still && match.guests[i]
+      if (!(lane.visible = !!g && (g.state === 'crouch' || g.state === 'slide'))) return
+      if (g.state === 'crouch') {
+        lane.position.set(g.u, 0.04, g.v)
+        lane.rotation.y = Math.atan2(g.to.u, g.to.v)
+      }
+      lane.scale.z = tackle.speed * tackle.time + 0.4
+      lane.material.uniforms.k.value = g.state === 'slide' ? 1 : clamp(1 - g.left / g.long, 0, 1)
+    })
     const open = fans.gate, low = tall * open
     panel.visible = lip.visible = open < 0.99
     panel.position.y = low
@@ -573,7 +601,7 @@ export function pitchModels(scene, land, stadium, attach, renderer, faces) {
     const show = fans.wall
     const rolling = show?.film != null
     if (rolling) film.render(show.film, dt)
-    else board.show(show || { score: 0, clock: 0, off: false })
+    else board.show(show || { score: 0, away: 1, clock: 0, off: false })
     wall.visible = true
     wall.material.map = rolling ? film.texture : board.map
     wall.material.color.setScalar(rolling ? 1.15 : 0.9)

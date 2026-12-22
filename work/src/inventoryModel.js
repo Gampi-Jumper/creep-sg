@@ -284,7 +284,7 @@ export function inventoryModel(scene, land, bag, indoors) {
       // With the crowd behind them the player holds the megaphone, unless they have to block.
       const calling = !!fans?.horn && raise < 0.02, id = calling ? 'horn' : bag.equipped
       const weapon = weapons[id]
-      const wanted = weapon && (calling || !busy) && !fans?.locked ? 1 : 0
+      const wanted = weapon && (calling || !busy) && !fans?.locked && !fans?.dribbling ? 1 : 0
       if (wanted && shown !== id) {
         if (visible > 0.4) visible = 0.4
         shown = id

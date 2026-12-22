@@ -2541,8 +2541,8 @@ import { slots as wheelSlots, slotAt as wheelAt, weapons as arsenal, vigour as s
   console.log('Ruhe bitte! · Stimmen, Lärm, Schleichweg, Kanzel, zweiter Versuch, acht Zwischenfälle, Finale und Spielstand')
 }
 
-import { breath, crowd as fanCount, fanmarsch, film, goals as goalsNeeded, horn as megaphone, kickoff, need as fansNeeded, spirit, stoppage, troubles } from './src/fanmarsch.js'
-import { goal as goalmouth, nachspielzeit } from './src/nachspielzeit.js'
+import { breath, crowd as fanCount, fanmarsch, film, deficit, horn as megaphone, kickoff, need as fansNeeded, spirit, stoppage, troubles } from './src/fanmarsch.js'
+import { goal as goalmouth, nachspielzeit, shot as volley, tackle } from './src/nachspielzeit.js'
 import { hallFloor, pitchFloor, tunnel as playersTunnel } from './src/fanDeck.js'
 import { entrance as southDoor, field as fanField, hall as fanHall, pitch as fanPitch, reward as hornSpot, sector } from './src/fanQuest.js'
 import { mallStep, standInMall } from './src/mallPlan.js'
@@ -2585,7 +2585,7 @@ import { here as arenaLocal } from './src/arenaPlan.js'
     // The duel: too early, in time, rage below half of the voice, then two breaths in a row.
     const run = fanmarsch(voiceDice(5), { stage: 2, fans: 24 })
     run.start()
-    assert.deepEqual([run.phase, run.goals, run.resumed, run.medal(0)], ['capo', goalsNeeded, true, 2], 'Gold gibt es nur in einem Zug')
+    assert.deepEqual([run.phase, run.goals, run.resumed, run.medal(0)], ['capo', deficit + 1, true, 2], 'Gold gibt es nur in einem Zug')
     let health = 1
     const seen = [], step = () => seen.push(...run.tick(1 / 60, { health, close: 3 }))
     const until = (state) => {
@@ -2622,30 +2622,93 @@ import { here as arenaLocal } from './src/arenaPlan.js'
     const fresh = Object.assign(fanmarsch(voiceDice(1)), { fans: 27 })
     assert.deepEqual([fresh.medal(3), fresh.medal(4), fresh.medal(8)], [3, 2, 1])
   }
-  // The ball: close and into the corner, everything else belongs to the keeper.
-  const shots = (away, aim, side = 0) => {
+  {
+    // A draw is not enough. Celebrations cost no time, and a ball on its way still counts.
+    const run = fanmarsch(voiceDice(3), { stage: 1, fans: 24 })
+    run.start()
+    play(run, 10, { still: true })
+    assert.deepEqual([run.goals, run.away, run.clock, run.score(), run.phase], [0, deficit, stoppage, false, 'match'])
+    play(run, stoppage - 20)
+    assert.ok(!run.concede() && !run.score() && run.clock === 55)
+    play(run, 60, { flying: true })
+    assert.deepEqual([run.clock, run.over, run.goals, run.away], [0, false, 2, 2])
+    run.tick(frame)
+    assert.ok(run.phase === 'lost' && run.reason.includes('Unentschieden'))
+    const rout = fanmarsch(voiceDice(3), { stage: 1, fans: 24 })
+    rout.start()
+    assert.deepEqual([rout.concede(), rout.concede(), rout.phase], [false, true, 'lost'])
+  }
+  // The ball: golden and into the corner from up to about ten metres. The rest belongs to the keeper.
+  const nobody = { u: 0, v: 0, pace: 0, look: { u: 1, v: 0 } }, second = 60
+  const ran = (match, seconds, me, others) => {
+    const seen = []
+    for (let k = 0; k < seconds * second; k++) seen.push(...match.tick(1 / second, me, others))
+    return seen
+  }
+  const shots = (away, aim, load = 0.78, awake = 0) => {
     let hits = 0
-    for (let i = 0; i < 40; i++) {
-      const match = nachspielzeit(voiceDice(i * 7 + 3)), me = { u: goalmouth.u - away - 0.6, v: side, pace: 3, look: { u: 1, v: 0 } }
-      match.place(me.u + 0.5, side)
-      for (let k = 0; k < 40; k++) match.tick(1 / 60, me)
-      assert.ok(match.ball.held)
+    for (let i = 0; i < 60; i++) {
+      const match = nachspielzeit(voiceDice(i * 7 + 3)), me = { u: goalmouth.u - away - 0.6, v: 0, pace: 3, look: { u: 1, v: 0 }, pitch: 0 }
+      match.kickoff('us')
+      Object.assign(match, { still: true, goals: awake })
+      match.place(me.u + 0.5, 0)
+      assert.equal(match.release(), null)
+      ran(match, 0.5, me)
       const u = goalmouth.u - match.ball.u, v = aim - match.ball.v, d = Math.hypot(u, v)
-      match.shoot({ u: u / d, v: v / d }, 0, 3)
-      assert.ok(!match.shoot({ u: 1, v: 0 }))
-      for (let k = 0; k < 150; k++) hits += match.tick(1 / 60, { u: 0, v: 0, pace: 0, look: { u: 1, v: 0 } }).includes('goal')
+      me.look = { u: u / d, v: v / d }
+      assert.ok(match.ball.held && match.press())
+      while (match.charge < load) match.tick(1 / second, me)
+      assert.equal(match.release(), load < volley.gold[0] ? 'soft' : load > volley.gold[1] ? 'wild' : 'golden')
+      assert.ok(!match.press() && match.flying)
+      hits += ran(match, 2.5, nobody).includes('goal')
       assert.ok(Math.abs(match.ball.u) < 56 && Math.abs(match.ball.v) < 42)
     }
-    return hits / 40
+    return hits / 60
   }
-  assert.ok(shots(10, 3) > 0.8 && shots(10, -3.1, 5) > 0.7 && shots(10, 0) < 0.15 && shots(22, 3) < 0.2)
   {
-    const match = nachspielzeit(voiceDice(8)), me = { u: 0, v: 0, pace: 0, look: { u: 1, v: 0 } }
-    match.place(0.5, 0)
-    while (!match.ball.held) match.tick(1 / 60, me)
-    const seen = []
-    for (let k = 0; k < 90; k++) seen.push(...match.tick(1 / 60, me, [{ u: match.ball.u + 0.2, v: 0.1 }]))
-    assert.ok(seen.includes('stolen'), 'Wer stehen bleibt, verliert den Ball')
+    const near = shots(10, 3.1), late = shots(10, 3.1, 0.78, 1)
+    assert.ok(near > 0.75 && late > 0.5 && late <= near, `Goldener Schuss ${near}, bei wachem Goalie ${late}`)
+    assert.ok(shots(10, 0) < 0.3 && shots(24, 3.1) < 0.35 && shots(10, 3.1, 1.05) < 0.1 && shots(12, 3.1, 0.3) < 0.4)
+  }
+  {
+    const match = nachspielzeit(voiceDice(8)), me = { ...nobody, u: -1 }, hold = () => {
+      match.kickoff('us', 0)
+      match.guests.forEach((g, i) => Object.assign(g, { u: 45, v: 10 + 3 * i }))
+      match.place(-0.4, 0)
+      ran(match, 0.8, me)
+      assert.ok(match.ball.held)
+    }
+    hold()
+    // Loaded for too long it goes off by itself.
+    match.press()
+    assert.ok(ran(match, volley.time * volley.most + 0.1, me).includes('wild') && !match.ball.held)
+    // Whoever stays where the lane is drawn loses the ball, whoever steps aside keeps it.
+    for (const aside of [0, 2.2]) {
+      hold()
+      const g = Object.assign(match.guests[0], { u: 2.4, v: 0, state: 'crouch', left: tackle.wait, to: { u: -1, v: 0 } })
+      ran(match, tackle.wait - 0.15, me)
+      me.v = aside
+      match.ball.v += aside
+      const seen = ran(match, tackle.time + 0.2, me)
+      assert.deepEqual([seen.includes('slide'), seen.includes('felled'), match.ball.held], [true, !aside, !!aside])
+      assert.equal(g.state, 'lie')
+      me.v = 0
+    }
+    // A fan on the grass gets in the way as well.
+    hold()
+    assert.ok(ran(match, 1, me, [{ u: match.ball.u + 0.2, v: 0.1 }]).includes('stolen'))
+    // Left alone they carry it into the empty goal. The megaphone sets it free.
+    let against = 0
+    for (let i = 0; i < 20; i++) {
+      const lonely = nachspielzeit(voiceDice(i * 11 + 2))
+      lonely.kickoff('guests')
+      against += ran(lonely, 22, { ...nobody, u: 40, v: 30 }).includes('against')
+    }
+    assert.ok(against > 12, `Nur ${against} von 20 Gegenstössen`)
+    match.kickoff('guests')
+    assert.ok(match.ball.owner && match.blast({ u: 2, v: 0 }, megaphone.shove) && !match.ball.owner && match.guests[0].state === 'reel')
+    const ghost = match.scare({ u: 0, v: 0 })
+    assert.ok(ghost.state === 'crouch' && Math.abs(Math.hypot(ghost.u, ghost.v) - 4.4) < 0.01)
   }
   // Everybody in the hall gets out of every corner, unless a fire door is in the way.
   const levels = Object.fromEntries([0, -1, -2].map((n) => [n, mallFloor(n)]))
@@ -2823,31 +2886,61 @@ import { here as arenaLocal } from './src/arenaPlan.js'
   q.action()
   pass(2)
 
-  // Stoppage time: over the line twice. Nobody leaves the grass before the end.
+  // Stoppage time: from 0:1 to 2:1. Nobody leaves the grass before the end.
   assert.deepEqual([q.run.phase, player.mall, q.run.fans, q.save().march], ['match', null, led, [1, led]])
-  assert.equal(game.guests.length, led + 1)
+  assert.deepEqual([game.guests.length, q.fans.guests.length, q.run.away, q.fans.wall.away], [led + 6, 5, deficit, deficit])
   assert.equal(q.target.x, arenaPoint(q.fans.match.ball.u, q.fans.match.ball.v).x)
   player.p.copy(player.p).set(arenaPoint(-70, 0).x, arena.level, arenaPoint(-70, 0).z)
   player.barrier(player.p)
   assert.ok(arenaLocal(player.p.x, player.p.z).u > -58.3, 'Der Weg zurück ist versperrt')
-  const score = () => {
-    Object.assign(q.fans.match.ball, { u: goalmouth.u - 1.5, v: 3, y: 0.3, du: 20, dv: 0, dy: 0, held: false })
-    const { goals } = q.run
-    pass(0.3, () => (game.health = 100))
-    assert.equal(q.run.goals, goals + 1)
+  const { clock } = q.run, unhurt = () => (game.health = 100)
+  pass(3, unhurt)
+  assert.ok(q.run.clock === clock && q.fans.match.guests.every((g) => g.state === 'run' && !g.du), 'Bis zum Anstoss stehen alle still')
+  const score = (end = 1) => {
+    Object.assign(q.fans.match.ball, { u: end * (goalmouth.u - 1.5), v: 3, y: 0.3, du: end * 20, dv: 0, dy: 0, held: false, owner: null })
+    const { goals, away } = q.run
+    pass(0.3, unhurt)
+    assert.deepEqual([q.run.goals, q.run.away], end > 0 ? [goals + 1, away] : [goals, away + 1])
+  }
+  const restarted = () => {
+    for (let i = 0; i < 400 && (q.fans.match.still || q.locked); i++) (unhurt(), tick())
+    const m = arenaLocal(player.p.x, player.p.z)
+    assert.ok(!q.fans.match.still && Math.hypot(m.u - fanPitch.kickoff.x, m.v - fanPitch.kickoff.z) < 0.5, 'Nach jedem Goal gibt es Anstoss')
   }
   score()
   assert.equal(q.run.phase, 'match')
-  pass(3, () => (game.health = 100))
+  restarted()
+  assert.equal(q.fans.match.ball.owner, q.fans.match.guests[0])
+  score(-1)
+  restarted()
+  assert.ok(!q.fans.match.ball.owner && lines.includes('against'))
+  // The button: first the load, then the shot. Without the ball it is the megaphone.
+  {
+    const { match } = q.fans, m = arenaLocal(player.p.x, player.p.z)
+    match.guests.forEach((g, i) => Object.assign(g, { u: 45, v: 4 * i }))
+    match.place(m.u + 0.4, m.v)
+    pass(0.2, unhurt)
+    assert.ok(match.ball.held && q.fans.dribbling && q.fans.aim.charge == null)
+    game.strike()
+    pass(0.3, unhurt)
+    assert.ok(q.fans.aim.charge > 0.2)
+    game.release()
+    assert.ok(!match.ball.held && q.fans.aim.charge == null && chimes.includes('kick'))
+    game.strike()
+    game.release()
+    assert.ok(q.run.ready > 0)
+  }
   score()
-  assert.deepEqual([q.run.phase, q.save().march], ['cheer', [2, led]])
+  restarted()
+  score()
+  assert.deepEqual([q.run.phase, q.run.goals, q.run.away, q.save().march], ['cheer', 3, 2, [2, led]])
   while (q.run.phase !== 'film') tick()
   assert.ok(q.fans.power < 0.05 && !player.lamp && q.locked && game.guests.every((a) => a.calm))
   pass(film / 2)
   assert.ok(q.fans.scene.k > 0.95 && q.fans.scene.zoom > 0.95)
   while (q.run.phase === 'film') tick()
   assert.ok(player.lamp && !q.locked && q.fans.power < 0.05)
-  assert.ok(['kickoff', 'goal', 'film', 'capo'].every((id) => lines.includes(id)))
+  assert.ok(['kickoff', 'goal', 'against', 'film', 'capo'].every((id) => lines.includes(id)))
 
   // The leader: his drum takes most of it, unless he has been answered in time.
   const { capo } = q.fans
@@ -2919,7 +3012,7 @@ import { here as arenaLocal } from './src/arenaPlan.js'
     assert.deepEqual([q.run?.phase, q.prompt().verb], ['brief', 'Hinein'])
     q.action()
     pass(2)
-    assert.deepEqual([q.run.phase, q.run.fans, q.run.goals], ['capo', led, goalsNeeded])
+    assert.deepEqual([q.run.phase, q.run.fans, q.run.goals], ['capo', led, deficit + 1])
   }
   resume()
   q.run.fail('Du wurdest überrannt')

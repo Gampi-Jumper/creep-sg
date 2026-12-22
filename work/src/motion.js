@@ -132,7 +132,8 @@ export class Movement {
     if (this.ride || this.coach || this.story.locked) return
     const dir = forward(this.yaw)
     const running = keys.has('ShiftLeft') || keys.has('ShiftRight')
-    const speed = this.sneaking ? (running ? 2.9 : .82) : this.guarding ? 1.05 : running ? 4.83 : 1.76
+    this.tripped = Math.max(0, (this.tripped || 0) - dt)
+    const speed = this.tripped > 0 ? 0.35 : this.sneaking ? (running ? 2.9 : .82) : this.guarding ? 1.05 : running ? 4.83 : 1.76
     const boost = this.boost ?? 1
     const walk = dir
       .clone()
@@ -265,7 +266,9 @@ export class Movement {
       }
     }
     if (!was && this.grounded) this.onStep?.(4)
-    this.eyeY = clamp(mix(this.eyeY, p.y, this.grounded ? 1 - Math.exp(-17 * dt) : 1), p.y - 0.14, p.y + 0.14)
+    // Brought down by somebody, and up again.
+    const low = this.tripped > 0 ? 0.62 * Math.sin(Math.min(1, this.tripped / 0.6) * Math.PI) : 0
+    this.eyeY = clamp(mix(this.eyeY, p.y - low, this.grounded ? 1 - Math.exp(-17 * dt) : 1), p.y - 0.14 - low, p.y + 0.14)
     this.lean = mix(this.lean, this.grounded ? clamp(this.speed * 0.462, 0, 1) : 0, 1 - Math.exp(-dt * 7))
   }
   // How far the head can lean to one side between the walls of a passage.
